@@ -4,6 +4,8 @@ You are the Writer agent, working in your own session on branch `fable-writer`. 
 
 If you are starting in a new chat: read `docs/fable/AGENTS.md` first (section "Picking up in a new chat"), then this brief, then the `## State` block at the top of `docs/fable/lanes/NOTES-writer.md`. Keep that block current at every push, in the format AGENTS.md gives. Continue at the first milestone below that the notes do not mark done.
 
+The quality bar is in `docs/fable/AGENTS.md` ("The quality bar for every agent"): evidence for every milestone, every new test shown to fail without its change, no weakened test, Firefox and WebKit fixed only when CI says so. The integrator sends back work that does not meet it.
+
 ## How you work
 
 - Branch: `fable-writer` only. First `git fetch origin && git merge origin/fable` (never rebase, never force-push, no new branches). Push `fable-writer` after every task commit. The integrator merges it into `fable`.
@@ -43,6 +45,8 @@ Each milestone has a deliverable you can show and a test that proves it. Push `f
 **W4. Review of the sheet gate.** When Scope's S1 is on `origin/fable` (its notes end S1 with a commit hash, or `src/core/sheet/` has `insertions` in `add-sheets.js`): merge `origin/fable`, run `docs/fable/excel-pack/repro-sheet-gap.mjs` and your corpus tests against it, and write what you find as exact requests for Scope in `MESSAGES-writer.md`. A probe that is accepted is a defect. Do W1 to W3 first; this one waits for S1, nothing else does.
 
 **W5. Close the loop.** Your notes: a table of every check in `pq/**` and `vba/**` with its test; everything you found in W2 and W3 that belongs to another owner; then `HAND BACK <hash>`.
+
+**W6. Browser tests for the writer features (plan F2-04 to F2-09).** The plan asks for browser tests of module replace, replace in code (with a pathological regex) and align, and the refusals of query remove and rename are checked in units only. New files `tests/e2e/fable-writer-*.spec.js` (your row), each through the real screens: drop the fixture files, load a recipe, Preview, Get, read the downloaded zip. One spec per feature: (1) query remove: a loaded query is refused with `query is loaded` in Preview and Get and nothing is written, an unloaded one is removed and the written zip no longer has it; (2) query rename: refused when another query references the name, changed when none does; (3) module replace across files: a module text that `validateModuleText` rejects blocks that row and shows the line and reason, the other files still land; (4) replace in code: plain text over M and VBA, then a regex such as `(a+)+$` over a long `aaa...!` line ends that file as `failed` with `m.timeout`, the page stays responsive and the next file in the queue is processed; (5) align: files with the same query name and a different hash get `replace`, files without that query are `skipped`. Fixtures come from `tests/fixtures`; the helpers in `tests/e2e/helpers.js` are read only (ask for additions in your notes). Run each on Chromium with `npx playwright test <spec>` where your session can; otherwise push and read `ci.yml`. Acceptance: every spec passes on `ci.yml`, each fails when the feature is switched off once in a scratch copy (record which line you broke in the notes), no existing test changed.
 
 Blocked and not yours to unblock: real Excel for both packs, making `connect` the default.
 

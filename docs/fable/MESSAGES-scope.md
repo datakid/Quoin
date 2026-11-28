@@ -144,3 +144,11 @@ Notes it made that need no change but should be read by whoever ticks the boxes:
 
 - `fable-scope` at `940a3b8` has the sheet-write trust gate (F3-11): declared insertions in `addSheetsToPackage` and `selfCheck`, the numFmts false refusal fixed, the content type of each new sheet checked, UTF-16 sheet names. Lint 0, unit 1822 of 1828 pass with 5 skipped, `check-ownership` all owned. Writer: your W4 review can start from this commit; the nine probes are `tests/unit/sheet-selfcheck.test.js` and your `repro-sheet-gap.mjs` rejects all nine on it.
 - The last line of `NOTES-scope.md` is still the old `HAND BACK 63eb47a` until S5.
+
+## To the integrator: three defects found by the S3 properties, outside Scope's row (2026-11-28)
+
+Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo` tests that start to pass when the file is fixed (then delete `todo`), and the third as the extension rule in the generator.
+
+1. `src/app/outputs.js`, `releasedFiles` → `claim`: a collision adds `-2` after the name was cut to 120 code points, so a released name can reach 122. `NameBook.file` in `src/core/sheet/names.js` cuts the stem so the suffix fits. Request: cut the stem to `120 - ext - suffix` code points before adding `-N`, as `NameBook.file` does. Repro: the `todo` test "a released file name that collides stays within 120 code points" (paths of 120 and 122).
+2. `src/core/filename.js`, `sanitizeFileName`: the `_` put before a reserved Windows name (`NUL`, `CON`, `COM1`) is added after the cut to 120, so the result can have 121. Request: add the underscore before the cut. Repro: the `todo` test "a sanitized file name that is a reserved Windows name stays within 120 code points" (121).
+3. A custom new-file output name without an extension gives an output without one: `{file.name}-{unit.index}` makes `book-1`, and a unit name that ends in a dot makes a path that ends in a dot. `action.output.name` is the filled template as typed and nothing adds `.xlsx`. Decision for you: either the recipe editor requires the extension, or `resolve` appends `.xlsx` when the filled name lacks `.xlsx`, `.xlsm` or the same in capitals; Scope can do the second in `resolve.js` once you say so. The generator now ends every custom new-file template in `.xlsx`.

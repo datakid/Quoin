@@ -9,6 +9,7 @@ import { sheetOutput, splitSheetOutput } from '../batch/execute/changes.js';
 import { S, reasonWords } from '../ui/strings.js';
 
 const GIB = 1024 * 1024 * 1024;
+const MAX_RELEASED_NAME = 120;
 const CLASSIC_ZIP_ENTRIES = 0xFFFE;
 const INDEX_COLUMNS = ['file', 'name', 'kind', 'load target', 'hash'];
 
@@ -98,7 +99,11 @@ export function releasedFiles({ indexes, perFile, combined = null }) {
     const base = wanted.ext ? wanted.stem.slice(0, wanted.stem.length - wanted.ext.length) : wanted.stem;
     let name = wanted.stem;
     let n = 2;
-    while (seen.has([...folders, name].join('/').toLowerCase())) name = `${base}-${n++}${wanted.ext}`;
+    while (seen.has([...folders, name].join('/').toLowerCase())) {
+      const suffix = `-${n++}`;
+      const room = MAX_RELEASED_NAME - [...wanted.ext].length - suffix.length;
+      name = `${[...base].slice(0, room).join('').replace(/[.\s]+$/u, '')}${suffix}${wanted.ext}`;
+    }
     const path = [...folders, name].join('/');
     seen.add(path.toLowerCase());
     return path;

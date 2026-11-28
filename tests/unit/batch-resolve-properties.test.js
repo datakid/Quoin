@@ -305,7 +305,7 @@ test(`resolve properties hold for ${CASES} seeded random recipes over random ind
   assert.ok(Object.values(seen).every((n) => n >= 25), JSON.stringify(seen));
 });
 
-test('a released file name that collides stays within 120 code points', { todo: 'src/app/outputs.js claim() adds the -2 after the cut; see MESSAGES-scope.md' }, () => {
+test('a released file name that collides stays within 120 code points', () => {
   const wanted = `${'x'.repeat(116)}.xlsx`;
   const index = { id: 'f1', relPath: 'a.xlsx', name: 'a.xlsx' };
   const perFile = new Map([['f1', { outputs: [{ name: wanted, bytes: new Uint8Array(1) }, { name: wanted, bytes: new Uint8Array(1) }] }]]);
@@ -314,7 +314,7 @@ test('a released file name that collides stays within 120 code points', { todo: 
   assert.ok(paths.every((p) => codePoints(p) <= 120), paths.map((p) => codePoints(p)).join(','));
 });
 
-test('a sanitized file name that is a reserved Windows name stays within 120 code points', { todo: 'src/core/filename.js sanitizeFileName adds the underscore after the cut; see MESSAGES-scope.md' }, () => {
+test('a sanitized file name that is a reserved Windows name stays within 120 code points', () => {
   const name = sanitizeFileName(`NUL${'x'.repeat(200)}`.replace('NUL', 'NUL.'), '.xlsx');
   assert.equal(name.startsWith('_NUL.'), true);
   assert.ok(codePoints(name) <= 120, String(codePoints(name)));

@@ -5,7 +5,7 @@
 | milestone | commit | evidence |
 |---|---|---|
 | W1 Excel sitting kit | `9be5a03` | `scripts/make-excel-kit.mjs`, `scripts/read-excel-results.mjs`, `excel-kit.test.js` and `excel-kit-results.test.js`: 21 tests pass, 1 todo; nine mutations of the two scripts all caught; lint 0; unit 1853 tests, 1847 pass, 0 fail, 5 skipped, 1 todo. Read as a person with only desktop Excel, using the real first pack and the real second pack: see below |
-| W2 writer sequences, randomized | not started | |
+| W2 writer sequences, randomized | `f8c3d19` | `tests/unit/batch-writer-fuzz.test.js`: 300 seeded cases over 9 fixtures, 9 tests pass in about 11 s; first run wrote about 700 steps and refused or left unchanged about 440, across every operation; seven one-line breaks in `changes.js` all caught, each failure naming its seed, fixture and step; unit 1862 tests, 1856 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
 | W3 hostile inputs | not started | |
 | W4 review of the sheet gate | waits for S1 | |
 | W5 close the loop | partly | the table of every check and its test is under Item 3 below; the W2 and W3 findings are not in yet |
@@ -29,6 +29,12 @@ The kit built with the real first pack and the real second pack reads as one lis
 - What I did: the kit takes `--scope-zip`; without it, it runs the script and says how to pass the zip when the script fails. The test that builds the kit with the real script is marked `todo` with this reason.
 
 Request to the integrator (a decision, not a code change): the sitting needs the second pack's zip. Either Scope builds it at `a73dd99` and commits the zip (about 63 KB; `docs/fable/excel-pack/` is in the writer row, so I can commit it on your word), or you hand the zip to the user outside the repository. The README says how to build it. Until then the acceptance command in the brief cannot pass as written; `node scripts/make-excel-kit.mjs /tmp/kit.zip --scope-zip <zip>` does.
+
+### W2: what it found
+
+No defect: every invariant held on the first run and on each rerun, so the writer paths are consistent under these chains. Three checks that the test is not empty: a count of what each step did (about 700 wrote a file; about 440 were refused or changed nothing, among them 37 adds to a workbook with no query data, 85 module renames refused as unsupported, 30 removals and 35 renames of loaded queries refused, and 11 refusals for a signature that was not confirmed); seven one-line breaks in `changes.js` (rename target, remove, replace and add of a query, replace, add and remove of a module), all caught; and the failure message, which carries the seed, the fixture, the step number and the operation. One mutation, a trailing newline on an added query, is not caught because the section serializer trims it.
+
+Limit: only `xw_macro04.xlsm` is signed among the nine fixtures, so signature refusals are rare in the run. `batch-writer-corpus.test.js` covers them on both signed workbooks.
 
 ## Earlier queue (done before the milestones replaced it)
 

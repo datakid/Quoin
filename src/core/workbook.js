@@ -186,9 +186,18 @@ async function loadMashup(wb) {
       wb.mashup = { part, error: 'pq.base64', detail: String(e && e.message) };
       return;
     }
-    const section = await readSection(model);
-    const split = splitSection(section.text);
-    const meta = parseMetadata(model.metadata.xml);
+    let section;
+    let split;
+    let meta;
+    try {
+      section = await readSection(model);
+      split = splitSection(section.text);
+      meta = parseMetadata(model.metadata.xml);
+    } catch (e) {
+      if (!(e instanceof QuoinError)) throw e;
+      wb.mashup = { part, error: e.code, detail: e.message };
+      return;
+    }
     wb.mashup = { part, text: t, doc, lineLength, model, section, split, meta, error: null };
     for (const w of model.warnings) wb.warnings.push({ code: w, part });
     buildQueries(wb);

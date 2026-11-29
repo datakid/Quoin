@@ -590,13 +590,14 @@ export const ERRORS = {
   'unit.missingColumn': 'A column or field this query reads is not in this unit, so it was skipped. The other units are not affected.',
   'unit.parse': 'The query could not be parsed for this unit. Nothing was written.',
   'unit.error': 'The query failed for this unit. Nothing was written.',
-  'unit.notTable': 'The query did not return a table, so there is nothing to write for this unit.',
-  'unit.binding': 'The query needs a file or web source that cannot be read here. Nothing was written.',
-  'unit.nameCollision': 'This sheet has the same name as a table or query in the workbook, so it cannot be read as a source. Nothing was written.',
-  'unit.missing': 'This sheet or table is no longer in the file. Nothing was written.',
+  'unit.notTable': 'The query returned a value of kind {detail}, not a table, so there is nothing to write for this unit.',
+  'unit.binding': 'The query needs the source {detail}, which cannot be read in a batch. Nothing was written.',
+  'unit.nameCollision': 'The sheet {detail} has the same name as a table or query in the workbook, so it cannot be read as a source. Nothing was written.',
+  'unit.missing': 'The sheet or table {detail} is no longer in the file. Nothing was written for this unit.',
   'scope.headerOnSheets': 'The option to use only sheets with a header row applies to tables, not sheets. Turn it off or scope the recipe to tables.',
   'scope.needsInspect': 'Some files must be inspected before the sheets that hold data can be told apart. Preview again once they are inspected.',
-  'scope.pattern': 'The name pattern in the scope is not valid. Nothing was changed.',
+  'scope.pattern': 'The pattern {detail} is not a valid regular expression. Correct it in the scope. Nothing was changed.',
+  'output.nameTaken': 'This output has the same name as a table in the workbook, so later units cannot read it. This unit was written.',
   'output.range': 'The output range must be text such as A1, or left empty. Nothing was changed.',
   'align.sourceChanged': 'The version this recipe aligns to has changed. Preview again.',
   'align.unreadable': 'The version this recipe aligns to could not be read. Nothing was changed.',
@@ -617,8 +618,11 @@ export function errorMessage(code, values = {}) {
   return S.readFailed;
 }
 
+const DETAIL_CODES = ['unit.notTable', 'unit.binding', 'unit.nameCollision', 'unit.missing'];
+
 export function reasonWords({ verdict, reason_code: code, reason }) {
   if (!code) return reason || '';
+  if (verdict === 'failed' && DETAIL_CODES.includes(code)) return errorMessage(code, { detail: reason || '' });
   if (verdict === 'refused' && reason) return `${errorMessage(code)} (${reason})`;
   return reason || errorMessage(code);
 }

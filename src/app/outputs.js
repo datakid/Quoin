@@ -9,6 +9,7 @@ import { sheetOutput, splitSheetOutput } from '../batch/execute/changes.js';
 import { S, reasonWords } from '../ui/strings.js';
 
 const GIB = 1024 * 1024 * 1024;
+const MAX_RELEASED_NAME = 120;
 const CLASSIC_ZIP_ENTRIES = 0xFFFE;
 const INDEX_COLUMNS = ['file', 'name', 'kind', 'load target', 'hash'];
 
@@ -66,7 +67,7 @@ export function reportRows(plan, indexes, results, runId) {
     const fill = (r) => Object.fromEntries(REPORT_COLUMNS.map((k) => [k, k === 'reason' ? reasonWords(r) : r[k]]));
     if (fp.skipped) rows.push(fill({ ...base, verdict: fp.skipped.code.startsWith('skip.') ? 'skipped' : 'refused', reason_code: fp.skipped.code }));
     else if (results.has(fp.fileId)) for (const r of results.get(fp.fileId).rows) rows.push(fill(r));
-    else rows.push(fill({ ...base, unit: fp.units[0] ? fp.units[0].name : '', unit_index: fp.units[0] ? fp.units[0].index : 0, verdict: 'cancelled', reason_code: 'pool.cancelled' }));
+    else for (const u of fp.units.length ? fp.units : [null]) rows.push(fill({ ...base, unit: u ? u.name : '', unit_index: u ? u.index : 0, verdict: 'cancelled', reason_code: 'pool.cancelled' }));
   }
   return rows;
 }
@@ -98,7 +99,11 @@ export function releasedFiles({ indexes, perFile, combined = null }) {
     const base = wanted.ext ? wanted.stem.slice(0, wanted.stem.length - wanted.ext.length) : wanted.stem;
     let name = wanted.stem;
     let n = 2;
-    while (seen.has([...folders, name].join('/').toLowerCase())) name = `${base}-${n++}${wanted.ext}`;
+    while (seen.has([...folders, name].join('/').toLowerCase())) {
+      const suffix = `-${n++}`;
+      const room = MAX_RELEASED_NAME - [...wanted.ext].length - suffix.length;
+      name = `${[...base].slice(0, room).join('').replace(/[.\s]+$/u, '')}${suffix}${wanted.ext}`;
+    }
     const path = [...folders, name].join('/');
     seen.add(path.toLowerCase());
     return path;

@@ -1,16 +1,28 @@
 # Notes: scope
 
-## What changed
+HAND BACK is the last line. This file is Scope's side of the hand-over: what was done, what the integrator applies, and what belongs to another owner as exact requests.
 
-- `b01773e` Take in place and Excel compute out of the tree. The tree is `fable` plus the Scope row files. Out: `write-ranges.js`, `styles.js`, `excel-compute.js`, `writeInPlace` and `allowInPlace`, the in-place and compute planning errors in `resolve.js`, `batch-excel-compute.test.js`, `sheet-write.test.js`, `sheet-selfcheck.test.js`, `excel-pack-scope.test.js`, the nine in-place tests in `batch-transform.test.js`, the three in-place planning tests in `batch-scope.test.js`. Back as `fable` has them: `save.js`, `sheet/add-sheets.js`, `grid.js`, `sheet-xml.js`, `sheet-add.test.js`, `fable-worked-example.spec.js`. `batch-inject-tokens.test.js` moved into `batch-tokens.test.js`.
-- `63eb47a` Tests for `scope.pattern`, `verify.readBack` (new file and combined) and the line and column text of a `unit.parse` row. This is the last commit that changes code or tests. Later commits change docs only.
-- Kept from my branch: D1 (`withInjectTokens`), D3 (`skipped / skip.missingColumn`), `batch-contract.test.js`, `tests/fixtures/generators/worked-example.js`, `batch-worked-example.test.js`, `export/xlsx.js`, `resolve/tokens.js`, `make-excel-pack-scope.mjs`.
+## Milestones (docs/fable/lanes/scope.md)
 
-## Proved
+- Queue 1 to 5 of the earlier brief: `b01773e` (in place and Excel compute out of the tree), `63eb47a` (tests), merged by the integrator.
+- S1 `940a3b8`: the sheet-write trust gate (F3-11), the numFmts false refusal, the content type of each new sheet, UTF-16 sheet names. Writer's `repro-sheet-gap.mjs` accepted all nine tampered outputs on `origin/fable` and rejects all nine here. `tests/unit/sheet-selfcheck.test.js`, 32 tests. 105 mutants of `save.js`, `add-sheets.js` and `names.js`: every mutant in the new code killed, 8 survivors in code that was already there; 13 string-level breaks all killed. The old rule (counts stripped first, `numFmts` always counted) fails the numFmts cases with `write.selfcheck: check.part xl/styles.xml`. Findings 1, 2 and 5 of `MESSAGES-writer.md` closed; 3 and 4 (`docProps/app.xml`, no VBA `codeName` on a new sheet in a macro workbook) are for the Excel pack. The two naming tests that asserted the code point cut now assert the unit cut, as S1 names.
+- S2 `1ab7281`: `tests/unit/batch-transform-corpus.test.js`, 29 tests. 15 workbooks (18 tables, 20 sheets) through the tables and sheets scopes in new file, new sheet and combined output (52 runs, 66 changed units, 10 failed for the one sheet that shares its name with a table, `unit.nameCollision`, by design), a pin to the last table of each file, and generated tables in all three modes: dates, times, durations, percentages, big and small numbers, booleans, infinity, padded and multi-line text, markup characters, emoji, an empty table, 32767 and 32768 character cells, 16384 and 16385 columns, 1048577 rows, emoji output names. Every output reopens and matches its source cells. No defect found in Scope's files.
+- S3 `bf86af4`: `tests/unit/batch-resolve-properties.test.js`, 500 seeded cases (base seed 20261128, the seed is in any failure message), with independent oracles for scope rules and pins, and the invariants of the brief. 23 breaks of invariants in `resolve.js`, `scope.js` and `tokens.js`, each made once: all fail the test. Three defects outside Scope's row (requests 1 to 3 below).
+- S4 `0c3546a`: `tests/unit/batch-scale.test.js`, `worked-example.js` takes `{ size, sheetsPerFile }` (the default is the same files as before). 300 workbooks, 1,200 units (1,140 changed, 60 skipped), a stop after 120 files with file 121 in flight, repeated run identical, memory within 10% (plus 4 MiB) after a warm-up. About 17 seconds. Two findings (requests 4 and 5) and an ownership gap (request 6).
+- Unit: 1864 tests, 1857 pass, 0 fail, 5 skipped, 2 todo; lint 0; `check-ownership` flags only `tests/unit/batch-scale.test.js`, which the row does not list (request 6). CI was green on `e4688ef`; later commits not yet run.
 
-- Lint 0 findings. Unit: 1751 tests, 1746 pass, 0 fail, 5 skipped, on `63eb47a`. Browser specs not run.
-- `node scripts/check-ownership.mjs lane scope origin/fable` flags one file: `src/batch/execute/index.js`, the exception in the brief.
-- Every new test was shown to fail without its change (see the audit below).
+## Requests for other owners (exact)
+
+1. `src/app/outputs.js`, `releasedFiles` → `claim`: cut the stem to `120 - ext - suffix` code points before adding `-N`, as `NameBook.file` in `names.js` does. Today a collision gives 122. Repro: `todo` test "a released file name that collides stays within 120 code points" in `batch-resolve-properties.test.js`; delete `todo` when fixed.
+2. `src/core/filename.js`, `sanitizeFileName`: add the `_` before a reserved Windows name before the cut to 120, not after. Today `NUL.` plus 200 characters gives 121. Repro: the second `todo` test in the same file.
+3. Decision: a custom new-file output name without an extension gives an output without one, and a unit name ending in a dot gives a path ending in a dot. Either the recipe editor requires `.xlsx`, or `resolve.js` appends it when the filled name lacks `.xlsx` or `.xlsm`. Scope does the second on your word.
+4. `src/app/outputs.js`, `reportRows`: one `pool.cancelled` row per unit of a cancelled file (`fp.units` is known), not one per file. 180 cancelled files of 4 units give 180 rows for 720 units. `batch-scale.test.js` asserts one row per file today; change that line with the fix.
+5. A stop reaches a transform file only between files: `executeFile` does not pass `shouldStop` to `executeTransform`, and `executeTransform` does not give a stop to `runFileUnits`, which takes `isCancelled`. Decision: what a unit stopped part way reports (`failed` with `m.timeout`, or `cancelled`). Scope does the `executeTransform` half; the line in `index.js` is yours.
+6. `docs/fable/ownership.json`: add `tests/unit/batch-scale.test.js` to the Scope row.
+7. Strings for the codes the tree emits that `src/ui/strings.js` does not have (table below). `unit.notTable`, `unit.binding`, `unit.nameCollision` and `unit.missing` show their detail as the row reason, so use `errorMessage(code, { detail })` for them.
+8. Preview stall at 2,000 files is not `resolvePlan` (20 to 25 ms; 41 ms at 5,000): look in `plan-run.js` or the ui with a browser profile. Details in `MESSAGES-scope.md`.
+9. Excel pack, for the person with desktop Excel: a sheet name of 16 emoji added to a copy (Excel counts UTF-16 units; names are now cut to 15 emoji), and Writer's findings 3 and 4 (`docProps/app.xml` titles, `codeName` for a new sheet in a macro workbook). `scripts/make-excel-pack-scope.mjs` cannot run on this tree (it needs the held in-place and compute paths); delete it or leave it for when they return.
+10. Already applied by the integrator and no longer open: the two lines in `execute/index.js` and the four e2e lines for D3 (CI green on `e4688ef`).
 
 ## Refusal codes for held paths
 
@@ -18,20 +30,7 @@
 - `refused.excelComputeHeld`: a recipe with `compute: 'excel'`. Same shape. Checked first, so a compute recipe is never a crash, with or without an `output`.
 - `resolvePlan` plans both as ordinary transform actions. The old planning errors `output.rangeRequired`, `output.range`, `output.inPlaceScope`, `output.overlap`, `output.nameRequired` and `output.excelMode` no longer exist.
 
-## For the integrator to apply
-
-1. `src/batch/execute/index.js`, two lines. After `import { executeTransform } from './transform.js';` add `import { withInjectTokens } from '../resolve/tokens.js';`. As the first line of `executeFile`'s body add `  recipe = withInjectTokens(recipe, meta || { name: wb.fileName, relPath: wb.fileName });`. Nothing else in that file differs from `fable`.
-2. `tests/unit/outputs.test.js`: nothing to apply. `fable` already has the `xlsx.js` change and the test as it stands.
-3. `tests/e2e/fable-worked-example.spec.js`, four lines for D3 (the two units with no `Amount` column are `skipped`, not `failed`):
-   - line 23: `'11 would change · 2 refused · 2 failed'` becomes `'11 would change · 2 skipped · 2 refused'`.
-   - line 29: `const failed = unitRows.filter((r) => r.verdict === 'failed');` becomes `const skipped = unitRows.filter((r) => r.verdict === 'skipped');`.
-   - line 30: `expect(failed.map(` becomes `expect(skipped.map(`. The rest of the line stays.
-   - line 53: `expect(verdicts.filter((v) => v === 'failed')).toHaveLength(2);` becomes `expect(verdicts.filter((v) => v === 'skipped')).toHaveLength(2);`.
-   Not run here: this spec needs a browser.
-4. `scripts/make-excel-pack-scope.mjs` is kept as the brief says. It throws on this tree (`not a verified change`) because all three of its cases need the held paths. Its unit test is deleted. Both come back with the held paths: `git show 30cb00d:tests/unit/excel-pack-scope.test.js`. Delete the script if you would rather not carry a script that cannot run.
-5. Safety lane: the F3-11 insertion check reads `49d0ceb` and `tests/unit/sheet-selfcheck.test.js` from `30cb00d` in the history of `fable-scope`.
-
-## Strings (queue item 2)
+## Strings for the codes this tree emits
 
 Codes this tree emits that `src/ui/strings.js` has no text for. Row reasons use the engine's message when there is one; the text below is the fallback. Placeholders are `{detail}`. For `unit.notTable`, `unit.binding`, `unit.nameCollision` and `unit.missing` the row's `reason` is the detail itself (the kind, key or name), and `reasonWords` shows it instead of the string. Call `errorMessage(code, { detail })` for these four if you want the sentence. The word "inspect" in the second line should match the term the app uses.
 
@@ -53,7 +52,7 @@ Codes this tree emits that `src/ui/strings.js` has no text for. Row reasons use 
 
 Already in `strings.js`, no change: `skip.noMatchingUnit`, `skip.notApplicable`, `refused.tooLarge`, `refused.cellTooLong`, `verify.readBack`, `recipe.token`, `recipe.patternAdd`, `align.noSource`, `m.rows`, `m.timeout`, `m.depth`. `unit.missingColumn` lives inside a run result only; the report row says `skip.missingColumn`. Dropped with the removed paths: `output.rangeRequired`, `output.range`, `output.inPlaceScope`, `output.overlap`, `output.nameRequired`, `output.excelMode`, `refused.noSheet`, `refused.empty`, `refused.outOfSheet`, `refused.overlapsTable`, `refused.overlapsMerge`, `refused.overlapsFormula`, `refused.unsupportedSheet`, `refused.rangeTooSmall`, `refused.overlap`, `refused.sheetUnit`, `refused.noName`, `refused.noQuery`, `refused.noLoadTarget`.
 
-## Worked example (queue item 3)
+## Worked example numbers
 
 `batch-worked-example.test.js` asserts every number of Fable section 9: 7 pinned files and 3 on all sheets give 13 units across 10 files (`summary` is `{ files: 10, units: 13, groups: [1 unit x 7, 2 units x 3] }`); the run gives 10 workbooks and 13 rows, 11 `changed` all `verified`, 2 `skipped` with `skip.missingColumn` and the engine's message; the two `.xls` files are skipped with `file.unsupportedExtension`; the originals have the same hashes after the run; `branch3.xlsx` gets `Clean` and `Clean-2`.
 
@@ -63,7 +62,7 @@ For `fable-worked-example.spec.js` to match:
 - Report: 15 body lines. Verdict counts: 11 `changed`, 2 `skipped`, 2 `refused`, 0 `failed`. The 11 changed rows are `verified` yes. The 2 `skipped` rows carry reason `The column 'Amount' of the table wasn't found.` (the unit the engine names is `South` in the spec's data).
 - The 15 lines, not 13, are the 13 unit rows plus one row for each `.xls`. Whether 15 is right is the third difference in your `HANDOVER.md`. No decision D1 to D6 covers it. It still needs the user.
 
-## Audit of resolve and units (queue item 4)
+## Audit of the codes in resolve and units
 
 Each emission site was changed on purpose (the code renamed at that one site), the test files that mention the code were run, and the edit was restored. "Fails" names the first failing test. Run on `63eb47a` plus the parse-error test, which was added for the one site that had none.
 
@@ -101,7 +100,13 @@ Each emission site was changed on purpose (the code renamed at that one site), t
 
 Found on the way: a lone surrogate in a text cell and a negative zero both make the read-back refuse a new file (`not-released / verify.readBack`). That is the check doing its job. The surrogate case is the one the tests use.
 
-## Decisions text for docs/decisions.md (queue item 5)
+## Mutation check of Scope's files (2026-11-27)
+
+- 218 mutants (comparison, equality, logical and boolean flips) over `resolve/*.js`, `snapshot.js`, `units.js`, `transform.js`, `combine.js`, run against the nine Scope test files. 187 killed, 31 survived. Eleven survivors were real gaps and are killed by new tests in `b35739c`; the new-test mutants were re-run and all die. Unit: 1795 tests, 1790 pass, 0 fail, 5 skipped.
+- Left, none worth a test: tie-break comparators (`compare`, `byIndex`, the sort at `scope.js:63`; keys are unique, so `<` and `<=` give the same order), `test: () => true` in `scope.js:27` (never called for a non-pattern scope), the `readsBack` and `readsBackAs` catches that return `false` (our own writer cannot produce bytes that fail to open), `runs.length + 1 < units.length` in `units.js:75` (registering the last unit's output changes nothing, nobody reads it), `flags || []` in `units.js:32,33` (no flags in any fixture), the second `||` of `failureReason`, `localOffsetMin` in `units.js:49` (needs a local-time query; none in the tests), and `.length > 0` for an empty output name in `units.js:59`.
+- One thing found on the way is in `MESSAGES-scope.md`: sheet names cut by code points in `names.js` (safety row).
+
+## Decisions text for docs/decisions.md
 
 **D1. Tokens in injected text.** The four tokens `{file.name}`, `{file.folder}`, `{unit.name}` and `{unit.index}` work in the text of an injected query or module, as they do in a transform recipe's query and output name. They do not work in the `with` text of a replace. For an inject the unit is the workbook: `{unit.name}` is the file's name without its extension and `{unit.index}` is 1. A token that is not one of the four is a planning error, `recipe.token`, and nothing is changed. Braces that M and VBA use for lists, records and lookups are left alone.
 
@@ -111,33 +116,14 @@ Found on the way: a lone surrogate in a text cell and a negative zero both make 
 
 **Chain.** A file's units run in index order. A unit may read an earlier unit's output through `Excel.CurrentWorkbook()` by the output name the plan gives that unit. Nothing is shared between files. An output named like a table of the workbook is not offered to later units and is flagged `output.nameTaken`.
 
-**Output naming.** New file: the template `{file.name}__{unit.name}.xlsx` unless the recipe gives one; a taken name gets `-2`, `-3` without regard to case, across the whole run. New sheet: each unit adds one sheet to a single copy of its source workbook, named `Result` unless the recipe gives a name; a taken name, including the workbook's own sheet names, gets `-2`, `-3` without regard to case, and a sheet name is at most 31 characters; the copy is named by `suggestedFileName`; units that fail or do not fit a sheet add nothing, and no usable unit means no copy. Combined: one workbook for the whole run, `Combined.xlsx`, with one sheet per unit, named `{file.name}__{unit.name}` unless the recipe gives a name and made unique the same way.
+**Output naming.** New file: the template `{file.name}__{unit.name}.xlsx` unless the recipe gives one; a taken name gets `-2`, `-3` without regard to case, across the whole run. New sheet: each unit adds one sheet to a single copy of its source workbook, named `Result` unless the recipe gives a name; a taken name, including the workbook's own sheet names, gets `-2`, `-3` without regard to case, and a sheet name is cut to at most 31 UTF-16 units without splitting a character (Excel counts UTF-16 units, so emoji count twice; cutting by units is the safe direction whichever way a given Excel counts); the copy is named by `suggestedFileName`; units that fail or do not fit a sheet add nothing, and no usable unit means no copy. Combined: one workbook for the whole run, `Combined.xlsx`, with one sheet per unit, named `{file.name}__{unit.name}` unless the recipe gives a name and made unique the same way.
 
 **In place and Excel compute.** Both are held. A recipe that asks for either gets a `refused` row for every unit and nothing is written. In place waits for the real-Excel check X03 to pass in desktop Excel; if it fails it moves to the next version. Excel compute is held with it. Nothing in the tree writes in place or lets Excel run a query on open.
 
+**Sheets added to a workbook are checked against what the writer declared.** A sheet written into a copy of a workbook changes four parts: `xl/styles.xml`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels` and `[Content_Types].xml`. The writer declares, for each, the text it wrote and the fragments it inserted. After the write the check requires each part to equal the declared text and to equal the original once only the declared fragments are removed, with the counts of the lists whose count was edited compared last and each such count equal to the number of its children, and requires the new sheet's part to have a content type. A workbook with no `numFmts` element takes a sheet like any other; the old rule stripped counts before it looked for the fragments and refused it with `check.part xl/styles.xml`. A part that an earlier writer had already changed in the same save is compared against the text it had before the sheets were added.
+
 ## Open
 
-- The user and real Excel: both packs. Part 2 cannot be built on this tree until the held paths come back.
-- The 15-line report (decision 2 of your `HANDOVER.md`) needs the user.
-- CI on `63eb47a` (Chromium): 461 browser tests pass, 1 fails, unit 1751 run with 1745 pass, 0 fail and 6 skipped. The one failure is `fable-worked-example.spec.js:9`, which still expects `2 failed`; the four lines under "For the integrator to apply" item 3 fix it. `T-PRIV-1` passes on this tree, so the manifest no longer lacks the removed files.
-- The integrator's lines: items 1 and 3 under "For the integrator to apply", and the strings.
+- Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK 63eb47a
-
-## Mutation check of Scope's files (2026-11-27)
-
-- 218 mutants (comparison, equality, logical and boolean flips) over `resolve/*.js`, `snapshot.js`, `units.js`, `transform.js`, `combine.js`, run against the nine Scope test files. 187 killed, 31 survived. Eleven survivors were real gaps and are killed by new tests in `b35739c`; the new-test mutants were re-run and all die. Unit: 1795 tests, 1790 pass, 0 fail, 5 skipped.
-- Left, none worth a test: tie-break comparators (`compare`, `byIndex`, the sort at `scope.js:63`; keys are unique, so `<` and `<=` give the same order), `test: () => true` in `scope.js:27` (never called for a non-pattern scope), the `readsBack` and `readsBackAs` catches that return `false` (our own writer cannot produce bytes that fail to open), `runs.length + 1 < units.length` in `units.js:75` (registering the last unit's output changes nothing, nobody reads it), `flags || []` in `units.js:32,33` (no flags in any fixture), the second `||` of `failureReason`, `localOffsetMin` in `units.js:49` (needs a local-time query; none in the tests), and `.length > 0` for an empty output name in `units.js:59`.
-- One thing found on the way is in `MESSAGES-scope.md`: sheet names cut by code points in `names.js` (safety row).
-
-## Milestones (docs/fable/lanes/scope.md)
-
-- S1 `940a3b8` the sheet-write trust gate. `addSheetsToPackage` returns `texts` and `insertions` (part to `{ base, fragments, countElements }`) for `styles.xml`, `workbook.xml`, `workbook.xml.rels` and `[Content_Types].xml`; `selfCheck` takes `partTexts`, `insertions` and `touchedBefore` and requires for each part: the text equals what was written; the text equals the base with only the declared fragments removed (the raw text is searched first, counts of the elements whose count was edited are compared last); each such count equals the number of its children; the base equals the original unless an earlier writer had touched the part. A fragment is a string or `{ from, to }` for the one replacement (an empty `<numFmts count="0"/>`). `verifyAddedSheets` requires the Override of every new sheet. `refuseUnapplied` is as it was; no `write-ranges.js`, `styles.js` or `allowInPlace`.
-  - Evidence: `tests/unit/sheet-selfcheck.test.js`, 32 tests: Writer's nine probes T0 to T8 (through `addSheetsToPackage` and `selfCheck`, because `applyChangeSet` checks its own output before it returns and has no seam to tamper between), each also with a writer that expected the damaged text, a count that no longer matches its children, a dropped content type for the new sheet, a declared insertion that was not made while the same text is in the original, a part an earlier writer changed, and the numFmts cases: none, empty, already holding both formats, other formats, one sheet, two sheets, `xw_macro04.xlsm` with one and two sheets.
-  - Before and after: Writer's `repro-sheet-gap.mjs` on `origin/fable` accepts all nine tampered outputs; on this branch it rejects all nine. With the old rule (counts stripped first and `numFmts` always counted) the numFmts cases fail with `write.selfcheck: check.part xl/styles.xml`; with the fix they pass.
-  - Findings 1, 2 and 5 of `MESSAGES-writer.md` are closed. Findings 3 and 4 (`docProps/app.xml`, no VBA `codeName` on a new sheet in a macro workbook) are for the Excel pack and are not changed.
-  - UTF-16: `names.js` cuts a sheet name to 31 UTF-16 units without splitting a character, also for the `-2` suffix. `sheetNameBase` of 40 emoji is 15 emoji (30 units) and the second 40-emoji name is 14 emoji and `-2`. The two tests in `batch-naming.test.js` that asserted the old code point cut ("cut to 31 code points" and the emoji case of the suffix test) now assert the unit cut; that is the one expectation change, named in S1. `batch-combined.test.js` has the emoji test for the combined workbook. The cut is the safe direction whichever way Excel counts; a pack case with a 16-emoji sheet name would show which.
-  - Mutation proof: 105 mutants (comparison, equality, logical, boolean flips) over `save.js`, `add-sheets.js` and `names.js`: every mutant in the new code is killed; the 8 survivors are in code that was already there (`changedVbaEdits` lookup and defaults, the refresh default, `buildWorkbook` defaults). 13 further breaks of the string-level parts (`COUNT_CHILD` entries, the `{ from, to }` replacement, the `touchedBefore` check, the content type check, the numFmts branches, `takeUnits`) are all killed. Unit 1828 tests, 1822 pass, 0 fail, 5 skipped; lint 0; `check-ownership` prints `scope: 11 changed files, all owned`.
-
-
-HAND BACK 63eb47a
+HAND BACK 0c3546a

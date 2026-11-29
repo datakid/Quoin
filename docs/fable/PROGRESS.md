@@ -647,5 +647,13 @@ Result: `fable` at `69488b1`: lint 0 findings; unit 1937 tests, 1931 pass, 0 fai
 Changed expectations: none; the two `todo` flags on the repro tests were removed because the defects are fixed.
 Deviations: the commit trailers carry `Co-Authored-By` only; this session's `Claude-Session` URL was not available.
 
+### Integrator log, 2026-11-29
+Layer: merges, defects, decisions, strings
+Files: docs/fable/AGENTS.md, ROADMAP.md, DECIDED.md, ownership.json, lanes/scope.md, lanes/writer.md, MESSAGES-scope.md, src/app/outputs.js, src/app/main.js, src/batch/execute/index.js, src/core/workbook.js, src/ui/strings.js, tests/unit/outputs.test.js, errors.test.js, workbook-damaged-mashup.test.js, batch-scale.test.js (one line), asset-manifest.json
+Do: merged Scope S4 and S5 (`6f84630`, squash) and Writer W3 (`6885f90`, `--no-ff`); `ownership.json` lists `batch-scale.test.js` for Scope; `reportRows` gives one `cancelled` row per unit of a cancelled file (Scope request 4); strings for the detail codes and `scope.pattern`, `reasonWords` shows them as sentences, `output.nameTaken` sentence added (request 7); the file deadline is passed to `executeTransform` (request 5, the executor half is Scope's S6); `loadMashup` records a late `DataMashup` error and the workbook opens (Writer's W3 finding, `DECIDED.md` item 18). Decided items 15 to 18. Scope has S6 and S7; Writer has a note after W3. Trunk not merged: U1 is still not proven.
+Result: `fable` at `845fdc8`: lint 0 findings; unit 1970 tests, 1964 pass, 0 fail, 5 skipped, 1 todo. Each new test was shown to fail without its change by reverting that change: `reportRows` (the new `outputs.test.js` case and the scale test), `strings.js` (two of the three new `errors.test.js` cases; the third guards unchanged codes and passes either way), `workbook.js` (all three cases of `workbook-damaged-mashup.test.js`). The two `todo` flags of the S3 repro tests were already removed.
+Changed expectations: `batch-scale.test.js` now expects one `cancelled` row per unit instead of per file, as Scope's request 4 asked.
+Deviations: none. `Claude-Session` trailers are on every commit of this session.
+
 ### Next
 The F3 gate (F3-11): the sheet-write check (S1) is on `fable` and the three differences are decided in `DECIDED.md`. F4 is through its gate. F5: Firefox and WebKit are being closed by the trunk agent (U1), the README, decisions and final gate are its docs lane (D1 to D3), and the Excel sitting is the only item that needs the person. Start from `docs/fable/AGENTS.md`. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.

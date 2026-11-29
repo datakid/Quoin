@@ -67,7 +67,7 @@ export function reportRows(plan, indexes, results, runId) {
     const fill = (r) => Object.fromEntries(REPORT_COLUMNS.map((k) => [k, k === 'reason' ? reasonWords(r) : r[k]]));
     if (fp.skipped) rows.push(fill({ ...base, verdict: fp.skipped.code.startsWith('skip.') ? 'skipped' : 'refused', reason_code: fp.skipped.code }));
     else if (results.has(fp.fileId)) for (const r of results.get(fp.fileId).rows) rows.push(fill(r));
-    else rows.push(fill({ ...base, unit: fp.units[0] ? fp.units[0].name : '', unit_index: fp.units[0] ? fp.units[0].index : 0, verdict: 'cancelled', reason_code: 'pool.cancelled' }));
+    else for (const u of fp.units.length ? fp.units : [null]) rows.push(fill({ ...base, unit: u ? u.name : '', unit_index: u ? u.index : 0, verdict: 'cancelled', reason_code: 'pool.cancelled' }));
   }
   return rows;
 }

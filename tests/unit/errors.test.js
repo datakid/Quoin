@@ -50,3 +50,24 @@ test('reasonWords gives the sentence for a code, adds the detail on a refused ro
   assert.equal(reasonWords({ verdict: 'unchanged', reason_code: '', reason: 'x' }), 'x');
 });
 
+
+test('a failed unit row whose reason is the detail reads as a sentence that names the detail', () => {
+  const cases = [['unit.notTable', 'list'], ['unit.binding', 'c:\\x.csv'], ['unit.nameCollision', 'StudentResults'], ['unit.missing', 'Nope']];
+  for (const [code, detail] of cases) {
+    const text = reasonWords({ verdict: 'failed', reason_code: code, reason: detail });
+    assert.ok(text.includes(detail), code);
+    assert.ok(text.length > detail.length + 20, code);
+    assert.equal(/\{/.test(text), false, code);
+  }
+});
+
+test('a failed row of another code keeps its own reason, and the detail codes keep a refused row\'s form', () => {
+  assert.equal(reasonWords({ verdict: 'failed', reason_code: 'unit.error', reason: 'boom' }), 'boom');
+  assert.equal(reasonWords({ verdict: 'skipped', reason_code: 'skip.missingColumn', reason: "The column 'Amount' of the table wasn't found." }), "The column 'Amount' of the table wasn't found.");
+});
+
+test('the scope pattern error names the pattern, and the name-taken flag has a sentence', () => {
+  assert.match(errorMessage('scope.pattern', { token: '(', detail: '(' }), /The pattern \( is not a valid regular expression/);
+  assert.equal(/\{/.test(errorMessage('output.nameTaken')), false);
+  assert.match(errorMessage('output.nameTaken'), /later units cannot read it/);
+});

@@ -105,6 +105,7 @@
         "tests/unit/batch-contract.test.js",
         "tests/unit/batch-naming.test.js",
         "tests/unit/batch-resolve*.test.js",
+        "tests/unit/batch-scale.test.js",
         "tests/unit/batch-scope.test.js",
         "tests/unit/batch-tokens.test.js",
         "tests/unit/batch-transform*.test.js",

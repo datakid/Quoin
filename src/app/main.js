@@ -551,7 +551,7 @@ export class App {
   planProblem(out) {
     if (out.code !== 'plan.invalid' || !out.errors.length) return errorMessage(out.code, { count: out.count });
     const first = out.errors[0];
-    const text = errorMessage(first.code, { token: first.detail });
+    const text = errorMessage(first.code, { token: first.detail, detail: first.detail });
     const more = out.errors.length > 1 ? ` ${S.recipePlanMore(out.errors.length - 1)}` : '';
     const hint = out.errors.every((e) => e.code === 'recipe.token') ? ` ${S.recipeTokensAre(TOKENS.join(', '))}` : '';
     return `${text}${more}${hint}`;

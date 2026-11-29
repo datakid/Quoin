@@ -6,9 +6,9 @@
 |---|---|---|
 | W1 Excel sitting kit | `9be5a03` | `scripts/make-excel-kit.mjs`, `scripts/read-excel-results.mjs`, `excel-kit.test.js` and `excel-kit-results.test.js`: 21 tests pass, 1 todo; nine mutations of the two scripts all caught; lint 0; unit 1853 tests, 1847 pass, 0 fail, 5 skipped, 1 todo. Read as a person with only desktop Excel, using the real first pack and the real second pack: see below |
 | W2 writer sequences, randomized | `f8c3d19` | `tests/unit/batch-writer-fuzz.test.js`: 300 seeded cases over 9 fixtures, 9 tests pass in about 11 s; first run wrote about 700 steps and refused or left unchanged about 440, across every operation; seven one-line breaks in `changes.js` all caught, each failure naming its seed, fixture and step; unit 1862 tests, 1856 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
-| W3 hostile inputs | not started | |
+| W3 hostile inputs | `caade0f` | `pq-hostile.test.js` (7 distinct DataMashup parts) and `vba-hostile.test.js` (6 distinct compound files): 22 tests pass in about 4 s; no defect in `pq/**` or `vba/**`; one finding for `workbook.js`, below; breaking a guard so it throws an uncaught `TypeError` or `RangeError` fails the tests; unit 1884 tests, 1878 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
 | W4 review of the sheet gate | waits for S1 | |
-| W5 close the loop | partly | the table of every check and its test is under Item 3 below; the W2 and W3 findings are not in yet |
+| W5 close the loop | partly | the table of every check and its test is under Item 3 below; W2 found nothing for another owner; W3 found one (`workbook.js`, above); the final `HAND BACK` line is below |
 
 ### W1: what I found, and what I changed in START-HERE.md after reading the kit
 
@@ -35,6 +35,58 @@ Request to the integrator (a decision, not a code change): the sitting needs the
 No defect: every invariant held on the first run and on each rerun, so the writer paths are consistent under these chains. Three checks that the test is not empty: a count of what each step did (about 700 wrote a file; about 440 were refused or changed nothing, among them 37 adds to a workbook with no query data, 85 module renames refused as unsupported, 30 removals and 35 renames of loaded queries refused, and 11 refusals for a signature that was not confirmed); seven one-line breaks in `changes.js` (rename target, remove, replace and add of a query, replace, add and remove of a module), all caught; and the failure message, which carries the seed, the fixture, the step number and the operation. One mutation, a trailing newline on an added query, is not caught because the section serializer trims it.
 
 Limit: only `xw_macro04.xlsm` is signed among the nine fixtures, so signature refusals are rare in the run. `batch-writer-corpus.test.js` covers them on both signed workbooks.
+
+### W3: what it found
+
+Method: for every distinct `DataMashup` and compound file in the fixtures, 60 truncations, 60 single-bit flips, and every length, count, offset and sector field set to `0`, `1`, `0x7FFFFFFF`, `0x80000000`, `0xFFFFFFFD`, `0xFFFFFFFE` and `0xFFFFFFFF`. For the DataMashup that is its four lengths, the package zip's size, count and offset fields and the metadata lengths. For the compound file it is the header, the FAT, MiniFAT and directory entry fields, and the chunk headers of the compressed streams. A readable DataMashup is rebuilt and a readable project is rewritten, and neither may grow beyond the size limits. In one run: DataMashup 873 normal results and about 960 refusals in the first count, compound files 4,560 normal results and about 6,400 refusals across eleven codes. Invariant: a refusal with a code, or a normal result; never an uncaught error of another type; under 2 seconds; no output beyond the ratio limit. Nothing violated it in `pq/**` or `vba/**`: no defect to fix in my files.
+
+One finding, in a file I do not own (`src/core/workbook.js`, integrator). Of 1,200 single-bit flips in the DataMashup of five fixtures, 321 make `openWorkbook` reject (`xml.parse` 252, `zip.crc` 36, `zip.inflate` 15, `zip.size` 6, `pq.section` 5, `zip.local` 4, `limit.entry` 2, `zip.range` 1) and only 17 open with `wb.mashup.error` recorded. Only `parseDataMashup` is inside the `try`; `readSection`, `splitSection` and `parseMetadata` run after it, so an error from the section or metadata part escapes. Every rejection carries a code, so the W3 invariant holds, but a workbook with a slightly damaged query part cannot be opened at all, not even for its macros or its other sheets, while the same damage found earlier is recorded as `mashup.error` and the workbook opens. Checked in a scratch copy with this change: all 338 damaged cases open with `mashup.error` set and none rejects; `workbook`, `batch-index`, `batch-inspect`, `batch-pq-members`, `batch-writer-corpus`, `pq-hostile` and `pq` tests, 172, all pass.
+
+```diff
+diff --git a/src/core/workbook.js bsrc/core/workbook.js
+index c9b9c8d..67b4ee4 100644
+--- a/src/core/workbook.js
++++ bsrc/core/workbook.js
+@@ -175,20 +175,27 @@ async function loadMashup(wb) {
+     const body = doc.root.text();
+     const firstBreak = body.search(/[\r\n]/);
+     const lineLength = firstBreak >= 0 ? body.slice(0, firstBreak).length : 0;
+-    let model;
++    let bytes;
+     try {
+-      model = parseDataMashup(base64Decode(body), wb.limits);
++      bytes = base64Decode(body);
+     } catch (e) {
+-      if (e instanceof QuoinError) {
+-        wb.mashup = { part, error: e.code, detail: e.message };
+-        return;
+-      }
+       wb.mashup = { part, error: 'pq.base64', detail: String(e && e.message) };
+       return;
+     }
+-    const section = await readSection(model);
+-    const split = splitSection(section.text);
+-    const meta = parseMetadata(model.metadata.xml);
++    let model;
++    let section;
++    let split;
++    let meta;
++    try {
++      model = parseDataMashup(bytes, wb.limits);
++      section = await readSection(model);
++      split = splitSection(section.text);
++      meta = parseMetadata(model.metadata.xml);
++    } catch (e) {
++      if (!(e instanceof QuoinError)) throw e;
++      wb.mashup = { part, error: e.code, detail: e.message };
++      return;
++    }
+     wb.mashup = { part, text: t, doc, lineLength, model, section, split, meta, error: null };
+     for (const w of model.warnings) wb.warnings.push({ code: w, part });
+     buildQueries(wb);
+```
+
+If this is applied, the workbook-level test in `pq-hostile.test.js` should require that none of these cases rejects; I will tighten it when it is on `fable`.
 
 ## Earlier queue (done before the milestones replaced it)
 

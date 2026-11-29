@@ -671,5 +671,13 @@ Result: merged tree: lint 0 findings; unit 1986 tests, 1980 pass, 0 fail, 5 skip
 Changed expectations: none.
 Deviations: Scope's notes have no S6 row and the State block is still at `25993ea`; the merge relied on the checks above, not on its notes. S6's evidence row is Scope's to add.
 
+### Integrator log, 2026-11-29 (Scope S7, trunk U3 to U5)
+Layer: merges, check, routing
+Files: docs/fable/AGENTS.md, ROADMAP.md, lanes/scope.md, lanes/ui.md, MESSAGES-scope.md, NOTES-scope.md, src/ui/grid.js, styles/grid.css, tests/e2e/fable-matrix.spec.js, fable-responsive.spec.js, asset-manifest.json
+Do: squash-merged Scope S7 (`ae42f3c`, notes and messages only) after checking its claims table mechanically (52 sentences, 85 references, every test title and source path found, none without a reference); gave Scope S8 (the Transform path against plan sections 9 and 10, each row a test, a CI run or `none`). Merged trunk `837d089` (U3, U4, U5, `--no-ff`): whole-suite `browsers` run 46310979089 at Firefox 0 failed (396 passed) and WebKit 0 failed (394 passed); net diff four ui files; the deleted lines are unused imports and the `repaintAll()` calls U5 replaces. Trunk's `ci` had one Chromium failure, `run-modes.spec.js` T-WB-09 (my inherited file): the second Ctrl+Shift+Enter showed no "Nothing to run"; it does not touch the grid, passes 40 of 40 alone on the merged tree, and is recorded as an unexplained load flake, not fixed blind. Trunk's `NOTES-ui.md` is still empty after five milestones, so U3 to U5 are marked "merged, not done" in `ROADMAP.md` until its rows exist.
+Result: merged tree: lint 0 findings; unit 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo.
+Changed expectations: none.
+Deviations: none.
+
 ### Next
 The F3 gate (F3-11): the sheet-write check (S1) is on `fable` and the three differences are decided in `DECIDED.md`. F4 is through its gate. F5: Firefox and WebKit are being closed by the trunk agent (U1), the README, decisions and final gate are its docs lane (D1 to D3), and the Excel sitting is the only item that needs the person. Start from `docs/fable/AGENTS.md`. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.

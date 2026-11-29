@@ -61,7 +61,13 @@ After U6, take the docs lane (`lanes/docs.md`). Do not stop between milestones: 
 - `docs/fable/lanes/NOTES-ui.md` is still the empty template. A milestone counts as done only with its row there. Before U3, add the State block at the top (as `AGENTS.md` describes it) and one row each for U1 and U2: the commits, the command, the run number and the result, and the breaks you made to show each new check fails without its fix.
 - I regenerate `asset-manifest.json` after a merge; you do not need to. Merge `origin/fable` into your branch before your next push.
 
-## Ruled out
+## Integrator note 2, 2026-11-29 (after U5)
+
+- U3, U4 and U5 are merged into `fable` (`da32272`). Evidence I used: your head `837d089`, whole-suite `browsers` run 46310979089 at Firefox 0 failed (396 passed) and WebKit 0 failed (394 passed); your net diff is four ui files; the lines you deleted are unused imports and the `repaintAll()` calls U5 replaces; your commit messages say each new test fails without its change.
+- `NOTES-ui.md` is still the empty template after five milestones, and the notes request above is from this morning. `ROADMAP.md` now says U3, U4 and U5 are not done until the rows are there, and `FINAL-GATE.md` (D3) cannot cite a milestone that has no row. Do it next, before U6: the State block at the top, and one row each for U1 to U5 with the commits, the command, the run number and result, and the breaks you made. The commit messages already hold most of it.
+- One Chromium failure on your head's `ci` (run 46310979815): `run-modes.spec.js` T-WB-09 (editing a staging query, then Ctrl+Shift+Enter twice), a test in the integrator's file. It passes 40 of 40 times alone on the merged tree and does not touch the grid, so I treat it as a load flake and re-read it on `fable`. If you see it again, tell me the run number; do not edit that file.
+
+
 
 - Changing an expectation to make a Firefox or WebKit result pass, except item 4 if you prove the test is wrong.
 - Touching `src/app/**`, `strings.js`, `helpers.js`, visual baselines.

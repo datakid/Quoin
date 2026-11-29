@@ -34,9 +34,9 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
 | trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |
 | trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md`: done (484 ms to 74 ms, merged `1547515`) | done |
-| trunk agent | U3 | phone and tablet audit at 320, 375 and 768 px with assertions | nothing |
-| trunk agent | U4 | forced colours and dark, with a spec case | nothing |
-| trunk agent | U5 | grid keyboard completeness with tests | nothing |
+| trunk agent | U3 | phone and tablet audit at 320, 375 and 768 px with assertions: code and tests merged (`da32272`, Firefox 0 failed and WebKit 0 failed on its head); **not done until `NOTES-ui.md` has its row** | nothing |
+| trunk agent | U4 | forced colours and dark, with a spec case: code and tests merged (`da32272`, Firefox 0 failed and WebKit 0 failed on its head); **not done until `NOTES-ui.md` has its row** | nothing |
+| trunk agent | U5 | grid keyboard completeness with tests: code and tests merged (`da32272`, Firefox 0 failed and WebKit 0 failed on its head); **not done until `NOTES-ui.md` has its row** | nothing |
 | trunk agent | U6 | hide `unchanged` rows by default with a count and a toggle (user decision D2), strings already in place | nothing |
 | trunk agent | D1 | README checked claim by claim against code and tests | nothing |
 | trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item | S5, W5 for their text; starts without them |

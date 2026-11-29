@@ -510,6 +510,7 @@ Differences from section 9, for the person to decide (nothing was changed to hid
 1. Section 9 says the two rows whose query names a missing column are "skipped with reasons". The engine reports them as `failed`, with the reason in words. Nothing in the M engine tells "a column is missing" from any other error by code (only by message), and calling a data problem "skipped" would make it look like nothing was wrong. If skipped is wanted, the engine needs a code for it first.
 2. Section 9 counts 13 rows. There are 13 unit rows, plus one row for each of the two `.xls` files (verdict `refused`, shown as `skipped` on the file in the Files list), so the report has 15 lines.
 3. Section 9 says the two excluded rows' files "fall back to inject only". A new-sheet transform has no inject step to fall back to; those files still release a copy with the sheets that worked, and the failed rows say why. Not built.
+Decided 2026-11-28 (`DECIDED.md` items 1 to 3): difference 1 is closed by the user's D3 (verdict `skipped`, built), difference 2 is closed by plan 1.3 and section 10 (15 lines is right), difference 3 is closed by D3 (no fallback).
 Changed expectations: none.
 
 ### Conflict markers in this file, and a lint rule (integrator)
@@ -630,5 +631,21 @@ Fails without: not checked, for the same reason.
 Changed expectations: the removed Save recipe button is now Download recipe file, and the binary refusal sentence is the integrator's.
 Deviations: two of my tests (save under the loaded name, a file over 256 KB) are dropped because `fable-recipes.spec.js` covers both on the integrator's UI.
 
+### Integrator log, 2026-11-27 and 2026-11-28
+Layer: docs, ownership, merges, strings
+Files: docs/fable/ownership.json, OWNERSHIP.md, ROADMAP.md, DECIDED.md, AGENTS.md, lanes/*.md, src/ui/strings.js, src/app/main.js, tests/unit/strings-run-closing.test.js, .github/workflows/openxml.yml, asset-manifest.json
+Do: five lanes with one owner per file (`check-ownership.mjs map`, `lane`, `who`); merged trunk harness (`00c322c`), Writer through W1 (`8dc0644`) and Scope through S2 (`1ab7281`, squashed so the F3-08 and F3-09 commits stay out); strings for Scope's skip, unit, scope and held-output codes; closing run message when no workbook changed; Open XML check skips pack cases that have no output folder; the twelve questions that waited on the user are decided in `DECIDED.md` from the plan; `AGENTS.md` is the first file of a new chat, with every agent's branch, plan and resume line, the `## State` rule and the quality bar.
+Result: `fable` at `c9b7b88`: ci success; lint 0 findings; unit 1925 tests, 1919 pass, 0 fail, 5 skipped. The whole-suite `browsers` run on `c65c9a2` had Firefox 5 failed and WebKit 1 failed, all in ui lane files; the trunk agent's own run on `aeee8aa` is down to 1 Firefox and 2 WebKit.
+Changed expectations: none.
+Deviations: none.
+
+### Integrator log, 2026-11-28 (second session)
+Layer: merges, defects, decisions
+Files: docs/fable/AGENTS.md, DECIDED.md, MESSAGES-scope.md, src/app/outputs.js, src/core/filename.js, tests/unit/batch-resolve-properties.test.js, asset-manifest.json
+Do: merged Writer W2 (`abbb06a`, `--no-ff`) and Scope S3 (`bf86af4`, squash, only its two files and one message came in); fixed the two defects Scope's S3 found in integrator files (the `-N` collision suffix and the `_` before a reserved name both pushed a name past 120 code points); decided the third (`DECIDED.md` item 14: `resolve` appends `.xlsx` to a new-file name that lacks it) and sent it to Scope. Trunk not merged: its last whole-suite `browsers` run (46144031367 on `aeee8aa`) still had Firefox 1 and WebKit 2 failures and the runs since are probe specs.
+Result: `fable` at `69488b1`: lint 0 findings; unit 1937 tests, 1931 pass, 0 fail, 5 skipped, 1 todo. The two repro tests fail without the fixes (checked by reverting both files) and pass with them.
+Changed expectations: none; the two `todo` flags on the repro tests were removed because the defects are fixed.
+Deviations: the commit trailers carry `Co-Authored-By` only; this session's `Claude-Session` URL was not available.
+
 ### Next
-The F3 gate (F3-11) needs the person's decision on the three differences under F3-10. F4 is through its gate. F5 is waiting on the first Firefox and WebKit run in CI, the final gate, and the open decisions on section 9. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.
+The F3 gate (F3-11): the sheet-write check (S1) is on `fable` and the three differences are decided in `DECIDED.md`. F4 is through its gate. F5: Firefox and WebKit are being closed by the trunk agent (U1), the README, decisions and final gate are its docs lane (D1 to D3), and the Excel sitting is the only item that needs the person. Start from `docs/fable/AGENTS.md`. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.

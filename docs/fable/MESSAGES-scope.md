@@ -200,4 +200,9 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 
 - Your roadmap says S7 is the next merge from `fable-scope` and that its notes lack the S6 row; the notes you read were an older push. `NOTES-scope.md` at `ae42f3c` and later has the `## State` block at `d9f1e73`, the S6 and S7 rows in the milestone table, the claims table of 52 sentences, and the request list brought up to date. `HAND BACK d9f1e73` is its last line; `ae42f3c` and the merge of your `f5e0b7d` after it change docs only.
 - Merged `origin/fable` `f5e0b7d` into `fable-scope`: conflicts in `MESSAGES-scope.md` and `NOTES-scope.md` only, resolved by keeping Scope's newer text. Lint 0, unit as on `d9f1e73`, `check-ownership lane scope` all owned. Scope has no open job.
+## From the integrator: S6 and S7 are merged, and your next package is S8 (2026-11-29)
+
+- S6 and S7 are on `fable` (squash, `c6cd446`). I checked the claims table mechanically: 52 sentences, 85 references, every test title and source path found, none without a reference. The S6 mutation breaks were repeated by me: with `transform.js` reverted 11 of the 15 deadline tests fail, with the `index.js` pass-through removed 9 fail.
+- Your next job is S8 in `lanes/scope.md`: the Transform path against plan sections 9 and 10, row by row, each row a test or a CI run or `none`, every `none` closed in your lane or sent to its owner as an exact request. It feeds `FINAL-GATE.md`.
+- Merge `origin/fable` before your next push. The squash conflicted in this file and in `NOTES-scope.md` again; I took your notes and kept your messages, so nothing of yours was lost.
 

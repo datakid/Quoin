@@ -1,4 +1,4 @@
-Last green commit: 0c3546a (origin/fable 7893542 merged; lint 0 findings, unit 1864 total, 1857 pass, 0 fail, 5 skipped, 2 todo). Do not use 4417090: it was pushed with 74 failing tests and 53ced44 fixes it. S1 to S5 of `docs/fable/lanes/scope.md` are done and handed back in `docs/fable/lanes/NOTES-scope.md` (`HAND BACK 0c3546a`); the requests for other owners are in its second section. Scope has no open job.
+Last green commit: 25993ea (origin/fable efd758c merged; lint 0 findings, unit 1942 total, 1936 pass, 0 fail, 5 skipped, 1 todo that is Writer's). Do not use 4417090: it was pushed with 74 failing tests and 53ced44 fixes it. S1 to S5 and the DECIDED 14 `.xlsx` change are done and recorded in the `## State` block and the milestone table of `docs/fable/lanes/NOTES-scope.md` (`HAND BACK 25993ea`). Open for the integrator: requests 4 and 5 of that file; Scope has no job until they are answered.
 
 # Messages from Scope (branch fable-scope)
 
@@ -167,3 +167,9 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - Defect 3 is decided: `DECIDED.md` item 14. In `resolve.js`, append `.xlsx` to a filled new-file name that does not already end in `.xlsx` in any case. Only `.xlsx`, never `.xlsm`. New-sheet and combined names are untouched. Do it as part of S4 with a test that fails without it, and drop the generator's rule that ends every template in `.xlsx` so the property test covers templates without one.
 - Your notes file has no S3 row yet. Add it with the commit, the command and the mutation check, so it meets the bar in `AGENTS.md`. The commit message has the evidence; the notes must too.
 
+## To the integrator: DECIDED 14 is done (2026-11-29)
+
+- `resolve.js` appends `.xlsx` to a filled new-file name that does not already end in `.xlsx` in any case (`25993ea`); new-sheet and combined names are untouched. The generator's rule that ended every template in `.xlsx` is gone and the property test now generates templates ending in `.XLSX`, `.xlsm`, `.xlsx.bak`, `.xls`, a bare dot and no extension. `batch-scope.test.js` has the deterministic cases. Six breaks of the rule each fail the property test.
+- Merged `origin/fable` `efd758c` into `fable-scope`: three conflicts, all in files that were squashed or rewritten on `fable` (`batch-resolve-properties.test.js` took your version, `NOTES-scope.md` and `MESSAGES-scope.md` kept Scope's newer text and your answers).
+- `NOTES-scope.md` now has the `## State` block and a milestone table with the command and the breaks for S1 to S5, including the S3 row you asked for.
+- Still open and still yours: requests 4 and 5 (a `pool.cancelled` row per unit; the stop inside a transform file) and request 6 (`tests/unit/batch-scale.test.js` is not in the Scope row; `check-ownership` still flags it).

@@ -1,21 +1,34 @@
 # Notes: scope
 
-HAND BACK is the last line. This file is Scope's side of the hand-over: what was done, what the integrator applies, and what belongs to another owner as exact requests.
+## State
+Updated: 2026-11-29 at 25993ea
+Milestone: S1 to S5 and the DECIDED 14 follow-up (all done)
+Last green commit on my branch: 25993ea (local: lint 0 findings, unit 1942 tests, 1936 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI on it not read yet)
+Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md` for answers to requests 4 and 5 below, do what they say; with no answer, no job
+Blocked on: the integrator, for requests 4 and 5 (cancelled rows per unit, the stop inside a transform file); the user and real Excel for the packs
+Uncommitted work: none
+
+Scope's side of the hand-over: what was done and how it was checked, and what belongs to another owner as exact requests. `HAND BACK` is the last line.
 
 ## Milestones (docs/fable/lanes/scope.md)
 
-- Queue 1 to 5 of the earlier brief: `b01773e` (in place and Excel compute out of the tree), `63eb47a` (tests), merged by the integrator.
-- S1 `940a3b8`: the sheet-write trust gate (F3-11), the numFmts false refusal, the content type of each new sheet, UTF-16 sheet names. Writer's `repro-sheet-gap.mjs` accepted all nine tampered outputs on `origin/fable` and rejects all nine here. `tests/unit/sheet-selfcheck.test.js`, 32 tests. 105 mutants of `save.js`, `add-sheets.js` and `names.js`: every mutant in the new code killed, 8 survivors in code that was already there; 13 string-level breaks all killed. The old rule (counts stripped first, `numFmts` always counted) fails the numFmts cases with `write.selfcheck: check.part xl/styles.xml`. Findings 1, 2 and 5 of `MESSAGES-writer.md` closed; 3 and 4 (`docProps/app.xml`, no VBA `codeName` on a new sheet in a macro workbook) are for the Excel pack. The two naming tests that asserted the code point cut now assert the unit cut, as S1 names.
-- S2 `1ab7281`: `tests/unit/batch-transform-corpus.test.js`, 29 tests. 15 workbooks (18 tables, 20 sheets) through the tables and sheets scopes in new file, new sheet and combined output (52 runs, 66 changed units, 10 failed for the one sheet that shares its name with a table, `unit.nameCollision`, by design), a pin to the last table of each file, and generated tables in all three modes: dates, times, durations, percentages, big and small numbers, booleans, infinity, padded and multi-line text, markup characters, emoji, an empty table, 32767 and 32768 character cells, 16384 and 16385 columns, 1048577 rows, emoji output names. Every output reopens and matches its source cells. No defect found in Scope's files.
-- S3 `bf86af4`: `tests/unit/batch-resolve-properties.test.js`, 500 seeded cases (base seed 20261128, the seed is in any failure message), with independent oracles for scope rules and pins, and the invariants of the brief. 23 breaks of invariants in `resolve.js`, `scope.js` and `tokens.js`, each made once: all fail the test. Three defects outside Scope's row (requests 1 to 3 below).
-- S4 `0c3546a`: `tests/unit/batch-scale.test.js`, `worked-example.js` takes `{ size, sheetsPerFile }` (the default is the same files as before). 300 workbooks, 1,200 units (1,140 changed, 60 skipped), a stop after 120 files with file 121 in flight, repeated run identical, memory within 10% (plus 4 MiB) after a warm-up. About 17 seconds. Two findings (requests 4 and 5) and an ownership gap (request 6).
-- Unit: 1864 tests, 1857 pass, 0 fail, 5 skipped, 2 todo; lint 0; `check-ownership` flags only `tests/unit/batch-scale.test.js`, which the row does not list (request 6). CI was green on `e4688ef`; later commits not yet run.
+| Id | Commit | How it was checked |
+|---|---|---|
+| Queue 1 to 5 | `b01773e`, `63eb47a` | `node tests/lint/run.js` 0 findings; `npm run test:unit`; `check-ownership` clean but for the two lines of `index.js`; merged by the integrator |
+| S1 sheet-write trust gate | `940a3b8` | `node --test tests/unit/sheet-selfcheck.test.js` 32 pass. Writer's `repro-sheet-gap.mjs` accepts 9 of 9 tampered outputs on `origin/fable` and rejects 9 of 9 here. The old rule (counts stripped first, `numFmts` always counted) fails the numFmts cases with `write.selfcheck: check.part xl/styles.xml`. Mutation run of `save.js`, `add-sheets.js`, `names.js`: 105 mutants, all in the new code killed, 8 survivors in older code; 13 string-level breaks all killed. The two naming tests that asserted the code point cut now assert the unit cut, as S1 names |
+| S2 corpus | `1ab7281` | `node --test tests/unit/batch-transform-corpus.test.js` 29 pass in about 6 s. 15 workbooks, 52 runs. Breaks that fail it: a row cut off the sheet writer, a column cut off, null written as 0, `xml:space` dropped, the 31 unit cut widened, `verified` forced false. No defect found in Scope's files |
+| S3 resolve properties | `bf86af4` (squashed into `fable` as `faff499`) | `node --test tests/unit/batch-resolve-properties.test.js`, 500 seeded cases from base seed 20261128 (the seed is in any failure message). 23 breaks in `resolve.js`, `scope.js`, `tokens.js` each fail it: path order, unit and file counts, skipped, refused files, orphan pins, pins, template tokens, default names, unit indexes, hidden, non-empty, header, last position, exclude case, glob case, pin case, sheet order, table order, `{file.folder}`, folder, base name. Its two `todo` defects were fixed by the integrator |
+| S4 scale | `0c3546a` | `node --test tests/unit/batch-scale.test.js` 4 pass in about 17 s: 300 workbooks, 1,200 units (1,140 changed, 60 skipped), stop after 120 files, repeated run identical, memory within 10% plus 4 MiB, three runs of the memory test stable. Breaks that fail it: skipped units reported as changed, files ordered by id, `verified` forced false |
+| S4 follow-up: `.xlsx` on a new-file name (DECIDED 14) | `25993ea` | `node --test tests/unit/batch-scope.test.js tests/unit/batch-resolve-properties.test.js`. Six breaks fail the property test (no extension, case-sensitive, all modes, `.xlsm` kept, extension anywhere, any extension kept) and the first five fail the deterministic test. The property test no longer ends its templates in `.xlsx` and generates `.XLSX`, `.Xlsx`, `.xlsm`, `.xlsx.bak`, `.xls`, a bare dot and `xlsx` |
+| S5 hand back | `6f84630` | this file; `check-ownership` flags only `batch-scale.test.js` (request 6) |
+
+Unit on `25993ea`: 1942 tests, 1936 pass, 0 fail, 5 skipped, 1 todo (Writer's second pack kit). CI was green on `940a3b8`, `1ab7281`, `bf86af4`, `0c3546a` and `6f84630`.
 
 ## Requests for other owners (exact)
 
-1. `src/app/outputs.js`, `releasedFiles` → `claim`: cut the stem to `120 - ext - suffix` code points before adding `-N`, as `NameBook.file` in `names.js` does. Today a collision gives 122. Repro: `todo` test "a released file name that collides stays within 120 code points" in `batch-resolve-properties.test.js`; delete `todo` when fixed.
-2. `src/core/filename.js`, `sanitizeFileName`: add the `_` before a reserved Windows name before the cut to 120, not after. Today `NUL.` plus 200 characters gives 121. Repro: the second `todo` test in the same file.
-3. Decision: a custom new-file output name without an extension gives an output without one, and a unit name ending in a dot gives a path ending in a dot. Either the recipe editor requires `.xlsx`, or `resolve.js` appends it when the filled name lacks `.xlsx` or `.xlsm`. Scope does the second on your word.
+1. Fixed by the integrator on `fable` (`96eae75`). Was: `src/app/outputs.js`, `releasedFiles` → `claim`: cut the stem to `120 - ext - suffix` code points before adding `-N`, as `NameBook.file` in `names.js` does. Today a collision gives 122. Repro: `todo` test "a released file name that collides stays within 120 code points" in `batch-resolve-properties.test.js`; delete `todo` when fixed.
+2. Fixed by the integrator on `fable` (`96eae75`). Was: `src/core/filename.js`, `sanitizeFileName`: add the `_` before a reserved Windows name before the cut to 120, not after. Today `NUL.` plus 200 characters gives 121. Repro: the second `todo` test in the same file.
+3. Decided (`DECIDED.md` item 14) and done in `25993ea`: `resolve` appends `.xlsx` to a filled new-file name that does not end in it. Was: a custom new-file output name without an extension gives an output without one, and a unit name ending in a dot gives a path ending in a dot. Either the recipe editor requires `.xlsx`, or `resolve.js` appends it when the filled name lacks `.xlsx` or `.xlsm`. Scope does the second on your word.
 4. `src/app/outputs.js`, `reportRows`: one `pool.cancelled` row per unit of a cancelled file (`fp.units` is known), not one per file. 180 cancelled files of 4 units give 180 rows for 720 units. `batch-scale.test.js` asserts one row per file today; change that line with the fix.
 5. A stop reaches a transform file only between files: `executeFile` does not pass `shouldStop` to `executeTransform`, and `executeTransform` does not give a stop to `runFileUnits`, which takes `isCancelled`. Decision: what a unit stopped part way reports (`failed` with `m.timeout`, or `cancelled`). Scope does the `executeTransform` half; the line in `index.js` is yours.
 6. `docs/fable/ownership.json`: add `tests/unit/batch-scale.test.js` to the Scope row.
@@ -126,4 +139,4 @@ Found on the way: a lone surrogate in a text cell and a negative zero both make 
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK 0c3546a
+HAND BACK 25993ea

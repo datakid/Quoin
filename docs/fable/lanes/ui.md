@@ -55,6 +55,12 @@ Not yours, read only: the rest of `src/app/**` (including `src/app/row-diff.js`)
 
 After U6, take the docs lane (`lanes/docs.md`). Do not stop between milestones: a milestone that waits for CI is paused, and the next one starts while the run is going.
 
+## Integrator note, 2026-11-29
+
+- U1 and U2 are merged into `fable` (`394181f`). Evidence I used: your head `1547515` had `ci` green and a whole-suite `browsers` run (46229930342) at Firefox 0 failed, 387 passed and WebKit 0 failed, 386 passed; every file in the net diff is yours; `performance.md` has the profile and the before and after for the Preview stall (484 ms to 74 ms at 2,000 files).
+- `docs/fable/lanes/NOTES-ui.md` is still the empty template. A milestone counts as done only with its row there. Before U3, add the State block at the top (as `AGENTS.md` describes it) and one row each for U1 and U2: the commits, the command, the run number and the result, and the breaks you made to show each new check fails without its fix.
+- I regenerate `asset-manifest.json` after a merge; you do not need to. Merge `origin/fable` into your branch before your next push.
+
 ## Ruled out
 
 - Changing an expectation to make a Firefox or WebKit result pass, except item 4 if you prove the test is wrong.

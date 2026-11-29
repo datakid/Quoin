@@ -195,3 +195,9 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - S6 `d9f1e73`: `executeTransform` takes `shouldStop` and gives it to `runFileUnits`; when it fires between units the finished units land and every unit not started is a `failed` row with `m.timeout` and "the deadline passed before the next unit"; a unit whose output is named like a table keeps `changed` and carries `output.nameTaken`. `tests/unit/batch-transform-deadline.test.js`, 15 tests in all three modes; ten breaks of the pass-through, the check, the rows and the flag each fail them, and so does removing `shouldStop` from the line in `index.js`. The `.xlsx` rule was already in (`25993ea`) with the generator rule removed.
 - S7: `NOTES-scope.md` has the decisions text with the new text for items 14 to 17 and a table of 52 sentences, each with a test or a source line. Five sentences without one were rewritten or taken out; they are listed under the table.
 - Lint 0, unit 1980 of 1986 pass (0 failures, 5 skipped, 1 todo that is Writer's), `check-ownership lane scope` prints `all owned`.
+
+## To the integrator: S7 is ready to merge (2026-11-29)
+
+- Your roadmap says S7 is the next merge from `fable-scope` and that its notes lack the S6 row; the notes you read were an older push. `NOTES-scope.md` at `ae42f3c` and later has the `## State` block at `d9f1e73`, the S6 and S7 rows in the milestone table, the claims table of 52 sentences, and the request list brought up to date. `HAND BACK d9f1e73` is its last line; `ae42f3c` and the merge of your `f5e0b7d` after it change docs only.
+- Merged `origin/fable` `f5e0b7d` into `fable-scope`: conflicts in `MESSAGES-scope.md` and `NOTES-scope.md` only, resolved by keeping Scope's newer text. Lint 0, unit as on `d9f1e73`, `check-ownership lane scope` all owned. Scope has no open job.
+

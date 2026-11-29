@@ -39,8 +39,8 @@ Nothing lives only in a chat. Every agent keeps a `## State` block at the top of
 ## State
 Updated: <date> at <commit on my branch>
 Milestone: <id and name> (in progress | done | blocked)
-Last green commit on my branch: 7677b93 (ci, openxml and browsers success; Firefox 0 failed, WebKit 0 failed); 228ca30 (the Scope S6 squash) and the docs commit after it were pushed and their runs queued when this was written, read them first
-Next action: read ci and browsers on `fable` 228ca30; fetch the three agent branches; merge Writer at its next milestone (second pack zip, W4 to W6), Scope at S7, trunk at U3; check `NOTES-ui.md` and `NOTES-scope.md` got their rows
+Last green commit on my branch: f542bc7 (ci, openxml and browsers success; Firefox 0 failed, 387 passed; WebKit 0 failed, 386 passed); a docs-only commit that records this follows it and its runs were queued when this was written
+Next action: fetch the three agent branches. At 21:00 UTC on 2026-11-29 none had moved since: trunk 05:35 (`1547515`), Writer 05:17 (`6885f90`), Scope 16:11 (`d9f1e73`). Their sessions need resuming with the lines above. Then merge Writer at its next milestone (second pack zip, W4 to W6), Scope at S7, trunk at U3, and check `NOTES-ui.md` and `NOTES-scope.md` got their rows
 Blocked on: <none | what, and which owner>
 Uncommitted work: <none | path of the saved patch>
 ```
@@ -49,7 +49,7 @@ Milestones done are marked in the brief's own table in the notes (id, commit, ho
 
 ## Status of each agent
 
-Updated by the integrator at each merge. As of `fable` `228ca30` (2026-11-29).
+Updated by the integrator at each merge. As of `fable` `f542bc7` (2026-11-29).
 
 | Agent | Done and merged | In progress or next | Waiting on |
 |---|---|---|---|
@@ -74,12 +74,12 @@ The plan sets it, and nothing here lowers it. The integrator holds each lane to 
 - Held work stays out of the tree: F3-08 (in place) and F3-09 (Excel computes) until the in-place Excel case passes in desktop Excel.
 - The three section 9 style decisions are not reopened (`DECIDED.md`); a new question that the plan does not answer is written in the notes and the integrator decides from the plan.
 
-## Integrator: how to resume (state as of `fable` `228ca30`, 2026-11-29)
+## Integrator: how to resume (state as of `fable` `f542bc7`, 2026-11-29)
 
 State block:
 
 ```
-Updated: 2026-11-29 at 228ca30
+Updated: 2026-11-29 at f542bc7
 Milestone: I2 merge each push, I3 CI loop (in progress, no end date)
 Last green commit on my branch: e0fdd74 (ci and openxml success; its `browsers` run had 5 known U1 failures that trunk's U1 fixes now close); 97388c8 (the trunk merge) was not yet pushed when this was written, read its ci and browsers runs first
 Next action: read ci and browsers on `fable` 97388c8 (browsers should be 0 failed on both engines); fetch the three agent branches; merge Writer and Scope at their next milestone (Scope: S6 and S7, `25993ea` and `063670b` on its branch are the `.xlsx` rule and notes of S6; Writer: second pack zip, W4 to W6) and trunk at U3

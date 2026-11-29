@@ -50,6 +50,11 @@ Each milestone has a deliverable you can show and a test that proves it. Push `f
 
 Blocked and not yours to unblock: real Excel for both packs, making `connect` the default.
 
+## Integrator note, 2026-11-29
+
+- W3 is merged (`87b4665`). Your `workbook.js` finding is applied as `DECIDED.md` item 18, as a smaller change than your diff: the first `try` in `loadMashup` is untouched (so a non-`QuoinError` from `parseDataMashup` is still recorded as `pq.base64`), and only `readSection`, `splitSection` and `parseMetadata` got their own guard. `tests/unit/workbook-damaged-mashup.test.js` (integrator's file) fails on the old code for all three fixtures and passes on the new. Merge `origin/fable`, then tighten the workbook-level case in `pq-hostile.test.js` to require that none of the damaged workbooks is rejected.
+- Next in order: the second pack's zip (`DECIDED.md` item 13), W4 (S1 is on `fable`), W5, W6. Put these two cases from Scope's notes into the second pack and the kit: a sheet name of 16 emoji added to a copy (Excel counts UTF-16 units, and names are now cut to 15 emoji), and your own findings 3 and 4 (`docProps/app.xml` titles, `codeName` of a new sheet in a macro workbook). Each is a case for the person with desktop Excel, with the row name in `RESULTS.csv`.
+
 ## Ruled out
 
 - Making `connect` the default, or wiring it into the recipe.

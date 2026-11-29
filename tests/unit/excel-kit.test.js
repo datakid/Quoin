@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ import { Package } from '../../src/core/opc.js';
 import { readZip } from '../../src/core/zip-read.js';
 import { sha256Bytes } from '../../src/batch/index/hash.js';
 import { makePack } from '../../scripts/make-excel-pack.mjs';
-import { buildKit, RESULT_COLUMNS, EXCEL_ROW } from '../../scripts/make-excel-kit.mjs';
+import { buildKit, SCOPE_PACK_ZIP, RESULT_COLUMNS, EXCEL_ROW } from '../../scripts/make-excel-kit.mjs';
 import { parseCsv } from '../../scripts/read-excel-results.mjs';
 
 const dec = new TextDecoder();
@@ -119,7 +119,7 @@ test('the command line builds the kit from a second pack zip, and says how to wh
   assert.match(said, /: 25 cases, \d+ files, \d+ bytes\n$/);
   const failed = spawnSync(process.execPath, ['scripts/make-excel-kit.mjs', join(work, 'x.zip'), '--scope-zip', join(work, 'missing.zip')], { encoding: 'utf8' });
   assert.equal(failed.status, 1);
-  assert.match(failed.stderr, /pass its zip: node scripts\/make-excel-kit\.mjs <out\.zip> --scope-zip/);
+  assert.match(failed.stderr, /node scripts\/make-excel-kit\.mjs <out\.zip> --scope-zip/);
 });
 
 test('a pack script that fails stops the kit and the message names the script and the reason', async () => {
@@ -128,7 +128,33 @@ test('a pack script that fails stops the kit and the message names the script an
   await assert.rejects(() => buildKit({ packTwo: failing }), (e) => /^failing-pack\.mjs failed: Error: X01: not a verified change: refused$/.test(e.message));
 });
 
-test('the kit builds with the real second pack', { todo: 'the in-place and Excel-compute code is out of the tree since b01773e, so make-excel-pack-scope.mjs cannot build on fable; the real second pack is passed with --scope-zip' }, async () => {
+const COMMITTED_SHA256 = '27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d';
+
+test('the second pack committed under docs/fable/excel-pack is the one built at a73dd99', async () => {
+  const bytes = new Uint8Array(readFileSync(SCOPE_PACK_ZIP));
+  assert.equal(await sha256Bytes(bytes), COMMITTED_SHA256);
+  assert.equal(bytes.length, 63399);
+  const zip = new Package(readZip(bytes));
+  assert.deepEqual(zip.names().filter((n) => /^X\d\d\/(input|output)\./.test(n)).sort(), ['X01/input.xlsx', 'X01/output.xlsx', 'X02/input.xlsm', 'X02/output.xlsm', 'X03/input.xlsx', 'X03/output.xlsx']);
+  assert.ok(zip.names().includes('CHECKLIST-SCOPE.md'));
+});
+
+test('the kit with no options reads the committed second pack: all of its cases, files and checklist text', async () => {
   const real = await buildKit();
-  assert.ok(real.cases.some((c) => c.id === 'X03'));
+  const pack = await makePack({});
+  assert.equal(real.cases.length, pack.cases + 3);
+  assert.deepEqual(real.cases.filter((c) => c.pack === 'quoin-excel-pack-scope').map((c) => c.id), ['X01', 'X02', 'X03']);
+  const kit = new Package(readZip(real.bytes));
+  const second = new Package(readZip(new Uint8Array(readFileSync(SCOPE_PACK_ZIP))));
+  for (const name of second.names().filter((n) => /^X\d\d\/[^/]+$/.test(n))) assert.equal(await sha256Bytes(await kit.bytes(`cases/${name}`)), await sha256Bytes(await second.bytes(name)), name);
+  const checklist = dec.decode(await kit.bytes('CHECKLIST.md'));
+  assert.match(checklist, /Which Excel can do what\./);
+  assert.match(checklist, /## X03 \(hold: after X01 and X02\)/);
+  assert.ok(!/^Files: `X\d\d\/`/m.test(checklist));
+});
+
+test('the command line with no flags builds the kit from the committed second pack', () => {
+  const out = join(work, 'default-kit.zip');
+  const said = execFileSync(process.execPath, ['scripts/make-excel-kit.mjs', out], { encoding: 'utf8' });
+  assert.match(said, /: 25 cases, \d+ files, \d+ bytes\n$/);
 });

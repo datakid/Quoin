@@ -195,3 +195,10 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - S6 `d9f1e73`: `executeTransform` takes `shouldStop` and gives it to `runFileUnits`; when it fires between units the finished units land and every unit not started is a `failed` row with `m.timeout` and "the deadline passed before the next unit"; a unit whose output is named like a table keeps `changed` and carries `output.nameTaken`. `tests/unit/batch-transform-deadline.test.js`, 15 tests in all three modes; ten breaks of the pass-through, the check, the rows and the flag each fail them, and so does removing `shouldStop` from the line in `index.js`. The `.xlsx` rule was already in (`25993ea`) with the generator rule removed.
 - S7: `NOTES-scope.md` has the decisions text with the new text for items 14 to 17 and a table of 52 sentences, each with a test or a source line. Five sentences without one were rewritten or taken out; they are listed under the table.
 - Lint 0, unit 1980 of 1986 pass (0 failures, 5 skipped, 1 todo that is Writer's), `check-ownership lane scope` prints `all owned`.
+
+## From the integrator: S6 and S7 are merged, and your next package is S8 (2026-11-29)
+
+- S6 and S7 are on `fable` (squash, `c6cd446`). I checked the claims table mechanically: 52 sentences, 85 references, every test title and source path found, none without a reference. The S6 mutation breaks were repeated by me: with `transform.js` reverted 11 of the 15 deadline tests fail, with the `index.js` pass-through removed 9 fail.
+- Your next job is S8 in `lanes/scope.md`: the Transform path against plan sections 9 and 10, row by row, each row a test or a CI run or `none`, every `none` closed in your lane or sent to its owner as an exact request. It feeds `FINAL-GATE.md`.
+- Merge `origin/fable` before your next push. The squash conflicted in this file and in `NOTES-scope.md` again; I took your notes and kept your messages, so nothing of yours was lost.
+

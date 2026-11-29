@@ -3,7 +3,7 @@
 ## State
 Updated: 2026-11-29 at 25993ea
 Milestone: S1 to S5 and the DECIDED 14 follow-up (all done)
-Last green commit on my branch: 25993ea (local: lint 0 findings, unit 1942 tests, 1936 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI on it not read yet)
+Last green commit on my branch: 25993ea (local: lint 0 findings, unit 1942 tests, 1936 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI green on it)
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md` for answers to requests 4 and 5 below, do what they say; with no answer, no job
 Blocked on: the integrator, for requests 4 and 5 (cancelled rows per unit, the stop inside a transform file); the user and real Excel for the packs
 Uncommitted work: none
@@ -22,7 +22,7 @@ Scope's side of the hand-over: what was done and how it was checked, and what be
 | S4 follow-up: `.xlsx` on a new-file name (DECIDED 14) | `25993ea` | `node --test tests/unit/batch-scope.test.js tests/unit/batch-resolve-properties.test.js`. Six breaks fail the property test (no extension, case-sensitive, all modes, `.xlsm` kept, extension anywhere, any extension kept) and the first five fail the deterministic test. The property test no longer ends its templates in `.xlsx` and generates `.XLSX`, `.Xlsx`, `.xlsm`, `.xlsx.bak`, `.xls`, a bare dot and `xlsx` |
 | S5 hand back | `6f84630` | this file; `check-ownership` flags only `batch-scale.test.js` (request 6) |
 
-Unit on `25993ea`: 1942 tests, 1936 pass, 0 fail, 5 skipped, 1 todo (Writer's second pack kit). CI was green on `940a3b8`, `1ab7281`, `bf86af4`, `0c3546a` and `6f84630`.
+Unit on `25993ea`: 1942 tests, 1936 pass, 0 fail, 5 skipped, 1 todo (Writer's second pack kit). CI was green on `940a3b8`, `1ab7281`, `bf86af4`, `0c3546a`, `6f84630` and `25993ea`.
 
 ## Requests for other owners (exact)
 

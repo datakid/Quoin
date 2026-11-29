@@ -22,8 +22,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S3 | resolve properties, 500 seeded recipes | nothing |
 | scope | S4 | 300 workbooks, 1,200 units, stop in the middle | nothing |
 | scope | S5 | decisions text, strings table, requests to other owners: done (`6f84630`) | done |
-| scope | S6 | a deadline between the units of a Transform file, the `.xlsx` rule, the name-taken flag on the report row (`DECIDED.md` items 14 to 16) | nothing |
-| scope | S7 | every behavioural sentence of the decisions text mapped to a test or a `src` line | S6 |
+| scope | S6 | a deadline between the units of a Transform file, the `.xlsx` rule, the name-taken flag on the report row (`DECIDED.md` items 14 to 16): done (`d9f1e73`, merged `228ca30`) | done |
+| scope | S7 | every behavioural sentence of the decisions text mapped to a test or a `src` line | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
 | writer | W2 | writer sequences, randomized, 300 cases | nothing |
 | writer | W3 | hostile inputs for the compound-file and query readers | nothing |

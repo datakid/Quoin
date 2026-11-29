@@ -663,5 +663,13 @@ Result: merged tree: lint 0 findings; unit 1970 tests, 1964 pass, 0 fail, 5 skip
 Changed expectations: none by me. Trunk's net changes to four e2e specs were read and none weakens an assertion: `grid.spec.js` reads the copy text from the event it dispatched (same assertion), `fable-matrix.spec.js` and `grid-limits.spec.js` gain new tests and a button after the table for Tab to reach, `fable-perf.spec.js` clicks through the DOM instead of Playwright's role polling (every assertion kept; the polling was most of the recorded Preview stall).
 Deviations: none.
 
+### Integrator log, 2026-11-29 (Scope S6 merge)
+Layer: merge
+Files: src/batch/execute/transform.js, src/batch/resolve/resolve.js, tests/unit/batch-transform-deadline.test.js, batch-resolve-properties.test.js, batch-scope.test.js, docs/fable/lanes/NOTES-scope.md, MESSAGES-scope.md, AGENTS.md, ROADMAP.md
+Do: squash-merged Scope S6 (`d9f1e73`, with its `.xlsx` rule `25993ea`): `executeTransform` takes `shouldStop` and the units not started report `failed` with `m.timeout` (`DECIDED.md` 15), the report row of a unit named like a table carries `output.nameTaken` and stays `changed` (16), `resolve` appends `.xlsx` (14). Checked before committing: `ci` on `d9f1e73` success, a fresh fetch, all seven staged files owned by Scope, no conflict.
+Result: merged tree: lint 0 findings; unit 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo. Mutation check by the integrator on `batch-transform-deadline.test.js` (15 tests): `transform.js` reverted to the previous version, 11 fail; the `shouldStop` argument removed from the `executeTransform` call in `index.js`, 9 fail; restored, all 15 pass.
+Changed expectations: none.
+Deviations: Scope's notes have no S6 row and the State block is still at `25993ea`; the merge relied on the checks above, not on its notes. S6's evidence row is Scope's to add.
+
 ### Next
 The F3 gate (F3-11): the sheet-write check (S1) is on `fable` and the three differences are decided in `DECIDED.md`. F4 is through its gate. F5: Firefox and WebKit are being closed by the trunk agent (U1), the README, decisions and final gate are its docs lane (D1 to D3), and the Excel sitting is the only item that needs the person. Start from `docs/fable/AGENTS.md`. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.

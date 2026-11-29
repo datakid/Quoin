@@ -11,7 +11,7 @@ Repo: `datakid/Quoin` (renamed from `power-query-manager`; GitHub redirects the 
 | Integrator (Claude on `fable`) | `fable` | everything not listed for a lane | `docs/fable/ROADMAP.md`, `docs/fable/DECIDED.md`, `docs/fable/MANAGER.md` section 6, `docs/fable/OWNERSHIP.md` | the status table below, `docs/fable/PROGRESS.md` | `docs/fable/HANDOVER.md` |
 | Trunk agent | `fable-trunk-handover` | `harness` (finished), `ui`, `docs` | `docs/fable/lanes/ui.md` (U1 to U6), then `docs/fable/lanes/docs.md` (D1 to D4) | `docs/fable/lanes/NOTES-ui.md`, `NOTES-docs.md`, `NOTES-harness.md` | `docs/fable/handover/HANDOVER.md`, `MESSAGES-trunk.md` |
 | Writer | queue items 1 to 5; W1 kit and results reader (`9be5a03`); W2 seeded writer sequences (`f8c3d19`); W3 hostile inputs (`caade0f`); all merged | the second pack's zip (`DECIDED.md` item 13), W4 (S1 is on `fable`), W5, W6; two Excel cases from Scope for the packs; tighten `pq-hostile.test.js` after item 18 (see `lanes/writer.md`) | nothing |
-| Scope | S1 (`940a3b8`), S2 (`1ab7281`), S3 (`bf86af4`), S4 (`0c3546a`), S5 hand back (`6f84630`), all merged | S6 (deadline between units, the `.xlsx` rule of item 14, the name-taken flag) and S7 (claims table for the decisions text), both in `lanes/scope.md`; update its notes' request list, which still shows requests 1 to 3 and 6 as open | nothing |
+| Scope | S1 (`940a3b8`), S2 (`1ab7281`), S3 (`bf86af4`), S4 (`0c3546a`), S5 hand back (`6f84630`), S6 (`d9f1e73`: deadline between units, `.xlsx` rule, name-taken reason), all merged | S7 (claims table for the decisions text, `lanes/scope.md`); its notes still lack the S6 row and the State block still names `25993ea` and old requests 4 and 5, which are answered | nothing |
 
 Who owns which file: `docs/fable/ownership.json`. Check with `node scripts/check-ownership.mjs who <files>`, and before handing back with `node scripts/check-ownership.mjs lane <lane> origin/fable`. A file has one owner. A change to a file you do not own is written in your notes with the exact change; the owner applies it.
 
@@ -39,8 +39,8 @@ Nothing lives only in a chat. Every agent keeps a `## State` block at the top of
 ## State
 Updated: <date> at <commit on my branch>
 Milestone: <id and name> (in progress | done | blocked)
-Last green commit on my branch: <hash>
-Next action: <one line, specific enough to start without asking>
+Last green commit on my branch: 7677b93 (ci, openxml and browsers success; Firefox 0 failed, WebKit 0 failed); 228ca30 (the Scope S6 squash) and the docs commit after it were pushed and their runs queued when this was written, read them first
+Next action: read ci and browsers on `fable` 228ca30; fetch the three agent branches; merge Writer at its next milestone (second pack zip, W4 to W6), Scope at S7, trunk at U3; check `NOTES-ui.md` and `NOTES-scope.md` got their rows
 Blocked on: <none | what, and which owner>
 Uncommitted work: <none | path of the saved patch>
 ```
@@ -49,14 +49,14 @@ Milestones done are marked in the brief's own table in the notes (id, commit, ho
 
 ## Status of each agent
 
-Updated by the integrator at each merge. As of `fable` `97388c8` (2026-11-29).
+Updated by the integrator at each merge. As of `fable` `228ca30` (2026-11-29).
 
 | Agent | Done and merged | In progress or next | Waiting on |
 |---|---|---|---|
-| Integrator | merges of Writer through W3 (`6885f90`), Scope through S5 (`6f84630`, squashed), trunk through U2 (`1547515`), earlier Writer `8dc0644`, Scope `1ab7281`; strings for every code in Scope's table (detail placeholders, `reasonWords`); one `cancelled` row per unit; file-name length fixes; the `loadMashup` guard; `DECIDED.md` items 1 to 18; ownership, roadmap, this file | trunk's U3 to U6 and D1 to D4, Writer W4 to W6 and Scope S6, S7 as they land; CI loop; I4 check of `FINAL-GATE.md` | none; D3 (`FINAL-GATE.md`) is the next thing I check |
+| Integrator | merges of Writer through W3 (`6885f90`), Scope through S6 (`d9f1e73`, squashed), trunk through U2 (`1547515`), earlier Writer `8dc0644`, Scope `1ab7281`; strings for every code in Scope's table (detail placeholders, `reasonWords`); one `cancelled` row per unit; file-name length fixes; the `loadMashup` guard; `DECIDED.md` items 1 to 18; ownership, roadmap, this file | trunk's U3 to U6 and D1 to D4, Writer W4 to W6 and Scope S7 as they land; CI loop; I4 check of `FINAL-GATE.md` | none; D3 (`FINAL-GATE.md`) is the next thing I check |
 | Trunk agent | harness lane (browsers CI summary, skip helpers, specs; `NOTES-harness.md`); U1 and U2 (merged, `1547515`) | U3 to U6, then D1 to D4; first fill `NOTES-ui.md` (State block, U1 and U2 rows with commits, run `46229930342` and the `performance.md` numbers; it is still the empty template) | nothing (last push 2026-11-29 05:35) |
 | Writer | queue items 1 to 5; W1 kit and results reader (`9be5a03`); W2 seeded writer sequences (`f8c3d19`); W3 hostile inputs (`caade0f`); all merged | the second pack's zip (`DECIDED.md` item 13), W4 (S1 is on `fable`), W5, W6; two Excel cases from Scope for the packs; tighten `pq-hostile.test.js` after item 18 (see `lanes/writer.md`) | nothing |
-| Scope | S1 (`940a3b8`), S2 (`1ab7281`), S3 (`bf86af4`), S4 (`0c3546a`), S5 hand back (`6f84630`), all merged | S6 (deadline between units, the `.xlsx` rule of item 14, the name-taken flag) and S7 (claims table for the decisions text), both in `lanes/scope.md`; update its notes' request list, which still shows requests 1 to 3 and 6 as open | nothing |
+| Scope | S1 (`940a3b8`), S2 (`1ab7281`), S3 (`bf86af4`), S4 (`0c3546a`), S5 hand back (`6f84630`), S6 (`d9f1e73`: deadline between units, `.xlsx` rule, name-taken reason), all merged | S7 (claims table for the decisions text, `lanes/scope.md`); its notes still lack the S6 row and the State block still names `25993ea` and old requests 4 and 5, which are answered | nothing |
 
 Needs a person, and blocks no agent: the Excel sitting with Writer's kit (`DECIDED.md` item 5). Everything else the user used to be asked is decided in `DECIDED.md`.
 
@@ -74,12 +74,12 @@ The plan sets it, and nothing here lowers it. The integrator holds each lane to 
 - Held work stays out of the tree: F3-08 (in place) and F3-09 (Excel computes) until the in-place Excel case passes in desktop Excel.
 - The three section 9 style decisions are not reopened (`DECIDED.md`); a new question that the plan does not answer is written in the notes and the integrator decides from the plan.
 
-## Integrator: how to resume (state as of `fable` `97388c8`, 2026-11-29)
+## Integrator: how to resume (state as of `fable` `228ca30`, 2026-11-29)
 
 State block:
 
 ```
-Updated: 2026-11-29 at 97388c8
+Updated: 2026-11-29 at 228ca30
 Milestone: I2 merge each push, I3 CI loop (in progress, no end date)
 Last green commit on my branch: e0fdd74 (ci and openxml success; its `browsers` run had 5 known U1 failures that trunk's U1 fixes now close); 97388c8 (the trunk merge) was not yet pushed when this was written, read its ci and browsers runs first
 Next action: read ci and browsers on `fable` 97388c8 (browsers should be 0 failed on both engines); fetch the three agent branches; merge Writer and Scope at their next milestone (Scope: S6 and S7, `25993ea` and `063670b` on its branch are the `.xlsx` rule and notes of S6; Writer: second pack zip, W4 to W6) and trunk at U3
@@ -91,7 +91,7 @@ Next, in order:
 
 1. Fetch. Merge the trunk agent (`fable-trunk-handover`, last merged `1547515`, U1 and U2) at each milestone its notes mark done, and only with a whole-suite `browsers.yml` run on its head at 0 failed for Firefox and WebKit: `gh run list --branch fable-trunk-handover`, then the `##[notice]## firefox: ...` lines of the run log. U1 was proven that way (run 46229930342: Firefox 0 failed, 387 passed; WebKit 0 failed, 386 passed). Next from trunk: U3 to U6, then D1 to D4. Merge with `--no-ff`; trunk merges `origin/fable` into its branch itself, so the merge is clean. Trunk does not regenerate `asset-manifest.json`; run `node scripts/build-manifest.mjs` after the merge and commit it.
 2. Merge Writer (`fable-writer`, last merged `6885f90`): the second pack's zip, W4 to W6. Merge with `--no-ff`.
-3. Merge Scope (`fable-scope`, last merged `6f84630`): S6 and S7. Merge with `git merge --squash origin/fable-scope`, so the F3-08 and F3-09 commits (everything up to `a73dd99` on that branch) stay out of `fable` history. After the squash, `git status` shows only the new files; that is the check. The squash has conflicted in `MESSAGES-scope.md`, `NOTES-scope.md` and any test file I changed on `fable` since: take Scope's `NOTES-scope.md`, keep both sections of the messages file, keep my version of a test file Scope did not touch since its last merge.
+3. Merge Scope (`fable-scope`, last merged `d9f1e73`): S7. Merge with `git merge --squash origin/fable-scope`, so the F3-08 and F3-09 commits (everything up to `a73dd99` on that branch) stay out of `fable` history. After the squash, `git status` shows only the new files; that is the check. The squash has conflicted in `MESSAGES-scope.md`, `NOTES-scope.md` and any test file I changed on `fable` since: take Scope's `NOTES-scope.md`, keep both sections of the messages file, keep my version of a test file Scope did not touch since its last merge.
 4. For each merge, before committing: ownership check on the commits (`node scripts/check-ownership.mjs who $(git log --no-merges --name-only --format= fable..origin/<branch> | sort -u)`); a file outside the lane goes back to its owner. Then lint, unit tests, `node scripts/build-manifest.mjs` when anything under `src/` or `styles/` changed, commit the manifest, `git fetch`, `git push origin fable`. Never rebase over a merge commit.
 5. Apply what the notes ask of the integrator: `src/app/**` calls, `src/batch/execute/index.js` lines, strings (`src/ui/strings.js`). Writer's W5 and Scope's S6 and S7 carry the final lists. Done: every string in Scope's S5 table. Open: nothing for the integrator until S6 lands (then the report shows `output.nameTaken` on a `changed` row and the string is already there).
 6. CI loop: `gh run list --branch fable`; read the `browsers` summary (`##[notice]## firefox: ...`), route each failing test to the lane that owns its file (`check-ownership who`). A browsers run can be started on any branch with `workflow_dispatch` and the `spec` input.

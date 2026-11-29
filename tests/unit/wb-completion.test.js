@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, completionAt } from '../../src/core/wb/completion.js';
+import { analyze, completionAt, stepColumnsOf, columnSnapshot, columnsStillValid } from '../../src/core/wb/completion.js';
 import { M_NAMES } from '../../src/ui/wb/m-names.js';
 
 const library = M_NAMES;
@@ -203,4 +203,53 @@ test('T-WB-20b: analyze reports binding spans a parser could not give on half-ty
   const closed = analyze('let a = 1, b = a in b', 21);
   assert.equal(closed.bindings[1].exprEnd, closed.bindings[1].limit);
   assert.ok(closed.bindings[0].exprEnd < closed.bindings[1].start);
+});
+
+const snapText = 'let\n    Source = #table({"A"}, {{1}}),\n    Two = Table.AddColumn(Source, "B", each 1),\n    Three = Two\nin\n    Three';
+const snapColumns = new Map([['Source', ['A']], ['Two', ['A', 'B']], ['Three', ['A', 'B']]]);
+
+test('T-WB-20d: stepColumnsOf keeps the ok steps, reads both result shapes and names object columns', () => {
+  const results = new Map([
+    ['Source', { status: 'ok', result: { columns: [{ name: 'A', type: 'any' }] } }],
+    ['Two', { status: 'ok', result: { value: { columns: ['A', 'B'] } } }],
+    ['Bad', { status: 'error', result: null }],
+    ['Skipped', { status: 'skipped' }]
+  ]);
+  assert.deepEqual([...stepColumnsOf(results)], [['Source', ['A']], ['Two', ['A', 'B']]]);
+  assert.equal(stepColumnsOf(new Map()).size, 0);
+});
+
+test('T-WB-20d: columns stay valid for the steps whose text did not change and drop from the first changed step on', () => {
+  const snap = columnSnapshot(snapText, snapColumns);
+  assert.deepEqual([...columnsStillValid(snap, snapText).keys()], ['Source', 'Two', 'Three']);
+  const tail = snapText.replace('Three = Two', 'Three = Table.SelectRows(Two, each [A] > 0)');
+  assert.deepEqual([...columnsStillValid(snap, tail).keys()], ['Source', 'Two']);
+  const middle = snapText.replace('each 1', 'each 2');
+  assert.deepEqual([...columnsStillValid(snap, middle).keys()], ['Source']);
+  const head = snapText.replace('{{1}}', '{{1}, {2}}');
+  assert.equal(columnsStillValid(snap, head).size, 0);
+});
+
+test('T-WB-20d: typing right at the end of a step expression invalidates that step and a rename invalidates it too', () => {
+  const snap = columnSnapshot(snapText, snapColumns);
+  const grown = snapText.replace('{{1}}),', '{{1}}) & x,');
+  assert.equal(columnsStillValid(snap, grown).has('Source'), false);
+  const renamed = snapText.replace('Source =', 'Origin =');
+  assert.equal(columnsStillValid(snap, renamed).size, 0);
+  const appended = `${snapText}\n`;
+  assert.deepEqual([...columnsStillValid(snap, appended).keys()], ['Source', 'Two', 'Three']);
+});
+
+test('T-WB-20d: no snapshot, an empty one and a text with no top-level steps give no columns', () => {
+  assert.equal(columnsStillValid(null, snapText).size, 0);
+  assert.equal(columnsStillValid(columnSnapshot(snapText, new Map()), snapText).size, 0);
+  assert.equal(columnSnapshot('1 + 1', new Map([['Source', ['A']]])).ends.size, 0);
+});
+
+test('T-WB-20d: completion inside the record brackets reads the columns that are still valid after an edit', () => {
+  const snap = columnSnapshot(snapText, snapColumns);
+  const edited = snapText.replace('Three = Two', 'Three = Table.SelectRows(Two, each [');
+  const open = columnsStillValid(snap, edited);
+  const got = completionAt(edited, edited.indexOf('each [') + 6, { library, columns: open, queries: [], self: 'Q' });
+  assert.deepEqual(got.items.filter((i) => i.kind === 'column').map((i) => i.label), ['A', 'B']);
 });

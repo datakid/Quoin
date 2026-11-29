@@ -190,5 +190,13 @@ export function attachCompletion(editor, provide) {
     if (open) place();
   });
   ta.addEventListener('blur', close);
-  return { close, open: () => refresh(true) };
+  return {
+    close,
+    open: () => refresh(true),
+    destroy: () => {
+      close();
+      list.remove();
+      live.remove();
+    }
+  };
 }

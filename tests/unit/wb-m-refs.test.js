@@ -94,3 +94,29 @@ test('T-WB-20c: signature help is null outside a call and for non-function calle
   assert.equal(signatureAt('let x = RoundingMode.Down in x', 20, library), null);
   assert.equal(signatureAt('let x = each (1) in x', 16, library), null);
 });
+
+test('T-WB-20e: a step scope lists only the references that resolve to that binding, inside its own query', () => {
+  const main = 'let\n    Source = 1,\n    Next = Source + 1\nin\n    Next';
+  const copy = 'let\n    Source = 2,\n    Next = Source\nin\n    Next';
+  const queries = [{ name: 'Main', text: main }, { name: 'Copy', text: copy }];
+  const rows = referencesOf(queries, 'Source', { kind: 'step', item: 'Main', start: main.indexOf('Source') });
+  assert.deepEqual(rows.map((r) => [r.item, r.kind]), [['Main', 'definition'], ['Main', 'reference']]);
+  assert.equal(referencesOf(queries, 'Source').length, 4);
+});
+
+test('T-WB-20e: a step scope skips a shadowing binding of a nested let and keeps the outer uses', () => {
+  const t = 'let Source = 1, Inner = let Source = 2 in Source + 1 in Source + Inner';
+  const outer = referencesOf([{ name: 'Q', text: t }], 'Source', { kind: 'step', item: 'Q', start: t.indexOf('Source') });
+  assert.deepEqual(outer.map((r) => r.start), [t.indexOf('Source'), t.lastIndexOf('Source')]);
+  const innerAt = t.indexOf('Source', t.indexOf('let Source = 2'));
+  const inner = referencesOf([{ name: 'Q', text: t }], 'Source', { kind: 'step', item: 'Q', start: innerAt });
+  assert.deepEqual(inner.map((r) => [r.start, r.kind]), [[innerAt, 'definition'], [t.indexOf('Source + 1'), 'reference']]);
+});
+
+test('T-WB-20e: a query scope lists the uses of the query and skips tokens a step of the same name shadows', () => {
+  const shadowed = 'let Sales = 1, B = Sales in B';
+  const using = 'let Base = Sales in Base';
+  const queries = [{ name: 'Main', text: shadowed }, { name: 'Other', text: using }];
+  const rows = referencesOf(queries, 'Sales', { kind: 'query' });
+  assert.deepEqual(rows.map((r) => [r.item, r.kind]), [['Other', 'reference']]);
+});

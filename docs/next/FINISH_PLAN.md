@@ -21,13 +21,15 @@ The owner starts a fresh chat with the GitHub token and the line "continue the q
 - Corrections made while merging: executable bits on 390 files removed (the base has none); the empty-state overflow menu added (Settings, Theme, Density, Shortcut sheet and About are reachable before a workbook is open); ten visual baselines regenerated for this environment; `tests/e2e/empty-menu.spec.js` added (4 tests).
 - Known and recorded: visual state `06-result-differs` in the dark theme at 1280 wide fails about 3 times in 20 here even though the layout geometry is identical on every load (raster level, cause not found). All other visual states pass.
 
+State after the session of 2026-11-29: section A is done (the stale `HANDOVER.md` text had been rewritten already; the merge was checked by one full browser run, 412 of 413, the failure being a stale spec that is fixed). Section B items 1 and 2 are done with six corrections (see the last entry of `PROGRESS.md`); B3 found no unreferenced module and lists twelve exports nothing references; B4 and B5 are open. Section C and the final gate are open.
+
 Verified in this environment before this file was written: lint 0 findings; unit 1162 pass and 5 skipped by design; browser suite on the merged tree 379 pass, with the only failures being the visual baselines that were then regenerated. The numbers are re-measured at the end (see "Final gate").
 
 ## Fresh chat: start here (about ten minutes)
 
 1. Clone `beta` only: `git -c http.extraHeader=... clone --single-branch --branch beta https://github.com/datakid/power-query-manager.git quoin`; in it `git config user.name datakid`, `git config user.email datakid@users.noreply.github.com`, `npm install`, `git checkout package-lock.json`.
 2. The Playwright config for this sandbox is in the repo: `scripts/pw.sandbox.config.mjs` (it finds the repo root itself and uses Chromium at `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`; set `QUOIN_CHROMIUM` for another path). Use `-c scripts/pw.sandbox.config.mjs` wherever this file or `HANDOVER.md` says `-c /home/claude/pw.local.config.js`. Nothing has to be written outside the repo.
-3. `npm run test:lint`, `npm run test:unit`, then one detached browser run: `(setsid nohup npx playwright test -c scripts/pw.sandbox.config.mjs > /home/claude/run.log 2>&1 &)` and poll with `grep -a -c '✓' /home/claude/run.log` every 4 minutes (a tool call dies after 300 s; a long detached run can vanish, start it again). Expect about 394 tests and about 12 minutes.
+3. `npm run test:lint`, `npm run test:unit`, then one detached browser run: `(setsid nohup npx playwright test -c scripts/pw.sandbox.config.mjs > /home/claude/run.log 2>&1 &)` and poll with `grep -a -c '✓' /home/claude/run.log` every 4 minutes (a tool call dies after 300 s; a long detached run can vanish, start it again). Expect about 413 tests and about 14 minutes. If a single detached run vanishes, run it in four shards from a script (`--shard=i/4`, one log and one `.done` file per shard, skipping shards already done); each shard takes about four minutes.
 4. Read `PROGRESS.md` from the bottom up, then the plan file for the item you take (`06_WORKBENCH.md`, `02B_VISUAL_REFINEMENT.md`, `05_TEST_PLAN.md`).
 
 ## The work, in order

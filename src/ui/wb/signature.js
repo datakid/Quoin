@@ -110,6 +110,10 @@ export function attachSignature(editor, provide) {
     showEntry: (entry) => {
       pinned = true;
       show({ name: entry.name, entry, current: -1 });
+    },
+    destroy: () => {
+      close();
+      tip.remove();
     }
   };
 }

@@ -134,6 +134,35 @@ function columnsOf(columns, name) {
   return null;
 }
 
+export function stepColumnsOf(results) {
+  const columns = new Map();
+  for (const [name, r] of results) {
+    if (!r || r.status !== 'ok' || !r.result) continue;
+    const t = r.result.value && Array.isArray(r.result.value.columns) ? r.result.value : r.result;
+    if (Array.isArray(t.columns)) columns.set(name, t.columns.map((c) => (typeof c === 'string' ? c : c.name)));
+  }
+  return columns;
+}
+
+export function columnSnapshot(text, columns) {
+  const ends = new Map();
+  if (columns.size) {
+    const { bindings } = analyze(text, text.length);
+    for (const b of bindings) if (b.frameId === 1 && b.exprEnd !== null && columns.has(b.name)) ends.set(b.name, b.exprEnd);
+  }
+  return { text, columns, ends };
+}
+
+export function columnsStillValid(snapshot, text) {
+  const out = new Map();
+  if (!snapshot || !snapshot.ends.size) return out;
+  const n = Math.min(snapshot.text.length, text.length);
+  let keep = 0;
+  while (keep < n && snapshot.text.charCodeAt(keep) === text.charCodeAt(keep)) keep++;
+  for (const [name, end] of snapshot.ends) if (end < keep) out.set(name, snapshot.columns.get(name));
+  return out;
+}
+
 function inputStepOf(binding, bindings, tokens) {
   const earlier = bindings.filter((o) => o !== binding && (binding.ancestors.includes(o.frameId) || (o.frameId === binding.frameId && o.exprEnd !== null && o.exprEnd <= binding.start)));
   const names = new Map(earlier.map((o) => [o.name.toLowerCase(), o.name]));

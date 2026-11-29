@@ -30,6 +30,7 @@ import { M_NAMES, supportedNames } from '../ui/wb/m-names.js';
 import { attachCompletion } from '../ui/wb/autocomplete.js';
 import { attachSignature } from '../ui/wb/signature.js';
 import { referencesOf, resolveNameAt, lineColAt } from '../core/wb/m-refs.js';
+import { stepColumnsOf, columnSnapshot, columnsStillValid } from '../core/wb/completion.js';
 import { analyseCalls, definitionOf } from '../core/vba/refs.js';
 import { structureProblems } from '../core/vba/structure.js';
 import { literal, numberLiteral, textLiteral } from '../core/wb/m-gen.js';
@@ -131,6 +132,9 @@ export class Workbench {
     this.lastRunErrors = new Map();
     this.onProblems = null;
     this.stepResults = new Map();
+    this.columnSnap = null;
+    this.stepPreview = null;
+    this.renameDismiss = null;
     this.shownStepName = null;
     this.stepsHost = h('div', { class: 'inspector-section steps-host' });
     this.outlineHost = h('div', { class: 'inspector-section outline-host' });
@@ -344,7 +348,7 @@ export class Workbench {
       this.dock.panel('find').append(this.findPanel.el);
     }
     this.findPanel.setMode(replace);
-    this.dock.show('find');
+    this.showDock('find');
     this.findPanel.focus();
     this.findPanel.setQuery(sel && !/[\r\n]/.test(sel) ? sel : '');
     return true;
@@ -594,12 +598,8 @@ export class Workbench {
   }
 
   completionContext() {
-    const columns = new Map();
-    for (const [name, r] of this.stepResults) {
-      if (!r || r.status !== 'ok' || !r.result) continue;
-      const t = r.result.value && Array.isArray(r.result.value.columns) ? r.result.value : r.result;
-      if (Array.isArray(t.columns)) columns.set(name, t.columns.map((c) => (typeof c === 'string' ? c : c.name)));
-    }
+    const live = stepColumnsOf(this.stepResults);
+    const columns = live.size ? live : columnsStillValid(this.columnSnap, this.editor.getText());
     return { library: M_NAMES, queries: this.session.queries.map((q) => q.name), self: this.item ? this.item.name : null, columns };
   }
 
@@ -681,7 +681,8 @@ export class Workbench {
       return true;
     }
     const queries = this.session.queries.map((q) => ({ name: q.name, text: this.session.textOf({ type: 'query', name: q.name }) }));
-    this.openReferences(res.name, referencesOf(queries, res.name));
+    const scope = res.kind === 'step' ? { kind: 'step', item: this.item.name, start: res.binding.start } : { kind: 'query' };
+    this.openReferences(res.name, referencesOf(queries, res.name, scope));
     return true;
   }
 
@@ -704,8 +705,7 @@ export class Workbench {
     if (!rows.length) list.append(h('li', { class: 'refs-empty item-meta' }, S.refs.empty(name)));
     panel.append(h('div', { class: 'refs-head item-meta' }, S.refs.title(name, rows.length, items.size)), list);
     this.dock.badge('references', rows.length || null);
-    this.dock.show('references');
-    if (window.matchMedia('(max-width: 639px)').matches) this.setPane('result');
+    this.showDock('references');
   }
 
   renameAtCaret() {
@@ -739,6 +739,9 @@ export class Workbench {
     document.body.append(pop);
     this.renamePop = pop;
     let done = false;
+    this.renameDismiss = () => {
+      done = true;
+    };
     const finish = (commit) => {
       if (done) return;
       done = true;
@@ -772,10 +775,11 @@ export class Workbench {
   }
 
   closeEditorRename() {
-    if (this.renamePop) {
-      this.renamePop.remove();
-      this.renamePop = null;
-    }
+    if (!this.renamePop) return;
+    if (this.renameDismiss) this.renameDismiss();
+    this.renameDismiss = null;
+    this.renamePop.remove();
+    this.renamePop = null;
   }
 
   refreshSteps(focusName = null) {
@@ -1087,7 +1091,12 @@ export class Workbench {
     return touched.size > 1;
   }
 
+  closeStepPreview() {
+    if (this.stepPreview) this.stepPreview.close();
+  }
+
   previewSteps(res, done, focusName) {
+    this.closeStepPreview();
     const lines = diffLines(this.editor.getText(), res.text).filter((l) => l.kind !== 'same');
     const count = new Set(lines.map((l) => l.text)).size;
     const apply = h('button', { class: 'btn btn-primary', type: 'button' }, S.stepsPanel.apply);
@@ -1096,7 +1105,10 @@ export class Workbench {
       h('p', null, S.stepsPanel.previewNote(count)),
       h('pre', { class: 'step-preview-diff' }, ...lines.slice(0, 16).map((l) => h('div', { class: l.kind === 'add' ? 'diff-add' : 'diff-del' }, l.text))),
       h('div', { class: 'dialog-actions' }, cancel, apply));
-    const pop = popover(this.stepsHost, content, null, S.stepsPanel.previewTitle);
+    const pop = popover(this.stepsHost, content, () => {
+      if (this.stepPreview === pop) this.stepPreview = null;
+    }, S.stepsPanel.previewTitle);
+    this.stepPreview = pop;
     apply.addEventListener('click', () => {
       pop.close();
       this.applySteps(res, done, focusName);
@@ -1313,7 +1325,8 @@ export class Workbench {
   async runSteps(upTo) {
     const item = this.item;
     if (!item || item.type !== 'query' || this.runner.running) return;
-    const model = stepsOf(this.editor.getText(), 0);
+    const runText = this.editor.getText();
+    const model = stepsOf(runText, 0);
     if (model.shape !== 'let') return;
     const token = ++this.runToken;
     this.setPane('result');
@@ -1337,6 +1350,7 @@ export class Workbench {
       return;
     }
     this.stepResults = results;
+    this.columnSnap = columnSnapshot(runText, stepColumnsOf(results));
     this.refreshSteps();
     const shown = upTo ? results.get(upTo) : final;
     if (shown && shown.status === 'ok' && shown.result) this.renderResult({ status: 'ok', result: shown.result, durationMs: shown.durationMs || res.durationMs || 0, flags: res.flags || [], compare: null }, !!upTo, shown.resultId);
@@ -1781,6 +1795,8 @@ export class Workbench {
   }
 
   present(item, grp) {
+    this.closeStepPreview();
+    this.closeEditorRename();
     if (!this.orchestrator.running) this.cancel();
     this.item = item;
     this.drillStack = [];
@@ -1795,6 +1811,7 @@ export class Workbench {
     this.stepsBtn.textContent = isQuery ? S.stepsPanel.toggle : S.outline.title;
     this.inspectorToggle.setAttribute('aria-label', isQuery ? S.stepsPanel.toggleAria : S.outline.toggleAria);
     this.stepResults = new Map();
+    this.columnSnap = null;
     this.runbar.hidden = !isQuery;
     this.syncDock();
     this.segmented.hidden = !isQuery;
@@ -1915,6 +1932,8 @@ export class Workbench {
     if (this.groups.length > this.tabs.groups.length) {
       const at = removed === null || removed === undefined ? this.groups.length - 1 : removed;
       const [gone] = this.groups.splice(at, 1);
+      gone.completion.destroy();
+      gone.editor.signature.destroy();
       gone.el.remove();
     }
     while (this.groups.length < this.tabs.groups.length) this.addGroup();
@@ -2095,6 +2114,8 @@ export class Workbench {
 
   onEditorChange(text) {
     if (!this.item) return;
+    this.closeStepPreview();
+    this.closeEditorRename();
     const s = this.session;
     s.setText(this.item, text);
     this.revertBtn.hidden = !s.isEdited(this.item);

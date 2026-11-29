@@ -30,15 +30,21 @@ export function lineColAt(text, at) {
   return { line, col: at - lineStart + 1, excerpt: raw.trim() };
 }
 
-export function referencesOf(queries, name) {
+export function referencesOf(queries, name, scope = null) {
   const rows = [];
   for (const q of queries) {
+    if (scope && scope.kind === 'step' && q.name !== scope.item) continue;
     const tokens = lex(q.text).filter((t) => t.kind === 'ident' || t.kind === 'qident');
     const { bindings } = analyze(q.text, q.text.length);
     for (const t of tokens) {
       if (!same(t.value, name)) continue;
-      const place = lineColAt(q.text, t.start);
       const defined = bindings.some((b) => same(b.name, name) && b.start === t.start);
+      if (scope) {
+        const found = defined ? { kind: 'step', binding: { start: t.start } } : resolveNameAt(q.text, t.start);
+        const bound = !!found && found.kind === 'step';
+        if (scope.kind === 'step' ? !(bound && found.binding.start === scope.start) : bound) continue;
+      }
+      const place = lineColAt(q.text, t.start);
       rows.push({ item: q.name, start: t.start, end: t.end, kind: defined ? 'definition' : 'reference', line: place.line, col: place.col, excerpt: place.excerpt });
     }
   }

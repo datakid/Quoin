@@ -21,10 +21,14 @@ async function preset(page, name) {
   await page.getByRole('menuitem', { name, exact: true }).click();
 }
 
-test('T-WB-10: the More menu lists the file and view entries, the layouts and the changes actions, and is hidden until a workbook is open', async ({ page }) => {
+test('T-WB-10: the More menu offers only what needs no workbook until one is open, then lists the file and view entries, the layouts and the changes actions', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await openApp(page);
-  await expect(more(page)).toBeHidden();
+  await expect(more(page)).toBeVisible();
+  await more(page).click();
+  expect(await page.getByRole('menuitem').count()).toBe(6);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menuitem')).toHaveCount(0);
   await page.setInputFiles('input[type=file]', ext('pq_vba_complex.xlsm'));
   await page.waitForSelector('.nav-list [role=treeitem][data-type=query]');
   await more(page).click();

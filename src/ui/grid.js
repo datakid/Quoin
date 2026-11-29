@@ -98,6 +98,7 @@ export class Grid {
     this.sel = null;
     this.active = null;
     this.drag = false;
+    this.captured = false;
     this.loader = null;
     this.numberFormat = formatsFor('en-US').number;
     this.integerFormat = formatsFor('en-US').integer;
@@ -109,15 +110,13 @@ export class Grid {
     this.el.addEventListener('scroll', () => this.paint());
     this.el.addEventListener('keydown', (ev) => this.onKey(ev));
     this.el.addEventListener('copy', (ev) => this.onCopy(ev));
-    this.el.addEventListener('pointerup', () => {
+    const endDrag = () => {
       this.drag = false;
-    });
-    this.el.addEventListener('pointercancel', () => {
-      this.drag = false;
-    });
-    this.el.addEventListener('lostpointercapture', () => {
-      this.drag = false;
-    });
+      this.captured = false;
+    };
+    this.el.addEventListener('pointerup', endDrag);
+    this.el.addEventListener('pointercancel', endDrag);
+    this.el.addEventListener('lostpointercapture', endDrag);
     this.el.addEventListener('pointermove', (ev) => this.onDragMove(ev));
     new ResizeObserver(() => this.paint()).observe(this.el);
   }
@@ -347,7 +346,7 @@ export class Grid {
       cell.style.position = 'absolute';
       cell.addEventListener('pointerdown', (ev) => this.onCellDown(ev, i, c, v, cell));
       cell.addEventListener('pointerenter', (ev) => {
-        if (!this.drag) return;
+        if (!this.drag || this.captured) return;
         if (ev.buttons !== 1) {
           this.drag = false;
           return;
@@ -369,8 +368,9 @@ export class Grid {
     if (!this.el.setPointerCapture || typeof ev.pointerId !== 'number') return;
     try {
       this.el.setPointerCapture(ev.pointerId);
+      this.captured = true;
     } catch {
-      return;
+      this.captured = false;
     }
   }
 

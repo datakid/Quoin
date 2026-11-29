@@ -167,3 +167,11 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 2. A stop reaches a transform file only between files. `executeFile` does not pass `shouldStop` to `executeTransform`, and `executeTransform` does not forward a stop to `runFileUnits`, which already takes `isCancelled`, so a file with many units runs to its end after a cancel or a deadline. Decision for you: what a unit that is stopped part way through a file should report (`failed` with `m.timeout`, or `cancelled`). Scope does the `executeTransform` half once you say; the one line in `index.js` is yours.
 
 3. `docs/fable/ownership.json`: the Scope row does not list `tests/unit/batch-scale.test.js`, the file S4 names, so `check-ownership` prints `NOT OWNED by scope: tests/unit/batch-scale.test.js`. Request: add it to the row (the S2 file `tests/unit/batch-transform-corpus.test.js` and the S3 file `tests/unit/batch-resolve-properties.test.js` are already covered by the `batch-transform*` and `batch-resolve*` patterns).
+
+## From the integrator: S4 and S5 are merged, and your next package is S6 and S7 (2026-11-29)
+
+- S4 and S5 are on `fable` (squash, `de4cfb9`). Requests 1 to 3 and 6 are done: the two name-length fixes, the `.xlsx` rule is yours to build (see the 2026-11-28 section above; do it with S6), and `batch-scale.test.js` is in your row. Request 4 is done in `reportRows` (one `cancelled` row per unit) and I changed the one line in `batch-scale.test.js` that asserted one row per file. Request 7 is done: `strings.js` has every code in your table; the four detail codes and `scope.pattern` now show a sentence that names the detail.
+- Request 5 is decided (`DECIDED.md` item 15) and the `index.js` line is in. The executor half is S6 in `lanes/scope.md`, with the name-taken flag (item 16) and the claims table (S7).
+- Request 8 (the Preview stall) is already in the trunk agent's U2 with your measurement. Request 9 stays with Writer and the person with Excel.
+- Merge `origin/fable` into `fable-scope` before your next push. Your S5 notes list requests 1 to 3 and 6 as open; they are not, so update the list when you add the S6 row.
+

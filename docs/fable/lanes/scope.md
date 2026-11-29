@@ -53,6 +53,15 @@ Each milestone has a deliverable you can show and a test that proves it. Push `f
 
 **S5. Close the loop.** `docs/fable/lanes/NOTES-scope.md`: the decisions text for `docs/decisions.md` (plan P11) for D1, D3, chains, naming, and what S1 changed; the strings table for the codes your tree emits; the list of everything you found in S2 to S4 that belongs to another owner, as exact requests. Then `HAND BACK <hash>`.
 
+**S6. A deadline between the units of a Transform file, and the name-taken flag (decided in `DECIDED.md` items 15 and 16).**
+- `executeTransform` takes `shouldStop` (the line in `index.js` passes it already) and gives it to `runFileUnits` as its `isCancelled`. When it fires between units, the units already finished land as they do today; every unit not started is a `failed` row with reason code `m.timeout` and the reason "the deadline passed before the next unit"; no unit is half written. A user Cancel is not this path and does not change: the pool ends the worker and the whole file is `cancelled` with no output.
+- Tests for all three output modes (new file, new sheet, combined): the deadline fires after unit k of n, so k units land and n - k are `failed` with `m.timeout`, the report has n rows, the output opens and reads back, and the released bytes are identical when the same deadline fires at the same unit. A deadline that fires before the first unit gives n `failed` rows and no output. Each test fails when the pass-through or the check is removed.
+- `output.nameTaken`: the unit's report row keeps verdict `changed` and carries `reason_code` `output.nameTaken` (the sentence is in `strings.js`). The output is still written. A test with a unit named like a table of the workbook.
+- The `.xlsx` rule of `DECIDED.md` item 14: `resolve` appends `.xlsx` to a filled new-file name that does not end in `.xlsx` in any case (never `.xlsm`); new-sheet and combined names are untouched. Remove the generator rule in `batch-resolve-properties.test.js` that ends every custom template in `.xlsx`, so the property test covers templates without it, and add a test that fails without the rule.
+- Acceptance: lint 0, unit 0 failures, `check-ownership lane scope` prints `all owned`; add the S6 row to your notes with the command, the result, the commit and the breaks you made.
+
+**S7. Every claim in the decisions text is checked.** Your decisions text in `NOTES-scope.md` is copied into `docs/decisions.md` by the docs lane, and the plan says a claim in a doc is checked against code or a test. Add a table to your notes with one row per sentence that states behaviour: the sentence, and the test (file and name) or the `src` line that makes it true. A sentence with neither gets a test, or is rewritten to what the code does, or is deleted. Include the new text for items 14 to 17 of `DECIDED.md` once S6 is in. Done when no behavioural sentence in the decisions text lacks a reference.
+
 Blocked and not yours to unblock: real Excel for both packs, F3-08 and F3-09 until X03 passes, section 9 decision 2.
 
 ## Ruled out

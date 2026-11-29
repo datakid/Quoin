@@ -199,3 +199,93 @@ test('T-WB-03: untouched bytes stay identical, asserted on the change list', () 
   assert.equal(res.text.slice(0, first.start), text.slice(0, first.start));
   assert.equal(res.text.slice(res.text.length - (text.length - lastC.end)), text.slice(lastC.end));
 });
+
+const BODY_CALL = [
+  'let',
+  '    Source = #table({"A"}, {{1}}),',
+  '    Added = Table.AddColumn(Source, "B", each 1),',
+  '    #"Renamed Columns" = Table.RenameColumns(Added, {{"B", "C"}})',
+  'in',
+  '    Table.FirstN(#"Renamed Columns", 5)'
+].join('\n');
+
+const reparse = (text) => {
+  const model = stepsOf(text, 0);
+  assert.equal(model.error, null, text);
+  return model;
+};
+
+test('T-WB-02b: a step read by an in expression that is not a bare name is read, not bypassed, and the body lists its references', () => {
+  const model = reparse(BODY_CALL);
+  const last = model.steps[2];
+  assert.equal(last.bodyReads, true);
+  assert.equal(last.bodyUses, false);
+  assert.equal(last.bypassed, false);
+  assert.equal(model.body.ref, null);
+  assert.deepEqual(model.body.refs.map((r) => BODY_CALL.slice(r.start, r.end)), ['#"Renamed Columns"']);
+  assert.equal(model.steps[1].bypassed, false);
+});
+
+test('T-WB-03b: renaming a step updates the references inside an in expression, quoted or not', () => {
+  const res = renameStep(BODY_CALL, 2, 'Final Step');
+  assert.equal(res.ok, true);
+  assert.ok(res.text.endsWith('Table.FirstN(#"Final Step", 5)'));
+  assert.ok(res.text.includes('#"Final Step" = Table.RenameColumns(Added,'));
+  assert.equal(reparse(res.text).steps[2].name, 'Final Step');
+  const plain = renameStep(BODY_CALL.replaceAll('#"Renamed Columns"', 'Renamed'), 2, 'Done');
+  assert.ok(plain.text.endsWith('Table.FirstN(Done, 5)'));
+});
+
+test('T-WB-03b: deleting a step that an in expression reads rewires that expression to the step before, and a source step is refused', () => {
+  const res = deleteStep(BODY_CALL, 2);
+  assert.equal(res.ok, true);
+  assert.ok(res.text.endsWith('Table.FirstN(Added, 5)'));
+  assert.deepEqual(reparse(res.text).steps.map((s) => s.name), ['Source', 'Added']);
+  assert.ok(res.changes.some((c) => c.insert === 'Added'));
+  const source = deleteStep('let\n    Source = 1\nin\n    Source + 1', 0);
+  assert.equal(source.ok, false);
+});
+
+test('T-WB-03b: bypass rewires the in expression and putting the step back restores the text byte for byte', () => {
+  const off = bypassStep(BODY_CALL, 2);
+  assert.equal(off.ok, true);
+  assert.ok(off.text.endsWith('Table.FirstN(Added, 5)'));
+  assert.ok(off.text.includes('#"Renamed Columns" = Table.RenameColumns(Added,'));
+  const model = reparse(off.text);
+  assert.equal(model.steps[2].bypassed, true);
+  const on = unbypassStep(off.text, 2);
+  assert.equal(on.ok, true);
+  assert.equal(on.text, BODY_CALL);
+  assert.equal(bypassStep(off.text, 2).ok, false);
+});
+
+test('T-WB-03b: duplicate and insert with rewiring move the references of an in expression to the new last step', () => {
+  const copy = duplicateStep(BODY_CALL, 2);
+  assert.equal(copy.ok, true);
+  assert.ok(copy.text.endsWith('Table.FirstN(#"Renamed Columns (2)", 5)'));
+  assert.equal(reparse(copy.text).steps.length, 4);
+  const added = insertStepAfter(BODY_CALL, 2, 'Extra', 'Table.Distinct(#"Renamed Columns")', { rewire: true });
+  assert.equal(added.ok, true);
+  assert.ok(added.text.endsWith('Table.FirstN(Extra, 5)'));
+  const plain = insertStepAfter(BODY_CALL, 2, 'Extra', 'Table.Distinct(#"Renamed Columns")');
+  assert.ok(plain.text.endsWith('Table.FirstN(#"Renamed Columns", 5)'));
+});
+
+test('T-WB-03b: an in expression that reads two steps is rewired only where it reads the step that goes away', () => {
+  const two = 'let\n    Source = #table({"A"}, {{1}}),\n    Added = Table.AddColumn(Source, "B", each 1),\n    Last = Table.Distinct(Added)\nin\n    Table.Combine({Added, Last})';
+  const res = deleteStep(two, 2);
+  assert.equal(res.ok, true);
+  assert.ok(res.text.endsWith('Table.Combine({Added, Added})'));
+  const renamed = renameStep(two, 1, 'Wide');
+  assert.ok(renamed.text.endsWith('Table.Combine({Wide, Last})'));
+  assert.ok(renamed.text.includes('Last = Table.Distinct(Wide)'));
+});
+
+test('T-WB-03b: a name that an inner function or each shadows inside the in expression is not a reference to the step', () => {
+  const shadow = 'let\n    Source = #table({"A"}, {{1}}),\n    Added = Table.AddColumn(Source, "B", each 1)\nin\n    List.Transform({1, 2}, (Added) => Added + 1)';
+  const model = reparse(shadow);
+  assert.equal(model.steps[1].bodyReads, false);
+  assert.equal(model.steps[1].bypassed, true);
+  const res = renameStep(shadow, 1, 'Wide');
+  assert.ok(res.text.endsWith('(Added) => Added + 1)'));
+});

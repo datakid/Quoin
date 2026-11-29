@@ -400,9 +400,16 @@ textarea {
   padding-left: var(--s-5);
 }
 
-.badge-fn {
+.badge-fn,
+.badge-bypass {
   font-family: var(--font-code);
   color: var(--slate-ink);
+}
+
+.badge-bypass {
+  font-size: var(--t-2xs);
+  white-space: nowrap;
+  flex: none;
 }
 
 .dot-conn {

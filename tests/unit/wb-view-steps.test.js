@@ -7,7 +7,7 @@ import { MTable } from '../../src/core/m/values.js';
 import { baseOptions, plain } from './helpers.js';
 
 const DATA = '#table({"Name", "Age", "City"}, {{"Ann", 30, "Oslo"}, {"Bob", 25, "Rome"}, {"Cy", 30, "Oslo"}, {"Di", 41, "Paris"}, {"Ed", 25, "Rome"}, {"Flo", null, "Oslo"}})';
-const NAMES = { filter: 'Filtered Rows', removeColumns: 'Removed Columns' };
+const NAMES = { filter: 'Filtered Rows', removeColumns: 'Removed Columns', sort: 'Sorted Rows' };
 
 const section = (name, expr) => `section Section1;\r\n\r\nshared ${name} = ${expr};`;
 const run = (name, expr) => runOnce({ ...baseOptions, sectionText: section(name, expr), queryName: name });
@@ -78,4 +78,32 @@ test('T-WB-16: an empty view and an unknown position are refused with a reason',
   const bad = insertViewSteps(SIMPLE, 7, { filters: [{ column: 'City', op: 'equals', value: 'Oslo' }] }, ctx(['Source'], 'Source'));
   assert.equal(bad.ok, false);
   assert.ok(bad.reason.length > 0);
+});
+
+test('T-WB-16b: a view with a sort becomes filter steps, then one sort step, then the hidden columns', () => {
+  const view = { filters: [{ column: 'City', op: 'equals', value: 'Oslo' }], sort: [{ column: 'Age', descending: true }], hidden: ['Name'] };
+  assert.deepEqual(viewActions(view).map((a) => a.type), ['filter', 'sort', 'removeColumns']);
+  assert.deepEqual(viewActions({ filters: [], hidden: [], sort: [{ column: 'Age' }] }), [{ type: 'sort', columns: [{ name: 'Age', descending: false }] }]);
+  assert.deepEqual(viewActions({ filters: [], hidden: [], sort: [] }), []);
+});
+
+test('T-WB-16b: the steps added for a sorted view give the rows the view showed, ties in source order and nulls last when descending', () => {
+  for (const view of [
+    { sort: [{ column: 'Age', descending: false }] },
+    { sort: [{ column: 'Age', descending: true }] },
+    { sort: [{ column: 'Name', descending: true }] },
+    { filters: [{ column: 'City', op: 'equals', value: 'Oslo' }], sort: [{ column: 'Age', descending: true }], hidden: ['City'] }
+  ]) {
+    const res = insertViewSteps(SIMPLE, 0, view, ctx(['Source'], 'Source'));
+    assert.equal(res.ok, true, res.reason);
+    assert.match(res.text, /Table\.Sort\(/);
+    assert.deepEqual(stepRows(res.text), viewRows(view));
+  }
+});
+
+test('T-WB-16b: a sort-only view is not empty, so it can be added as a step', () => {
+  const res = insertViewSteps(SIMPLE, 0, { sort: [{ column: 'Age', descending: false }] }, ctx(['Source'], 'Source'));
+  assert.equal(res.ok, true, res.reason);
+  assert.equal(res.added.length, 1);
+  assert.match(res.text, /in\s+#"Sorted Rows"\s*$/);
 });

@@ -791,6 +791,7 @@ export class Workbench {
     this.stepsPanel.setHistorySize(this.item && this.item.type === 'query' ? this.history().size : 0);
     const model = stepsOf(this.editor.getText(), 0, { members: new Set(this.session.queries.map((q) => q.name)) });
     this.stepsModel = model;
+    if (this.nav) this.nav.repaintBypassed(this.item);
     this.stepsPanel.setCountOptions({ countRows: this.settings.countRows, limit: DEFAULT_LIMITS.stepCountRows });
     this.stepsPanel.setResults(this.stepResults);
     this.stepsPanel.setRefreshedBy(this.item && this.item.type === 'query' ? this.refreshedByFor(this.item.name) : []);
@@ -1635,6 +1636,26 @@ export class Workbench {
   navSource() {
     const s = this.session;
     const stepCache = new Map();
+    const stepInfo = (name) => {
+      const text = s.textOf({ type: 'query', name });
+      const hit = stepCache.get(name);
+      if (hit && hit.text === text) return hit;
+      let names = [];
+      let bypassed = 0;
+      try {
+        const model = stepsOf(text, 0, { members: new Set(s.queries.map((q) => q.name)) });
+        if (model && model.steps) {
+          names = model.steps.map((x) => x.name);
+          bypassed = model.steps.filter((x) => x.bypassed).length;
+        }
+      } catch {
+        names = [];
+        bypassed = 0;
+      }
+      const entry = { text, names, bypassed };
+      stepCache.set(name, entry);
+      return entry;
+    };
     return {
       queries: () => {
         const index = this.orchestrator.refresh();
@@ -1660,20 +1681,8 @@ export class Workbench {
       },
       record: (name) => this.orchestrator.book.record(name),
       textOf: (item) => s.textOf(item),
-      stepNames: (name) => {
-        const text = s.textOf({ type: 'query', name });
-        const hit = stepCache.get(name);
-        if (hit && hit.text === text) return hit.names;
-        let names = [];
-        try {
-          const model = stepsOf(text, 0, { members: new Set(s.queries.map((q) => q.name)) });
-          names = model && model.steps ? model.steps.map((x) => x.name) : [];
-        } catch {
-          names = [];
-        }
-        stepCache.set(name, { text, names });
-        return names;
-      },
+      stepNames: (name) => stepInfo(name).names,
+      bypassedCount: (name) => stepInfo(name).bypassed,
       linked: () => this.linkedQueries()
     };
   }
@@ -2473,10 +2482,11 @@ export class Workbench {
   }
 
   attachColumnTools(resultId) {
-    this.view = { baseId: resultId, viewId: null, filters: [], hidden: [] };
+    this.view = { baseId: resultId, viewId: null, filters: [], hidden: [], sort: [] };
     this.grid.columnTools = {
       filter: (col) => this.openViewFilter(col),
-      hide: (col) => this.view && this.applyView({ filters: this.view.filters, hidden: [...this.view.hidden, col.name] }),
+      hide: (col) => this.view && this.applyView({ filters: this.view.filters, hidden: [...this.view.hidden, col.name], sort: this.view.sort }),
+      sort: (col, dir) => this.view && this.applyView({ filters: this.view.filters, hidden: this.view.hidden, sort: [{ column: col.name, descending: dir < 0 }] }),
       profile: (col) => this.openProfile(col),
       canAddStep: () => this.addStepTarget() !== null,
       addStep: (col) => this.openAddStep(col)
@@ -2488,7 +2498,7 @@ export class Workbench {
   }
 
   withFilter(spec) {
-    return { filters: [...this.view.filters.filter((f) => f.column !== spec.column), spec], hidden: this.view.hidden };
+    return { filters: [...this.view.filters.filter((f) => f.column !== spec.column), spec], hidden: this.view.hidden, sort: this.view.sort };
   }
 
   openViewFilter(col) {
@@ -2505,7 +2515,7 @@ export class Workbench {
   async applyView(next) {
     const v = this.view;
     if (!v) return;
-    if (!next.filters.length && !next.hidden.length) {
+    if (!next.filters.length && !next.hidden.length && !next.sort.length) {
       this.clearView();
       return;
     }
@@ -2522,12 +2532,14 @@ export class Workbench {
     v.viewId = res.viewResultId;
     v.filters = next.filters;
     v.hidden = next.hidden;
+    v.sort = next.sort;
     this.showTable({ columns: res.columns, rowCount: res.rowCount, rows: res.rows, truncated: false }, true, res.viewResultId);
     if (old) this.runner.release(old);
     const f = formatsFor(this.settings.culture).integer;
     const parts = [S.colTools.viewOnly, S.colTools.viewRows(f.format(res.rowCount), f.format(res.sourceRows))];
     if (v.filters.length) parts.push(S.colTools.viewFilters(v.filters.length));
     if (v.hidden.length) parts.push(S.colTools.viewHidden(v.hidden.length));
+    for (const k of v.sort) parts.push(S.colTools.viewSorted(k.column, k.descending));
     this.viewChip.textContent = parts.join(' · ');
     this.viewChip.hidden = false;
     this.viewClear.hidden = false;
@@ -2542,6 +2554,7 @@ export class Workbench {
     v.viewId = null;
     v.filters = [];
     v.hidden = [];
+    v.sort = [];
     this.viewChip.hidden = true;
     this.viewClear.hidden = true;
     this.viewSteps.hidden = true;
@@ -2575,7 +2588,7 @@ export class Workbench {
     const v = this.view;
     const st = this.addStepTarget();
     if (!v || !st || (!v.filters.length && !v.hidden.length)) return;
-    const res = insertViewSteps(this.editor.getText(), st.index, { filters: v.filters, hidden: v.hidden }, { prevName: st.name, existing: this.stepsModel.steps.map((x) => x.name), names: S.stepNames });
+    const res = insertViewSteps(this.editor.getText(), st.index, { filters: v.filters, hidden: v.hidden, sort: v.sort }, { prevName: st.name, existing: this.stepsModel.steps.map((x) => x.name), names: S.stepNames });
     const last = res.ok ? res.added[res.added.length - 1] : null;
     if (!this.applySteps(res, S.colTools.viewStepsAdded(res.ok ? res.added.length : 0), last, false)) return;
     const added = this.stepsModel.steps.find((x) => x.name === last);

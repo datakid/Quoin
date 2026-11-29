@@ -9,6 +9,9 @@ export async function pick(page, name) {
 
 export async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll('.result-line')) el.textContent = el.textContent.replace(/[\d,.\u202f\u00a0]+ ms/, '12 ms');
+  });
   await page.waitForTimeout(250);
 }
 

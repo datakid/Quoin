@@ -387,6 +387,8 @@ export const S = {
   },
   nav: {
     searchLabel: 'Search queries',
+    bypassedBadge: (n) => `${n} off`,
+    bypassedCount: (n) => (n === 1 ? '1 step bypassed' : `${n} steps bypassed`),
     searchPlaceholder: 'Search, code: or step:',
     group: 'Group by',
     sort: 'Sort by',
@@ -643,6 +645,7 @@ export const S = {
     viewRows: (shown, total) => `${shown} of ${total} rows`,
     viewHidden: (n) => (n === 1 ? '1 column hidden' : `${n} columns hidden`),
     viewFilters: (n) => (n === 1 ? '1 filter' : `${n} filters`),
+    viewSorted: (column, descending) => `sorted by ${column} ${descending ? '\u2193' : '\u2191'}`,
     viewClear: 'Clear view',
     viewToSteps: 'Add as steps',
     viewStepsAdded: (n) => (n === 1 ? 'Added 1 step.' : `Added ${n} steps.`),

@@ -163,6 +163,9 @@ export class Navigator {
         },
         get steps() {
           return src.stepNames(q.name);
+        },
+        get bypassed() {
+          return src.bypassedCount(q.name);
         }
       };
     });
@@ -379,7 +382,7 @@ export class Navigator {
     const meta = h('span', { class: 'tree-meta' });
     const tree = h('span', { class: 'tree-item' }, bead, name, isQuery && item.isFunction ? h('span', { class: 'badge-fn', 'aria-hidden': 'true' }, S.functionBadge) : null, isQuery && item.isFunction ? h('span', { class: 'sr-only' }, S.asFunction) : null, meta);
     const el = h('li', { role: 'treeitem', 'data-type': item.type, 'data-name': item.name, tabindex: '-1' }, tree);
-    el._parts = { bead, name, meta, tree, edot: null, elabel: null, sig: null, metaText: null };
+    el._parts = { bead, name, meta, tree, edot: null, elabel: null, bypass: null, bypassLabel: null, sig: null, metaText: null };
     el.addEventListener('click', (ev) => this.onClick(ev, el));
     el.addEventListener('contextmenu', (ev) => this.onContext(ev, el));
     el.addEventListener('dblclick', () => {
@@ -465,6 +468,38 @@ export class Navigator {
       p.bead.title = S.batch.state[item.status] || item.loadTitle || '';
     }
     this.paintEdited(el, item.edited);
+    this.paintBypassed(el, item.type === 'query' ? item.bypassed : 0);
+  }
+
+  paintBypassed(el, count) {
+    const p = el._parts;
+    if (!count) {
+      if (p.bypass) {
+        p.bypass.remove();
+        p.bypassLabel.remove();
+        p.bypass = null;
+        p.bypassLabel = null;
+      }
+      return;
+    }
+    if (!p.bypass) {
+      p.bypass = h('span', { class: 'badge-bypass', 'aria-hidden': 'true' }, '');
+      p.bypassLabel = h('span', { class: 'sr-only' }, '');
+      p.tree.append(p.bypass, p.bypassLabel);
+    }
+    const text = S.nav.bypassedBadge(count);
+    if (p.bypass.textContent !== text) {
+      p.bypass.textContent = text;
+      p.bypass.title = S.nav.bypassedCount(count);
+      p.bypassLabel.textContent = S.nav.bypassedCount(count);
+    }
+  }
+
+  repaintBypassed(item) {
+    if (!item || item.type !== 'query') return;
+    const el = this.nodes.get(`query:${item.name}`);
+    const known = this.queries.find((x) => x.name === item.name);
+    if (el && el._parts && known) this.paintBypassed(el, known.bypassed);
   }
 
   paintEdited(el, edited) {

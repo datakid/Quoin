@@ -5,6 +5,7 @@ import { isViewEmpty } from './view-ops.js';
 export function viewActions(view) {
   const actions = [];
   for (const f of (view && view.filters) || []) actions.push({ type: 'filter', ...f });
+  if (view && view.sort && view.sort.length) actions.push({ type: 'sort', columns: view.sort.map((s) => ({ name: s.column, descending: !!s.descending })) });
   if (view && view.hidden && view.hidden.length) actions.push({ type: 'removeColumns', columns: view.hidden.slice() });
   return actions;
 }

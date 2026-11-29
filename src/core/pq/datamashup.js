@@ -1,5 +1,5 @@
 import { QuoinError } from '../errors.js';
-import { u32, le32, concat, decodeTextBytes, encodeTextBytes, utf8Decode } from '../bytes.js';
+import { u32, le32, concat, decodeTextBytes, encodeTextBytes } from '../bytes.js';
 import { readZip } from '../zip-read.js';
 import { writeZip, rawFromEntry } from '../zip-write.js';
 import { DEFAULT_LIMITS } from '../limits.js';
@@ -92,8 +92,4 @@ export async function buildDataMashup(model, sectionUpdate) {
     le32(model.permissionBindings.length),
     model.permissionBindings
   ]);
-}
-
-export function sectionTextFromBytes(bytes) {
-  return utf8Decode(bytes);
 }

@@ -136,7 +136,7 @@ export class RecipePanel {
 
   restoreFocus() {
     const at = document.activeElement;
-    if (!at || at === document.body) this.previewBtn.focus();
+    if (!at || at === document.body) this.previewBtn.focus({ preventScroll: true });
   }
 
   destroy() {

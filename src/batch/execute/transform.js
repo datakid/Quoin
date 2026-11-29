@@ -87,7 +87,7 @@ async function writeNewSheets(wb, items, culture, apply) {
   return { settled, outputs: [{ unit: null, name: written.name, bytes: written.bytes, sha256 }], bytes: written.bytes, sha256, sheetParts: [] };
 }
 
-export async function executeTransform(wb, filePlan, recipe, { now, meta, runId = '', apply } = {}) {
+export async function executeTransform(wb, filePlan, recipe, { now, meta, runId = '', apply, shouldStop } = {}) {
   const started = performance.now();
   const file = meta || { name: wb.fileName, relPath: wb.fileName };
   const warnings = wb.warnings.map((w) => (w.part ? { code: w.code, part: w.part } : { code: w.code }));
@@ -101,7 +101,9 @@ export async function executeTransform(wb, filePlan, recipe, { now, meta, runId 
   if (mode !== 'newFile' && mode !== 'newSheet' && mode !== 'combined') throw new Error(`${mode} output is not supported yet`);
   if (mode === 'newSheet' && typeof apply !== 'function') throw new TypeError('a new sheet output needs the change writer');
   const culture = recipe.more.culture;
-  const { runs } = await runFileUnits(wb, file, filePlan, recipe, { now });
+  const { runs: finished, cancelled } = await runFileUnits(wb, file, filePlan, recipe, { now, isCancelled: shouldStop });
+  const notStarted = cancelled ? [...filePlan.units].sort((a, b) => a.index - b.index).slice(finished.length) : [];
+  const runs = [...finished, ...notStarted.map((unit) => ({ unit, status: 'stopped', m: null, table: null, outputName: null, error: { code: 'm.timeout', message: 'the deadline passed before the next unit' }, flags: [], durationMs: 0 }))];
   const failures = [];
   const early = new Map();
   const items = [];
@@ -125,7 +127,8 @@ export async function executeTransform(wb, filePlan, recipe, { now, meta, runId 
   const rows = runs.map((run) => {
     const action = filePlan.actions.find((a) => a.unit.index === run.unit.index);
     const settled = early.get(run) || written.settled.get(run);
-    return reportRow(file, action, recipe, { run_id: runId, ...settled, duration_ms: Math.round(performance.now() - started) });
+    const taken = settled.verdict === 'changed' && run.flags.includes('output.nameTaken');
+    return reportRow(file, action, recipe, { run_id: runId, ...settled, ...(taken ? { reason_code: 'output.nameTaken' } : {}), duration_ms: Math.round(performance.now() - started) });
   });
   return { fileId: filePlan.fileId, outputs: written.outputs, bytes: written.bytes, sha256: written.sha256, sheetParts: written.sheetParts, rows, failures, warnings };
 }

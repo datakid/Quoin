@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { ext, fx, openApp, dropTree, waitForSet } from './helpers.js';
+import { ext, fx, openApp, dropTree, waitForSet, skipUnlessChromium } from './helpers.js';
 
 const b64 = (path) => readFileSync(path).toString('base64');
 const text = (s) => Buffer.from(s).toString('base64');
@@ -152,4 +152,69 @@ test('fable matrix: dragging across cells extends the selection and releasing th
   expect(await page.evaluate(() => window.__quoin.shell.matrix.grid.drag)).toBe(false);
   await page.mouse.move(from.x + 5, from.y + 5, { steps: 5 });
   expect(await page.evaluate(() => window.__quoin.shell.matrix.grid.sel)).toEqual({ r1: 0, r2: 3, c1: 0, c2: 1 });
+});
+
+const showMatrix = (page, count) =>
+  page.evaluate((rows) => {
+    window.__quoin.set.addFiles([{ name: 'a.xlsx', relPath: 'a.xlsx', size: 1, lastModified: 1, file: new Blob([new Uint8Array(1)]) }]);
+    window.__quoin.shell.showResult(rows, 'report');
+  }, fakeRows(count));
+
+const lookOf = (page, selector) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    const cs = getComputedStyle(el);
+    return { outlineStyle: cs.outlineStyle, outlineWidth: parseFloat(cs.outlineWidth), boxShadow: cs.boxShadow, textDecoration: cs.textDecorationLine };
+  }, selector);
+
+test('fable matrix: in forced colors a selected range, the active cell and the focused grid differ by more than colour', async ({ page, browserName }) => {
+  skipUnlessChromium(test, browserName, 'forced-colors emulation is asserted in Chromium only');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await openApp(page);
+  await showMatrix(page, 20);
+  const cell = (r, c) => matrix(page).locator(`#gc-${r}-${c}`);
+  await cell(1, 1).click();
+  await cell(3, 2).click({ modifiers: ['Shift'] });
+  await matrix(page).focus();
+  await page.keyboard.press('Shift+ArrowDown');
+  const plain = await lookOf(page, '.grid-cell[role=gridcell]:not(.sel):not(.active)');
+  const selected = await lookOf(page, '.grid-cell.sel:not(.active)');
+  const active = await lookOf(page, '.grid-cell.active');
+  const grid = await lookOf(page, '.grid');
+  expect(plain.outlineWidth === 0 || plain.outlineStyle === 'none').toBe(true);
+  expect(selected.outlineStyle).not.toBe('none');
+  expect(selected.outlineWidth).toBeGreaterThanOrEqual(1);
+  expect(active.outlineStyle).not.toBe('none');
+  expect(active.outlineWidth).toBeGreaterThan(selected.outlineWidth);
+  expect(grid.outlineStyle).not.toBe('none');
+  expect(grid.outlineWidth).toBeGreaterThanOrEqual(2);
+});
+
+test('fable matrix: in the dark theme a selected cell has a mark besides its colour and the focus ring keeps its contrast', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openApp(page);
+  await showMatrix(page, 20);
+  const cell = (r, c) => matrix(page).locator(`#gc-${r}-${c}`);
+  await cell(1, 1).click();
+  await cell(3, 2).click({ modifiers: ['Shift'] });
+  await matrix(page).focus();
+  await page.keyboard.press('Shift+ArrowDown');
+  const selected = await lookOf(page, '.grid-cell.sel:not(.active)');
+  expect(selected.boxShadow).not.toBe('none');
+  const ratio = await page.evaluate(() => {
+    const parse = (css) => css.match(/[\d.]+/g).slice(0, 4).map(Number);
+    const lum = ([r, g, b]) => [r, g, b].map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const grid = document.querySelector('.grid');
+    const ring = parse(getComputedStyle(grid).outlineColor);
+    let el = grid;
+    let back = [0, 0, 0, 0];
+    for (; el; el = el.parentElement) {
+      back = parse(getComputedStyle(el).backgroundColor);
+      if (back.length < 4 || back[3] > 0) break;
+    }
+    const a = lum(ring);
+    const b = lum(back);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(3);
 });

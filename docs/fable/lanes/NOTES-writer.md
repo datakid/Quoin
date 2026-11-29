@@ -1,5 +1,160 @@
 # Notes: writer lane
 
+## Milestones
+
+| milestone | commit | evidence |
+|---|---|---|
+| W1 Excel sitting kit | `9be5a03` | `scripts/make-excel-kit.mjs`, `scripts/read-excel-results.mjs`, `excel-kit.test.js` and `excel-kit-results.test.js`: 21 tests pass, 1 todo; nine mutations of the two scripts all caught; lint 0; unit 1853 tests, 1847 pass, 0 fail, 5 skipped, 1 todo. Read as a person with only desktop Excel, using the real first pack and the real second pack: see below |
+| W2 writer sequences, randomized | `f8c3d19` | `tests/unit/batch-writer-fuzz.test.js`: 300 seeded cases over 9 fixtures, 9 tests pass in about 11 s; first run wrote about 700 steps and refused or left unchanged about 440, across every operation; seven one-line breaks in `changes.js` all caught, each failure naming its seed, fixture and step; unit 1862 tests, 1856 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
+| W3 hostile inputs | not started | |
+| W4 review of the sheet gate | waits for S1 | |
+| W5 close the loop | partly | the table of every check and its test is under Item 3 below; the W2 and W3 findings are not in yet |
+
+### W1: what I found, and what I changed in START-HERE.md after reading the kit
+
+The kit built with the real first pack and the real second pack reads as one list: 25 cases, one `CHECKLIST.md`, one `RESULTS.csv`. What I changed after reading it as someone with only desktop Excel:
+
+- The text shared with the README said to write the Excel line "at the top of the checklist" and to "leave its box empty" for a step that cannot be done. In the kit the answer goes in `RESULTS.csv`, so those two sentences contradicted it. The shared text is now neutral, and the kit says where to write: the `note` cell of the row `excel-edition-and-version`, and `cannot` in the cell.
+- The combined checklist still carried the pass and fail boxes of the first pack, the per-line boxes of the second and its `Saw:` lines: two places to record. They are gone; each case ends with "Record the result in `RESULTS.csv`, row `<case>`", and a test checks that every case names its row exactly once and that no box is left.
+- Scope's note on which Excel can do what (what `[needs refresh]` and `[needs VBA editor]` mean) lived in the header the kit drops. It is carried over from Scope's own checklist, with its last sentence pointed at `RESULTS.csv`.
+- Added how to save the file: CSV under the same name, keep the CSV format if Excel asks.
+
+### W1: the second pack cannot be built on `fable`
+
+`node scripts/make-excel-kit.mjs /tmp/kit.zip` stops on `fable` with `make-excel-pack-scope.mjs failed: Error: X01: not a verified change: [["refused","refused.excelComputeHeld",false]]`. The cause is a conflict between two decisions, not a one-line bug:
+
+- `b01773e` (Scope's branch, "Take in place and Excel compute out of the tree") removed the in-place writer and Excel compute. `executeTransform` now refuses both unconditionally (`transform.js` line 94) and refuses any other output mode as "not supported yet" (line 101).
+- `scripts/make-excel-pack-scope.mjs` builds X01 to X03 with exactly that code, so it cannot run on any tree without it. No test builds this pack, so it went unnoticed. I tried the obvious repair in a scratch copy (flags `allowExcelCompute` and `allowInPlace` through `executeFile` and `executeTransform`); the script then stops at "inPlace output is not supported yet", because the writer is gone.
+- The second pack exists to test that code in Excel, so it has to be built where the code is: `fable-scope` at `a73dd99`, the commit before `b01773e`. Built there it gives 3 cases and 12 files, SHA-256 `27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d`, and the kit builds from it with `--scope-zip`. The real kit then has 25 cases and 67 files.
+- What I did: the kit takes `--scope-zip`; without it, it runs the script and says how to pass the zip when the script fails. The test that builds the kit with the real script is marked `todo` with this reason.
+
+Request to the integrator (a decision, not a code change): the sitting needs the second pack's zip. Either Scope builds it at `a73dd99` and commits the zip (about 63 KB; `docs/fable/excel-pack/` is in the writer row, so I can commit it on your word), or you hand the zip to the user outside the repository. The README says how to build it. Until then the acceptance command in the brief cannot pass as written; `node scripts/make-excel-kit.mjs /tmp/kit.zip --scope-zip <zip>` does.
+
+### W2: what it found
+
+No defect: every invariant held on the first run and on each rerun, so the writer paths are consistent under these chains. Three checks that the test is not empty: a count of what each step did (about 700 wrote a file; about 440 were refused or changed nothing, among them 37 adds to a workbook with no query data, 85 module renames refused as unsupported, 30 removals and 35 renames of loaded queries refused, and 11 refusals for a signature that was not confirmed); seven one-line breaks in `changes.js` (rename target, remove, replace and add of a query, replace, add and remove of a module), all caught; and the failure message, which carries the seed, the fixture, the step number and the operation. One mutation, a trailing newline on an added query, is not caught because the section serializer trims it.
+
+Limit: only `xw_macro04.xlsm` is signed among the nine fixtures, so signature refusals are rare in the run. `batch-writer-corpus.test.js` covers them on both signed workbooks.
+
+## Earlier queue (done before the milestones replaced it)
+
+| item | commit | verified |
+|---|---|---|
+| 1 merge `origin/fable`, run the ownership check | `8189766` | `check-ownership map` ok; `lane writer origin/fable` lists only `src/batch/execute/index.js` and `tests/unit/batch-execute.test.js`, both accepted by the integrator |
+| 2 split `module-excel-made` into three cases | `135fbe5` | pack tests 23 pass; lint 0; 22 cases, 27 outputs; the later cases move up by two |
+| 3 check audit of `src/core/pq/**` and `src/core/vba/**` | `4e69548`, `41248a6`, `0062158` | table below; unit 1779 tests, 1774 pass, 0 fail, 5 skipped; lint 0 |
+| 4 corpus gap check | `25af289`, `0354191` | corpus file 54 tests, all pass; unit 1801 tests, 1796 pass, 0 fail, 5 skipped; lint 0; matrix below |
+| 5 one-page Excel README | the commit below | `docs/fable/excel-pack/README.md` starts with one page for a person with only desktop Excel: the two zips and their order, the Excel line to write down first, what a repair message looks like and what is not one, what to write down. No box is ticked or pre-filled. Checked against the two checklist headers and the file layout of both packs; counts fixed to 22 cases and 9 writer-added cases |
+| 6 review of the safety lane | not started | |
+| 7 final hand-back | not started | |
+
+## Item 3: every check, and the test that fails when it is off
+
+Method: each refusal, error code and anomaly in the two directories was disabled once in a scratch copy of the repo (the condition replaced by `false && (condition)`, or the anomaly push removed), and the tests that could reach it were run. 76 sites were found. 72 are checks; the other 4 (`dir-stream.js` 31 and 49, `vba-project.js` 21 and 80) only declare, copy or return the anomaly list.
+
+- Before: 19 of the 65 checks that could be disabled mechanically had a test that failed. 46 had none, because 22 reader checks and 8 decompressor checks share a handful of codes and the tests only asserted the code, so another check of the same code fired in its place. Of the 7 checks disabled by hand, the four `refused.*` codes were already pinned; `vba.dir` at `vba-project.js:18` and the `writable` flag were not.
+- Now: every check below is caught by a test that asserts the code and the message. The new tests are in `tests/unit/batch-writer-checks.test.js` and `tests/unit/batch-pq-members.test.js`.
+- My first run left half of every `A || B` condition active (precedence) and reported nearly everything as untested. It was found because basic checks such as the compound-file signature survived; the condition is now wrapped whole.
+
+| site | code | check | test that fails when the check is off |
+|---|---|---|---|
+| `pq/datamashup.js:12` | pq.length | {label} exceeds the buffer | T-PQ-4/5: bad length, trailing bytes and version are reported |
+| `pq/datamashup.js:33` | pq.package |  | a package that is not a zip is refused as a package problem, and a package with no section is r |
+| `pq/datamashup.js:65` | pq.section | Formulas/Section1.m is missing | a package that is not a zip is refused as a package problem, and a package with no section is r |
+| `pq/members.js:51` | pq.format | no readable query data | F2-03: a workbook with no query data cannot take an add |
+| `pq/members.js:52` | pq.format |  | T-SEC-3: a DataMashup with trailing bytes opens for reading but cannot be written |
+| `pq/members.js:53` | pq.format | section did not split cleanly | F2-03: query data that does not split cleanly, or has no item list or connections end, is refus |
+| `pq/members.js:54` | pq.format | metadata does not match the section | F2-03: a workbook whose metadata already does not match its section cannot take an add |
+| `pq/members.js:105` | pq.format | metadata has no item list | F2-03: query data that does not split cleanly, or has no item list or connections end, is refus |
+| `pq/members.js:121` | pq.format | no connections part | F2-03: names that cannot sit in a connection string, a connect for a query that is not being ad |
+| `pq/members.js:136` | pq.format | connections part has no end | F2-03: query data that does not split cleanly, or has no item list or connections end, is refus |
+| `pq/members.js:176` | refused.loaded | removal refused: query loads or has a connection | F2-03: a query added with a connection cannot be removed, because it now has a connection |
+| `pq/members.js:176` | refused.usedBy | removal refused: other queries use it | F2-04: a query that other queries use cannot be removed, and the user can be named |
+| `pq/members.js:177` | refused.renameLoaded | rename refused: query loads or has a connection | F2-05: a query that loads to a table or has a connection cannot be renamed |
+| `pq/members.js:177` | refused.referenced | rename refused: other queries use it | F2-05: a query that other queries use cannot be renamed and the users are named |
+| `pq/members.js:181` | pq.unknown |  | F2-04: removing a name the file does not have fails with pq.unknown, and remove with replace on |
+| `pq/members.js:190` | pq.unknown |  | F2-05: names that clash, cannot be written, or do not change are refused before anything is wri |
+| `pq/members.js:298` | m.parse | {problem.message} Line {problem.line}, column {problem.col}. | F2-03: text that does not parse is refused with m.parse and nothing is written |
+| `pq/writeback.js:8` | pq.unknown |  | unknown query edits are rejected |
+| `vba/cfb-read.js:23` | cfb.header | signature mismatch | readCfb names the header check that refused a file |
+| `vba/cfb-read.js:26` | cfb.header | byte order | readCfb names the header check that refused a file |
+| `vba/cfb-read.js:29` | cfb.header | version or sector size | readCfb names the header check that refused a file |
+| `vba/cfb-read.js:30` | cfb.header | mini sector size | readCfb names the header check that refused a file |
+| `vba/cfb-read.js:35` | limit.cfb | too many sectors | readCfb refuses a file with too many sectors, and a header that claims too many FAT sectors |
+| `vba/cfb-read.js:39` | cfb.range | sector {n} is out of range | readCfb refuses a DIFAT chain that loops and a sector number past the end of the file |
+| `vba/cfb-read.js:48` | limit.cfb | too many FAT sectors | readCfb refuses a file with too many sectors, and a header that claims too many FAT sectors |
+| `vba/cfb-read.js:59` | cfb.loop | DIFAT chain loops | readCfb refuses a DIFAT chain that loops and a sector number past the end of the file |
+| `vba/cfb-read.js:83` | cfb.chain | chain hits a special sector | readCfb names what is wrong with a FAT chain |
+| `vba/cfb-read.js:84` | cfb.loop | FAT chain loops | readCfb names what is wrong with a FAT chain |
+| `vba/cfb-read.js:86` | cfb.range | FAT index out of range | readCfb names what is wrong with a FAT chain |
+| `vba/cfb-read.js:101` | cfb.short | stream shorter than its declared size | readCfb names what is wrong with a FAT chain |
+| `vba/cfb-read.js:128` | cfb.root | root entry missing | readCfb refuses a directory with no root entry, an object of an unknown type, and a tree that l |
+| `vba/cfb-read.js:149` | cfb.loop | MiniFAT chain loops | readCfb names what is wrong with a chain in the mini stream |
+| `vba/cfb-read.js:150` | cfb.range | mini sector out of range | readCfb names what is wrong with a chain in the mini stream |
+| `vba/cfb-read.js:152` | cfb.loop | mini chain longer than the stream | readCfb names what is wrong with a chain in the mini stream |
+| `vba/cfb-read.js:157` | cfb.short | mini stream shorter than its declared size | readCfb names what is wrong with a chain in the mini stream |
+| `vba/cfb-read.js:166` | cfb.range | directory id out of range | readCfb refuses a directory with no root entry, an object of an unknown type, and a tree that l |
+| `vba/cfb-read.js:167` | cfb.loop | directory tree loops | readCfb refuses a directory with no root entry, an object of an unknown type, and a tree that l |
+| `vba/cfb-read.js:191` | cfb.type | unexpected object type | readCfb refuses a directory with no root entry, an object of an unknown type, and a tree that l |
+| `vba/cfb-write.js:186` | cfb.write | entry name too long | writeCfb refuses an entry name longer than 31 characters and accepts 31 |
+| `vba/codepages.js:81` | vba.codepage | code page {cp} is not supported | encodeText refuses a code page it does not know and a character the page cannot hold |
+| `vba/codepages.js:93` | vba.codepage | character {ch} cannot be saved in code page {cp} | encodeText refuses a code page it does not know and a character the page cannot hold |
+| `vba/codepages.js:106` | vba.codepage | character {ch} cannot be saved in code page {cp} | T-VBA-CP-1/2: code page encoders reject unmappable text and honour DBCS rules |
+| `vba/dir-stream.js:40` | anomaly | dir.truncated | parseDir reports each way a dir stream can be damaged, and nothing for a sound one |
+| `vba/dir-stream.js:47` | anomaly | dir.trailing | parseDir reports each way a dir stream can be damaged, and nothing for a sound one |
+| `vba/dir-stream.js:48` | anomaly | dir.terminator | parseDir reports each way a dir stream can be damaged, and nothing for a sound one |
+| `vba/ovba-decompress.js:11` | ovba.signature | container signature byte is not 0x01 | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:16` | ovba.chunk | truncated chunk header | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:18` | ovba.chunk | invalid chunk signature | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:22` | ovba.chunk | chunk overruns the container | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:35` | ovba.chunk | chunk exceeds 4096 bytes | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:38` | ovba.chunk | truncated copy token | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:41` | ovba.offset | copy token at the start of a chunk | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:46` | ovba.offset | copy offset precedes the chunk | decompress names the check that refused each hostile container |
+| `vba/ovba-decompress.js:47` | ovba.chunk | copy runs past the chunk | decompress names the check that refused each hostile container |
+| `vba/vba-project.js:13` | vba.dir | the VBA/dir stream is missing | a project with no VBA/dir stream is refused, and one with no PROJECT stream is flagged |
+| `vba/vba-project.js:18` | vba.dir | dir stream cannot be decompressed | a VBA/dir stream that cannot be decompressed is reported as a dir problem |
+| `vba/vba-project.js:28` | anomaly | vba.projectStream | a project with no VBA/dir stream is refused, and one with no PROJECT stream is flagged |
+| `vba/vba-project.js:67` | anomaly | vba.moduleCount | F2-07: selfCheck rejects an output whose module records do not match its module list |
+| `vba/vba-project.js:68` | (writable flag) | an anomaly makes a project not writable | a project whose dir stream has trailing bytes can be read but is not writable |
+| `vba/writeback.js:116` | vba.write | module records do not match the module list | writeVbaProject names what is wrong with an edit |
+| `vba/writeback.js:138` | vba.write | this project cannot be written | F2-07: a project that cannot be written cannot take an add or a remove |
+| `vba/writeback.js:148` | vba.write | module {name} cannot be removed: {problem} | F2-07: only standard and class modules can be removed; sheets and the workbook cannot, and unkn |
+| `vba/writeback.js:149` | vba.write | module {name} is both edited and removed | F2-07: only standard and class modules can be removed; sheets and the workbook cannot, and unkn |
+| `vba/writeback.js:153` | vba.write | unknown module {name} | writeVbaProject names what is wrong with an edit |
+| `vba/writeback.js:161` | vba.write | module {name} cannot be added: {problem} | F2-07: names VBA would not accept, names already in use and names that clash with a stream are  |
+| `vba/writeback.js:162` | vba.write | module {name} is added twice | F2-07: two adds that differ only by case, or an add of a module that is also removed, are refus |
+| `vba/writeback.js:220` | check.vba | module missing after write | verifyVbaProject names a module that is missing or whose text changed |
+| `vba/writeback.js:221` | check.vba | module text changed during write | verifyVbaProject names a module that is missing or whose text changed |
+
+### No test, because no input reaches the check
+
+- `vba/cfb-read.js:89` chain longer than the FAT: the loop check (line 84) and the FAT index check (line 86) fire first. More distinct sectors than the FAT has entries cannot exist.
+- `vba/cfb-write.js:142`: sector accounting inside the writer; only a bug in the writer trips it.
+- `vba/writeback.js:143`: self-check that a compressed module decompresses to its text; only a bug in the compressor trips it.
+- `vba/writeback.js:207`: an added module stream missing after it was inserted; only a bug in the writer trips it.
+
+## Item 4: which writer operations run on which fixture
+
+Made by, from `tests/fixtures/external/NOTICE.md`: `pq_simple`, `pq_vba_complex`, `plain_table`, `binary.xlsb` were saved by Excel; `xw_*` are the reference files of the XlsxWriter project, which it checks itself against Excel; `ms_template_query` is the Microsoft connected-workbooks template; everything in `workbooks/` comes from `tests/fixtures/generators/build.js`. Operations: Q+ add query, Q~ replace query, Q- remove query, Qr rename query, M+ add module, M~ replace module, M- remove module, S refuse without confirmation, S- remove the signature, Q+M+ both in one run, B every untouched part compared byte for byte after reopen.
+
+| fixture | before | after |
+|---|---|---|
+| `ms_template_query.xlsx`, `pq_simple.xlsx`, `big-grid.xlsx`, `csv-query.xlsx`, `long-run.xlsx`, `unsupported.xlsx` | Q+ (two), Q~ (first query only), Q- (added only), Qr (added only), refusal to remove a loaded query | the same, plus Q~ for every query with and without refresh, the other queries unchanged, and B for each |
+| `pq_vba_complex.xlsm`, `mixed.xlsm` | the query set above; M+ and a project-level add and remove cycle | plus M~ for every module, M- for every removable module through `applyChangeSet`, Q+M+, and B for each |
+| `signed.xlsm` | the query set above; M+ with confirmation | plus S for add, replace and remove, S- (the signature part, its rels and the content-types entry go, nothing else changes), M~, M-, Q+M+, and B. A query change leaves the signature byte for byte |
+| `xw_button07.xlsm`, `xw_macro01.xlsm`, `xw_macro02.xlsm`, `xw_macro03.xlsm` | M+ with confirmation and the project-level cycle | plus M~ for every module, M- for every removable module through `applyChangeSet`, and B |
+| `xw_macro04.xlsm` | M+ with confirmation and the project-level cycle | plus S, S-, M~, M-, and B |
+| `xw_vbaProject01.bin` to `05.bin` | project-level add and remove cycle | unchanged |
+| `plain_table.xlsx` | no writer operation applies; an add is refused in `batch-pq-members.test.js` | unchanged |
+| `binary.xlsb`, `encrypted.xlsx` | refused at open, in `workbook.test.js`, `batch-index.test.js` and `batch-inspect.test.js` | unchanged |
+
+What the byte check pins, on every fixture it runs on: a query add changes the query data part only; a replace changes the query data part and `connections.xml`, or the query data part only when refresh is off; a rename changes the query data part only; a module change changes `xl/vbaProject.bin` only; on a signed workbook it changes `xl/vbaProject.bin` and `[Content_Types].xml` and removes `xl/vbaProjectSignature.bin` and `xl/_rels/vbaProject.bin.rels`. The workbook warnings after each run equal the warnings before it.
+
+Nothing was found wrong. One assertion was weak: the refusal to remove a loaded query was checked only as a `TypeError`; it now also checks that the message starts with `refused.loaded` or `refused.usedBy`.
+
+## Earlier work
+
 ## Changed
 
 - `30e7599` F2-03: `ChangeSet.queries.connect` writes the connection-only element for an added query. Files: `src/core/pq/members.js`, `tests/unit/batch-pq-members.test.js`. Opt-in; default behaviour unchanged.
@@ -105,9 +260,11 @@ test('the macro project of the workbook is unchanged after a sheet is added', as
 });
 ```
 
-## To the integrator: one more pack case (owns `scripts/make-excel-pack.mjs`)
+## One more pack case, for the integrator's word
 
-This is what lets the user check the `connect` element in real Excel, and so decide whether it ever becomes the default. The case is the last one, number 21, so cases 1 to 20 keep their numbers (the user opened part 1 by those numbers). Checked in a scratch copy: `excel-pack.test.js` and `excel-pack-claims.test.js` give 22 passed, 0 failed with the new counts, and `--only=writer-added` still builds. The output opens in `openWorkbook` with `Added` carrying `Query - Added` and no warnings.
+`scripts/make-excel-pack.mjs` is in the writer row since `cb02733`, so I can apply this, but it adds a case to the user's one sitting in Excel, so it waits for the integrator. It would go last, so no existing case changes number: it would be case 23 after the split in item 2, and the counts in `excel-pack.test.js` would become 23 cases and 28 outputs. The diff below was made before the split and needs those counts and context lines redone.
+
+This is what lets the user check the `connect` element in real Excel, and so decide whether it ever becomes the default. Checked in a scratch copy: `excel-pack.test.js` and `excel-pack-claims.test.js` give 22 passed, 0 failed with the new counts, and `--only=writer-added` still builds. The output opens in `openWorkbook` with `Added` carrying `Query - Added` and no warnings.
 
 ```diff
 diff --git a/scripts/make-excel-pack.mjs b/scripts/make-excel-pack.mjs
@@ -199,4 +356,4 @@ index 2833207..1dbae4b 100644
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 
-HAND BACK 30e7599
+HAND BACK 9be5a03

@@ -6,10 +6,11 @@ const takeCodePoints = (s, n) => [...s].slice(0, Math.max(0, n)).join('');
 export function sanitizeFileName(name, ext) {
   let base = String(name).replace(/[^\p{L}\p{N} ._()-]/gu, '_').replace(/^\.+/, '').trim();
   if (base.toLowerCase().endsWith(ext.toLowerCase())) base = base.slice(0, base.length - ext.length);
-  base = takeCodePoints(base, MAX_CODE_POINTS - [...ext].length).replace(/[.\s]+$/u, '');
-  if (!base) base = 'file';
-  if (RESERVED.test(base.split('.')[0].trim())) base = `_${base}`;
-  return `${base}${ext}`;
+  const limit = MAX_CODE_POINTS - [...ext].length;
+  const fit = (n) => takeCodePoints(base, n).replace(/[.\s]+$/u, '') || 'file';
+  let out = fit(limit);
+  if (RESERVED.test(out.split('.')[0].trim())) out = `_${fit(limit - 1)}`;
+  return `${out}${ext}`;
 }
 
 export function extensionFor(format, hasVba) {

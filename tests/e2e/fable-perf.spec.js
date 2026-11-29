@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import { fx, openApp } from './helpers.js';
-import { inject, NEW_M, give, previewButton, getButton, matrix } from './fable-batch.js';
+import { inject, NEW_M, give } from './fable-batch.js';
 
 test.skip(!process.env.QUOIN_PERF, 'measurement, run with QUOIN_PERF=1');
 
@@ -73,7 +73,7 @@ for (const count of [500, 2000]) {
     report('index', { count, indexMs, filesPerSecond: Math.round(count / (indexMs / 1000) * 10) / 10, longestTaskMs: indexLongest, heapMiB: indexHeap, pool: (await page.evaluate(async () => (await import('/src/app/pool.js')).sharedPool().stats())) });
 
     await markNow(page);
-    await page.getByRole('searchbox', { name: 'Filter files' }).click();
+    await page.locator('.set-files input').first().click();
     await page.keyboard.type(`book${String(count - 1).slice(0, 3)}`, { delay: 20 });
     await page.waitForTimeout(300);
     report('filter', { count, longestTaskMs: await longest(page) });
@@ -81,15 +81,15 @@ for (const count of [500, 2000]) {
     await give(page, inject({ target: 'query', op: 'add', name: 'Added', text: NEW_M }));
     await markNow(page);
     const p0 = Date.now();
-    await previewButton(page).click();
-    await matrix(page).waitFor({ timeout: 1200000 });
+    await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Preview').click());
+    await page.waitForSelector('.set-result[data-matrix]', { state: 'attached', timeout: 1200000 });
     const previewMs = Date.now() - p0;
     const previewLongest = await longest(page);
     report('preview', { count, previewMs, filesPerSecond: Math.round(count / (previewMs / 1000) * 10) / 10, longestTaskMs: previewLongest, heapMiB: await heapOf(cdp) });
 
     await markNow(page);
     const g0 = Date.now();
-    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 1200000 }), getButton(page).click()]);
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 1200000 }), page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Get').click())]);
     const zipPath = await download.path();
     const getMs = Date.now() - g0;
     report('get', { count, getMs, filesPerSecond: Math.round(count / (getMs / 1000) * 10) / 10, longestTaskMs: await longest(page), zipMiB: Math.round(readFileSync(zipPath).length / 1048576 * 10) / 10, heapMiB: await heapOf(cdp) });

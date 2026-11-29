@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { ext, fx, openApp, dropTree, waitForSet, skipUnlessChromium } from './helpers.js';
+import { ext, fx, openApp, dropTree, waitForSet, skipUnlessChromium, skipOnEngines } from './helpers.js';
 
 const b64 = (path) => readFileSync(path).toString('base64');
 const text = (s) => Buffer.from(s).toString('base64');
@@ -217,4 +217,96 @@ test('fable matrix: in the dark theme a selected cell has a mark besides its col
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   });
   expect(ratio).toBeGreaterThanOrEqual(3);
+});
+
+const activeId = (page) => page.evaluate(() => document.querySelector('.grid-cell.active') && document.querySelector('.grid-cell.active').id);
+
+const selectedCount = (page) => page.evaluate(() => document.querySelectorAll('.grid-cell.sel').length);
+
+test('fable matrix: clicking a cell leaves the grid focused so the arrow keys work at once', async ({ page }) => {
+  await openApp(page);
+  await showMatrix(page, 20);
+  await matrix(page).locator('#gc-2-1').click();
+  expect(await activeId(page)).toBe('gc-2-1');
+  expect(await page.evaluate(() => document.activeElement === document.querySelector('.grid'))).toBe(true);
+  await page.keyboard.press('ArrowDown');
+  expect(await activeId(page)).toBe('gc-3-1');
+  await page.keyboard.press('ArrowRight');
+  expect(await activeId(page)).toBe('gc-3-2');
+});
+
+test('fable matrix: Home and End go to the first and last column of the row', async ({ page }) => {
+  await openApp(page);
+  await showMatrix(page, 20);
+  const last = await page.evaluate(() => Number(document.querySelector('.grid').getAttribute('aria-colcount')) - 2);
+  await matrix(page).locator('#gc-4-2').click();
+  await page.keyboard.press('End');
+  expect(await activeId(page)).toBe(`gc-4-${last}`);
+  await page.keyboard.press('Home');
+  expect(await activeId(page)).toBe('gc-4-0');
+});
+
+test('fable matrix: PageDown and PageUp move by the rows a page shows and stop at the ends', async ({ page }) => {
+  await openApp(page);
+  await showMatrix(page, 200);
+  const rowsPerPage = await page.evaluate(() => {
+    const grid = document.querySelector('.grid');
+    const row = document.querySelector('.grid-row');
+    return Math.max(1, Math.floor(grid.clientHeight / row.getBoundingClientRect().height));
+  });
+  await matrix(page).locator('#gc-0-0').click();
+  await page.keyboard.press('PageDown');
+  expect(await activeId(page)).toBe(`gc-${rowsPerPage}-0`);
+  await page.keyboard.press('PageDown');
+  expect(await activeId(page)).toBe(`gc-${rowsPerPage * 2}-0`);
+  await page.keyboard.press('PageUp');
+  expect(await activeId(page)).toBe(`gc-${rowsPerPage}-0`);
+  await page.keyboard.press('PageUp');
+  await page.keyboard.press('PageUp');
+  expect(await activeId(page)).toBe('gc-0-0');
+});
+
+test('fable matrix: Shift with the arrow keys grows and shrinks the selected range from the anchor', async ({ page }) => {
+  await openApp(page);
+  await showMatrix(page, 20);
+  await matrix(page).locator('#gc-2-1').click();
+  expect(await selectedCount(page)).toBe(1);
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  expect(await selectedCount(page)).toBe(3);
+  await page.keyboard.press('Shift+ArrowRight');
+  expect(await selectedCount(page)).toBe(6);
+  expect(await activeId(page)).toBe('gc-4-2');
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Shift+ArrowLeft');
+  expect(await selectedCount(page)).toBe(2);
+  expect(await activeId(page)).toBe('gc-3-1');
+  await page.keyboard.press('ArrowDown');
+  expect(await selectedCount(page)).toBe(1);
+});
+
+test('fable matrix: Ctrl+A selects every cell and no page text, and Ctrl+C copies the selected range as tab separated lines', async ({ page, browserName }) => {
+  await openApp(page);
+  await showMatrix(page, 20);
+  await matrix(page).locator('#gc-1-0').click();
+  await page.keyboard.press('Control+a');
+  expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
+  const all = await page.evaluate(() => {
+    const cells = [...document.querySelectorAll('.grid-cell[role=gridcell]')];
+    return { cells: cells.length, selected: cells.filter((c) => c.classList.contains('sel') && c.getAttribute('aria-selected') === 'true').length };
+  });
+  expect(all.cells).toBeGreaterThan(0);
+  expect(all.selected).toBe(all.cells);
+  expect(await activeId(page)).toBe('gc-1-0');
+  skipOnEngines(test, browserName, ['webkit'], 'headless WebKit raises no copy event for Control+C, so the real shortcut cannot be observed there');
+  await matrix(page).locator('#gc-0-0').click();
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.evaluate(() => {
+    window.__copied = null;
+    document.addEventListener('copy', (e) => { window.__copied = e.clipboardData.getData('text/plain'); });
+  });
+  await page.keyboard.press('Control+c');
+  const text = (await page.evaluate(() => (document.querySelector('#gc-0-0') ? [0, 1].map((r) => [0, 1].map((c) => document.querySelector(`#gc-${r}-${c}`).textContent).join('\t')).join('\n') : '')));
+  expect(await page.evaluate(() => window.__copied)).toBe(text);
 });

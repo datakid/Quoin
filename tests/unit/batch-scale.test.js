@@ -85,7 +85,7 @@ test('a stop in the middle leaves no partial output, accounts for every file and
   const unitRows = first.rows.filter((r) => r.verdict !== 'cancelled' && r.verdict !== 'refused');
   assert.equal(unitRows.length, STOP_AFTER * SHEETS);
   const cancelled = first.rows.filter((r) => r.verdict === 'cancelled');
-  assert.equal(cancelled.length, READABLE - STOP_AFTER);
+  assert.equal(cancelled.length, (READABLE - STOP_AFTER) * SHEETS);
   assert.ok(cancelled.every((r) => r.reason_code === 'pool.cancelled' && r.output === '' && r.verified === false && r.unit !== ''));
   assert.equal(new Set(first.rows.map((r) => `${r.folder}${r.file}`)).size, READABLE + 2, 'every file has a row');
   assert.ok(first.released.every((x) => done.has(x.fileId)), 'nothing from a file that did not finish is released');

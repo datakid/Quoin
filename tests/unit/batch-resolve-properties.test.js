@@ -27,6 +27,7 @@ const FOLDERS = ['east', 'west', 'a b', 'CON', 'Donn\u00e9es', 'x:y', 'Q1', 'q1'
 const STEMS = ['book', 'Book', 'report', 'CON', 'nul', 'Q1 sales', 'caf\u00e9', 'a:b', 'x'.repeat(150), '\u{1F600}'.repeat(30), 'same', 'SAME', 'with space ', '.hidden'];
 const LITERALS = ['', 'out', '__', ' ', 'a/b', 'CON', 'NUL.txt', '..', 'x'.repeat(200), '\u{1F600}', 'a:b', '?', '{foo.bar}', '{unit}', 'Result'];
 const TOKENS = ['{file.name}', '{file.folder}', '{unit.name}', '{unit.index}'];
+const ENDINGS = ['.xlsx', '.XLSX', '.Xlsx', '.xlsm', '.xlsx.bak', '.', '.xls', 'xlsx'];
 const GLOBS = ['*', 'Data*', 'D?ta', '*1*', 'T?', '[ab]*', 'S*'];
 
 const pick = (r, list) => list[Math.floor(r() * list.length)];
@@ -84,7 +85,8 @@ function makeTemplate(r) {
   if (chance(r, 0.3)) return undefined;
   const parts = Array.from({ length: int(r, 1, 5) }, () => (chance(r, 0.6) ? pick(r, TOKENS) : pick(r, LITERALS)));
   if (!parts.some((p) => p === '{unit.name}' || p === '{unit.index}')) parts.push(pick(r, ['{unit.index}', '{unit.name}']));
-  return parts.join(pick(r, ['', '-', '_']));
+  const joined = parts.join(pick(r, ['', '-', '_']));
+  return chance(r, 0.4) ? `${joined}${pick(r, ENDINGS)}` : joined;
 }
 
 function makeRecipe(r, indexes) {
@@ -101,8 +103,7 @@ function makeRecipe(r, indexes) {
     if (chance(r, 0.2)) scope.onlyNonEmpty = true;
   }
   const mode = pick(r, ['newFile', 'newFile', 'newSheet', 'combined']);
-  const template = makeTemplate(r);
-  const name = template !== undefined && mode === 'newFile' ? `${template}.xlsx` : template;
+  const name = makeTemplate(r);
   const output = name === undefined ? { mode } : { mode, name };
   const overrides = [];
   if (type !== 'workbook' && chance(r, 0.4)) {
@@ -200,7 +201,9 @@ function checkResolve(recipe, indexes, r) {
       assert.equal(action.unit, file.units[i]);
       if (recipe.scope.type !== 'workbook') assert.equal(action.target.name, file.units[i].name);
       const template = recipe.output.name !== undefined ? recipe.output.name : { newFile: '{file.name}__{unit.name}.xlsx', newSheet: 'Result', combined: '{file.name}__{unit.name}' }[recipe.output.mode];
-      assert.equal(action.output.name, fillTemplate(template, index, file.units[i]), `${index.relPath}: the output name is the template with its tokens filled`);
+      const filled = fillTemplate(template, index, file.units[i]);
+      const expected = recipe.output.mode === 'newFile' && !/\.xlsx$/i.test(filled) ? `${filled}.xlsx` : filled;
+      assert.equal(action.output.name, expected, `${index.relPath}: the output name is the template with its tokens filled and .xlsx on a new file`);
     });
     if (index.status === 'ready' && recipe.scope.type !== 'workbook') {
       const pin = pins.matched.get(index.id);

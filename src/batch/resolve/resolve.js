@@ -9,6 +9,7 @@ export { alignSourceFor } from './align-source.js';
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 const RESOLVED = ['collect', 'inject', 'replace', 'transform', 'align'];
 const DEFAULT_FILE_NAME = '{file.name}__{unit.name}.xlsx';
+const withExtension = (mode, name) => (mode === 'newFile' && !/\.xlsx$/i.test(name) ? `${name}.xlsx` : name);
 const DEFAULT_SHEET_NAME = 'Result';
 const DEFAULT_COMBINED_NAME = '{file.name}__{unit.name}';
 const TARGET_TYPE = { workbook: 'sheet', sheet: 'sheet', table: 'range' };
@@ -76,7 +77,7 @@ function transformActions(ctx, context, units) {
     op: 'transform',
     target: { type: TARGET_TYPE[unit.kind], name: unit.name },
     compute: recipe.compute,
-    output: recipe.output ? { mode: recipe.output.mode, name: fill ? fill(context, unit) : null } : null,
+    output: recipe.output ? { mode: recipe.output.mode, name: fill ? withExtension(recipe.output.mode, fill(context, unit)) : null } : null,
     replaces: null
   }));
 }

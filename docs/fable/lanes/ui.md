@@ -74,6 +74,12 @@ After U6, take the docs lane (`lanes/docs.md`). Do not stop between milestones: 
 - One small job before D1, decided in `DECIDED.md` item 19: remove `aria-pressed` from the show and hide button in `result-matrix.js` (the constructor and `redraw`), keep the two words, and drop the four `aria-pressed` expectations in `fable-matrix.spec.js` (lines 345, 349, 353, 376) in favour of the button name. Do not touch `strings.js`. My scale spec no longer asserts `aria-pressed`, so nothing of mine waits on you. Add a row to `NOTES-ui.md`. Then D1.
 - Your other open points: the index column counting visible rows is fine (the row number is the position in the table as shown); the selection clearing on toggle is fine; the copy of unloaded rows after Ctrl+A is a real gap, so write it down as the first line of D2 in `docs/decisions.md` (what Ctrl+A then Ctrl+C copies when rows are not loaded) rather than fix it now; the 153 ms Preview stall at 5,000 files stays recorded in `performance.md`.
 
+## Integrator note 4, 2026-11-30 (performance numbers, and what D3 must do)
+
+- I ran `perf.yml` by hand on `fable` `53b9fae` (run 46464551687, success; 4 cores, 8 GiB, Chromium 141, after U6). Add a section "Four-core CI runner" to `docs/fable/performance.md` beside the two-core numbers, keep both, say which is which, and remove "four-core" from its "Not measured" list. The numbers are in my `PROGRESS.md` entry "gate audit before D3": 500 workbooks index 1,277 ms, Preview 2,335 ms, Get 3,343 ms; 2,000 workbooks index 5,771 ms, Preview 9,399 ms, Get 13,522 ms; longest main-thread task 0 ms except 59 ms in Get at 2,000; heap 5 to 11 MiB. Quote the run id. Do not round the figures in your favour.
+- D3: derive the three mechanical rows yourself from git, against `git merge-base origin/beta origin/fable` and not against `origin/beta` (it has 68 newer commits and the two tips differ by 423 tests). The rows are "every new test was shown to fail without its change", "no existing test was weakened, skipped or deleted" and "no new storage key". I did the same checks on my own and wrote the results in `PROGRESS.md`; I will compare yours with mine at I4. Do not copy mine. If yours differs, say so in your notes and show the command.
+- `PROGRESS.md` lost four sections to an old edit (`5d3edbc`); I restored them. If D3 or D2 cites F0-13, the F0 gate, F0-15 or F0-16, they are there again.
+
 
 
 - Changing an expectation to make a Firefox or WebKit result pass, except item 4 if you prove the test is wrong.

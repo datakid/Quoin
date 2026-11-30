@@ -79,10 +79,10 @@ The plan sets it, and nothing here lowers it. The integrator holds each lane to 
 State block:
 
 ```
-Updated: 2026-11-30 at e6e618d
+Updated: 2026-11-30 at 53b9fae, plus the audit commit that follows it
 Milestone: I2 merge each push, I3 CI loop (in progress, no end date). Trunk U6 is merged and green on all three engines
-Last green commit on my branch: e6e618d (the regenerated baselines in b478983 are under it): `ci` 481 passed, 0 failed, 2 skipped; `browsers` run 46413758859 Firefox 0 failed (403 passed), WebKit 0 failed (401 passed); `openxml` did not start on this head and was success on 807f1d1, which has the same src. T-WB-09 has not recurred on 807f1d1 or e6e618d. GitHub queued these runs for 22 minutes, so allow for that
-Next action: fetch the three agent branches (all three were idle at 12:30 on 2026-11-30: trunk last pushed 04:27 on d65e9e6, Scope 21:28 on 4f898c5 the day before, Writer 05:17 on 6885f90 the day before); the user restarts them with the paste-ready lines above. Then merge: trunk (aria-pressed job U6.1, then D1 to D4), Scope S8 (squash), Writer (second pack zip, W4 to W6). When D3 exists, do I4
+Last green commit on my branch: 53b9fae (`ci` success, `perf` success; docs only on top of e6e618d, which was green as follows; the regenerated baselines in b478983 are under it): `ci` 481 passed, 0 failed, 2 skipped; `browsers` run 46413758859 Firefox 0 failed (403 passed), WebKit 0 failed (401 passed); `openxml` did not start on this head and was success on 807f1d1, which has the same src. T-WB-09 has not recurred on 807f1d1 or e6e618d. GitHub queued these runs for 22 minutes, so allow for that
+Next action: fetch the three agent branches (all three were idle at 12:30 on 2026-11-30: trunk last pushed 04:27 on d65e9e6, Scope 21:28 on 4f898c5 the day before, Writer 05:17 on 6885f90 the day before); the user restarts them with the paste-ready lines above. Then merge: trunk (aria-pressed job U6.1, then D1 to D4), Scope S8 (squash), Writer (second pack zip, W4 to W6). When D3 exists, do I4 against my own audit in `PROGRESS.md` ("gate audit before D3": compare every row, and compare against the merge base, never the `beta` tip). `beta` has moved on without `fable` (68 commits, newest 2026-11-30 12:03); leave it alone
 Blocked on: none
 Uncommitted work: none (tree clean and pushed)
 ```

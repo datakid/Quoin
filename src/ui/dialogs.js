@@ -44,39 +44,47 @@ export function openDialog(dialog) {
 
 export function settingsDialog(settings, onChange) {
   const theme = h('select', { id: 'set-theme' }, ...[['system', S.themeSystem], ['light', S.themeLight], ['dark', S.themeDark]].map(([v, l]) => h('option', { value: v, selected: settings.theme === v }, l)));
+  const density = h('select', { id: 'set-density' }, ...[['comfortable', S.densityComfortable], ['compact', S.densityCompact]].map(([v, l]) => h('option', { value: v, selected: settings.density === v }, l)));
   const culture = h('select', { id: 'set-culture' }, ...supportedCultures().map((c) => h('option', { value: c, selected: settings.culture === c }, c)));
   const timeout = h('input', { id: 'set-timeout', type: 'number', min: '1', max: '300', value: String(settings.timeoutS) });
   const rows = h('input', { id: 'set-rows', type: 'number', min: '1000', max: '5000000', step: '1000', value: String(settings.rowCap) });
   const guard = h('input', { id: 'set-guard', type: 'checkbox', checked: settings.csvGuard });
   const upstream = h('input', { id: 'set-upstream', type: 'checkbox', checked: settings.useUpstream });
+  const countRows = h('input', { id: 'set-count', type: 'checkbox', checked: settings.countRows !== false });
+  const autoRun = h('input', { id: 'set-autorun', type: 'checkbox', checked: !!settings.autoRunSteps });
+  const follow = h('input', { id: 'set-follow', type: 'checkbox', checked: settings.followCaret !== false });
   const dlg = h(
     'dialog',
     { 'aria-labelledby': 'set-title' },
     h('h2', { id: 'set-title' }, S.settings),
     h('div', { class: 'form-grid' },
       h('label', { for: 'set-theme' }, S.themeLabel), theme,
+      h('label', { for: 'set-density' }, S.densityLabel), density,
       h('label', { for: 'set-culture' }, S.cultureLabel), culture,
       h('label', { for: 'set-timeout' }, S.timeoutLabel), timeout,
       h('label', { for: 'set-rows' }, S.rowCapLabel), rows,
       h('label', { class: 'check', for: 'set-guard' }, guard, S.csvGuardLabel), h('span'),
-      h('label', { class: 'check', for: 'set-upstream' }, upstream, S.upstreamLabel), h('span')),
+      h('label', { class: 'check', for: 'set-upstream' }, upstream, S.upstreamLabel), h('span'),
+      h('label', { class: 'check', for: 'set-count' }, countRows, S.countRowsLabel), h('span'),
+      h('label', { class: 'check', for: 'set-autorun' }, autoRun, S.autoRunLabel), h('span'),
+      h('label', { class: 'check', for: 'set-follow' }, follow, S.followCaretLabel), h('span')),
     h('p', { class: 'item-meta' }, S.settingsNote),
     h('div', { class: 'dialog-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => {
       const t = Math.max(1, Math.min(300, Number(timeout.value) || 30));
       const r = Math.max(1000, Math.min(5000000, Number(rows.value) || 1000000));
-      onChange({ theme: theme.value, culture: culture.value, timeoutS: t, rowCap: r, csvGuard: guard.checked, useUpstream: upstream.checked });
+      onChange({ theme: theme.value, density: density.value, culture: culture.value, timeoutS: t, rowCap: r, csvGuard: guard.checked, useUpstream: upstream.checked, countRows: countRows.checked, autoRunSteps: autoRun.checked, followCaret: follow.checked });
       dlg.close();
     } }, S.save), h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, S.close))
   );
   return openDialog(dlg);
 }
 
-export function shortcutsDialog() {
+export function shortcutsDialog(rows = S.shortcutNotes) {
   const dlg = h(
     'dialog',
     { 'aria-labelledby': 'sc-title' },
     h('h2', { id: 'sc-title' }, S.shortcuts),
-    h('dl', { class: 'kbd-list' }, ...S.shortcutRows.flatMap(([k, d]) => [h('dt', null, k), h('dd', null, d)])),
+    h('dl', { class: 'kbd-list' }, ...rows.flatMap(([k, d]) => [h('dt', null, k), h('dd', null, d)])),
     h('div', { class: 'dialog-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, S.close))
   );
   return openDialog(dlg);
@@ -227,7 +235,7 @@ function diffTable(name, before, after) {
           h('td', { class: 'diff-text' }, r.text || ' ')))))));
 }
 
-export function changesDialog(changes, { onRevertAll }) {
+export function changesBody(changes, { summaries = new Map(), problems = [] }) {
   const entries = [
     ...[...changes.queries].map(([name, c]) => ({ kind: S.changesQueryKind, name, ...c })),
     ...[...changes.modules].map(([name, c]) => ({ kind: S.changesModuleKind, name, ...c }))
@@ -238,17 +246,28 @@ export function changesDialog(changes, { onRevertAll }) {
       h('summary', null,
         h('span', { class: 'change-name' }, e.name),
         h('span', { class: 'item-meta' }, e.kind),
-        h('span', { class: 'change-stats item-meta' }, S.changeStats(stats.added, stats.removed))));
+        h('span', { class: 'change-stats item-meta' }, S.changeStats(stats.added, stats.removed)),
+        ...(summaries.get(e.name) || []).map((line) => h('span', { class: 'change-line item-meta' }, line))));
     det.addEventListener('toggle', () => {
       if (det.open && !det.querySelector('.diff-scroll')) det.append(diffTable(e.name, e.original, e.current));
     });
     return det;
   });
+  return [
+    problems.length ? h('div', { class: 'change-problems' },
+      h('div', { class: 'outline-label' }, S.changeSummary.problemsTitle),
+      ...problems.slice(0, 10).map((p) => h('div', { class: `change-problem sev-${p.severity}` }, h('span', { class: 'problem-glyph', 'aria-hidden': 'true' }, p.severity === 'error' ? '\u2715' : '!'), h('span', { class: 'sr-only' }, S.problems.severity[p.severity]), h('span', { class: 'problem-where' }, p.item.name), h('span', { class: 'problem-msg' }, S.problem[p.code](p.args)))),
+      problems.length > 10 ? h('div', { class: 'item-meta' }, S.changeSummary.more(problems.length - 10)) : null) : null,
+    h('div', { class: 'change-list' }, ...sections)
+  ];
+}
+
+export function changesDialog(changes, { onRevertAll, summaries = new Map(), problems = [] }) {
   const dlg = h(
     'dialog',
     { class: 'wide', 'aria-labelledby': 'ch-title' },
     h('h2', { id: 'ch-title' }, S.changesTitle),
-    h('div', { class: 'change-list' }, ...sections),
+    ...changesBody(changes, { summaries, problems }),
     h('div', { class: 'dialog-actions' },
       h('button', { class: 'btn', type: 'button', onclick: () => {
         dlg.close();

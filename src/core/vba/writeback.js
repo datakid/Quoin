@@ -5,7 +5,6 @@ import { serializeDir } from './dir-stream.js';
 import { encodeText } from './codepages.js';
 import { joinModuleSource } from './module-source.js';
 import { writeCfb } from './cfb-write.js';
-import { readVbaProject } from './vba-project.js';
 import { equalBytes } from '../bytes.js';
 
 export const MINIMAL_VBA_PROJECT = new Uint8Array([0xCC, 0x61, 0xFF, 0xFF, 0x00, 0x00, 0x00]);
@@ -44,14 +43,4 @@ export function writeVbaProject(project, edits) {
 
 function structuredCloneNode(n) {
   return { ...n, children: n.children ? n.children.map(structuredCloneNode) : undefined };
-}
-
-export function verifyVbaProject(bytes, expected) {
-  const back = readVbaProject(bytes);
-  for (const [name, view] of expected) {
-    const mod = back.modules.find((m) => m.name === name);
-    if (!mod || !mod.model) throw new QuoinError('check.vba', 'module missing after write', name);
-    if (mod.model.visible !== view) throw new QuoinError('check.vba', 'module text changed during write', name);
-  }
-  return back;
 }

@@ -4,28 +4,28 @@
   grid-template-columns: auto minmax(0, 1fr);
   min-height: 0;
   background: var(--surface);
-  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--r-3) var(--r-3);
   overflow: hidden;
 }
 
 .gutter {
-  background: var(--sunk);
+  background: transparent;
   color: var(--ink-3);
   font-family: var(--font-code);
   font-size: var(--t-code);
   line-height: var(--t-code-lh);
   text-align: right;
-  padding: var(--s-3) var(--s-2);
+  padding: var(--s-3) var(--s-2) var(--s-3) var(--s-4);
   overflow: hidden;
   user-select: none;
-  min-width: 48px;
+  min-width: var(--s-7);
   white-space: pre;
 }
 
 .gutter .gutter-err {
-  color: var(--minium-ink);
+  color: var(--madder-ink);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--minium);
+  box-shadow: inset 2px 0 0 var(--madder);
 }
 
 .code-area {
@@ -69,12 +69,12 @@
 }
 
 .code-area textarea::selection {
-  background: var(--cobalt-soft);
+  background: var(--slate-soft);
   color: transparent;
 }
 
 .code-area textarea:focus-visible {
-  outline: 2px solid var(--cobalt);
+  outline: 2px solid var(--slate);
   outline-offset: -2px;
 }
 
@@ -109,22 +109,22 @@
 }
 
 .tok-err {
-  text-decoration: underline wavy var(--minium);
+  text-decoration: underline wavy var(--madder);
   text-underline-offset: 3px;
 }
 
 .tok-match {
-  background: var(--sodium-soft);
-  outline: 1px solid var(--sodium);
+  background: var(--ochre-soft);
+  outline: 1px solid var(--ochre);
 }
 
 .tok-find {
-  background: var(--cobalt-soft);
+  background: var(--slate-soft);
 }
 
 .tok-find-current {
-  background: var(--sodium);
-  color: var(--on-sodium);
+  background: var(--celadon);
+  color: var(--on-celadon);
 }
 
 .findbar {
@@ -143,9 +143,116 @@
 }
 
 .findbar input[type="text"] {
-  min-height: var(--hit);
+  min-height: var(--h-ctl);
   padding: 0 var(--s-2);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-md);
   background: var(--sunk);
+}
+
+.autocomplete {
+  position: fixed;
+  z-index: var(--z-overlay, 30);
+  margin: 0;
+  padding: var(--s-1);
+  list-style: none;
+  width: min(420px, calc(100vw - 2 * var(--s-4)));
+  max-height: calc(var(--h-row) * 7);
+  overflow: auto;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-overlay);
+}
+
+.ac-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-ctl-sm);
+  padding: 0 var(--s-2);
+  border-radius: var(--r-1);
+  cursor: pointer;
+}
+
+.ac-row.is-active {
+  background: var(--slate-soft);
+}
+
+.ac-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+  font-family: var(--font-code);
+  font-size: var(--t-code);
+  line-height: var(--t-code-lh);
+}
+
+.ac-row mark {
+  background: none;
+  color: var(--slate-ink);
+  font-weight: 700;
+}
+
+.ac-detail,
+.ac-kind,
+.ac-note {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.ac-note {
+  color: var(--madder-ink);
+}
+
+.ac-kind {
+  color: var(--ink-3);
+}
+
+.signature {
+  position: fixed;
+  z-index: var(--z-overlay, 30);
+  max-width: min(420px, calc(100vw - 2 * var(--s-4)));
+  padding: var(--s-2) var(--s-3);
+  background: var(--readout);
+  color: var(--on-readout);
+  border-radius: var(--r-1);
+  box-shadow: var(--shadow-overlay);
+  font-family: var(--font-code);
+  font-size: var(--t-code);
+  line-height: var(--t-code-lh);
+}
+
+.sig-name {
+  font-weight: 700;
+}
+
+.sig-param.is-current {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sig-note {
+  margin-top: var(--s-1);
+  color: var(--on-readout-2);
+}
+
+.gutter .gutter-mark {
+  color: var(--madder-ink);
+  font-weight: 600;
+}
+
+.gutter .gutter-step {
+  background: var(--slate-soft);
+  cursor: pointer;
+}
+
+.gutter .gutter-step-start {
+  box-shadow: inset 3px 0 0 var(--slate);
 }

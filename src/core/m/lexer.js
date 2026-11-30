@@ -294,11 +294,3 @@ export function lex(text, { start = 0, state = 'normal' } = {}) {
 export function significant(tokens) {
   return tokens.filter((t) => t.kind !== 'ws' && t.kind !== 'comment');
 }
-
-export function endState(tokens) {
-  const last = tokens[tokens.length - 1];
-  if (!last) return 'normal';
-  if (last.kind === 'error' && last.unterminated === 'string') return 'string';
-  if (last.kind === 'error' && last.unterminated === 'comment') return 'comment';
-  return 'normal';
-}

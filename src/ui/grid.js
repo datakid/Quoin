@@ -2,8 +2,17 @@ import { h, clear, placeBelow, onOutside } from './dom.js';
 import { S } from './strings.js';
 import { formatsFor } from './formats.js';
 
-const ROW_H = 28;
-const HEAD_H = 44;
+let ROW_H = 30;
+let HEAD_H = 40;
+
+function syncMetrics() {
+  const cs = getComputedStyle(document.documentElement);
+  const row = parseFloat(cs.getPropertyValue('--h-grid-row'));
+  const head = parseFloat(cs.getPropertyValue('--h-grid-head'));
+  if (row > 0) ROW_H = row;
+  if (head > 0) HEAD_H = head;
+}
+
 const INDEX_W = 56;
 const COL_VIRTUAL_AFTER = 50;
 const PAGE = 200;
@@ -76,6 +85,7 @@ export class Grid {
   constructor(host, { onDrill = null, onError = null } = {}) {
     this.onDrill = onDrill;
     this.onError = onError;
+    this.columnTools = null;
     this.columns = [];
     this.rowCount = 0;
     this.diffs = null;
@@ -109,12 +119,24 @@ export class Grid {
     this.integerFormat = f.integer;
   }
 
+  remeasure() {
+    if (!this.columns.length) return;
+    syncMetrics();
+    const shown = this.rowCount === 0 ? 1 : this.rowCount;
+    this.sizer.style.height = `${HEAD_H + shown * ROW_H}px`;
+    this.head.style.height = `${HEAD_H}px`;
+    this.body.style.top = `${HEAD_H}px`;
+    this.body.style.height = `${shown * ROW_H}px`;
+    this.repaintAll();
+  }
+
   rerender() {
     if (!this.columns.length) return;
     this.repaintAll();
   }
 
   setData({ columns, rowCount, rows = null, loader = null, diffs = null }) {
+    syncMetrics();
     this.columns = columns;
     this.rowCount = rowCount;
     this.cache = new Map();
@@ -444,10 +466,19 @@ export class Grid {
       this.closeMenu();
       fn();
     } }, label);
+    const tools = this.columnTools;
+    const sorter = (dir) => (tools && tools.sort ? tools.sort(col, dir) : this.sortBy(c, dir));
+    const toolItems = tools ? [
+      item(S.colTools.menuFilter, () => tools.filter(col, c)),
+      item(S.colTools.menuHide, () => tools.hide(col, c), this.columns.length < 2),
+      item(S.colTools.menuProfile, () => tools.profile(col, c)),
+      tools.canAddStep() ? item(S.colTools.menuAddStep, () => tools.addStep(col, c)) : null
+    ] : [];
     const menu = h('div', { class: 'menu', role: 'menu' },
-      item(S.sortAscending, () => this.sortBy(c, 1), tooLarge),
-      item(S.sortDescending, () => this.sortBy(c, -1), tooLarge),
+      item(S.sortAscending, () => sorter(1), tooLarge),
+      item(S.sortDescending, () => sorter(-1), tooLarge),
       tooLarge ? h('div', { class: 'menu-label', role: 'presentation' }, S.sortTooLarge(this.integerFormat.format(this.rowCount))) : null,
+      ...toolItems,
       item(S.copyColumnName, () => navigator.clipboard && navigator.clipboard.writeText(col.name)));
     placeBelow(menu, anchor);
     this.menu = menu;

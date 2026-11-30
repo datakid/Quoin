@@ -31,6 +31,10 @@ export class Thunk {
       this.fn = null;
       return this.value;
     } catch (e) {
+      if (e && e.retryable) {
+        this.state = 0;
+        throw e;
+      }
       this.state = 3;
       this.value = e;
       this.fn = null;
@@ -224,13 +228,6 @@ export function nullable(t) {
   if (t.nullable) return t;
   const c = new MType(t.tk, t);
   c.nullable = true;
-  return c;
-}
-
-export function nonNullable(t) {
-  if (!t.nullable || t.name === 'any' || t.name === 'null') return t;
-  const c = new MType(t.tk, t);
-  c.nullable = false;
   return c;
 }
 
@@ -502,8 +499,6 @@ export function typeName(t) {
   if (t.tk === 'table') return 'table';
   return t.tk;
 }
-
-export const tableOf = (columns, types, cols) => new MTable(columns, types, cols, cols.length ? cols[0].length : 0);
 
 export function tableFromRows(columns, rows, types) {
   const cols = columns.map(() => new Array(rows.length));

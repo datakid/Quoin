@@ -7,5 +7,3 @@ export class QuoinError extends Error {
     this.part = part || '';
   }
 }
-
-export const isQuoinError = (e) => e instanceof QuoinError;

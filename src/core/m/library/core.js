@@ -92,12 +92,6 @@ export function asNumber(v) {
   return v;
 }
 
-export function asLogicalArg(v) {
-  if (v === null || v === undefined) return null;
-  if (typeof v !== 'boolean') throw cannotConvert(v, 'Logical');
-  return v;
-}
-
 export function textList(v) {
   if (typeof v === 'string') return [v];
   return asList(v).toArray().map((x) => {
@@ -107,8 +101,6 @@ export function textList(v) {
 }
 
 export const call = (f, ...args) => f.invoke(args);
-
-export const enumValue = (n) => n;
 
 export function defType(name, type) {
   LIB.set(name, type);

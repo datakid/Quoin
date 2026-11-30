@@ -9,9 +9,9 @@ Repo: `datakid/Quoin` (renamed from `power-query-manager`; GitHub redirects the 
 | Agent | Branch | Lanes | The plan (brief) | State (notes) | History only |
 |---|---|---|---|---|---|
 | Integrator (Claude on `fable`) | `fable` | everything not listed for a lane | `docs/fable/ROADMAP.md`, `docs/fable/DECIDED.md`, `docs/fable/MANAGER.md` section 6, `docs/fable/OWNERSHIP.md` | the status table below, `docs/fable/PROGRESS.md` | `docs/fable/HANDOVER.md` |
-| Trunk agent | harness lane; U1 and U2 (`1547515`); U3, U4, U5 code and tests (merged `da32272`) | `NOTES-ui.md` State block and rows for U1 to U5 (still the empty template; U3 to U5 do not count as done without them), then U6, then D1 to D4 | nothing (last push 2026-11-29 21:11) |
-| Writer | queue items 1 to 5; W1 kit and results reader (`9be5a03`); W2 seeded writer sequences (`f8c3d19`); W3 hostile inputs (`caade0f`); all merged | the second pack's zip (`DECIDED.md` item 13), W4 (S1 is on `fable`), W5, W6; two Excel cases from Scope for the packs; tighten `pq-hostile.test.js` after item 18 (see `lanes/writer.md`) | nothing |
-| Scope | S1 to S7 (S6 `d9f1e73`, S7 `ae42f3c` notes only), all merged (`c6cd446`) | S8: the Transform path against plan sections 9 and 10, row by row, in `lanes/scope.md` | nothing |
+| Trunk agent | `fable-trunk-handover` | `harness` (finished), `ui`, `docs` | `docs/fable/lanes/ui.md` (U1 to U6), then `docs/fable/lanes/docs.md` (D1 to D4) | `docs/fable/lanes/NOTES-ui.md`, `NOTES-docs.md`, `NOTES-harness.md` | `docs/fable/handover/HANDOVER.md`, `MESSAGES-trunk.md` |
+| Writer | `fable-writer` | `writer` | `docs/fable/lanes/writer.md` (W1 to W6) | `docs/fable/lanes/NOTES-writer.md`, `PROGRESS-writer.md`, `MESSAGES-writer.md` | `docs/fable/HANDOVER-writer.md` |
+| Scope | `fable-scope` | `scope` | `docs/fable/lanes/scope.md` (S1 to S8) | `docs/fable/lanes/NOTES-scope.md`, `PROGRESS-scope.md`, `MESSAGES-scope.md` | `docs/fable/HANDOVER-scope.md`, `REMAINING-WORK-scope.md` |
 
 Who owns which file: `docs/fable/ownership.json`. Check with `node scripts/check-ownership.mjs who <files>`, and before handing back with `node scripts/check-ownership.mjs lane <lane> origin/fable`. A file has one owner. A change to a file you do not own is written in your notes with the exact change; the owner applies it.
 
@@ -28,7 +28,7 @@ Paste-ready lines:
 
 - Trunk agent: `Continue quoin as the trunk agent (branch fable-trunk-handover). Read docs/fable/AGENTS.md, docs/fable/lanes/ui.md and the State block of docs/fable/lanes/NOTES-ui.md. Merge origin/fable, continue at the first milestone not done (U1 to U6, then docs.md D1 to D4), push after each milestone, do not wait for me.`
 - Writer: `Continue quoin as Writer (branch fable-writer). Read docs/fable/AGENTS.md, docs/fable/lanes/writer.md and the State block of docs/fable/lanes/NOTES-writer.md. Merge origin/fable, continue at the first milestone not done (W1 to W6), push after each milestone, do not wait for me.`
-- Scope: `Continue quoin as Scope (branch fable-scope). Read docs/fable/AGENTS.md, docs/fable/lanes/scope.md and the State block of docs/fable/lanes/NOTES-scope.md. Merge origin/fable, continue at the first milestone not done (S1 to S5), push after each milestone, do not wait for me.`
+- Scope: `Continue quoin as Scope (branch fable-scope). Read docs/fable/AGENTS.md, docs/fable/lanes/scope.md and the State block of docs/fable/lanes/NOTES-scope.md. Merge origin/fable, continue at the first milestone not done (S1 to S8), push after each milestone, do not wait for me.`
 - Integrator: `Continue quoin as the integrator. Read docs/fable/AGENTS.md, ROADMAP.md, DECIDED.md and MANAGER.md section 6. Fetch all branches, merge what finished by the ownership rules, run lint and unit tests, regenerate the manifest, push fable, read CI, route each failure to its owner.`
 
 ## Handover at any moment
@@ -39,8 +39,8 @@ Nothing lives only in a chat. Every agent keeps a `## State` block at the top of
 ## State
 Updated: <date> at <commit on my branch>
 Milestone: <id and name> (in progress | done | blocked)
-Last green commit on my branch: f542bc7 (ci, openxml, browsers success). e91462e (trunk U3 to U5 merge) is pushed and its ci and browsers runs were queued when this was written; read them first. Trunk's own `ci` on 837d089 had one Chromium failure, `run-modes.spec.js` T-WB-09, which passed 40 of 40 alone; if it fails again on `fable`, treat it as mine (the file is the integrator's) and find the race
-Next action: read ci and browsers on `fable` e91462e; fetch the three agent branches. Merge Scope at S8 (squash, take its notes, keep both sides of its messages), Writer at its next milestone (second pack zip, W4 to W6; it has not pushed since 05:17), trunk at U6 only once `NOTES-ui.md` has rows; then I4 once D3 exists
+Last green commit on my branch: <hash>
+Next action: <one line, specific enough to start without asking>
 Blocked on: <none | what, and which owner>
 Uncommitted work: <none | path of the saved patch>
 ```
@@ -49,12 +49,12 @@ Milestones done are marked in the brief's own table in the notes (id, commit, ho
 
 ## Status of each agent
 
-Updated by the integrator at each merge. As of `fable` `e91462e` (2026-11-29).
+Updated by the integrator at each merge. As of `fable` `b478983` (2026-11-30); this file is in the commit after it.
 
 | Agent | Done and merged | In progress or next | Waiting on |
 |---|---|---|---|
-| Integrator | merges of Writer through W3 (`6885f90`), Scope through S7 (`ae42f3c`, squashed), trunk through U5 (`837d089`), earlier Writer `8dc0644`, Scope `1ab7281`; strings for every code in Scope's table (detail placeholders, `reasonWords`); one `cancelled` row per unit; file-name length fixes; the `loadMashup` guard; `DECIDED.md` items 1 to 18; ownership, roadmap, this file | trunk's U6 and D1 to D4, Writer W4 to W6 and Scope S8 as they land; CI loop; I4 check of `FINAL-GATE.md` | none; D3 (`FINAL-GATE.md`) is the next thing I check |
-| Trunk agent | harness lane; U1 and U2 (`1547515`); U3, U4, U5 code and tests (merged `da32272`) | `NOTES-ui.md` State block and rows for U1 to U5 (still the empty template; U3 to U5 do not count as done without them), then U6, then D1 to D4 | nothing (last push 2026-11-29 21:11) |
+| Integrator | merges of Writer through W3 (`6885f90`), Scope through S7 (`ae42f3c`, squashed), trunk through U6 (`d65e9e6`, merged `f57f1fb`), earlier Writer `8dc0644`, Scope `1ab7281`; strings for every code in Scope's table (detail placeholders, `reasonWords`); one `cancelled` row per unit; file-name length fixes; the `loadMashup` guard; the scale spec for the D2 default; `DECIDED.md` items 1 to 19; ownership, roadmap, this file | trunk's aria-pressed job and D1 to D4, Writer W4 to W6 and Scope S8 as they land; CI loop; the I4 check of `FINAL-GATE.md` once D3 exists | none; D3 (`FINAL-GATE.md`) is the next thing I check |
+| Trunk agent | harness lane; U1 and U2 (`1547515`); U3, U4, U5 (`da32272`); U6 and the `NOTES-ui.md` State block and rows for U1 to U6 (`f57f1fb`, from `d65e9e6`: `ci` only the two integrator-owned visual and scale items, `browsers` Firefox and WebKit 0 failed once the scale spec was fixed) | the aria-pressed job (`DECIDED.md` item 19, integrator note 3 in `lanes/ui.md`), then D1 to D4 (D3 `FINAL-GATE.md` unblocks my I4 check) | nothing (last push 2026-11-30 04:27) |
 | Writer | queue items 1 to 5; W1 kit and results reader (`9be5a03`); W2 seeded writer sequences (`f8c3d19`); W3 hostile inputs (`caade0f`); all merged | the second pack's zip (`DECIDED.md` item 13), W4 (S1 is on `fable`), W5, W6; two Excel cases from Scope for the packs; tighten `pq-hostile.test.js` after item 18 (see `lanes/writer.md`) | nothing |
 | Scope | S1 to S7 (S6 `d9f1e73`, S7 `ae42f3c` notes only), all merged (`c6cd446`) | S8: the Transform path against plan sections 9 and 10, row by row, in `lanes/scope.md` | nothing |
 
@@ -74,22 +74,22 @@ The plan sets it, and nothing here lowers it. The integrator holds each lane to 
 - Held work stays out of the tree: F3-08 (in place) and F3-09 (Excel computes) until the in-place Excel case passes in desktop Excel.
 - The three section 9 style decisions are not reopened (`DECIDED.md`); a new question that the plan does not answer is written in the notes and the integrator decides from the plan.
 
-## Integrator: how to resume (state as of `fable` `e91462e`, 2026-11-29)
+## Integrator: how to resume (state as of `fable` `b478983`, 2026-11-30)
 
 State block:
 
 ```
-Updated: 2026-11-29 at e91462e
-Milestone: I2 merge each push, I3 CI loop (in progress, no end date)
-Last green commit on my branch: e0fdd74 (ci and openxml success; its `browsers` run had 5 known U1 failures that trunk's U1 fixes now close); 97388c8 (the trunk merge) was not yet pushed when this was written, read its ci and browsers runs first
-Next action: read ci and browsers on `fable` 97388c8 (browsers should be 0 failed on both engines); fetch the three agent branches; merge Writer and Scope at their next milestone (Scope: S6 and S7, `25993ea` and `063670b` on its branch are the `.xlsx` rule and notes of S6; Writer: second pack zip, W4 to W6) and trunk at U3
+Updated: 2026-11-30 at b478983 (CI's baseline commit on 807f1d1)
+Milestone: I2 merge each push, I3 CI loop (in progress, no end date). Trunk U6 is merged and verified: `ci` 479 passed and 2 failed on 807f1d1, the two failures being the T-I-04-FABLE matrix scenes the baselines job then regenerated; `openxml` success; `browsers` Firefox 0 failed (403 passed), WebKit 0 failed (401 passed)
+Last green commit on my branch: 4fa431e (ci, browsers, openxml all success). 807f1d1 is green on browsers and openxml and on ci except the two visual scenes now regenerated in b478983; b478983 itself has no run, because a push by Actions does not start one, so my next push is its first run: read it first and expect 0 failed
+Next action: push the commit that carries DECIDED item 19, integrator note 3 in lanes/ui.md, the scale spec without aria-pressed and these notes; read ci, browsers and openxml on it (ci should be 0 failed with the new baselines). Then fetch the three agent branches: trunk (aria-pressed job, then D1 to D4), Scope S8 (squash), Writer (second pack zip, W4 to W6; it has not pushed since 2026-11-29 05:17). When D3 exists, do I4
 Blocked on: none
-Uncommitted work: none (tree clean and pushed)
+Uncommitted work: none once the next commit is pushed
 ```
 
 Next, in order:
 
-1. Fetch. Merge the trunk agent (`fable-trunk-handover`, last merged `837d089`, U1 to U5) at each milestone its notes mark done, and only with a whole-suite `browsers.yml` run on its head at 0 failed for Firefox and WebKit: `gh run list --branch fable-trunk-handover`, then the `##[notice]## firefox: ...` lines of the run log. U1 was proven that way (run 46229930342: Firefox 0 failed, 387 passed; WebKit 0 failed, 386 passed). Next from trunk: its notes rows, U6, then D1 to D4. Merge with `--no-ff`; trunk merges `origin/fable` into its branch itself, so the merge is clean. Trunk does not regenerate `asset-manifest.json`; run `node scripts/build-manifest.mjs` after the merge and commit it.
+1. Fetch. Merge the trunk agent (`fable-trunk-handover`, last merged `d65e9e6`, U1 to U6) at each milestone its notes mark done, and only with a whole-suite `browsers.yml` run on its head at 0 failed for Firefox and WebKit: `gh run list --branch fable-trunk-handover`, then the `##[notice]## firefox: ...` lines of the run log. U1 was proven that way (run 46229930342: Firefox 0 failed, 387 passed; WebKit 0 failed, 386 passed). Next from trunk: the aria-pressed job (item 19), then D1 to D4 (merge at each of D1, D2, D3, D4 once its row is in `NOTES-docs.md`; a docs-only diff needs `ci` and the ownership check, not a whole-suite browsers run). Merge with `--no-ff`; trunk merges `origin/fable` into its branch itself, so the merge is clean. Trunk does not regenerate `asset-manifest.json`; run `node scripts/build-manifest.mjs` after the merge and commit it.
 2. Merge Writer (`fable-writer`, last merged `6885f90`): the second pack's zip, W4 to W6. Merge with `--no-ff`.
 3. Merge Scope (`fable-scope`, last merged `ae42f3c`): S8. Merge with `git merge --squash origin/fable-scope`, so the F3-08 and F3-09 commits (everything up to `a73dd99` on that branch) stay out of `fable` history. After the squash, `git status` shows only the new files; that is the check. The squash has conflicted in `MESSAGES-scope.md`, `NOTES-scope.md` and any test file I changed on `fable` since: take Scope's `NOTES-scope.md`, keep both sections of the messages file, keep my version of a test file Scope did not touch since its last merge.
 4. For each merge, before committing: ownership check on the commits (`node scripts/check-ownership.mjs who $(git log --no-merges --name-only --format= fable..origin/<branch> | sort -u)`); a file outside the lane goes back to its owner. Then lint, unit tests, `node scripts/build-manifest.mjs` when anything under `src/` or `styles/` changed, commit the manifest, `git fetch`, `git push origin fable`. Never rebase over a merge commit.
@@ -108,6 +108,7 @@ Persistent rules for the integrator:
 
 Running things in a fresh container:
 
-- Clone and install: the repo is `datakid/Quoin`; run `npm install` in the clone. Lint `node tests/lint/run.js`; unit `node --test tests/unit/*.test.js`. Baseline: 1970 tests, 1964 pass, 0 fail, 5 skipped, 1 todo. `T-WB-05` and `T-WB-09` are flaky timing tests and are not chased.
+- Clone and install: the repo is `datakid/Quoin`; run `npm install` in the clone. Lint `node tests/lint/run.js`; unit `node --test tests/unit/*.test.js`. Baseline: 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo. `T-WB-05` and `T-WB-09` are flaky timing tests and are not chased.
+- Visual baselines (`tests/__visual__`) are made only in CI: push a commit whose message contains `[update-baselines]` to `fable`, and the `baselines` job in `ci.yml` regenerates `visual.spec.js` and `fable-visual.spec.js` and pushes "Update visual baselines from CI". That push starts no run, so the next push is the first to test them. Before pushing, find which scenes a change should move: render the scenes locally before and after the change with `--update-snapshots=all`, copy each set aside, `git checkout -- tests/__visual__`, and compare the two sets pixel by pixel (this container's fonts differ from CI's, so never compare to the committed images). Regeneration also moves a few scenes by 1 to 44 pixels of rendering noise; compare the old and new images and expect only that.
 - Chromium specs: a Playwright config with `testDir` `tests`, `testMatch` `e2e/**/*.spec.js` and `a11y/**/*.spec.js`, `workers: 1`, `timeout: 60000`, `snapshotPathTemplate: '{testDir}/__visual__/{arg}{ext}'`, `baseURL` `http://localhost:<port>`, the pre-installed Chromium as `executablePath` with `--no-sandbox`, and `webServer` `node tests/e2e/server.js` with `PORT=<port>`. Keep it outside the repo. A spec that hardcodes port 5173 (`privacy.spec.js` T-PRIV-1) fails on any other port; that is not a defect.
 - Firefox and WebKit run only in CI (`.github/workflows/browsers.yml`).

@@ -49,7 +49,7 @@ Milestones done are marked in the brief's own table in the notes (id, commit, ho
 
 ## Status of each agent
 
-Updated by the integrator at each merge. As of `fable` `b478983` (2026-11-30); this file is in the commit after it.
+Updated by the integrator at each merge. As of `fable` `e6e618d` (2026-11-30); this file is in the commit after it.
 
 | Agent | Done and merged | In progress or next | Waiting on |
 |---|---|---|---|
@@ -74,17 +74,17 @@ The plan sets it, and nothing here lowers it. The integrator holds each lane to 
 - Held work stays out of the tree: F3-08 (in place) and F3-09 (Excel computes) until the in-place Excel case passes in desktop Excel.
 - The three section 9 style decisions are not reopened (`DECIDED.md`); a new question that the plan does not answer is written in the notes and the integrator decides from the plan.
 
-## Integrator: how to resume (state as of `fable` `b478983`, 2026-11-30)
+## Integrator: how to resume (state as of `fable` `e6e618d`, 2026-11-30)
 
 State block:
 
 ```
-Updated: 2026-11-30 at b478983 (CI's baseline commit on 807f1d1)
-Milestone: I2 merge each push, I3 CI loop (in progress, no end date). Trunk U6 is merged and verified: `ci` 479 passed and 2 failed on 807f1d1, the two failures being the T-I-04-FABLE matrix scenes the baselines job then regenerated; `openxml` success; `browsers` Firefox 0 failed (403 passed), WebKit 0 failed (401 passed)
-Last green commit on my branch: 4fa431e (ci, browsers, openxml all success). 807f1d1 is green on browsers and openxml and on ci except the two visual scenes now regenerated in b478983; b478983 itself has no run, because a push by Actions does not start one, so my next push is its first run: read it first and expect 0 failed
-Next action: push the commit that carries DECIDED item 19, integrator note 3 in lanes/ui.md, the scale spec without aria-pressed and these notes; read ci, browsers and openxml on it (ci should be 0 failed with the new baselines). Then fetch the three agent branches: trunk (aria-pressed job, then D1 to D4), Scope S8 (squash), Writer (second pack zip, W4 to W6; it has not pushed since 2026-11-29 05:17). When D3 exists, do I4
+Updated: 2026-11-30 at e6e618d
+Milestone: I2 merge each push, I3 CI loop (in progress, no end date). Trunk U6 is merged and green on all three engines
+Last green commit on my branch: e6e618d (the regenerated baselines in b478983 are under it): `ci` 481 passed, 0 failed, 2 skipped; `browsers` run 46413758859 Firefox 0 failed (403 passed), WebKit 0 failed (401 passed); `openxml` did not start on this head and was success on 807f1d1, which has the same src. T-WB-09 has not recurred on 807f1d1 or e6e618d. GitHub queued these runs for 22 minutes, so allow for that
+Next action: fetch the three agent branches (all three were idle at 12:30 on 2026-11-30: trunk last pushed 04:27 on d65e9e6, Scope 21:28 on 4f898c5 the day before, Writer 05:17 on 6885f90 the day before); the user restarts them with the paste-ready lines above. Then merge: trunk (aria-pressed job U6.1, then D1 to D4), Scope S8 (squash), Writer (second pack zip, W4 to W6). When D3 exists, do I4
 Blocked on: none
-Uncommitted work: none once the next commit is pushed
+Uncommitted work: none (tree clean and pushed)
 ```
 
 Next, in order:

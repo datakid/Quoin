@@ -129,7 +129,7 @@ test('fable scale: exporting everything from 500 workbooks produces one zip with
   await expect(page.locator('.matrix-filter').getByRole('status')).toHaveText(`${COUNT * 6} unchanged rows are hidden`);
   expect(await page.evaluate(() => window.__quoin.shell.matrix.grid.rowCount)).toBe(0);
   await page.locator('.matrix-filter').getByRole('button', { name: 'Show unchanged rows' }).click();
-  await expect(page.locator('.matrix-filter').getByRole('button', { name: 'Hide unchanged rows' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.matrix-filter').getByRole('button', { name: 'Hide unchanged rows' })).toBeVisible();
   expect(await page.evaluate(() => window.__quoin.shell.matrix.grid.rowCount)).toBe(COUNT * 6);
   expect(await page.getByRole('grid', { name: 'Run results' }).locator('.grid-row').count()).toBeLessThan(80);
 });

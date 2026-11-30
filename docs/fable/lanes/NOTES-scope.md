@@ -1,11 +1,11 @@
 # Notes: scope
 
 ## State
-Updated: 2026-11-29 at d9f1e73
-Milestone: S1 to S7 and the DECIDED 14 follow-up (all done)
-Last green commit on my branch: d9f1e73 (local: lint 0 findings, unit 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI not read yet)
+Updated: 2026-11-29 at 4997fd8
+Milestone: S1 to S8 and the DECIDED 14 follow-up (all done); S8 waits on the four requests R1 to R4 below for the proofs that need a browser and the real pool
+Last green commit on my branch: 4997fd8 (local: lint 0 findings, unit 2007 tests, 2001 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI not read yet)
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
-Blocked on: nothing of Scope's own; the user and real Excel for the packs
+Blocked on: R1 to R4 (the ui lane) for the real-engine proofs of the Transform path; the user and real Excel for the packs
 Uncommitted work: none
 
 Scope's side of the hand-over: what was done and how it was checked, and what belongs to another owner as exact requests. `HAND BACK` is the last line.
@@ -23,8 +23,34 @@ Scope's side of the hand-over: what was done and how it was checked, and what be
 | S5 hand back | `6f84630` | this file; `check-ownership` flags only `batch-scale.test.js` (request 6) |
 | S6 deadline between units and the name-taken reason | `d9f1e73` | `node --test tests/unit/batch-transform-deadline.test.js` 15 pass (new file, new sheet, combined; deadline after unit 0, 1 and 3 of 4; a deadline that never fires; name taken in new sheet and combined). Breaks that fail it: the pass-through in `executeTransform`, the check in `runFileUnits`, the not-started rows, the code, the message, the slice, the order, the flag, the status, and removing `shouldStop` from the line in `index.js`. Lint 0, unit 1986 tests with 0 failures, `check-ownership` all owned |
 | S7 claims table | docs only, after `d9f1e73` | the section "Claims in the decisions text (S7)" below: 52 sentences, each with a test or a source line; every cited test title exists in its file and every source line was located by search |
+| S8 definition of done on the Transform path | `4997fd8` | the section "S8" below: the nine-row table. `node --test tests/unit/batch-transform-done.test.js tests/unit/export-beta-parity.test.js` 21 pass in about 15 s. Breaks that fail them: pins ignored, files in reverse order, hidden sheets kept, default name changed, `verified` forced false, the clock ignored, the unit rows without a pattern, the skipped verdict, the deadline pass-through and its message, the worker's two error handlers, and four breaks of the single-file save (refresh default, module edits, query edits, signature flag) |
 
-Unit on `d9f1e73`: 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo (Writer's second pack kit). CI was green on `940a3b8`, `1ab7281`, `bf86af4`, `0c3546a`, `6f84630` and `25993ea`.
+Unit on `4997fd8`: 2007 tests, 2001 pass, 0 fail, 5 skipped, 1 todo (Writer's second pack kit). CI was green on `940a3b8`, `1ab7281`, `bf86af4`, `0c3546a`, `6f84630`, `25993ea`, `d9f1e73` and `ae42f3c`.
+
+## S8: the definition of done (plan section 10) on the Transform path
+
+The set: `buildFiftyFiles(encryptedBytes)` in `tests/fixtures/generators/worked-example.js`, 50 files in `batch/`: 46 readable workbooks with mixed sheets (20 with `Data` and `Notes`; 8 with `Data` only; 8 with `Data`, `Extra` that lacks the `Qty` column, and `Tail`; 6 with `Data` and a hidden sheet `DataHidden`; 4 with `Summary` and `Q1`), and 4 that cannot be read (encrypted, `.xls`, not a zip, a truncated zip). One scope rule (sheets named `Data*`) and three pins, `FIFTY_PINS`: `a05` to `Notes`, `c30` to `Extra` and `Tail`, `e44` to `Summary`. Expected by construction, not by the code under test: 43 files with units, 44 units (42 files with one, 1 with two), 3 files with no match, 4 refused; 43 changed, 1 skipped for the missing column; 51 report rows. Preview note: `43 would change · 4 skipped · 4 refused`.
+
+| # | Row of section 10 | Proof on a real engine in CI today | Proof added in S8 (node, `batch-transform-done.test.js` unless named) | Left for another owner |
+|---|---|---|---|---|
+| 1 | 50 files, mixed sheets, one rule and three pins, previewed correctly before it runs | `fable-worked-example.spec.js` (10 workbooks and 2 `.xls`). `fable-batch50.spec.js` uses inject, replace and align only, so for Transform at 50: none | `done 1`: the plan equals the oracle above: summary, groups, every file once in path order, every unit and output name, skipped files and codes, the pin replacing the rule, the hidden sheet left out | R1 |
+| 2 | Preview equals Run | `fable-transform.spec.js`: in new file, new sheet and combined the Get download is exactly what the Preview hashed (small sets) | `done 2` in all three modes: each planned unit is a report row with the planned name; the worker's Preview run (`runFilePlan` with `dryRun`) gives the rows, names, hashes and sheet parts that the Get run then releases | R1 |
+| 3 | The run is byte-exact | the same spec's hash equality | `done 3` in all three modes: the same set, recipe and clock release the same bytes twice (every output, the combined workbook, the released paths); another clock changes them | R1 |
+| 4 | Every output verifies against its input | `fable-transform*.spec.js` read-back on small sets | `done 4` for new file, new sheet and combined: cells equal the values the set was built with, the sheets that were in a copy are unchanged, no input byte changes; S1 `verify` checks and the S2 corpus | none |
+| 5 | The report accounts for all 50 files and every unit | `fable-worked-example.spec.js` (12 files) | `done 5`: 51 rows for 50 files, in oracle order, unique unit keys, hashes equal the outputs', reasons in words for every row that is not changed; `batch-scale.test.js` at 300 files | none |
+| 6 | The queue survives bad files | `fable-failures.spec.js` on the real pool, with inject recipes only: for Transform, none | `done 6`: the 4 unreadable files are refused with their own codes and the other 46 plan and run as if absent; a file damaged after it was indexed (truncated, or garbage sheet XML) gives failed rows with `file.notWorkbook` and `xml.parse` from `runFilePlan` and the other 41 files give results identical to a clean run | R2 |
+| 7 | Cancel leaves no partial file | `fable-cancel.spec.js` on the real pool, inject recipes only: for Transform, none | `done 7`: a deadline in the middle of a two-unit file lands the finished unit, fails the next with `m.timeout` and releases nothing half written; S6 `batch-transform-deadline.test.js`; `batch-scale.test.js` stops after 120 files with one in flight | R3 |
+| 8 | Memory returns to baseline | `fable-memory.spec.js` in the browser, inject recipes only: for Transform, none | `done 8`: main-thread memory within 10% over repeated 50-file runs; `batch-scale.test.js` at 300 files | R4 |
+| 9 | A single file does what it did in beta as far as the Transform path reaches it | `fable-parity.spec.js` (UI) | `export-beta-parity.test.js`: 44 saves of 14 workbooks (no edit, refresh off, a query replaced, a module edited; plain, macro and signed) at a fixed clock are byte-identical to the hashes beta's own code (`49dc4ce`) gave; plus `batch-save.test.js` and T-B-06 | none |
+
+How the beta hashes were made: a detached worktree of `origin/beta`, a script that replaces `Date` with a class fixed at 2026-11-14T10:00:00Z, opens each fixture, calls `buildWorkbook(wb, { acknowledgeSignature: true, ...options })` and prints the sha256 of the bytes; the same script run on `fable-scope` printed the same 44 values (`diff` empty). The test recomputes them with the current code and compares.
+
+Requests for the ui lane (real engine, CI), each reusing the set above:
+
+- R1: a spec `tests/e2e/fable-transform50.spec.js`. Load `buildFiftyFiles(encryptedBytes)` (the `encrypted.xlsx` fixture) into the app, set the recipe Transform, scope sheets named `Data*`, the query `CLEAN_SALES_M`, the three pins of `FIFTY_PINS`. Expect the Preview to say 43 files and 44 units (42 with one unit and 1 with two) and `43 would change · 4 skipped · 4 refused`; Get gives 43 workbooks named `<file>__<unit>.xlsx` in the zip's `batch/` folder and a report of 51 rows; every released file hashes as the Preview said; a second Get gives the same hashes.
+- R2: a case in `fable-failures.spec.js` with the same Transform recipe and a file damaged after it was indexed (drop the file's bytes to the first 150, or replace `sheet1.xml` with `<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>`): expect that file's row `failed` with `file.notWorkbook` or `xml.parse`, the other files released, the report complete.
+- R3: a case in `fable-cancel.spec.js` with the same Transform recipe over the 50 files: Cancel in the middle gives the stopped state, the cancel flag within 1,000 ms, no worker left, no output for any file that did not finish, and a `cancelled` row per unit of each such file.
+- R4: a case in `fable-memory.spec.js` with the same Transform recipe: five Previews and Gets, heap within 10% of the baseline after the warm-up.
 
 ## Requests for other owners (exact)
 
@@ -32,6 +58,7 @@ Done and no longer open: the two name-length fixes (`96eae75`), the `.xlsx` rule
 
 Still open:
 
+0. R1 to R4 in the S8 section above, for the ui lane.
 1. Preview stall at 2,000 files is not `resolvePlan` (20 to 25 ms; 41 ms at 5,000): look in `plan-run.js` or the ui with a browser profile. It is in the trunk agent's U2 with Scope's measurement.
 2. Excel pack, for the person with desktop Excel: a sheet name of 16 emoji added to a copy (Excel counts UTF-16 units; names are now cut to 15 emoji), and Writer's findings 3 and 4 (`docProps/app.xml` titles, `codeName` for a new sheet in a macro workbook). `scripts/make-excel-pack-scope.mjs` cannot run on this tree (it needs the held in-place and compute paths); delete it or leave it for when they return.
 
@@ -204,4 +231,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK d9f1e73
+HAND BACK 4997fd8

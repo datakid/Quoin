@@ -705,6 +705,10 @@ textarea {
   gap: var(--s-2);
 }
 
+.status-flow {
+  display: contents;
+}
+
 .status-main .spacer {
   flex: 1;
 }
@@ -1216,7 +1220,7 @@ dialog.wide {
   border-top: 1px solid var(--line);
 }
 
-.diff {
+table.diff {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-code);
@@ -2746,6 +2750,43 @@ dialog.graph {
 
   .statusbar .status-problems {
     display: none;
+  }
+
+  .status-main {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: var(--t-2xs-lh);
+    white-space: normal;
+  }
+
+  .status-flow {
+    display: block;
+  }
+
+  .status-flow > * + * {
+    margin-left: var(--s-2);
+  }
+
+  .status-flow .spacer {
+    display: inline;
+    flex: none;
+  }
+
+  .status-flow .spacer::before {
+    content: '\00b7';
+  }
+
+  .status-flow .chip {
+    display: inline-block;
+    height: auto;
+    padding: 0 var(--s-2);
+  }
+
+  .status-flow .chip .status-dot {
+    vertical-align: middle;
+    margin-right: var(--s-1);
   }
 }
 

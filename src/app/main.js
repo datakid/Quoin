@@ -131,11 +131,13 @@ class Status {
     this.sig = sig;
     this.lastAt = performance.now();
     clear(this.el);
+    const flow = h('span', { class: 'status-flow' });
     for (const it of items) {
-      if (it.spacer) this.el.append(h('span', { class: 'spacer' }));
-      else if (it.dot) this.el.append(h('span', { class: `chip ${it.dot}` }, h('span', { class: `status-dot ${it.dot}` }), it.text.replace(/^ · /, '')));
-      else this.el.append(h('span', null, it.text));
+      if (it.spacer) flow.append(h('span', { class: 'spacer' }));
+      else if (it.dot) flow.append(h('span', { class: `chip ${it.dot}` }, h('span', { class: `status-dot ${it.dot}` }), it.text.replace(/^ · /, '')));
+      else flow.append(h('span', null, it.text));
     }
+    this.el.append(flow);
     this.syncIdle(items, alert);
   }
 

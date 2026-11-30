@@ -402,7 +402,7 @@ export class Grid {
       this.drag = true;
       this.captureDrag(ev);
     }
-    this.repaintAll();
+    this.restyleSelection();
   }
 
   extend(r, c) {
@@ -412,7 +412,34 @@ export class Grid {
     if (same) return;
     this.active = { r, c };
     this.sel = sel;
-    this.repaintAll();
+    this.restyleSelection();
+  }
+
+  restyleSelection() {
+    for (const [i, row] of this.rowEls) {
+      for (const cell of row.children) {
+        if (cell.getAttribute('role') !== 'gridcell') continue;
+        const c = Number(cell.id.slice(cell.id.lastIndexOf('-') + 1));
+        const selected = this.isSelected(i, c);
+        cell.classList.toggle('sel', selected);
+        cell.classList.toggle('active', !!this.active && this.active.r === i && this.active.c === c);
+        if (selected) cell.setAttribute('aria-selected', 'true');
+        else cell.removeAttribute('aria-selected');
+      }
+    }
+    if (this.active) this.el.setAttribute('aria-activedescendant', `gc-${this.active.r}-${this.active.c}`);
+    if (this.active && this.onActive) this.onActive(this.active.r, this.active.c);
+    this.preloadSelection();
+  }
+
+  selectAll() {
+    if (!this.rowCount || !this.columns.length) return;
+    if (!this.active) {
+      this.active = { r: 0, c: 0 };
+      this.anchor = { r: 0, c: 0 };
+    }
+    this.sel = { r1: 0, r2: this.rowCount - 1, c1: 0, c2: this.columns.length - 1 };
+    this.restyleSelection();
   }
 
   repaintAll() {
@@ -441,12 +468,17 @@ export class Grid {
 
   onKey(ev) {
     const navKeys = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageDown', 'PageUp'];
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'a') {
+      ev.preventDefault();
+      this.selectAll();
+      return;
+    }
     if (!this.active) {
       if (navKeys.includes(ev.key) && this.rowCount && this.columns.length) {
         this.active = { r: 0, c: 0 };
         this.anchor = { r: 0, c: 0 };
         this.sel = { r1: 0, r2: 0, c1: 0, c2: 0 };
-        this.repaintAll();
+        this.restyleSelection();
         ev.preventDefault();
       }
       return;
@@ -479,9 +511,10 @@ export class Grid {
       this.active = { r, c };
       this.anchor = { r, c };
       this.sel = { r1: r, r2: r, c1: c, c2: c };
-      this.repaintAll();
+      this.restyleSelection();
     }
     this.scrollTo(r, c);
+    this.paint();
   }
 
   scrollTo(r, c) {

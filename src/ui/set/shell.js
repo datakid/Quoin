@@ -76,6 +76,7 @@ export class SetShell {
     this.rovingId = null;
     this.rowCache = new Map();
     this.rovingEl = null;
+    this.showUnchanged = false;
     this.matrix = null;
     this.loadVariantText = loadVariantText;
     this.groupVariants = groupVariants;
@@ -251,7 +252,7 @@ export class SetShell {
     this.clearResult();
     this.detailFor = detailFor;
     this.result.dataset.matrix = 'true';
-    this.matrix = new ResultMatrix(this.result, { mode, onSelectRow: (i) => this.showDetail(i) });
+    this.matrix = new ResultMatrix(this.result, { mode, onSelectRow: (i) => this.showDetail(i), showUnchanged: this.showUnchanged, onToggle: (shown) => { this.showUnchanged = shown; } });
     this.matrix.setRows(rows);
     this.resultMode = mode;
     this.detail = h('div', { class: 'set-detail' });

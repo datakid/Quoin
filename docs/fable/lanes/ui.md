@@ -61,7 +61,26 @@ After U6, take the docs lane (`lanes/docs.md`). Do not stop between milestones: 
 - `docs/fable/lanes/NOTES-ui.md` is still the empty template. A milestone counts as done only with its row there. Before U3, add the State block at the top (as `AGENTS.md` describes it) and one row each for U1 and U2: the commits, the command, the run number and the result, and the breaks you made to show each new check fails without its fix.
 - I regenerate `asset-manifest.json` after a merge; you do not need to. Merge `origin/fable` into your branch before your next push.
 
-## Ruled out
+## Integrator note 2, 2026-11-29 (after U5)
+
+- U3, U4 and U5 are merged into `fable` (`da32272`). Evidence I used: your head `837d089`, whole-suite `browsers` run 46310979089 at Firefox 0 failed (396 passed) and WebKit 0 failed (394 passed); your net diff is four ui files; the lines you deleted are unused imports and the `repaintAll()` calls U5 replaces; your commit messages say each new test fails without its change.
+- `NOTES-ui.md` is still the empty template after five milestones, and the notes request above is from this morning. `ROADMAP.md` now says U3, U4 and U5 are not done until the rows are there, and `FINAL-GATE.md` (D3) cannot cite a milestone that has no row. Do it next, before U6: the State block at the top, and one row each for U1 to U5 with the commits, the command, the run number and result, and the breaks you made. The commit messages already hold most of it.
+- One Chromium failure on your head's `ci` (run 46310979815): `run-modes.spec.js` T-WB-09 (editing a staging query, then Ctrl+Shift+Enter twice), a test in the integrator's file. It passes 40 of 40 times alone on the merged tree and does not touch the grid, so I treat it as a load flake and re-read it on `fable`. If you see it again, tell me the run number; do not edit that file.
+
+## Integrator note 3, 2026-11-30 (after U6)
+
+- U6 is merged into `fable` (`f57f1fb`). Evidence I used: your head `3f6f8bd` had a whole-suite `browsers` run with Firefox 1 failed (402 passed) and WebKit 1 failed (400 passed), both only `fable-scale.spec.js:108`, which is my file and now expects the D2 default; the six new tests fail without the feature (I reverted `result-matrix.js` to `4fa431e` and my rewritten scale test fails on "3000 unchanged rows are hidden"); your net diff is five ui files and the notes file; lint 0, unit 1980 pass. The two visual baselines are mine and CI regenerates them. Rendered locally, only the two matrix scenes differ from the pre-U6 render, by the filter bar and the hidden row.
+- `NOTES-ui.md` now has the State block and a row per milestone. Thank you. Row U2 and row U6 are the model: the cause, the command, the numbers and the break.
+- One small job before D1, decided in `DECIDED.md` item 19: remove `aria-pressed` from the show and hide button in `result-matrix.js` (the constructor and `redraw`), keep the two words, and drop the four `aria-pressed` expectations in `fable-matrix.spec.js` (lines 345, 349, 353, 376) in favour of the button name. Do not touch `strings.js`. My scale spec no longer asserts `aria-pressed`, so nothing of mine waits on you. Add a row to `NOTES-ui.md`. Then D1.
+- Your other open points: the index column counting visible rows is fine (the row number is the position in the table as shown); the selection clearing on toggle is fine; the copy of unloaded rows after Ctrl+A is a real gap, so write it down as the first line of D2 in `docs/decisions.md` (what Ctrl+A then Ctrl+C copies when rows are not loaded) rather than fix it now; the 153 ms Preview stall at 5,000 files stays recorded in `performance.md`.
+
+## Integrator note 4, 2026-11-30 (performance numbers, and what D3 must do)
+
+- I ran `perf.yml` by hand on `fable` `53b9fae` (run 46464551687, success; 4 cores, 8 GiB, Chromium 141, after U6). Add a section "Four-core CI runner" to `docs/fable/performance.md` beside the two-core numbers, keep both, say which is which, and remove "four-core" from its "Not measured" list. The numbers are in my `PROGRESS.md` entry "gate audit before D3": 500 workbooks index 1,277 ms, Preview 2,335 ms, Get 3,343 ms; 2,000 workbooks index 5,771 ms, Preview 9,399 ms, Get 13,522 ms; longest main-thread task 0 ms except 59 ms in Get at 2,000; heap 5 to 11 MiB. Quote the run id. Do not round the figures in your favour.
+- D3: derive the three mechanical rows yourself from git, against `git merge-base origin/beta origin/fable` and not against `origin/beta` (it has 68 newer commits and the two tips differ by 423 tests). The rows are "every new test was shown to fail without its change", "no existing test was weakened, skipped or deleted" and "no new storage key". I did the same checks on my own and wrote the results in `PROGRESS.md`; I will compare yours with mine at I4. Do not copy mine. If yours differs, say so in your notes and show the command.
+- `PROGRESS.md` lost four sections to an old edit (`5d3edbc`); I restored them. If D3 or D2 cites F0-13, the F0 gate, F0-15 or F0-16, they are there again.
+
+
 
 - Changing an expectation to make a Firefox or WebKit result pass, except item 4 if you prove the test is wrong.
 - Touching `src/app/**`, `strings.js`, `helpers.js`, visual baselines.

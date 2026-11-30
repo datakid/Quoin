@@ -111,6 +111,7 @@
 
 .grid-cell.sel {
   background: var(--slate-soft);
+  box-shadow: inset 0 -1px 0 var(--slate);
 }
 
 .grid-cell.active {
@@ -122,4 +123,30 @@
 .grid-empty {
   padding: var(--s-4);
   color: var(--ink-3);
+}
+
+@media (forced-colors: active) {
+  .grid:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .grid-cell.sel {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .grid-cell.diff {
+    outline: 2px dotted CanvasText;
+    outline-offset: -2px;
+  }
+
+  .grid-cell.err {
+    text-decoration: underline wavy;
+  }
+
+  .grid-cell.active {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
 }

@@ -233,7 +233,6 @@
   gap: var(--s-1);
 }
 
-.print-panel select,
 .print-panel input[type="number"] {
   min-height: var(--h-ctl);
   padding: 0 var(--s-3);

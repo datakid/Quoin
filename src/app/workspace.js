@@ -12,6 +12,10 @@ import { formatsFor } from '../ui/formats.js';
 import { Runner } from './runner.js';
 import { Orchestrator, previewFor } from './orchestrator.js';
 
+function dotOf(cls, label) {
+  return h('span', { class: cls, 'data-tip': label }, h('span', { class: 'sr-only', text: label }));
+}
+
 function loadLabel(load) {
   if (load.kind === 'table') return `${S.loadedToTable} · ${load.sheet}!${load.ref}${load.alsoModel ? ` · ${S.loadedToModel}` : ''}`;
   if (load.kind === 'model') return S.loadedToModel;
@@ -163,7 +167,9 @@ export class Workspace {
       if (!dot) continue;
       const st = statuses.get(li.dataset.name) || 'never';
       dot.dataset.status = st;
-      dot.title = S.batch.state[st] || '';
+      const label = S.batch.state[st] || '';
+      dot.dataset.tip = label;
+      dot.replaceChildren(h('span', { class: 'sr-only', text: label }));
     }
   }
 
@@ -404,7 +410,7 @@ export class Workspace {
       const li = h('li', { role: 'treeitem', 'aria-selected': String(!!this.item && this.item.type === item.type && this.item.name === item.name), 'data-type': item.type, 'data-name': item.name, tabindex: '-1' },
         h('span', { class: 'tree-item' },
           item.type === 'module' ? h('span', { class: 'dot-module', 'aria-hidden': 'true' }) : null,
-          q ? (q.load.kind === 'connection' ? h('span', { class: 'dot-conn', title: S.connectionOnly }) : h('span', { class: 'dot-loaded', title: loadLabel(q.load) })) : null,
+          q ? (q.load.kind === 'connection' ? dotOf('dot-conn', S.connectionOnly) : dotOf('dot-loaded', loadLabel(q.load))) : null,
           h('span', { class: 'name' }, item.name),
           isFn ? h('span', { class: 'badge-fn', 'aria-hidden': 'true' }, S.functionBadge) : null,
           isFn ? h('span', { class: 'sr-only' }, S.asFunction) : null,

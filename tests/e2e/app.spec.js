@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fx, ext, openApp, loadFile, dropFile, item, editor, runButton, status, downloadButton, runCurrent, saveDownload } from './helpers.js';
+import { fx, ext, openApp, loadFile, dropFile, item, editor, runButton, status, downloadButton, runCurrent, saveDownload, choose } from './helpers.js';
 import { readZip } from '../../src/core/zip-read.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'quoin-e2e-'));
@@ -76,7 +76,7 @@ test('T-E2E-5 and T-E2E-12: edit, run, differ, download, reopen, revert', async 
   await page.getByRole('button', { name: 'Revert' }).click();
   await expect(page.locator('[data-name=RawInput] .dot-edited')).toHaveCount(0);
   await expect(downloadButton(page)).toHaveAttribute('aria-disabled', 'true');
-  await expect(downloadButton(page)).toHaveAttribute('title', 'No changes yet.');
+  await expect(downloadButton(page)).toHaveAttribute('data-tip', 'No changes yet.');
 });
 
 test('T-E2E-6: a VBA module edit survives download, and the export keeps the attribute lines', async ({ page }) => {
@@ -242,14 +242,14 @@ test('T-E2E-14: the run and edit flows work from the keyboard alone', async ({ p
 test('T-E2E-16: the theme persists across a reload and the system theme follows the emulated preference', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('Theme').selectOption('dark');
+  await choose(page, page.getByLabel('Theme'), 'dark');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('quoin.theme'))).toBe('dark');
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('Theme').selectOption('system');
+  await choose(page, page.getByLabel('Theme'), 'system');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
   await page.emulateMedia({ colorScheme: 'dark' });

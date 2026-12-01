@@ -11,6 +11,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | F5-04 real Excel closure | the person has not yet run the packs in one sitting | W1, then the user |
 | F5-05 README and decisions | partly done | S5, W5, D1, D2 |
 | F5-06 final gate | not started | D3, I4 |
+| The user's rules of 2026-12-01: no native browser controls, the MIT licence (`DECIDED.md` items 20 and 21) | lint T-LINT-23 and `LICENSE` done; the rest is open | U7, I5, D1, D3 |
 | Not in the plan, found on the way | sheet names cut by code points, undeclared parts in sheet writes, hostile-input behaviour of the readers, writer behaviour over random sequences | S1, S3, W2, W3 |
 
 ## Lanes and milestones
@@ -39,6 +40,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | U5 | grid keyboard completeness with tests: done (`da32272`; Firefox 0 failed and WebKit 0 failed on its head; row in `NOTES-ui.md`) | done |
 | trunk agent | U6 | hide `unchanged` rows by default with a count and a toggle (user decision D2): done (merged `f57f1fb`; `fable` `807f1d1`: Firefox 0 failed, WebKit 0 failed, `ci` only the two matrix scenes that CI regenerated in `b478983`) | done |
 | trunk agent | U6.1 | remove `aria-pressed` from the show and hide unchanged button (`DECIDED.md` item 19), a note row, before D1 | nothing |
+| trunk agent | U7 | no native browser controls in `grid.js` and `set/shell.js`: the progress bar, the search clear button, `data-tip` for the three titles, scroll bars checked (`DECIDED.md` item 20) | items 1 and 2 nothing; item 3 needs I5 |
 | trunk agent | D1 | README checked claim by claim against code and tests | nothing |
 | trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item | S5, W5 for their text; starts without them |
 | trunk agent | D3 | `FINAL-GATE.md`: sections 9 and 10 row by row with evidence | nothing |
@@ -46,6 +48,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | integrator | I1 | strings for Scope's codes, the closing run message, strings for D2: done (`9c964a3` and after); the D2 grid work moved to the trunk agent as U6 | done |
 | integrator | I3 | CI loop: push, read the `browsers` run, send each failure to its owner | lanes pushing |
 | integrator | I2 | merge each push, regenerate the manifest, strings for new codes from the notes | lanes pushing |
+| integrator | I5 | no native browser controls, the integrator's part (`DECIDED.md` item 20): the `data-tip` tooltip (`src/ui/tip.js`, `styles/base.css`), the global scroll bar rule, a select replacement for the three settings selects and the print preview select (a segmented control for theme and density, a select-only combobox listbox for culture, WAI-ARIA Authoring Practices), `title` to `data-tip` in `main.js`, `workspace.js` and `steps-panel.js`, restyled checkbox, radio, number and details, `fable-native-controls.spec.js`, then `NATIVE_CONTROL_DEBT` deleted | nothing; U7 item 3 needs the tooltip |
+| integrator | I6 | the MIT licence (`DECIDED.md` item 21): `LICENSE` and `package.json` done (`61786ff`), `tests/unit/licence.test.js` done; the README line is trunk's D1 | done except D1 |
 | integrator | I4 | check `FINAL-GATE.md` rows against the repo; the check is read by someone who did not write the code | D3 and everything above |
 
 ## Decided, and what still needs a person

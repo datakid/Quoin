@@ -87,12 +87,12 @@ The plan sets it, and nothing here lowers it. The integrator holds each lane to 
 State block:
 
 ```
-Updated: 2026-12-01 at 7816865, plus the notes commit that follows it
-Milestone: I2 merge each push, I3 CI loop (in progress, no end date); I5 no native browser controls (the user's rule, DECIDED.md item 20), my part, not started; I6 licence done except D1; R1 to R4 (specs Scope's S8 asked me to own): R1 and R2 written and passing locally, uncommitted
-Last green commit on my branch: 376db4e (`ci` run 46520429639: 481 passed; `browsers` run 46520429525: Firefox 0 failed, 403 passed; WebKit 0 failed, 401 passed). 61786ff (licence) and 7816865 (lint T-LINT-23) are on top and pushed with this commit; their runs are read in the next pass. Locally: lint 0 findings, unit 2013 tests, 2007 pass, 0 fail, 5 skipped, 1 todo
-Next action: read ci, browsers and openxml on the head after this commit. Then I5 in the order of `ROADMAP.md` (tooltip first, because U7 item 3 waits for it), then R3 and R4 and commit R1 and R2 with the helper in `tests/e2e/fable-batch.js`. Squash Scope's notes-only `e6af337`. Merge trunk, Writer when they push; none of the three had pushed code since 2026-11-30 04:27 (trunk d65e9e6), 2026-11-29 05:17 (Writer 6885f90), and Scope's last is the notes commit e6af337 (2026-12-01 05:14). `beta` has moved on without `fable` (68 commits at 2026-11-30 12:03); leave it alone
+Updated: 2026-12-01 at e5673b5, plus the notes commit that follows it
+Milestone: I2 merge each push, I3 CI loop (in progress, no end date); I5 no native browser controls (DECIDED.md item 20), my part: done in the tree on 2b3f4b0, CI not yet read; I6 licence done except D1; R1 and R2 committed (e5673b5); R3 (Cancel mid-run on the Transform) and R4 (memory) next
+Last green commit on my branch: 757d786 (`ci` run 46582357259 and `browsers` run 46582357212 completed with success; counts not read). 2b3f4b0, d2afaa1 and e5673b5 sit on top and are pushed with this commit; their runs are read in the next pass. Locally: lint 0 findings, unit 2023 tests, 2017 pass, 0 fail, 5 skipped, 1 todo; the Chromium suite without the visual specs 372 passed (one fix after 4 failures, see PROGRESS.md)
+Next action: read ci, browsers, openxml and the `baselines` job on the head after this commit (it carries `[update-baselines]`; that push starts no run, so push once more and read that run, the first to test the new baselines). Then R3 and R4, squash Scope's notes-only `e6af337`, merge trunk and Writer when they push. None of the three had pushed code since 2026-11-30 04:27 (trunk d65e9e6), 2026-11-29 05:17 (Writer 6885f90); Scope's last is the notes commit e6af337 (2026-12-01 05:14). `beta` has moved on without `fable` (68 commits at 2026-11-30 12:03); leave it alone
 Blocked on: none
-Uncommitted work: tests/e2e/fable-batch.js, fable-failures.spec.js, fable-transform50.spec.js (R1, R2, passing); tests/e2e/zz-explore.spec.js is a throwaway to delete
+Uncommitted work: none
 ```
 
 

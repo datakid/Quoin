@@ -19,7 +19,7 @@ export class ResultMatrix {
     this.onSelectRow = onSelectRow;
     this.onToggle = onToggle;
     this.count = h('span', { class: 'matrix-filter-count', role: 'status' });
-    this.toggle = h('button', { class: 'btn matrix-filter-toggle', type: 'button', 'aria-pressed': 'false', onclick: () => this.flip() });
+    this.toggle = h('button', { class: 'btn matrix-filter-toggle', type: 'button', onclick: () => this.flip() });
     this.bar = h('div', { class: 'matrix-filter', hidden: true }, this.count, this.toggle);
     host.append(this.bar);
     this.grid = new Grid(host, {
@@ -50,7 +50,6 @@ export class ResultMatrix {
     this.bar.hidden = unchanged === 0;
     this.count.textContent = this.showUnchanged || unchanged === 0 ? '' : S.matrixHiddenCount(unchanged);
     this.toggle.textContent = this.showUnchanged ? S.matrixHideUnchanged : S.matrixShowUnchanged;
-    this.toggle.setAttribute('aria-pressed', String(this.showUnchanged));
   }
 
   flip() {

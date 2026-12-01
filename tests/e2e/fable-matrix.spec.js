@@ -342,15 +342,17 @@ test('fable matrix: unchanged rows are hidden by default, the line says how many
   expect(await visibleRows(page)).toBe(12);
   await expect(matrix(page).locator('.grid-cell[role=gridcell]', { hasText: /^No$/ })).toHaveCount(0);
   const show = filterBar(page).getByRole('button', { name: 'Show unchanged rows' });
-  await expect(show).toHaveAttribute('aria-pressed', 'false');
+  await expect(show).not.toHaveAttribute('aria-pressed');
   await show.click();
   expect(await visibleRows(page)).toBe(14);
   const hide = filterBar(page).getByRole('button', { name: 'Hide unchanged rows' });
-  await expect(hide).toHaveAttribute('aria-pressed', 'true');
+  await expect(hide).not.toHaveAttribute('aria-pressed');
+  await expect(filterBar(page).getByRole('button', { name: 'Show unchanged rows' })).toHaveCount(0);
   await expect(filterBar(page).getByRole('status')).toHaveText('');
   await hide.click();
   expect(await visibleRows(page)).toBe(12);
-  await expect(filterBar(page).getByRole('button', { name: 'Show unchanged rows' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(filterBar(page).getByRole('button', { name: 'Show unchanged rows' })).not.toHaveAttribute('aria-pressed');
+  await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toHaveCount(0);
 });
 
 test('fable matrix: one unchanged row says so in the singular and a result with none draws neither the line nor the button', async ({ page }) => {
@@ -373,7 +375,7 @@ test('fable matrix: the toggle is reachable and works from the keyboard, and its
   await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toBeFocused();
   await page.evaluate((rows) => window.__quoin.shell.showResult(rows, 'report'), fakeRows(21));
   expect(await visibleRows(page)).toBe(21);
-  await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).not.toHaveAttribute('aria-pressed');
   await filterBar(page).getByRole('button', { name: 'Hide unchanged rows' }).press('Space');
   expect(await visibleRows(page)).toBe(18);
 });

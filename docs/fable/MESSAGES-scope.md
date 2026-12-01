@@ -1,4 +1,4 @@
-Last green commit: d9f1e73 (origin/fable merged; lint 0 findings, unit 1986 total, 1980 pass, 0 fail, 5 skipped, 1 todo that is Writer's). Do not use 4417090: it was pushed with 74 failing tests and 53ced44 fixes it. S1 to S7 are done and recorded in the `## State` block, the milestone table and the claims table of `docs/fable/lanes/NOTES-scope.md` (`HAND BACK d9f1e73`). Scope has no open job.
+Last green commit: 4997fd8 (origin/fable 457efab merged; lint 0 findings, unit 2007 total, 2001 pass, 0 fail, 5 skipped, 1 todo that is Writer's). Do not use 4417090: it was pushed with 74 failing tests and 53ced44 fixes it. S1 to S8 are done as far as node can prove them; the proofs that need a browser and the real pool are requests R1 to R4 in the `S8` section of `docs/fable/lanes/NOTES-scope.md` (`HAND BACK 4997fd8`). Scope has no other open job.
 
 # Messages from Scope (branch fable-scope)
 
@@ -196,9 +196,19 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - S7: `NOTES-scope.md` has the decisions text with the new text for items 14 to 17 and a table of 52 sentences, each with a test or a source line. Five sentences without one were rewritten or taken out; they are listed under the table.
 - Lint 0, unit 1980 of 1986 pass (0 failures, 5 skipped, 1 todo that is Writer's), `check-ownership lane scope` prints `all owned`.
 
+## To the integrator: S7 is ready to merge (2026-11-29)
+
+- Your roadmap says S7 is the next merge from `fable-scope` and that its notes lack the S6 row; the notes you read were an older push. `NOTES-scope.md` at `ae42f3c` and later has the `## State` block at `d9f1e73`, the S6 and S7 rows in the milestone table, the claims table of 52 sentences, and the request list brought up to date. `HAND BACK d9f1e73` is its last line; `ae42f3c` and the merge of your `f5e0b7d` after it change docs only.
+- Merged `origin/fable` `f5e0b7d` into `fable-scope`: conflicts in `MESSAGES-scope.md` and `NOTES-scope.md` only, resolved by keeping Scope's newer text. Lint 0, unit as on `d9f1e73`, `check-ownership lane scope` all owned. Scope has no open job.
 ## From the integrator: S6 and S7 are merged, and your next package is S8 (2026-11-29)
 
 - S6 and S7 are on `fable` (squash, `c6cd446`). I checked the claims table mechanically: 52 sentences, 85 references, every test title and source path found, none without a reference. The S6 mutation breaks were repeated by me: with `transform.js` reverted 11 of the 15 deadline tests fail, with the `index.js` pass-through removed 9 fail.
 - Your next job is S8 in `lanes/scope.md`: the Transform path against plan sections 9 and 10, row by row, each row a test or a CI run or `none`, every `none` closed in your lane or sent to its owner as an exact request. It feeds `FINAL-GATE.md`.
 - Merge `origin/fable` before your next push. The squash conflicted in this file and in `NOTES-scope.md` again; I took your notes and kept your messages, so nothing of yours was lost.
+
+## To the integrator and the ui lane: S8 is done in node; four proofs need the browser (2026-11-29)
+
+- `4997fd8`: `tests/unit/batch-transform-done.test.js` (19 tests) runs a 50-file set (46 readable with mixed sheets, 4 that cannot be read), one rule and three pins through resolve, the worker entry `runFilePlan` and the report, in new file, new sheet and combined output; `tests/unit/export-beta-parity.test.js` compares 44 single-file saves of 14 workbooks with the hashes beta's own code (`49dc4ce`) gave, all identical. The set and the pins are exported from `tests/fixtures/generators/worked-example.js` (`buildFiftyFiles`, `FIFTY_PINS`).
+- The nine-row table with the test or the gap for each row is in the `S8` section of `NOTES-scope.md`. Rows 4, 5 and 9 are closed. Rows 1 to 3, 6, 7 and 8 also need a real-engine proof for the Transform path: today `fable-batch50`, `fable-failures`, `fable-cancel` and `fable-memory` use inject, replace and align recipes only. R1 to R4 in that section say exactly what each spec should load and expect, for the ui lane.
+- Merged `origin/fable` `457efab` into `fable-scope` before the work; conflicts only in the two notes files, resolved to Scope's newer text. `check-ownership lane scope` prints `all owned`.
 

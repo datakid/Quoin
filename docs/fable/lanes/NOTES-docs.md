@@ -1,0 +1,64 @@
+# Notes: docs lane
+
+Written by the docs lane only. The integrator reads this and moves what matters into PROGRESS.md and MANAGER.md.
+
+Brief: docs/fable/lanes/docs.md
+
+## State
+Updated: 2026-11-30 at the commit after d65e9e6
+Milestone: D1 README (done, awaiting your read); next is D2 decisions.md
+Last green commit on my branch: 837d089 for browsers (Firefox 0 failed, WebKit 0 failed, run 46310979089). The docs lane changes no code, so it adds no browser result.
+Next action: D2, rewrite `docs/decisions.md` from the decided questions and the Scope and Writer notes, then D3, D4
+Blocked on: nothing
+Uncommitted work: none
+
+## Changes
+
+| Milestone | Files | Commits | Command and result |
+|---|---|---|---|
+| D1 README | `README.md` | the commit this file is in | `npm run test:lint`: 0 findings. `npm run test:unit`: 1980 of 1986 pass, 6 skipped, 0 failed. The five recipe examples were taken from the README text and parsed with `parseRecipe`: all five accepted with no warnings. The error table was generated from `ERRORS` in `src/ui/strings.js` by grouping codes with the same message: 124 codes, 97 messages. |
+
+## Claims in the README and where each is checked
+
+| Claim | Where it is checked |
+|---|---|
+| Two or more workbooks or a folder build a set, one opens as before, the picker opens one workbook, a folder is read recursively | `src/app/main.js` (`this.input` has no `multiple`, `collectIntoSet`, `hasFolder`), `tests/e2e/fable-shell.spec.js` |
+| A file that is not an `.xlsx .xlsm .xltx .xltm` workbook is listed as Skipped with its reason | `file.unsupportedExtension` in `src/ui/strings.js`; `tests/e2e/fable-matrix.spec.js` (skipped and refused rows read in words) |
+| Dropped workbooks are never opened for writing | `src/app/main.js` reads files only; outputs are new files, `tests/e2e/fable-get.spec.js` |
+| Index pool of up to four workers, fewer on few cores or little memory, a memory budget of 768 MiB or 384 MiB | `poolSize`, `lowMemory`, `budgetFor` in `src/app/pool.js` |
+| The top bar shows the file and query counts; a chosen file opens beside the list with an All files button | `tests/e2e/fable-shell.spec.js`, `tests/e2e/fable-visual.spec.js` |
+| Recipe pane: Load recipe, Preview, Get, Get into a folder only where the browser has a folder picker, Save in this browser, Download recipe file, Saved recipes with Use and Delete, Tokens | `src/ui/set/recipe-panel.js` (`folderBtn` hidden unless `canPickFolder`), `src/app/folder-output.js` (`hasDirectoryPicker`), `tests/e2e/fable-recipes.spec.js` |
+| Versions panel groups queries and modules by name and content with a file count, and shows a diff against the most common version | `tests/e2e/fable-variants.spec.js` |
+| Result rows with an unchanged verdict are hidden with a count and a Show unchanged rows button, and the report keeps every row | `tests/e2e/fable-matrix.spec.js` (hidden by default, report CSV holds every row) |
+| Selecting a row shows what would change | `tests/e2e/fable-row-diff.spec.js` |
+| Grid keys: arrows, Home, End, PageUp, PageDown, Ctrl+Home, Ctrl+End, Shift to extend, Ctrl+A, Ctrl+C | `tests/e2e/fable-matrix.spec.js` (U5 tests) |
+| Below 900 px the panes stack and the screen scrolls | `styles/set.css` (`max-width: 899px`), `tests/e2e/fable-responsive.spec.js` (320, 375 and 768 px) |
+| Selection and focus keep an outline or a rule as well as their colour in forced colours and in the dark theme | `styles/grid.css`, `tests/e2e/fable-matrix.spec.js` (U4 tests) |
+| A recipe file is at most 256 KB | `RECIPE_FILE_MAX` in `src/app/recipe-files.js`, `recipe.tooLarge` |
+| A recipe dropped with files loads and goes to Preview; dropped alone onto an open set it only loads; with no set or with a single workbook open it is refused | `dropWithRecipe` in `src/app/main.js`, `dropRecipeAlone` and `dropRecipeOpen` in `src/ui/strings.js`, `tests/e2e/fable-recipes.spec.js` |
+| Recipe kinds collect, inject, replace, align and transform, their needs, and the shared fields scope, overrides, output, compute and more with their values and defaults | `src/batch/recipe/recipe.js` (`normalise`, `normaliseScope`, `normaliseOutput`, `normaliseMore`), `tests/unit/batch-recipe.test.js`; a minimal transform recipe parses with the default scope of the whole workbook and no output, and resolves to an action with `output: null` |
+| A field Quoin does not know is ignored with a warning | `known()` in `src/batch/recipe/recipe.js` |
+| Tokens `{file.name}`, `{file.folder}`, `{unit.name}`, `{unit.index}` | `recipeTokenWhat` in `src/ui/strings.js`, `src/batch/resolve/tokens.js` |
+| The five JSON examples are accepted with no warnings | parsed from the README text with `parseRecipe` |
+| Verdicts are changed, unchanged, skipped, refused, failed, cancelled and not released | `VERDICTS` in `src/app/plan-run.js`, `VERDICT_TEXT` in `src/ui/set/result-matrix.js` |
+| Get writes `Inject`, `Replace`, `Align` or `Transform` `<date>.zip` with `report.csv` and the changed workbooks, or the same into a folder | `planZipName` and `buildPlanOutput` in `src/app/outputs.js`, `recipeGotFolder` in `src/ui/strings.js`, `tests/e2e/fable-get.spec.js` |
+| A workbook is released only after being rebuilt, read back and checked, with the bytes Preview described; stopping leaves complete files; one question for signed projects | `tests/e2e/fable-get.spec.js`, `tests/e2e/fable-cancel.spec.js`, `docs/fable/DECIDED.md` |
+| Export everything writes `Collect <date>.zip` with `index.xlsx`, `report.csv`, and per workbook `queries/` as `.m` and `modules/` as `.bas`, `.cls` or `.frm` | `buildCollectOutput` in `src/app/outputs.js`, `src/batch/execute/collect.js`, `queryFile` and `moduleFile`, `tests/e2e/fable-collect.spec.js` |
+| `index.xlsx` columns file, name, kind, load target, hash | `INDEX_COLUMNS` in `src/app/outputs.js` |
+| Transform output modes newFile, newSheet and combined, with the file names `{file.name}__{unit.name}.xlsx`, `{file} (edited)` and `Combined.xlsx` | `src/batch/resolve/resolve.js`, `src/batch/execute/transform.js`, `tests/e2e/fable-transform.spec.js`, `fable-transform-sheet.spec.js`, `fable-transform-combined.spec.js` |
+| inPlace and compute excel are refused row by row | `refused.inPlaceHeld` and `refused.excelComputeHeld` in `src/ui/strings.js`, `docs/fable/DECIDED.md` (question 6) |
+| The report columns and their order | `REPORT_COLUMNS` in `src/batch/execute/collect.js`, `fakeRows` in `tests/e2e/fable-matrix.spec.js` |
+| All 124 error codes and messages | generated from `ERRORS` in `src/ui/strings.js`, which `tests/unit/errors.test.js` (T-E-11) keeps in step with the code |
+| Each limit in the table | `src/core/limits.js` (file, parts, ratio, nesting, module and line sizes), `SORT_LIMIT` in `src/ui/grid.js`, `src/app/recipe-store.js` (50 recipes, 1,000,000 characters, 80 characters), `src/batch/recipe/recipe.js` (30,000 ms, 1,000,000 rows), `src/app/outputs.js` (1 GiB, 65,534 entries), the export limits and `MAX_CELL_TEXT` in `src/core/sheet/grid.js`, `src/core/sheet/names.js` (31 characters), `MAX_RELEASED_NAME` (120) |
+| Storage: the three keys `quoin.theme`, `quoin.recipes` and `quoin.recent`, and nothing else | `STORAGE_KEYS` in `tests/lint/checks.js`, `src/app/main.js`, `src/app/theme-init.js`, `src/app/recipe-store.js`; `quoin.recent` is allowed and nothing writes it yet |
+| The library has 545 entries: 511 full, 2 partial, 32 unsupported | `docs/m-coverage.md` |
+| The browser suite runs on Chromium, Firefox and WebKit with the skips named | `.github/workflows/browsers.yml`, `docs/fable/lanes/NOTES-harness.md` |
+
+## Open
+
+- D1 describes the beta behaviour in the sections above it ("What it does") unchanged, except that the library count was re-checked against `docs/m-coverage.md`.
+- The README says nothing of Excel having opened an output, because `docs/observations.md` is the record and it is D3's. D1 only says that in-place and Excel compute are held.
+
+## Needed from another owner
+
+Nothing.

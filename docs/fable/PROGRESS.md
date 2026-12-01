@@ -752,5 +752,21 @@ Do: ran the checks that sections 9 and 10 name, on my own, so that the rows of D
 Result: no violation of the mechanical rows of sections 9 and 10 found, apart from the deleted log, now restored. Lint 0 findings.
 Deviations: none.
 
+### Integrator log, 2026-11-30 (Scope S8)
+Layer: merge, test
+Files: docs/fable/lanes/NOTES-scope.md, MESSAGES-scope.md, tests and fixtures Scope added for S8
+Do: squash-merged `fable-scope` `5eee963` (S8, the Transform path against plan sections 9 and 10) as `376db4e`. Four specs S8 asked the integrator to own are R1 to R4 (the 50-file Transform, its failures, Cancel mid-run, memory); R1 and R2 are written, R3 and R4 are next.
+Result: `376db4e`: `ci` run 46520429639, 481 passed; `browsers` run 46520429525, Firefox 0 failed (403 passed), WebKit 0 failed (401 passed).
+Changed expectations: none.
+Deviations: none.
+
+### Integrator log, 2026-12-01 (the user's two rules: no native browser controls, the MIT licence)
+Layer: lint, licence, notes
+Files: tests/lint/checks.js, tests/unit/lint-rules.test.js, LICENSE, package.json, tests/unit/licence.test.js, docs/fable/DECIDED.md, AGENTS.md, ROADMAP.md, MANAGER.md, lanes/ui.md, lanes/docs.md
+Do: the user said "no native browser controls, everything in our CSS" and "include the MIT licence like the main version". Recorded as `DECIDED.md` items 20 and 21 and as the standing rules in `AGENTS.md`. Lint T-LINT-23 finds native controls by syntax tree in `src` and by line in `index.html`. Audit of `src` found 15 sites in 7 files: `title` tooltips (`main.js` 3, `workspace.js` 3, `grid.js` 3, `steps-panel.js` 1), three `<select>` in the settings dialog, one in the print preview, one `<progress>` in `set/shell.js`. No `alert`, `confirm`, `prompt`, `showPicker`, date, time, colour or range input anywhere. Not caught by lint and put in the I5 and U7 acceptance spec instead: nothing in `styles/` sets `scrollbar-width` or `scrollbar-color`, checkbox, radio, number and search inputs are not restyled (only `.set-file-open`, `.set-bar` and `.variant-version` set `appearance: none`), and `<details>` and `<dialog>` keep the engine's marker and backdrop. `LICENSE` copied from `origin/beta` with `cmp` identical (MIT, "Copyright (c) 2026 datakid"); `beta` has no `license` field in `package.json`, `fable` now has `"license": "MIT"`, a metadata line, not a dependency. `beta`'s own log says a tree without `LICENSE` deletes it on merge, so `fable` carries it now.
+Result: lint 0 findings; the ratchet checked both ways (a new `<select>` fails with its line; an allowance one too high fails with "lower it"); unit 2013 tests, 2007 pass, 0 fail, 5 skipped, 1 todo (6 new lint tests, 3 licence tests); `asset-manifest.json` unchanged. Work routed: U7 (ui lane), I5 (integrator), D1 and D3 (docs lane).
+Changed expectations: none.
+Deviations: none.
+
 ### Next
 The F3 gate (F3-11): the sheet-write check (S1) is on `fable` and the three differences are decided in `DECIDED.md`. F4 is through its gate. F5: Firefox and WebKit are at 0 failed in whole-suite runs (U1, and again on `807f1d1` with U6: Firefox 403 passed, WebKit 401 passed); the UI milestones U1 to U6 are merged with notes rows; the README, decisions and final gate are the trunk agent's docs lane (D1 to D4, after the small aria-pressed job); Writer's W4 to W6 and the second pack zip and Scope's S8 are open; and the Excel sitting is the only item that needs the person. Start from `docs/fable/AGENTS.md`. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.

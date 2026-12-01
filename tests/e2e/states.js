@@ -248,5 +248,15 @@ export const STATES = [
       await page.keyboard.type('>run');
       await page.waitForTimeout(200);
     }
+  },
+  {
+    id: '19-select-open',
+    mask: false,
+    run: async (page) => {
+      await loadFile(page, ext('pq_vba_complex.xlsm'));
+      await openSettings(page);
+      await page.locator('#set-density').click();
+      await expect(page.locator('dialog .select-list')).toBeVisible();
+    }
   }
 ];

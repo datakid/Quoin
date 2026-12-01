@@ -5,14 +5,14 @@ import { supportedCultures } from '../core/m/culture.js';
 
 const layers = [];
 
-function openLayer(anchor, el, close) {
+export function openLayer(anchor, el, close) {
   const layer = { el, close };
   layers.push(layer);
   if (anchor && anchor.hasAttribute('aria-haspopup')) anchor.setAttribute('aria-expanded', 'true');
   return layer;
 }
 
-function closeLayer(layer, anchor, afterPointer) {
+export function closeLayer(layer, anchor, afterPointer) {
   const at = layers.indexOf(layer);
   if (at >= 0) layers.splice(at, 1);
   const active = document.activeElement;
@@ -28,7 +28,7 @@ function closeLayer(layer, anchor, afterPointer) {
   } else if (lost && anchor.isConnected) anchor.focus();
 }
 
-const isTop = (layer) => layers[layers.length - 1] === layer;
+export const isTop = (layer) => layers[layers.length - 1] === layer;
 
 export function openDialog(dialog) {
   const opener = document.activeElement;

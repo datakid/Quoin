@@ -93,7 +93,7 @@ test('reduced motion removes the progress animation', async ({ page }) => {
   expect(dur).toBe('0ms');
 });
 
-const AUDITED = ['01-empty', '03-query-selected', '05-result-10000-rows', '08-vba-module', '09-settings-dialog'];
+const AUDITED = ['01-empty', '03-query-selected', '05-result-10000-rows', '08-vba-module', '09-settings-dialog', '19-select-open'];
 
 for (const theme of ['light', 'dark']) {
   for (const id of AUDITED) {

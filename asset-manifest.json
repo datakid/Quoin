@@ -1,5 +1,5 @@
 {
-  "version": "c7eef31d0b67e63f",
+  "version": "34d61a5962c1e1de",
   "files": [
     "./",
     "index.html",
@@ -141,6 +141,7 @@
     "src/core/xml.js",
     "src/core/zip-read.js",
     "src/core/zip-write.js",
+    "src/ui/choice.js",
     "src/ui/dialogs.js",
     "src/ui/dom.js",
     "src/ui/editor.js",
@@ -155,6 +156,7 @@
     "src/ui/set/shell.js",
     "src/ui/set/variants.js",
     "src/ui/strings.js",
+    "src/ui/tip.js",
     "src/ui/wb/palette.js",
     "src/ui/wb/steps-panel.js",
     "src/workers/m-worker.js",

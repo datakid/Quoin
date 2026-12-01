@@ -1,5 +1,5 @@
 {
-  "version": "45b4d8539da9ab4c",
+  "version": "05187859f3df2a02",
   "files": [
     "./",
     "index.html",
@@ -134,6 +134,7 @@
     "src/ui/mark.js",
     "src/ui/print-preview.js",
     "src/ui/print-render.js",
+    "src/ui/select-menu.js",
     "src/ui/strings.js",
     "src/ui/wb/autocomplete.js",
     "src/ui/wb/column-tools.js",

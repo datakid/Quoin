@@ -9,6 +9,7 @@ import { openPalette } from '../ui/wb/palette.js';
 import { outlineModule } from '../core/vba/outline.js';
 import { stepsOf } from '../core/wb/steps.js';
 import { summariesFor } from './change-summary.js';
+import { installSelectMenus } from '../ui/select-menu.js';
 import { settingsDialog, shortcutsDialog, detailsDialog, changesDialog, confirmDialog, menu, popover } from '../ui/dialogs.js';
 import { Session } from './session.js';
 import { Workbench } from './workbench.js';
@@ -692,6 +693,7 @@ export class App {
 export function boot() {
   applyTheme(loadTheme());
   watchMarks();
+  installSelectMenus();
   const root = document.getElementById('app');
   const app = new App(root);
   window.__quoin = app;

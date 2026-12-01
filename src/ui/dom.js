@@ -66,11 +66,11 @@ export function onOutside(el, handler) {
   return () => document.removeEventListener('pointerdown', fn, true);
 }
 
-export function placeBelow(floating, anchor, align = 'left') {
+export function placeBelow(floating, anchor, align = 'left', host = document.body) {
   const r = anchor.getBoundingClientRect();
   floating.style.top = `${Math.round(r.bottom + 4)}px`;
   floating.style.left = '0px';
-  document.body.append(floating);
+  host.append(floating);
   const w = floating.offsetWidth;
   const hgt = floating.offsetHeight;
   const margin = 8;

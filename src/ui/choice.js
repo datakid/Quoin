@@ -156,6 +156,12 @@ export function choice({ id, label, options, value, onChange }) {
     else open();
   });
   button.addEventListener('blur', close);
+  button.addEventListener('keypress', (ev) => {
+    if (ev.key === 'Enter') ev.preventDefault();
+  });
+  button.addEventListener('keyup', (ev) => {
+    if (ev.key === ' ') ev.preventDefault();
+  });
   button.addEventListener('keydown', (ev) => {
     if (ev.ctrlKey || ev.metaKey) return;
     const k = ev.key;

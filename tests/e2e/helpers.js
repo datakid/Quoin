@@ -175,3 +175,9 @@ export async function expectSameOutput(got, expected, browserName) {
   expect(got.bytes.length).toBeGreaterThan(0);
   expect(await zipDigest(got.bytes)).toEqual(await zipDigest(expected.bytes));
 }
+
+export async function choose(page, trigger, value) {
+  const button = typeof trigger === 'string' ? page.locator(trigger) : trigger;
+  await button.click();
+  await page.locator(`.choice-list [role="option"][data-value="${value}"]`).click();
+}

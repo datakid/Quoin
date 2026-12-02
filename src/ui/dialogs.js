@@ -2,6 +2,7 @@ import { h, clear, placeBelow, onOutside } from './dom.js';
 import { S, errorMessage } from './strings.js';
 import { diffLines, diffStats, hunkLines } from '../core/diff.js';
 import { supportedCultures } from '../core/m/culture.js';
+import { choice } from './choice.js';
 
 const layers = [];
 
@@ -43,9 +44,9 @@ export function openDialog(dialog) {
 }
 
 export function settingsDialog(settings, onChange) {
-  const theme = h('select', { id: 'set-theme' }, ...[['system', S.themeSystem], ['light', S.themeLight], ['dark', S.themeDark]].map(([v, l]) => h('option', { value: v, selected: settings.theme === v }, l)));
-  const density = h('select', { id: 'set-density' }, ...[['comfortable', S.densityComfortable], ['compact', S.densityCompact]].map(([v, l]) => h('option', { value: v, selected: settings.density === v }, l)));
-  const culture = h('select', { id: 'set-culture' }, ...supportedCultures().map((c) => h('option', { value: c, selected: settings.culture === c }, c)));
+  const theme = choice({ id: 'set-theme', label: S.themeLabel, options: [['system', S.themeSystem], ['light', S.themeLight], ['dark', S.themeDark]], value: settings.theme });
+  const density = choice({ id: 'set-density', label: S.densityLabel, options: [['comfortable', S.densityComfortable], ['compact', S.densityCompact]], value: settings.density });
+  const culture = choice({ id: 'set-culture', label: S.cultureLabel, options: supportedCultures().map((c) => [c, c]), value: settings.culture });
   const timeout = h('input', { id: 'set-timeout', type: 'number', min: '1', max: '300', value: String(settings.timeoutS) });
   const rows = h('input', { id: 'set-rows', type: 'number', min: '1000', max: '5000000', step: '1000', value: String(settings.rowCap) });
   const guard = h('input', { id: 'set-guard', type: 'checkbox', checked: settings.csvGuard });

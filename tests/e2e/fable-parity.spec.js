@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readZip } from '../../src/core/zip-read.js';
-import { ext, openApp, dropTree, waitForSet, item, editor, runButton, downloadButton, status, saveDownload } from './helpers.js';
+import { ext, openApp, dropTree, waitForSet, item, editor, runButton, downloadButton, status, saveDownload, choose } from './helpers.js';
 
 const FILE = 'pq_vba_complex.xlsm';
 const OTHER = 'pq_simple.xlsx';
@@ -185,7 +185,7 @@ test('fable parity: the shortcuts sheet opens with the question mark and the pal
 test('fable parity: the theme choice applies and survives going back to the set', async ({ page }) => {
   await enterFromSet(page);
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.locator('#set-theme').selectOption('dark');
+  await choose(page, page.locator('#set-theme'), 'dark');
   await page.locator('dialog[open]').getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'All files' }).click();

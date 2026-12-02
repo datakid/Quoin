@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fx, ext, openApp, loadFile, item, editor, runButton, downloadButton, skipOnEngines } from './helpers.js';
+import { fx, ext, openApp, loadFile, item, editor, runButton, downloadButton, skipOnEngines, choose } from './helpers.js';
 import { root } from '../unit/helpers.js';
 
 test.beforeEach(async ({ page }) => {
@@ -55,7 +55,7 @@ test('T-PRIV-3: using the app without saving a recipe or a set leaves only the t
   await openApp(page);
   await loadFile(page, ext('pq_simple.xlsx'));
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('Theme').selectOption('dark');
+  await choose(page, page.getByLabel('Theme'), 'dark');
   await page.getByRole('button', { name: 'Save' }).click();
   expect(await context.cookies()).toEqual([]);
   const stores = await page.evaluate(async () => ({
@@ -70,7 +70,7 @@ test('T-PRIV-3: after saving a recipe and remembering a set, exactly three keys 
   await openApp(page);
   await loadFile(page, ext('pq_simple.xlsx'));
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('Theme').selectOption('dark');
+  await choose(page, page.getByLabel('Theme'), 'dark');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.evaluate(async () => {
     const { createRecipeStore } = await import('/src/app/recipe-store.js');

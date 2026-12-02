@@ -2,6 +2,7 @@ import { h, clear } from '../ui/dom.js';
 import { S, errorMessage, fmt } from '../ui/strings.js';
 import { formatsFor } from '../ui/formats.js';
 import { markImg, syncMarks, watchMarks } from '../ui/mark.js';
+import { installTips } from '../ui/tip.js';
 import { hasFilePicker, writeThroughPicker } from './file-save.js';
 import { openPrintPreview, printWithoutPreview } from '../ui/print-preview.js';
 import { buildRegistry } from './app-commands.js';
@@ -201,9 +202,9 @@ export class App {
     this.paletteBtn = h('button', { class: 'btn btn-quiet palette-button', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, S.palette.trigger, h('span', { class: 'kbd', 'aria-hidden': 'true' }, S.palette.kbd));
     this.printBtn = h('button', { class: 'btn print-button', type: 'button', hidden: true, onclick: () => this.openPrint() }, S.print);
     this.exportBtn = h('button', { class: 'btn', type: 'button', hidden: true, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openExport() }, S.export);
-    this.settingsBtn = h('button', { class: 'btn btn-quiet', type: 'button', 'aria-label': S.settings, title: S.settings, onclick: () => this.openSettings() }, '⚙');
+    this.settingsBtn = h('button', { class: 'btn btn-quiet', type: 'button', 'aria-label': S.settings, 'data-tip': S.settings, onclick: () => this.openSettings() }, '⚙');
     this.downloadCount = h('span', { class: 'dl-count' });
-    this.downloadBtn = h('button', { class: 'btn', type: 'button', hidden: true, 'aria-haspopup': 'dialog', 'aria-expanded': false, 'aria-disabled': true, title: S.downloadNone, onclick: () => this.openDownload() }, S.download, this.downloadCount);
+    this.downloadBtn = h('button', { class: 'btn', type: 'button', hidden: true, 'aria-haspopup': 'dialog', 'aria-expanded': false, 'aria-disabled': true, 'data-tip': S.downloadNone, onclick: () => this.openDownload() }, S.download, this.downloadCount);
     this.topbar = h('header', { class: 'topbar' },
       h('h1', { class: 'brand' }, markImg('brand-mark', 28), h('span', { class: 'wordmark' }, S.appName)),
       this.fileBtn, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.printBtn, this.exportBtn, this.settingsBtn, this.downloadBtn);
@@ -682,8 +683,8 @@ export class App {
   syncDownload() {
     const n = this.session.editCount;
     this.downloadBtn.setAttribute('aria-disabled', String(n === 0));
-    if (n === 0) this.downloadBtn.setAttribute('title', S.downloadNone);
-    else this.downloadBtn.removeAttribute('title');
+    if (n === 0) this.downloadBtn.setAttribute('data-tip', S.downloadNone);
+    else this.downloadBtn.removeAttribute('data-tip');
     this.downloadCount.textContent = n === 0 ? '' : S.downloadCount(n);
   }
 
@@ -996,6 +997,7 @@ export class App {
 export function boot() {
   applyTheme(loadTheme());
   watchMarks();
+  installTips();
   const root = document.getElementById('app');
   const app = new App(root);
   window.__quoin = app;

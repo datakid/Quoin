@@ -1,11 +1,11 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-02 after merging origin/fable 2e565ce
-Milestone: S1 to S8 and the DECIDED 14 follow-up (all done); the ui lane delivered R1 to R4 on fable (`e5673b5`, `c639259`), so the S8 rows that waited on a browser now have their spec
-Last green commit on my branch: 5206925 (CI green through `e6af337`). After the merge of `origin/fable` 2e565ce: lint 0 findings, unit 2023 tests, 2017 pass, 0 fail, 5 skipped, 1 todo that is Writer's; `check-ownership lane scope` all owned; the merge is not pushed yet (the token given on 2026-12-02 was refused by GitHub with 401)
+Updated: 2026-12-02 after merging origin/fable 9626d45
+Milestone: S1 to S8 and the DECIDED 14 follow-up (all done); S9 (independent check of R1 to R4, a read of tip.js and choice.js) in progress
+Last green commit on my branch: 63bc472 (lint 0 findings, unit 2023 tests, 2017 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI green on it)
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
-Blocked on: a working GitHub token to push; real Excel for the packs. The CI result of the new specs is not read by Scope yet
+Blocked on: real Excel for the packs
 Uncommitted work: none
 
 Scope's side of the hand-over: what was done and how it was checked, and what belongs to another owner as exact requests. `HAND BACK` is the last line.

@@ -242,35 +242,43 @@ test('T-NC-10 a number box shows no engine spin buttons and still steps by the a
   expect(Number(await timeout.inputValue())).toBe(before + 1);
 });
 
-test('T-NC-11 scroll bars take their colour and thickness from our CSS, and an expandable section draws its own arrow', async ({ page }) => {
+test('T-NC-11 our stylesheet gives every scroller a thin bar in a token colour, and an expandable section draws its own arrow', async ({ page }) => {
   await openApp(page);
   const info = await page.evaluate(() => {
-    const root = getComputedStyle(document.documentElement);
-    const scroller = document.createElement('div');
-    scroller.style.overflow = 'auto';
-    document.body.append(scroller);
-    const body = getComputedStyle(scroller);
+    const rules = [];
+    const walk = (list) => {
+      for (const rule of list) {
+        if (rule.cssRules && !rule.selectorText) walk(rule.cssRules);
+        else if (rule.selectorText) rules.push(rule);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try {
+        walk(sheet.cssRules);
+      } catch (error) {
+        continue;
+      }
+    }
+    const declared = (selector, property) => rules.filter((r) => r.selectorText === selector).map((r) => r.style.getPropertyValue(property)).filter(Boolean);
     const details = document.createElement('details');
     const summary = document.createElement('summary');
     summary.textContent = 'More';
     details.append(summary, document.createTextNode('body'));
     document.body.append(details);
-    const s = getComputedStyle(summary);
-    const marker = getComputedStyle(summary, '::before');
     const out = {
-      supported: CSS.supports('scrollbar-width', 'thin'),
-      color: root.scrollbarColor,
-      width: body.scrollbarWidth,
-      listStyle: s.listStyleType,
-      arrow: marker.content
+      width: declared('*', 'scrollbar-width'),
+      colorKnown: CSS.supports('scrollbar-color', 'auto'),
+      color: declared(':root', 'scrollbar-color'),
+      listStyle: getComputedStyle(summary).listStyleType,
+      arrow: getComputedStyle(summary, '::before').content
     };
     details.remove();
-    scroller.remove();
     return out;
   });
-  if (info.supported) {
-    expect(info.width).toBe('thin');
-    expect(info.color).not.toBe('auto');
+  expect(info.width).toEqual(['thin']);
+  if (info.colorKnown) {
+    expect(info.color).toHaveLength(1);
+    expect(info.color[0]).toContain('var(--line-strong)');
   }
   expect(info.listStyle).toBe('none');
   expect(info.arrow).not.toBe('none');
@@ -289,4 +297,22 @@ test('T-NC-12 Ctrl+Enter and Ctrl+click on a choice do not open its list, and Es
   await expect(page.getByRole('listbox')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog')).toHaveCount(0);
+});
+
+test('T-NC-13 Space opens a choice and the list stays open, a second Space picks, and the engine does not click the button again on key up', async ({ page }) => {
+  await openApp(page);
+  await settingsButton(page).click();
+  const density = page.locator('#set-density');
+  await density.focus();
+  await page.keyboard.press('Space');
+  await expect(density).toHaveAttribute('aria-expanded', 'true');
+  await page.waitForTimeout(150);
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(density).toHaveText('Compact');
+  await page.waitForTimeout(150);
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(density).toHaveAttribute('aria-expanded', 'false');
 });

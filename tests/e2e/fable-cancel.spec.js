@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ext } from './helpers.js';
-import { NEW_M, inject, give, openSet, previewButton, getButton, folderButton, matrix, panel, b64 } from './fable-batch.js';
+import { NEW_M, inject, give, openSet, openFifty, fiftyRecipe, previewButton, getButton, folderButton, matrix, panel, zipOf, sha, b64 } from './fable-batch.js';
 
 const recipe = inject({ target: 'query', op: 'replace', name: 'StudentResults', text: NEW_M });
 const many = (n) => Array.from({ length: n }, (_, i) => [`f${String(i).padStart(2, '0')}.xlsx`, null, b64(ext('pq_simple.xlsx'))]);
@@ -143,4 +143,95 @@ test('fable cancel: after a stopped run the same preview can be got again in ful
   await folderButton(page).click();
   await expect(panel(page).locator('.recipe-notes')).toContainText('12 workbooks and report.csv');
   expect(await page.evaluate(() => window.__quoin.set.state)).toBe('done');
+});
+
+const poolStats = (page) => page.evaluate(async () => (await import('/src/app/pool.js')).sharedPool().stats());
+
+const drained = (page) => expect.poll(async () => {
+  const s = await poolStats(page);
+  return [s.running, s.queued, s.leased, s.inFlightBytes];
+}, { timeout: 5000 }).toEqual([0, 0, 0, 0]);
+
+test('fable cancel: stopping the 50-file Transform Preview in the middle leaves no worker busy and no preview, and a new Preview gives the full result', async ({ page }) => {
+  test.setTimeout(180000);
+  await openFifty(page);
+  await give(page, fiftyRecipe());
+  await previewButton(page).click();
+  await page.waitForFunction(() => window.__quoin.set.state === 'previewing');
+  const asked = Date.now();
+  await page.evaluate(() => window.__quoin.cancelSetRun());
+  await page.waitForFunction(() => window.__quoin.set.state === 'ready');
+  expect(Date.now() - asked).toBeLessThan(1000);
+  expect((await poolStats(page)).queued).toBe(0);
+  expect(await page.evaluate(() => window.__quoin.preview)).toBeNull();
+  await expect(matrix(page)).toHaveCount(0);
+  await expect(getButton(page)).toHaveCount(0);
+  await drained(page);
+  await page.waitForTimeout(1500);
+  await drained(page);
+
+  await previewButton(page).click();
+  await expect(matrix(page)).toBeVisible({ timeout: 120000 });
+  await expect(panel(page).locator('.recipe-notes')).toContainText('43 would change · 4 skipped · 4 refused');
+  const outputs = await page.evaluate(() => [...window.__quoin.preview.perFile].reduce((n, [, held]) => n + held.outputs.length, 0));
+  expect(outputs).toBe(43);
+});
+
+test('fable cancel: stopping the 50-file Transform Get while the workers run writes nothing, accounts for every unit as cancelled, and the same preview can then be got in full', async ({ page }) => {
+  test.setTimeout(240000);
+  let downloads = 0;
+  page.on('download', () => downloads++);
+  await installFolder(page);
+  await openFifty(page);
+  await give(page, fiftyRecipe());
+  await previewButton(page).click();
+  await expect(matrix(page)).toBeVisible({ timeout: 120000 });
+  await expect(getButton(page)).toBeEnabled();
+  const previewed = await page.evaluate(() => [...window.__quoin.preview.perFile].flatMap(([, held]) => held.outputs.map((o) => [o.name, o.sha256])));
+  expect(previewed).toHaveLength(43);
+
+  await page.evaluate(() => {
+    window.__get = window.__quoin.getRecipe({ folder: true });
+  });
+  await page.waitForFunction(() => window.__quoin.set.state === 'running');
+  const asked = Date.now();
+  await page.evaluate(() => window.__quoin.cancelSetRun());
+  await page.waitForFunction(() => window.__quoin.set.state === 'ready');
+  expect(Date.now() - asked).toBeLessThan(1000);
+  const out = await page.evaluate(async () => {
+    const r = await window.__get;
+    return { cancelled: r.cancelled === true, written: r.written || 0 };
+  });
+  expect(Date.now() - asked).toBeLessThan(1500);
+  expect(out).toEqual({ cancelled: true, written: 0 });
+  expect((await poolStats(page)).queued).toBe(0);
+  await drained(page);
+  await page.waitForTimeout(1500);
+  await drained(page);
+  const state = await outState(page);
+  expect(state.names).toEqual([]);
+  expect(state.opened).toBe(state.closed + state.aborted);
+  expect(downloads).toBe(0);
+  await expect(panel(page).locator('.recipe-notes')).toHaveText('Stopped. Nothing was written.');
+  await expect(matrix(page)).toBeVisible();
+
+  const accounted = await page.evaluate(async () => {
+    const { reportRows } = await import('/src/app/outputs.js');
+    const held = window.__quoin.preview;
+    return reportRows(held.plan, held.indexes, new Map(), 'stopped').map((r) => [r.file, r.unit, r.verdict, r.reason_code]);
+  });
+  const cancelled = accounted.filter((r) => r[2] === 'cancelled');
+  expect(cancelled).toHaveLength(44);
+  expect(cancelled.every((r) => r[3] === 'pool.cancelled' && r[1] !== '')).toBe(true);
+  expect(cancelled.filter((r) => ['a05.xlsx', 'c30.xlsx', 'e44.xlsx'].includes(r[0])).map((r) => [r[0], r[1]])).toEqual([['a05.xlsx', 'Notes'], ['c30.xlsx', 'Extra'], ['c30.xlsx', 'Tail'], ['e44.xlsx', 'Summary']]);
+  expect(accounted.filter((r) => r[2] === 'skipped').map((r) => r[3])).toEqual(['skip.noMatchingUnit', 'skip.noMatchingUnit', 'skip.noMatchingUnit']);
+  expect(accounted.filter((r) => r[2] === 'refused')).toHaveLength(4);
+  expect(accounted).toHaveLength(51);
+
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), getButton(page).click()]);
+  const entries = await zipOf(download);
+  const released = [...entries.keys()].filter((n) => n !== 'report.csv');
+  expect(released).toHaveLength(43);
+  for (const [name, hash] of previewed) expect(sha(entries.get(`batch/${name}`)), name).toBe(hash);
+  expect(downloads).toBe(1);
 });

@@ -6,7 +6,7 @@ test('T-E-01: the Download button follows one dirty model, including a hand reve
   await loadFile(page, ext('pq_vba_complex.xlsm'));
   const dl = downloadButton(page);
   await expect(dl).toHaveAttribute('aria-disabled', 'true');
-  await expect(dl).toHaveAttribute('title', 'No changes yet.');
+  await expect(dl).toHaveAttribute('data-tip', 'No changes yet.');
   await expect(dl).toHaveAccessibleName('Download');
 
   await item(page, 'RawInput').click();

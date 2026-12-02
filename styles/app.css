@@ -21,7 +21,6 @@ body {
 
 button,
 input,
-select,
 textarea {
   font: inherit;
   color: inherit;
@@ -30,6 +29,133 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--slate);
   outline-offset: 2px;
+}
+
+:root {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-width: thin) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: var(--r-2);
+    background: var(--line-strong);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-1);
+  background: var(--raised);
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+input[type="radio"] {
+  border-radius: 50%;
+}
+
+input[type="checkbox"]:hover,
+input[type="radio"]:hover {
+  border-color: var(--ink-2);
+}
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+  border-color: var(--slate);
+  background: var(--slate);
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-bottom: 2px solid var(--on-slate);
+  border-left: 2px solid var(--on-slate);
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+}
+
+input[type="checkbox"]:checked::before {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+input[type="radio"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--on-slate);
+  transform: scale(0);
+}
+
+input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input[type="number"] {
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: var(--s-2);
+  border-right: 2px solid var(--ink-3);
+  border-bottom: 2px solid var(--ink-3);
+  vertical-align: middle;
+  transform: rotate(-45deg);
+}
+
+details[open] > summary::before {
+  transform: rotate(45deg);
 }
 
 [hidden] {
@@ -834,6 +960,14 @@ textarea {
   font-size: var(--t-sm);
 }
 
+.tooltip.tip {
+  pointer-events: auto;
+  max-width: min(280px, calc(100vw - var(--s-4)));
+  line-height: var(--t-sm-lh);
+  overflow-wrap: anywhere;
+  z-index: var(--z-tip, 60);
+}
+
 dialog {
   border: 0;
   border-radius: var(--r-4);
@@ -876,14 +1010,96 @@ dialog h2 {
 }
 
 .form-grid input[type="text"],
-.form-grid input[type="number"],
-.form-grid select {
+.form-grid input[type="number"] {
   min-height: var(--h-ctl);
   padding: 0 var(--s-3);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-2);
   background: var(--raised);
   width: 100%;
+}
+
+.choice {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--h-ctl);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: var(--raised);
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: var(--hover);
+}
+
+.choice-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.choice-mark {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--ink-3);
+  border-bottom: 2px solid var(--ink-3);
+  transform: translateY(-30%) rotate(45deg);
+}
+
+.choice[aria-expanded="true"] .choice-mark {
+  transform: translateY(30%) rotate(225deg);
+}
+
+.choice-list {
+  position: fixed;
+  z-index: var(--z-menu, 50);
+  box-sizing: border-box;
+  padding: var(--s-1);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--raised);
+  box-shadow: var(--shadow-overlay);
+  outline: 0;
+}
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--h-ctl);
+  padding: 0 var(--s-3);
+  border-radius: var(--r-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.choice-option::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.9em;
+  border-right: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  transform: translateY(-15%) rotate(45deg) scale(0.7);
+}
+
+.choice-option[aria-selected="true"]::before {
+  border-color: var(--slate-ink);
+}
+
+.choice-option.is-active {
+  background: var(--slate-soft);
 }
 
 .dialog-actions {
@@ -1064,6 +1280,45 @@ dialog h2 {
   .brand img,
   .mark {
     forced-color-adjust: none;
+  }
+  .tooltip {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+  .choice,
+  .choice-list {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .choice-option[aria-selected="true"]::before {
+    border-color: currentColor;
+  }
+  .choice-option.is-active {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    border-color: ButtonText;
+    background: Canvas;
+    forced-color-adjust: none;
+  }
+  input[type="checkbox"]:checked,
+  input[type="radio"]:checked {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  input[type="checkbox"]::before {
+    border-color: HighlightText;
+  }
+  input[type="radio"]::before {
+    background: HighlightText;
+  }
+  summary::before {
+    border-color: ButtonText;
   }
 }
 

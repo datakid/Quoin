@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Package } from '../../src/core/opc.js';
 import { readZip } from '../../src/core/zip-read.js';
-import { openApp, dropTree, waitForSet } from './helpers.js';
+import { openApp, dropTree, waitForSet, fx } from './helpers.js';
+import { buildFiftyFiles, FIFTY_PINS, CLEAN_SALES_M } from '../fixtures/generators/worked-example.js';
 
 export const b64 = (path) => readFileSync(path).toString('base64');
 export const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -50,3 +51,19 @@ export const previewState = (page) => page.evaluate(() => {
   const p = window.__quoin.preview;
   return p ? { rows: p.rows.map((r) => ({ file: r.file, folder: r.folder, unit: r.unit, action: r.action, verdict: r.verdict, code: r.reason_code, reason: r.reason, oldHash: r.old_hash, newHash: r.new_hash })), hashes: [...p.hashes].map(([id, h]) => [p.indexes.find((i) => i.id === id).relPath, h]), counts: p.counts, signedCount: p.signedCount } : null;
 });
+
+export const fiftyRecipe = () => ({
+  recipe: 'transform',
+  v: 1,
+  name: 'CleanFifty',
+  scope: { type: 'sheets', match: 'pattern', pattern: 'Data*' },
+  overrides: FIFTY_PINS,
+  query: { source: 'inline', m: CLEAN_SALES_M },
+  output: { mode: 'newFile' }
+});
+
+export async function openFifty(page) {
+  const sources = await buildFiftyFiles(new Uint8Array(readFileSync(fx('encrypted.xlsx'))));
+  const problems = await openSet(page, sources.map((f) => [f.name, null, Buffer.from(f.bytes).toString('base64')]), 'batch');
+  return { sources, problems };
+}

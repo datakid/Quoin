@@ -164,12 +164,7 @@ export function storageFindings(relPath, text) {
 }
 
 export const NATIVE_CONTROL_DEBT = {
-  'src/app/main.js': 3,
-  'src/app/workspace.js': 3,
-  'src/ui/dialogs.js': 3,
-  'src/ui/grid.js': 3,
-  'src/ui/print-preview.js': 1,
-  'src/ui/wb/steps-panel.js': 1
+  'src/ui/grid.js': 3
 };
 
 const NATIVE_TAGS = new Set(['select', 'progress', 'meter', 'datalist']);

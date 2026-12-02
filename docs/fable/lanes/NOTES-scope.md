@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-11-29 at 4997fd8
+Updated: 2026-11-30 at 5eee963
 Milestone: S1 to S8 and the DECIDED 14 follow-up (all done); S8 waits on the four requests R1 to R4 below for the proofs that need a browser and the real pool
-Last green commit on my branch: 4997fd8 (local: lint 0 findings, unit 2007 tests, 2001 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI not read yet)
+Last green commit on my branch: 5eee963 (local: lint 0 findings, unit 2007 tests, 2001 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI green on it; `origin/fable` `2a59435` merged without conflicts)
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: R1 to R4 (the ui lane) for the real-engine proofs of the Transform path; the user and real Excel for the packs
 Uncommitted work: none
@@ -43,7 +43,7 @@ The set: `buildFiftyFiles(encryptedBytes)` in `tests/fixtures/generators/worked-
 | 8 | Memory returns to baseline | `fable-memory.spec.js` in the browser, inject recipes only: for Transform, none | `done 8`: main-thread memory within 10% over repeated 50-file runs; `batch-scale.test.js` at 300 files | R4 |
 | 9 | A single file does what it did in beta as far as the Transform path reaches it | `fable-parity.spec.js` (UI) | `export-beta-parity.test.js`: 44 saves of 14 workbooks (no edit, refresh off, a query replaced, a module edited; plain, macro and signed) at a fixed clock are byte-identical to the hashes beta's own code (`49dc4ce`) gave; plus `batch-save.test.js` and T-B-06 | none |
 
-How the beta hashes were made: a detached worktree of `origin/beta`, a script that replaces `Date` with a class fixed at 2026-11-14T10:00:00Z, opens each fixture, calls `buildWorkbook(wb, { acknowledgeSignature: true, ...options })` and prints the sha256 of the bytes; the same script run on `fable-scope` printed the same 44 values (`diff` empty). The test recomputes them with the current code and compares.
+How the beta hashes were made: a detached worktree of `origin/beta`, a script that replaces `Date` with a class fixed at 2026-11-14T10:00:00Z, opens each fixture, calls `buildWorkbook(wb, { acknowledgeSignature: true, ...options })` and prints the sha256 of the bytes; the same script run on `fable-scope` printed the same 44 values (`diff` empty), and run on the newer `origin/beta` `ed26e50` (tag `v0.6.0-beta`, checked 2026-11-30) it printed the same 44 values again, so the golden holds for both beta releases. The test recomputes them with the current code and compares.
 
 Requests for the ui lane (real engine, CI), each reusing the set above:
 

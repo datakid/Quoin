@@ -475,3 +475,36 @@ test('fable matrix: in forced colors the run bar has a border and its fill is th
   expect(look.fill).toBe(look.highlight);
   expect(parseFloat(look.border)).toBeGreaterThanOrEqual(1);
 });
+
+test('fable matrix: the file filter has our own clear button that shows only with text, can be tabbed to, and Escape clears it too', async ({ page }) => {
+  await openApp(page);
+  await setUpSetState(page, 'ready');
+  const box = page.getByRole('searchbox', { name: 'Filter files' });
+  const clear = page.getByRole('button', { name: 'Clear', exact: true });
+  await expect(clear).toBeHidden();
+  const nativeHidden = await box.evaluate((el) => (CSS.supports('selector(::-webkit-search-cancel-button)') ? getComputedStyle(el, '::-webkit-search-cancel-button').display === 'none' : true));
+  expect(nativeHidden).toBe(true);
+  await box.fill('book3');
+  await expect(page.locator('.set-file')).toHaveCount(1);
+  await expect(clear).toBeVisible();
+  await box.focus();
+  await page.keyboard.press('Tab');
+  await expect(clear).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(box).toHaveValue('');
+  await expect(box).toBeFocused();
+  await expect(page.locator('.set-file')).toHaveCount(4);
+  await expect(clear).toBeHidden();
+  await box.fill('zzz');
+  await expect(page.locator('.set-file')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveValue('');
+  await expect(page.locator('.set-file')).toHaveCount(4);
+  await clear.click({ force: true }).catch(() => {});
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveValue('');
+  await box.fill('book2');
+  await clear.click();
+  await expect(box).toHaveValue('');
+  await expect(page.locator('.set-file')).toHaveCount(4);
+});

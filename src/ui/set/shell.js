@@ -89,11 +89,28 @@ export class SetShell {
     this.render();
   }
 
+  applyFilter() {
+    this.query = this.filter.value.trim().toLowerCase();
+    this.filterClear.hidden = this.filter.value === '';
+    this.render();
+  }
+
+  setQuery(text) {
+    this.filter.value = text;
+    this.applyFilter();
+    this.filter.focus();
+  }
+
   build() {
     this.filter = h('input', { type: 'search', class: 'set-filter', 'aria-label': S.setFilter, placeholder: S.setFilter, autocomplete: 'off', spellcheck: 'false' });
-    this.filter.addEventListener('input', () => {
-      this.query = this.filter.value.trim().toLowerCase();
-      this.render();
+    this.filterClear = h('button', { class: 'set-filter-clear', type: 'button', hidden: true, 'aria-label': S.clearSource, onclick: () => this.setQuery('') }, h('span', { 'aria-hidden': 'true' }, '×'));
+    this.filterBox = h('div', { class: 'set-filter-box' }, this.filter, this.filterClear);
+    this.filter.addEventListener('input', () => this.applyFilter());
+    this.filter.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !this.filter.value) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.setQuery('');
     });
     this.count = h('span', { class: 'set-count item-meta' });
     this.list = h('ul', { class: 'set-list' });
@@ -103,7 +120,7 @@ export class SetShell {
       if (btn) this.rovingId = btn.dataset.id;
     });
     this.empty = h('p', { class: 'set-empty item-meta' });
-    this.files = h('section', { class: 'set-pane set-files', 'aria-label': S.setFiles }, h('div', { class: 'set-pane-head' }, h('h2', { class: 'set-pane-title' }, S.setFiles), this.count), this.filter, this.list, this.empty);
+    this.files = h('section', { class: 'set-pane set-files', 'aria-label': S.setFiles }, h('div', { class: 'set-pane-head' }, h('h2', { class: 'set-pane-title' }, S.setFiles), this.count), this.filterBox, this.list, this.empty);
     this.recipe = h('section', { class: 'set-pane set-recipe', 'aria-label': S.setRecipe, tabindex: 0 }, h('h2', { class: 'set-pane-title' }, S.setRecipe));
     this.recipePanel = new RecipePanel(this.recipe, { onLoad: (file) => this.onLoadRecipe(file), onClear: () => this.onClearRecipe(), onPreview: () => this.onPreview(), onGet: () => this.onGet(), onGetFolder: () => this.onGetFolder(), onSave: () => this.onSaveRecipe(), onDownload: () => this.onDownloadRecipe(), onUse: (name) => this.onUseStored(name), onDelete: (name) => this.onDeleteStored(name), canPickFolder: this.canPickFolder });
     this.result = h('section', { class: 'set-pane set-result', 'aria-label': S.setResult, tabindex: 0 }, h('h2', { class: 'set-pane-title' }, S.setResult));
@@ -159,7 +176,7 @@ export class SetShell {
     this.settleRoving(focused);
     this.empty.hidden = shown.length > 0;
     this.empty.textContent = all.length === 0 ? S.setEmpty : S.setNoMatch;
-    this.filter.hidden = all.length === 0;
+    this.filterBox.hidden = all.length === 0;
     this.renderVariants(all);
     this.runText.textContent = runBarText(this.session);
     const bar = runBarProgress(this.session);

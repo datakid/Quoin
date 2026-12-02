@@ -44,16 +44,64 @@
   display: block;
 }
 
-.set-filter {
+.set-filter-box {
+  position: relative;
   margin: 0 var(--s-3) var(--s-2);
+}
+
+.set-filter-box[hidden] {
+  display: none;
+}
+
+.set-filter {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
   height: var(--h-ctl);
-  padding: 0 var(--s-3);
+  padding: 0 var(--h-ctl) 0 var(--s-3);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-1);
   background: var(--raised);
   color: var(--ink);
   font: inherit;
   font-size: var(--t-md);
+  appearance: none;
+}
+
+.set-filter::-webkit-search-cancel-button,
+.set-filter::-webkit-search-decoration {
+  display: none;
+  appearance: none;
+}
+
+.set-filter-clear {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--h-ctl);
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-md);
+  cursor: pointer;
+}
+
+.set-filter-clear:hover {
+  background: var(--hover);
+}
+
+.set-filter-clear:focus-visible {
+  outline: 2px solid var(--slate);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .set-filter-clear:focus-visible {
+    outline: 3px solid Highlight;
+  }
 }
 
 .set-list {

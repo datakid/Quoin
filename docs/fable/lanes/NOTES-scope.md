@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-11-30 at 5eee963
+Updated: 2026-12-02 at 5206925
 Milestone: S1 to S8 and the DECIDED 14 follow-up (all done); S8 waits on the four requests R1 to R4 below for the proofs that need a browser and the real pool
-Last green commit on my branch: 5eee963 (local: lint 0 findings, unit 2007 tests, 2001 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI green on it; `origin/fable` `2a59435` merged without conflicts)
+Last green commit on my branch: 5206925 (lint 0 findings, unit 2016 tests, 2010 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI green through `e6af337`; `origin/fable` merged). The user asked for a handover to memory on 2026-12-02 and starts a new chat
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: R1 to R4 (the ui lane) for the real-engine proofs of the Transform path; the user and real Excel for the packs
 Uncommitted work: none

@@ -169,7 +169,6 @@ export const NATIVE_CONTROL_DEBT = {
   'src/ui/dialogs.js': 3,
   'src/ui/grid.js': 3,
   'src/ui/print-preview.js': 1,
-  'src/ui/set/shell.js': 1,
   'src/ui/wb/steps-panel.js': 1
 };
 

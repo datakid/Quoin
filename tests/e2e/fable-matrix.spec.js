@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { readZip } from '../../src/core/zip-read.js';
 import { ext, fx, openApp, dropTree, waitForSet, saveDownload, skipUnlessChromium, skipOnEngines } from './helpers.js';
+import { setUpSetState } from './states.js';
 
 const b64 = (path) => readFileSync(path).toString('base64');
 const text = (s) => Buffer.from(s).toString('base64');
@@ -433,3 +434,44 @@ for (const theme of ['light', 'dark']) {
     }
   });
 }
+
+for (const state of ['indexing', 'running']) {
+  test(`fable matrix: the run bar while ${state} is a progressbar with its range and value, and is not a progress element`, async ({ page }) => {
+    await openApp(page);
+    await setUpSetState(page, state);
+    const bar = page.locator('.set-bar');
+    await expect(bar).toBeVisible();
+    await expect(bar).toHaveAttribute('role', 'progressbar');
+    await expect(bar).toHaveAttribute('aria-valuemin', '0');
+    await expect(bar).toHaveAttribute('aria-valuemax', '4');
+    await expect(bar).toHaveAttribute('aria-valuenow', '1');
+    await expect(bar).toHaveAttribute('aria-label', /.+/);
+    expect(await bar.evaluate((el) => el.tagName.toLowerCase())).not.toBe('progress');
+    const filled = await bar.evaluate((el) => el.querySelector('.set-bar-fill').getBoundingClientRect().width / el.getBoundingClientRect().width);
+    expect(filled).toBeCloseTo(0.25, 1);
+  });
+}
+
+test('fable matrix: the run bar is hidden outside a run', async ({ page }) => {
+  await openApp(page);
+  await setUpSetState(page, 'ready');
+  await expect(page.locator('.set-bar')).toBeHidden();
+});
+
+test('fable matrix: in forced colors the run bar has a border and its fill is the Highlight system colour', async ({ page, browserName }) => {
+  skipUnlessChromium(test, browserName, 'forced-colors emulation is asserted in Chromium only');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await openApp(page);
+  await setUpSetState(page, 'indexing');
+  const look = await page.locator('.set-bar').evaluate((el) => {
+    const fill = getComputedStyle(el.querySelector('.set-bar-fill')).backgroundColor;
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'Highlight';
+    document.body.append(probe);
+    const highlight = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { fill, highlight, border: getComputedStyle(el).borderTopWidth };
+  });
+  expect(look.fill).toBe(look.highlight);
+  expect(parseFloat(look.border)).toBeGreaterThanOrEqual(1);
+});

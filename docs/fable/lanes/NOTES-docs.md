@@ -5,10 +5,10 @@ Written by the docs lane only. The integrator reads this and moves what matters 
 Brief: docs/fable/lanes/docs.md
 
 ## State
-Updated: 2026-11-30 at the commit after d65e9e6
-Milestone: D1 README (done, awaiting your read); next is D2 decisions.md
-Last green commit on my branch: 837d089 for browsers (Firefox 0 failed, WebKit 0 failed, run 46310979089). The docs lane changes no code, so it adds no browser result.
-Next action: D2, rewrite `docs/decisions.md` from the decided questions and the Scope and Writer notes, then D3, D4
+Updated: 2026-12-01 at 93801c7
+Milestone: D1 README is committed (93801c7) but not finished: it still lacks the License section, DECIDED.md item 21. D2, D3 and D4 are not started.
+Last green commit on my branch: 837d089 for browsers. The docs lane changes no code, so it adds no browser result.
+Next action: add `## License` to the README with the wording DECIDED.md item 21 gives, then D2 (decisions.md; open it with the Ctrl+A copy gap the ui notes name), D3, D4. The ui lane's U7 comes first, because the integrator ordered U6.1, U7 and then the docs lane.
 Blocked on: nothing
 Uncommitted work: none
 

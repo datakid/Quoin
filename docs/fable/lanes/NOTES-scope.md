@@ -1,11 +1,11 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-02 at 5206925
-Milestone: S1 to S8 and the DECIDED 14 follow-up (all done); S8 waits on the four requests R1 to R4 below for the proofs that need a browser and the real pool
-Last green commit on my branch: 5206925 (lint 0 findings, unit 2016 tests, 2010 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI green through `e6af337`; `origin/fable` merged). The user asked for a handover to memory on 2026-12-02 and starts a new chat
+Updated: 2026-12-02 after merging origin/fable 2e565ce
+Milestone: S1 to S8 and the DECIDED 14 follow-up (all done); the ui lane delivered R1 to R4 on fable (`e5673b5`, `c639259`), so the S8 rows that waited on a browser now have their spec
+Last green commit on my branch: 5206925 (CI green through `e6af337`). After the merge of `origin/fable` 2e565ce: lint 0 findings, unit 2023 tests, 2017 pass, 0 fail, 5 skipped, 1 todo that is Writer's; `check-ownership lane scope` all owned; the merge is not pushed yet (the token given on 2026-12-02 was refused by GitHub with 401)
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
-Blocked on: R1 to R4 (the ui lane) for the real-engine proofs of the Transform path; the user and real Excel for the packs
+Blocked on: a working GitHub token to push; real Excel for the packs. The CI result of the new specs is not read by Scope yet
 Uncommitted work: none
 
 Scope's side of the hand-over: what was done and how it was checked, and what belongs to another owner as exact requests. `HAND BACK` is the last line.
@@ -33,14 +33,14 @@ The set: `buildFiftyFiles(encryptedBytes)` in `tests/fixtures/generators/worked-
 
 | # | Row of section 10 | Proof on a real engine in CI today | Proof added in S8 (node, `batch-transform-done.test.js` unless named) | Left for another owner |
 |---|---|---|---|---|
-| 1 | 50 files, mixed sheets, one rule and three pins, previewed correctly before it runs | `fable-worked-example.spec.js` (10 workbooks and 2 `.xls`). `fable-batch50.spec.js` uses inject, replace and align only, so for Transform at 50: none | `done 1`: the plan equals the oracle above: summary, groups, every file once in path order, every unit and output name, skipped files and codes, the pin replacing the rule, the hidden sheet left out | R1 |
-| 2 | Preview equals Run | `fable-transform.spec.js`: in new file, new sheet and combined the Get download is exactly what the Preview hashed (small sets) | `done 2` in all three modes: each planned unit is a report row with the planned name; the worker's Preview run (`runFilePlan` with `dryRun`) gives the rows, names, hashes and sheet parts that the Get run then releases | R1 |
-| 3 | The run is byte-exact | the same spec's hash equality | `done 3` in all three modes: the same set, recipe and clock release the same bytes twice (every output, the combined workbook, the released paths); another clock changes them | R1 |
+| 1 | 50 files, mixed sheets, one rule and three pins, previewed correctly before it runs | `fable-worked-example.spec.js` (10 workbooks and 2 `.xls`). `fable-batch50.spec.js` uses inject, replace and align only, so for Transform at 50: none | `done 1`: the plan equals the oracle above: summary, groups, every file once in path order, every unit and output name, skipped files and codes, the pin replacing the rule, the hidden sheet left out | R1 delivered in `e5673b5`: `fable-transform50.spec.js` |
+| 2 | Preview equals Run | `fable-transform.spec.js`: in new file, new sheet and combined the Get download is exactly what the Preview hashed (small sets) | `done 2` in all three modes: each planned unit is a report row with the planned name; the worker's Preview run (`runFilePlan` with `dryRun`) gives the rows, names, hashes and sheet parts that the Get run then releases | R1 delivered in `e5673b5`: `fable-transform50.spec.js` |
+| 3 | The run is byte-exact | the same spec's hash equality | `done 3` in all three modes: the same set, recipe and clock release the same bytes twice (every output, the combined workbook, the released paths); another clock changes them | R1 delivered in `e5673b5`: `fable-transform50.spec.js` |
 | 4 | Every output verifies against its input | `fable-transform*.spec.js` read-back on small sets | `done 4` for new file, new sheet and combined: cells equal the values the set was built with, the sheets that were in a copy are unchanged, no input byte changes; S1 `verify` checks and the S2 corpus | none |
 | 5 | The report accounts for all 50 files and every unit | `fable-worked-example.spec.js` (12 files) | `done 5`: 51 rows for 50 files, in oracle order, unique unit keys, hashes equal the outputs', reasons in words for every row that is not changed; `batch-scale.test.js` at 300 files | none |
-| 6 | The queue survives bad files | `fable-failures.spec.js` on the real pool, with inject recipes only: for Transform, none | `done 6`: the 4 unreadable files are refused with their own codes and the other 46 plan and run as if absent; a file damaged after it was indexed (truncated, or garbage sheet XML) gives failed rows with `file.notWorkbook` and `xml.parse` from `runFilePlan` and the other 41 files give results identical to a clean run | R2 |
-| 7 | Cancel leaves no partial file | `fable-cancel.spec.js` on the real pool, inject recipes only: for Transform, none | `done 7`: a deadline in the middle of a two-unit file lands the finished unit, fails the next with `m.timeout` and releases nothing half written; S6 `batch-transform-deadline.test.js`; `batch-scale.test.js` stops after 120 files with one in flight | R3 |
-| 8 | Memory returns to baseline | `fable-memory.spec.js` in the browser, inject recipes only: for Transform, none | `done 8`: main-thread memory within 10% over repeated 50-file runs; `batch-scale.test.js` at 300 files | R4 |
+| 6 | The queue survives bad files | `fable-failures.spec.js` on the real pool, with inject recipes only: for Transform, none | `done 6`: the 4 unreadable files are refused with their own codes and the other 46 plan and run as if absent; a file damaged after it was indexed (truncated, or garbage sheet XML) gives failed rows with `file.notWorkbook` and `xml.parse` from `runFilePlan` and the other 41 files give results identical to a clean run | R2 delivered in `e5673b5`: `fable-failures.spec.js` |
+| 7 | Cancel leaves no partial file | `fable-cancel.spec.js` on the real pool, inject recipes only: for Transform, none | `done 7`: a deadline in the middle of a two-unit file lands the finished unit, fails the next with `m.timeout` and releases nothing half written; S6 `batch-transform-deadline.test.js`; `batch-scale.test.js` stops after 120 files with one in flight | R3 delivered in `c639259`: `fable-cancel.spec.js` |
+| 8 | Memory returns to baseline | `fable-memory.spec.js` in the browser, inject recipes only: for Transform, none | `done 8`: main-thread memory within 10% over repeated 50-file runs; `batch-scale.test.js` at 300 files | R4 delivered in `c639259`: `fable-memory.spec.js` |
 | 9 | A single file does what it did in beta as far as the Transform path reaches it | `fable-parity.spec.js` (UI) | `export-beta-parity.test.js`: 44 saves of 14 workbooks (no edit, refresh off, a query replaced, a module edited; plain, macro and signed) at a fixed clock are byte-identical to the hashes beta's own code (`49dc4ce`) gave; plus `batch-save.test.js` and T-B-06 | none |
 
 How the beta hashes were made: a detached worktree of `origin/beta`, a script that replaces `Date` with a class fixed at 2026-11-14T10:00:00Z, opens each fixture, calls `buildWorkbook(wb, { acknowledgeSignature: true, ...options })` and prints the sha256 of the bytes; the same script run on `fable-scope` printed the same 44 values (`diff` empty), and run on the newer `origin/beta` `ed26e50` (tag `v0.6.0-beta`, checked 2026-11-30) it printed the same 44 values again, so the golden holds for both beta releases. The test recomputes them with the current code and compares.
@@ -58,7 +58,7 @@ Done and no longer open: the two name-length fixes (`96eae75`), the `.xlsx` rule
 
 Still open:
 
-0. R1 to R4 in the S8 section above, for the ui lane.
+0. R1 to R4 are delivered on `fable` (`e5673b5`, `c639259`); what is left is their CI result.
 1. Preview stall at 2,000 files is not `resolvePlan` (20 to 25 ms; 41 ms at 5,000): look in `plan-run.js` or the ui with a browser profile. It is in the trunk agent's U2 with Scope's measurement.
 2. Excel pack, for the person with desktop Excel: a sheet name of 16 emoji added to a copy (Excel counts UTF-16 units; names are now cut to 15 emoji), and Writer's findings 3 and 4 (`docProps/app.xml` titles, `codeName` for a new sheet in a macro workbook). `scripts/make-excel-pack-scope.mjs` cannot run on this tree (it needs the held in-place and compute paths); delete it or leave it for when they return.
 

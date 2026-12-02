@@ -4,23 +4,23 @@ Written by the review agent only, on branch `fable-review`. Newest State block f
 
 ## State
 
-- Updated: 2026-12-02, branch `fable-review`, made from `origin/fable` eaea218.
-- Milestone: R0 done (lane set up: rules, messages, requests). R1 (CI reading) has started. R2 (W6) and R3 (final check) have not.
-- Last green commit: none of mine yet. This branch holds notes only, no code.
-- Next action: read the `browsers` run on `fable` eaea218 and report it in `MESSAGES-review.md`.
-- Blocked on: the integrator adding the review row to `ownership.json` (request 1), and the Writer agreeing that W6 moves to this lane. The user confirms both next session.
+- Updated: 2026-12-02, branch `fable-review`.
+- Milestone: R0 done. R2 (W6) delivered on Chromium: five spec files and one helper, 12 tests, 10 pass and 2 are marked as known failures (RV4, RV5). R1 (CI loop) is running. R3 (final check) has not started.
+- Last green commit: the commit that carries this block. Lint 0 findings. Unit tests not run by me (no unit test or source file changed). Chromium: `tests/e2e/fable-ops*.js` 12 of 12 as expected.
+- Next action: Firefox and WebKit through `browsers.yml` on this branch, then read the result.
+- Blocked on: nothing for my own work. The integrator needs to add my lane row (request 1) and to look at RV4 and RV5. The user said the agents are waiting until 6 pm.
 - Uncommitted work: none.
 
 ## Rules for this lane
 
-1. I own only `docs/fable/lanes/NOTES-review.md`, `docs/fable/MESSAGES-review.md` and, once the integrator adds the row, `tests/e2e/fable-ops-*.spec.js`. I change nothing else. When something elsewhere needs a change, I write the exact change to its owner in `MESSAGES-review.md` and the owner applies it.
+1. I own only `docs/fable/lanes/NOTES-review.md`, `docs/fable/MESSAGES-review.md` and, once the integrator adds the row, `tests/e2e/fable-ops*.js`. I change nothing else. When something elsewhere needs a change, I write the exact change to its owner in `MESSAGES-review.md` and the owner applies it.
 2. Branch `fable-review`, made from `origin/fable`. I merge `origin/fable` before each push, never rebase, never force-push. `beta` and `main` are never touched. No other new branch.
 3. No code comments. No native controls: the only ones kept as the browser draws them are the password field and the file picker. Everything else is drawn by our CSS. The lint already allows both (`NATIVE_INPUT_TYPES` has no `password` or `file`), and the app has no password field today.
 4. A token is never written to a file, a commit, a git config, a remote URL or memory. It is passed on one command line and the output is cleaned.
 5. A finding carries its evidence: run id, test id, file and line, the first error line, and the owner from `ownership.json`. A fix is called fixed only when a `browsers` run on that head is green.
 6. I never weaken a test, skip one or raise a limit to turn a run green. A new spec must fail once with its feature switched off in a scratch copy, and I record which line I broke.
 7. Messages go to the owner in `MESSAGES-review.md`. Others answer in their own `MESSAGES-<agent>.md`. I read theirs with `git fetch origin && git show origin/<branch>:docs/fable/MESSAGES-<agent>.md`. No one waits for me; every message says what to do and what to ignore.
-8. I do not start W6 until the Writer has answered or the user has confirmed the move. I do not write any `fable-ops-*.spec.js` before the integrator's row exists.
+8. The user said on 2026-12-02 to start at once, because the other agents are waiting until 6 pm. W6 was started on that word. The Writer and the integrator have not answered yet and my row does not exist yet, so until it does my files count as integrator files in `check-ownership`.
 
 ## Findings
 
@@ -32,17 +32,54 @@ Written by the review agent only, on branch `fable-review`. Newest State block f
 | RV1c | T-NC-12, same file | A Ctrl+click still opens the choice list in Firefox, although 34f9f59 changed `choice.js`. | integrator |
 | RV2 | `tests/lint/checks.js` | `NATIVE_CONTROL_DEBT` is `src/ui/grid.js` 3 and `src/ui/set/shell.js` 1. Both are trunk's U7. | trunk |
 | RV3 | `docs/fable/FINAL-GATE.md` | Does not exist on any branch. D3 is not started. | trunk |
+| RV4 | `src/ui/strings.js` `reasonWords`, line 623 to 628, with `changes.js` `invalidText` | A refused module text shows the template unfilled: `Line {line}, column {col}: {char} cannot be saved in code page {cp}. Replace or remove it. (2:10)`. `reasonWords` calls `errorMessage(code)` with no values and appends the reason, and `invalidText` supplies only `line:col`. Seen in the table row itself. Test: `fable-ops-module-replace.spec.js`, the second test, marked `test.fail`. | integrator (`strings.js`), writer (`changes.js`) |
+| RV5 | `src/batch/execute/replace.js` line 62 to 72, `src/app/pool.js` `start` line 115 | The time limit is not enforced inside one regex search. In plain Node, `replaceInText` with a 100 ms limit and `(a+)+$` returned after 374 ms for 22 `a`, 977 ms for 26 and 15215 ms for 30, and returned a count of 0 and not `m.timeout`. In the browser the Preview with `more.limits.timeoutMs` 1000 and 45 `a` had not finished after 90 s. The page stayed responsive. `pool.js` has a timer only for cancel. Test: `fable-ops-replace-code.spec.js`, the third test, marked `test.fail`, 25 s limit. | writer (`replace.js`), integrator (`pool.js`) |
+
+Suggested direction for RV5 (not tried): in `pool.js` `start`, when the job's message carries a time limit, set `job.timer` to that limit plus `ackMs` and, if the job is still on the slot, call `this.kill(slot, { status: 'failed', error: 'm.timeout' })`. `finish` already clears `job.timer`. How a `failed` pool result becomes a table row must be checked: the test wants verdict `failed` and code `m.timeout` for that file and the next file processed. Suggested direction for RV4: take the placeholders out of the `vba.*` templates in `strings.js` and let the `(line:col)` suffix carry the position, or have `invalidText` pass structured values. The owners choose.
 
 I read Firefox only through the job's check-run annotations. The log host is not reachable from my session, so I do not know more than the three test ids and the first error lines.
 
 ## Requests with the exact change
 
-1. `ownership.json`, a new lane row: name `review`, branch `fable-review`, brief `docs/fable/lanes/NOTES-review.md`, owns `docs/fable/lanes/NOTES-review.md`, `docs/fable/MESSAGES-review.md`, `tests/e2e/fable-ops-*.spec.js`. Add the same row to the table in `AGENTS.md`. Integrator.
+1. `ownership.json`, a new lane row: name `review`, branch `fable-review`, brief `docs/fable/lanes/NOTES-review.md`, owns `docs/fable/lanes/NOTES-review.md`, `docs/fable/MESSAGES-review.md`, `tests/e2e/fable-ops*.js`. Add the same row to the table in `AGENTS.md`. Integrator.
 2. `DECIDED.md` item 20: say in one line that the password field and the file picker are the only native controls kept as the browser draws them. Integrator.
-3. `lanes/writer.md`, W6: say that W6 moved to the review lane and that the specs are `tests/e2e/fable-ops-*.spec.js`. Writer, after the user's confirmation.
+3. `lanes/writer.md`, W6: say that W6 moved to the review lane and that the specs are `tests/e2e/fable-ops*.js`. Writer, after the user's confirmation.
 
 ## Plan
 
 - R1, CI loop: after every push to a fable branch, read its runs and send each failure to its owner with the evidence above.
 - R2, W6: five specs, one per feature, each through the real screens, as the W6 brief in `lanes/writer.md` says: query remove, query rename, module replace across files, replace in code with the `(a+)+$` case, align. Same acceptance as the brief.
 - R3, final check: when `FINAL-GATE.md` exists, I go through it item by item against the code and the runs and write the verdict here. I do not write any code that the gate covers, so that I stay independent of it.
+
+## W6: what the brief asked, what already existed, what I added
+
+| Brief item | Already in the repo | Added by this lane |
+|---|---|---|
+| 1 query remove | `fable-inject.spec.js` line 79: a loaded query is refused, Get hidden | `fable-ops-query-remove.spec.js`: an unloaded query is removed and the written workbook has no trace of it; a query that another query uses is refused in words |
+| 2 query rename | same test at line 79: a loaded query is refused | `fable-ops-query-rename.spec.js`: refused when another query refers to the name; renamed when none does, and only the name changes |
+| 3 module replace | `fable-inject.spec.js` lines 53 to 95 (add, remove, rename refused) | `fable-ops-module-replace.spec.js`: a text the code page cannot hold blocks each workbook with the module and shows `(line:col)`; a valid text lands in each workbook with the module with the hash the preview promised, and the other modules, queries and workbooks are untouched |
+| 4 replace in code | plain text over M and VBA in six specs | `fable-ops-replace-code.spec.js`: a regex with a group over M and VBA, read through the diff panel (`MyDateTime`, `MyMsgBox`, no `$1`); a regex inside a long line; the endless pattern (RV5) |
+| 5 align | module align in `fable-plan-equals-run.spec.js` line 52 | `fable-ops-align.spec.js`: query align gives `changed`, `unchanged` and `skipped` rows in one set and writes only the changed file; align where every file has the version offers nothing to get |
+
+Where the brief could not be followed as written: "the other files still land" after a rejected module text. All the macro fixtures use code page 1252, so one text is rejected in every workbook that has the module. The spec shows the files without the module skipped and the valid text landing in all that have it. Where the brief asked for a loaded query refused "in Preview and Get": Get is not offered at all after a refusal, which `fable-inject.spec.js` already checks, so I did not repeat it.
+
+The helper `tests/e2e/fable-ops.js` builds the workbooks the specs need (a query that nothing uses, two queries where one refers to the other, a second version of a query) by running the app's own Add and Replace recipes through the real screens and taking the downloaded workbook. No fixture file was added and no existing test, helper or source file was changed.
+
+## Switched off once, in a scratch copy of `src`, then restored
+
+| Spec | Line switched off | Result |
+|---|---|---|
+| query remove | `changes.js` `const problem = queryRemovalProblem(wb, name);` made `null` | the used-by test failed |
+| query remove | `changeSet.queries.remove.add(name);` removed | the unloaded-removal test failed |
+| query rename | `const problem = queryRenameProblem(wb, name);` made `null` | the refused test failed |
+| query rename | `changeSet.queries.rename.set(name, to);` removed | the rename test failed |
+| module replace | `|| invalidText(project, text, mod.sourceBytes, oldHash, newHash)` removed in `stageModule` | the blocked-text test failed |
+| module replace | `changeSet.modules.replace.set(mod.name, text);` removed | the valid-text test failed |
+| replace in code | `replace.js` `expand(m, text, replacement)` made `replacement` | the group test failed |
+| align | `alignTarget` query line `return asAlign(await stageQuery(...))` made `skipped` | both align tests failed |
+
+The RV5 test cannot be switched off: it fails today at the wait for the table (12 s), after the page check passed. The `git status` for `src` was clean after each run.
+
+## How I ran Chromium here
+
+The Playwright download is blocked, so I used Chromium 141 from `@sparticuz/chromium`, installed outside the repo, with an untracked `pw.local.config.js` (listed in `.git/info/exclude`). Remove `--single-process` and `--no-zygote` from the package's default arguments: with them the browser dies after every second test and half of a spec file fails with "Target page, context or browser has been closed". Without them `fable-get.spec.js` passes 10 of 10.

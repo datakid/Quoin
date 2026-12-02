@@ -267,6 +267,7 @@ test('T-NC-11 our stylesheet gives every scroller a thin bar in a token colour, 
     document.body.append(details);
     const out = {
       width: declared('*', 'scrollbar-width'),
+      colorKnown: CSS.supports('scrollbar-color', 'auto'),
       color: declared(':root', 'scrollbar-color'),
       listStyle: getComputedStyle(summary).listStyleType,
       arrow: getComputedStyle(summary, '::before').content
@@ -275,8 +276,10 @@ test('T-NC-11 our stylesheet gives every scroller a thin bar in a token colour, 
     return out;
   });
   expect(info.width).toEqual(['thin']);
-  expect(info.color).toHaveLength(1);
-  expect(info.color[0]).toContain('var(--line-strong)');
+  if (info.colorKnown) {
+    expect(info.color).toHaveLength(1);
+    expect(info.color[0]).toContain('var(--line-strong)');
+  }
   expect(info.listStyle).toBe('none');
   expect(info.arrow).not.toBe('none');
 });

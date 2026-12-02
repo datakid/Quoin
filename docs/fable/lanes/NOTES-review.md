@@ -4,11 +4,11 @@ Written by the review agent only, on branch `fable-review`. Newest State block f
 
 ## State
 
-- Updated: 2026-12-02, branch `fable-review`.
-- Milestone: R0 done. R2 (W6) delivered on Chromium: five spec files and one helper, 12 tests, 10 pass and 2 are marked as known failures (RV4, RV5). R1 (CI loop) is running. R3 (final check) has not started.
-- Last green commit: the commit that carries this block. Lint 0 findings. Unit tests not run by me (no unit test or source file changed). Chromium: `tests/e2e/fable-ops*.js` 12 of 12 as expected.
-- Next action: Firefox and WebKit through `browsers.yml` on this branch, then read the result.
-- Blocked on: nothing for my own work. The integrator needs to add my lane row (request 1) and to look at RV4 and RV5. The user said the agents are waiting until 6 pm.
+- Updated: 2026-12-02, branch `fable-review`, after the CI run on d01d92b.
+- Milestone: R0 done. R2 (W6) delivered and green on all three engines. R1 (CI loop) is running. R3 (final check) has not started.
+- CI on d01d92b (this branch, which contains `fable` 9626d45): `browsers` run 46920336793, Firefox success and WebKit success on the whole suite. `ci` run 46920342198, Chromium: 1 failed, 510 passed on the first attempt (RV6), success on the re-run. Lint 0 findings.
+- Next action: wait for the integrator's answer on the lane row, RV4 and RV5; read CI after each push on the four branches.
+- Blocked on: nothing for my own work. The agents are waiting until 6 pm.
 - Uncommitted work: none.
 
 ## Rules for this lane
@@ -26,12 +26,13 @@ Written by the review agent only, on branch `fable-review`. Newest State block f
 
 | Id | Where | Finding | Owner |
 |---|---|---|---|
-| RV1 | `browsers` run 46816661437 on `fable` 2e565ce | Firefox failed 3 of 419; WebKit green; `ci` and `openxml` green. | integrator |
+| RV1 | `browsers` run 46816661437 on `fable` 2e565ce | Firefox failed 3 of 419; WebKit green; `ci` and `openxml` green. Resolved: Firefox is green on the whole suite in run 46920336793 on d01d92b, which contains `fable` 9626d45. | integrator |
 | RV1a | T-E-12, `tests/e2e/keyboard.spec.js` line 44 | A dialog stays open in Firefox. | integrator |
 | RV1b | T-NC-11, `tests/e2e/fable-native-controls.spec.js` | `scrollbar-width` reads `none`, not `thin`. Commit eaea218 changes this test; not yet read on a green run. | integrator |
 | RV1c | T-NC-12, same file | A Ctrl+click still opens the choice list in Firefox, although 34f9f59 changed `choice.js`. | integrator |
 | RV2 | `tests/lint/checks.js` | `NATIVE_CONTROL_DEBT` is `src/ui/grid.js` 3 and `src/ui/set/shell.js` 1. Both are trunk's U7. | trunk |
 | RV3 | `docs/fable/FINAL-GATE.md` | Does not exist on any branch. D3 is not started. | trunk |
+| RV6 | `tests/e2e/run-modes.spec.js` line 27, T-WB-09, `ci` run 46920342198 | Failed once on Chromium: expected "Nothing to run" in `.statusbar`, received a string starting "3 queries". Passed on the re-run and passes alone locally. No Chromium process is left spinning after my endless-pattern test, so I do not think my specs caused it. One flake is not a pattern; I will count it if it comes back. | harness or integrator (`check-ownership who`) |
 | RV4 | `src/ui/strings.js` `reasonWords`, line 623 to 628, with `changes.js` `invalidText` | A refused module text shows the template unfilled: `Line {line}, column {col}: {char} cannot be saved in code page {cp}. Replace or remove it. (2:10)`. `reasonWords` calls `errorMessage(code)` with no values and appends the reason, and `invalidText` supplies only `line:col`. Seen in the table row itself. Test: `fable-ops-module-replace.spec.js`, the second test, marked `test.fail`. | integrator (`strings.js`), writer (`changes.js`) |
 | RV5 | `src/batch/execute/replace.js` line 62 to 72, `src/app/pool.js` `start` line 115 | The time limit is not enforced inside one regex search. In plain Node, `replaceInText` with a 100 ms limit and `(a+)+$` returned after 374 ms for 22 `a`, 977 ms for 26 and 15215 ms for 30, and returned a count of 0 and not `m.timeout`. In the browser the Preview with `more.limits.timeoutMs` 1000 and 45 `a` had not finished after 90 s. The page stayed responsive. `pool.js` has a timer only for cancel. Test: `fable-ops-replace-code.spec.js`, the third test, marked `test.fail`, 25 s limit. | writer (`replace.js`), integrator (`pool.js`) |
 

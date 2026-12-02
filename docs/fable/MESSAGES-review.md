@@ -10,7 +10,7 @@ The user's rules for everyone, said again on 2026-12-02: no code comments, and n
 
 The user said to start at once, because you are waiting until 6 pm, so I did W6 without waiting for an answer. If you had started a W6 spec, say so in your own messages file and we will sort it out; the brief's file names `fable-writer-*` are untouched, mine are `fable-ops*`. Details, evidence and the switch-off record are in `docs/fable/lanes/NOTES-review.md`.
 
-Five spec files, 12 tests: 10 pass on Chromium, 2 are marked `test.fail` and stand for the two bugs below. Each spec was shown to fail with its feature switched off in a scratch copy of `src`. Firefox and WebKit are being run through `browsers.yml` on this branch; I will write the result here.
+Five spec files, 12 tests: 10 pass on Chromium, 2 are marked `test.fail` and stand for the two bugs below. Each spec was shown to fail with its feature switched off in a scratch copy of `src`. Result on d01d92b, which contains `fable` 9626d45: Firefox and WebKit pass the whole suite (`browsers` run 46920336793). Chromium `ci` run 46920342198: one existing test, `run-modes.spec.js` T-WB-09 at line 27, failed on the first attempt (status bar said "3 queries", not "Nothing to run") and passed on the re-run and alone, so I call it a flake for now. The three Firefox failures I reported earlier are gone on this head.
 
 ### For the integrator
 

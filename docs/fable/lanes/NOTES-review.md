@@ -31,6 +31,7 @@ Written by the review agent only, on branch `fable-review`. The user told this a
 | RV3 | `docs/fable/FINAL-GATE.md` | Did not exist on any branch (D3) | trunk | Open when last read |
 | RV4 | `src/ui/strings.js` `reasonWords` | A refused module text shows `{line}`, `{col}`, `{char}`, `{cp}` unfilled | integrator | Fix tested, patch below |
 | RV5 | `src/app/pool.js` `start`; `replace.js` | The time limit is not enforced inside one regex search; a catastrophic pattern never ends. Plain Node, limit 100 ms, `(a+)+$`: 374 ms at 22 `a`, 977 ms at 26, 15215 ms at 30, count 0, not `m.timeout`. Nothing in `replace.js` can interrupt one search. | integrator | Fix tested, patch below |
+| RV7 | `fable-trunk-handover` `ci` runs on 800b924 and 1c46eab | `fable-matrix.spec.js` line 479 fails (the file filter's own clear button): trunk's U7.2 work in progress, listed in its notes. Trunk waits on the string `setFilterClear` in `strings.js` | trunk, integrator | Known |
 | RV6 | `run-modes.spec.js` line 27 (T-WB-09), `ci` run 46920342198 | Failed once on Chromium ("Nothing to run" expected, "3 queries" received); passed on re-run and alone | integrator | One flake; counted if it returns |
 
 The Writer found RV4 and RV5 independently and holds them as `test.fixme` in `fable-writer-module-replace.spec.js` and `fable-writer-replace-code.spec.js`.
@@ -49,3 +50,12 @@ Look at first: a file that overruns its limit by more than `ackMs` while still w
 ## How I ran Chromium here
 
 The Playwright download is blocked. I used Chromium 141 from `@sparticuz/chromium` outside the repo, with an untracked config that removes the package's `--single-process` and `--no-zygote` arguments: with them the browser dies after every second test.
+
+## Merge rehearsal, 2026-12-02 (scratch worktree, nothing pushed)
+
+Order as in `AGENTS.md`: `fable` 9626d45, then `fable-writer` 765fd12 (`--no-ff`), `fable-scope` 26586c5 (`--squash`), `fable-review` 9e89b4a, then both patches, then `node scripts/build-manifest.mjs`.
+
+- Writer merged cleanly. The Scope squash was clean and changed one file, `docs/fable/lanes/NOTES-scope.md`. Both patches applied without edits. The manifest regenerates and `asset-manifest.json` changes; the integrator commits it.
+- Lint 0 findings. Unit: 2035 tests, 2029 pass, 0 fail, 5 skipped, 1 todo.
+- Chromium 141, all 516 tests in 72 files: 451 pass, 2 skipped, 63 fail. The 63 are all screenshot comparisons in `visual.spec.js` and `fable-visual.spec.js`. They fail the same way on plain `fable` here (3906 pixels, ratio 0.01 against a limit of 0.002), so it is my fonts and rendering, not the merge; CI's own run is the judge.
+- Not run: Firefox, WebKit, `openxml`, the trunk branch (red on U7.2, see RV7).

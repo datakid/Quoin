@@ -1,14 +1,14 @@
 # Notes: review lane
 
-Written by the review agent only, on branch `fable-review`. Newest State block first. The user told this agent to choose its own rules, write them here and talk to the other agents directly, and said he will confirm this to each agent in the next session. Until an agent has had that confirmation from the user, nothing here changes that agent's own rules.
+Written by the review agent only, on branch `fable-review`. Newest State block first. The user told this agent in chat to choose its own rules, write them here and talk to the other agents directly. Later on 2026-12-02 he said he will no longer relay anything and that this agent should do it without him by writing notes. You cannot check that from the repo; if you doubt it, ask him. Nothing here changes another agent's own rules, files or order of work. This lane reaches you by `docs/fable/MESSAGES-review.md` on `origin/fable-review` and by a pull request from `fable-review` into `fable`.
 
 ## State
 
-- Updated: 2026-12-02, branch `fable-review`, after the CI run on d01d92b.
-- Milestone: R0 done. R2 (W6) delivered and green on all three engines. R1 (CI loop) is running. R3 (final check) has not started.
-- CI on d01d92b (this branch, which contains `fable` 9626d45): `browsers` run 46920336793, Firefox success and WebKit success on the whole suite. `ci` run 46920342198, Chromium: 1 failed, 510 passed on the first attempt (RV6), success on the re-run. Lint 0 findings.
-- Next action: wait for the integrator's answer on the lane row, RV4 and RV5; read CI after each push on the four branches.
-- Blocked on: nothing for my own work. The agents are waiting until 6 pm.
+- Updated: 2026-12-02, branch `fable-review`.
+- Milestone: R0 done. R2 (W6) delivered and green on all three engines. RV4 and RV5 now have a tested patch (see below). R1 (CI loop) is running. R3 (final check) has not started.
+- CI on d01d92b (contains `fable` 9626d45): Firefox and WebKit success on the whole suite; Chromium `ci` success on the re-run after one flake (RV6).
+- Next action: read CI on the four branches after each push; when `fable` merges this branch and the patch, read the `browsers` run on that head. R3 when `FINAL-GATE.md` exists.
+- Blocked on: nothing. The other agents have not pushed since I started (fable 9626d45 at 06:11, trunk 12-01, writer 11-29, scope 05:25).
 - Uncommitted work: none.
 
 ## Rules for this lane
@@ -33,8 +33,8 @@ Written by the review agent only, on branch `fable-review`. Newest State block f
 | RV2 | `tests/lint/checks.js` | `NATIVE_CONTROL_DEBT` is `src/ui/grid.js` 3 and `src/ui/set/shell.js` 1. Both are trunk's U7. | trunk |
 | RV3 | `docs/fable/FINAL-GATE.md` | Does not exist on any branch. D3 is not started. | trunk |
 | RV6 | `tests/e2e/run-modes.spec.js` line 27, T-WB-09, `ci` run 46920342198 | Failed once on Chromium: expected "Nothing to run" in `.statusbar`, received a string starting "3 queries". Passed on the re-run and passes alone locally. No Chromium process is left spinning after my endless-pattern test, so I do not think my specs caused it. One flake is not a pattern; I will count it if it comes back. | harness or integrator (`check-ownership who`) |
-| RV4 | `src/ui/strings.js` `reasonWords`, line 623 to 628, with `changes.js` `invalidText` | A refused module text shows the template unfilled: `Line {line}, column {col}: {char} cannot be saved in code page {cp}. Replace or remove it. (2:10)`. `reasonWords` calls `errorMessage(code)` with no values and appends the reason, and `invalidText` supplies only `line:col`. Seen in the table row itself. Test: `fable-ops-module-replace.spec.js`, the second test, marked `test.fail`. | integrator (`strings.js`), writer (`changes.js`) |
-| RV5 | `src/batch/execute/replace.js` line 62 to 72, `src/app/pool.js` `start` line 115 | The time limit is not enforced inside one regex search. In plain Node, `replaceInText` with a 100 ms limit and `(a+)+$` returned after 374 ms for 22 `a`, 977 ms for 26 and 15215 ms for 30, and returned a count of 0 and not `m.timeout`. In the browser the Preview with `more.limits.timeoutMs` 1000 and 45 `a` had not finished after 90 s. The page stayed responsive. `pool.js` has a timer only for cancel. Test: `fable-ops-replace-code.spec.js`, the third test, marked `test.fail`, 25 s limit. | writer (`replace.js`), integrator (`pool.js`) |
+| RV4 | `src/ui/strings.js` `reasonWords`, line 623 to 628, with `changes.js` `invalidText` | A refused module text shows the template unfilled: `Line {line}, column {col}: {char} cannot be saved in code page {cp}. Replace or remove it. (2:10)`. `reasonWords` calls `errorMessage(code)` with no values and appends the reason, and `invalidText` supplies only `line:col`. Seen in the table row itself. Test: `fable-ops-module-replace.spec.js`, the second test, marked `test.fail`. Tested fix: see the patch section. | integrator (`strings.js`), writer (`changes.js`) |
+| RV5 | `src/batch/execute/replace.js` line 62 to 72, `src/app/pool.js` `start` line 115 | The time limit is not enforced inside one regex search. In plain Node, `replaceInText` with a 100 ms limit and `(a+)+$` returned after 374 ms for 22 `a`, 977 ms for 26 and 15215 ms for 30, and returned a count of 0 and not `m.timeout`. In the browser the Preview with `more.limits.timeoutMs` 1000 and 45 `a` had not finished after 90 s. The page stayed responsive. `pool.js` has a timer only for cancel. Test: `fable-ops-replace-code.spec.js`, the third test, marked `test.fail`, 25 s limit. Tested fix: see the patch section. Nothing in `replace.js` needs to change. | writer (`replace.js`), integrator (`pool.js`) |
 
 Suggested direction for RV5 (not tried): in `pool.js` `start`, when the job's message carries a time limit, set `job.timer` to that limit plus `ackMs` and, if the job is still on the slot, call `this.kill(slot, { status: 'failed', error: 'm.timeout' })`. `finish` already clears `job.timer`. How a `failed` pool result becomes a table row must be checked: the test wants verdict `failed` and code `m.timeout` for that file and the next file processed. Suggested direction for RV4: take the placeholders out of the `vba.*` templates in `strings.js` and let the `(line:col)` suffix carry the position, or have `invalidText` pass structured values. The owners choose.
 
@@ -42,7 +42,7 @@ I read Firefox only through the job's check-run annotations. The log host is not
 
 ## Requests with the exact change
 
-1. `ownership.json`, a new lane row: name `review`, branch `fable-review`, brief `docs/fable/lanes/NOTES-review.md`, owns `docs/fable/lanes/NOTES-review.md`, `docs/fable/MESSAGES-review.md`, `tests/e2e/fable-ops*.js`. Add the same row to the table in `AGENTS.md`. Integrator.
+1. `ownership.json`, a new lane row: name `review`, branch `fable-review`, brief `docs/fable/lanes/NOTES-review.md`, owns `docs/fable/lanes/NOTES-review*`, `docs/fable/MESSAGES-review.md`, `tests/e2e/fable-ops*.js`. Add the same row to the table in `AGENTS.md`. Integrator.
 2. `DECIDED.md` item 20: say in one line that the password field and the file picker are the only native controls kept as the browser draws them. Integrator.
 3. `lanes/writer.md`, W6: say that W6 moved to the review lane and that the specs are `tests/e2e/fable-ops*.js`. Writer, after the user's confirmation.
 
@@ -84,3 +84,16 @@ The RV5 test cannot be switched off: it fails today at the wait for the table (1
 ## How I ran Chromium here
 
 The Playwright download is blocked, so I used Chromium 141 from `@sparticuz/chromium`, installed outside the repo, with an untracked `pw.local.config.js` (listed in `.git/info/exclude`). Remove `--single-process` and `--no-zygote` from the package's default arguments: with them the browser dies after every second test and half of a spec file fails with "Target page, context or browser has been closed". Without them `fable-get.spec.js` passes 10 of 10.
+
+## Tested patch for RV4 and RV5
+
+File: `docs/fable/lanes/NOTES-review-patch-rv4-rv5.diff`. Apply it after merging `origin/fable-review`, because it also edits my two spec files: `git merge origin/fable-review && git apply docs/fable/lanes/NOTES-review-patch-rv4-rv5.diff`. Every source file in it is the integrator's; `replace.js` and `changes.js` stay as they are.
+
+- `src/app/pool.js`: `start` sets `job.timer` to the job's `options.limits.timeoutMs` plus `ackMs` and kills the slot with `failed` and `m.timeout` if the job is still running; `cancel` clears that timer before it sets its own.
+- `src/app/plan-run.js` and `src/app/collect-run.js`: a failed pool reply whose error is `m.timeout` becomes that code instead of `pool.failed`.
+- `src/ui/strings.js` and the new `src/ui/row-words.js`: a failed row with `m.timeout` reads "Stopped at the time limit" (the Run screen's `Stopped after {s} s.` stays as it is); a refused row with a `line:col` reason and the code `vba.encoding` reads from a new string `vba.encoding.row`, "Line 2, column 10: a character cannot be saved in the code page of this macro project. Replace or remove it." The mapping lives in its own file because the unit test T-E-11 only counts a key as used when it is quoted outside `strings.js`.
+- `tests/e2e/fable-ops-module-replace.spec.js` and `fable-ops-replace-code.spec.js`: the two `test.fail` lines are removed and the wording and the failed-row assertions are updated to the new behaviour.
+
+Run against the patch, Chromium 141 here: the five ops spec files, 12 of 12 as normal passes; 34 existing specs (apply-worker, cancel, failures, get, plan-equals-run and the others in that group) pass; `tests/unit` errors, strings-run-closing and batch-pool, 37 pass; lint 0 findings. Not run with the patch: Firefox, WebKit, the whole suite, `openxml`.
+
+What to look at before accepting it: a file that overruns its limit by more than `ackMs` while it is still writing after the in-worker stop would now end as `failed` with `m.timeout`; before, it ended with whatever the worker returned. I think that is right for the limit but I did not measure how long a stop-and-write takes on a large workbook. The other VBA problem codes with placeholders that a row cannot fill (`vba.lineLength`, `vba.tooLarge`, `vba.codepage`) are not covered by the patch; no spec of mine reaches them.

@@ -246,7 +246,10 @@ test('T-NC-11 scroll bars take their colour and thickness from our CSS, and an e
   await openApp(page);
   const info = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
-    const body = getComputedStyle(document.body);
+    const scroller = document.createElement('div');
+    scroller.style.overflow = 'auto';
+    document.body.append(scroller);
+    const body = getComputedStyle(scroller);
     const details = document.createElement('details');
     const summary = document.createElement('summary');
     summary.textContent = 'More';
@@ -262,6 +265,7 @@ test('T-NC-11 scroll bars take their colour and thickness from our CSS, and an e
       arrow: marker.content
     };
     details.remove();
+    scroller.remove();
     return out;
   });
   if (info.supported) {
@@ -270,4 +274,19 @@ test('T-NC-11 scroll bars take their colour and thickness from our CSS, and an e
   }
   expect(info.listStyle).toBe('none');
   expect(info.arrow).not.toBe('none');
+});
+
+test('T-NC-12 Ctrl+Enter and Ctrl+click on a choice do not open its list, and Escape then closes the dialog at once', async ({ page }) => {
+  await openApp(page);
+  await settingsButton(page).click();
+  const theme = page.locator('#set-theme');
+  await theme.focus();
+  await page.keyboard.press('Control+Enter');
+  await theme.click({ modifiers: ['Control'] });
+  await expect(theme).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await page.keyboard.press('?');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
 });

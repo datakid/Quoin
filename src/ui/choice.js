@@ -150,7 +150,11 @@ export function choice({ id, label, options, value, onChange }) {
     paint();
   };
 
-  button.addEventListener('click', () => (list ? close() : open()));
+  button.addEventListener('click', (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (list) close();
+    else open();
+  });
   button.addEventListener('blur', close);
   button.addEventListener('keydown', (ev) => {
     if (ev.ctrlKey || ev.metaKey) return;

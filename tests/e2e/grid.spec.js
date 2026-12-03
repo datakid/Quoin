@@ -149,3 +149,14 @@ test('an error cell and a differing cell carry their explanation as an accessibl
   await diff.hover();
   await expect(tipBox(page)).toHaveText('Differs from the last Excel refresh.');
 });
+
+test('the grid scroller keeps the thin token scroll bar of the stylesheet', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright reports scrollbar-width as none on Firefox, T-NC-11 reads the rules there');
+  await runExpression(page, '#table({\"A\"}, {{1}})');
+  const look = await page.evaluate(() => {
+    const s = getComputedStyle(document.querySelector('.grid'));
+    return { width: s.scrollbarWidth, color: s.scrollbarColor, expected: getComputedStyle(document.documentElement).scrollbarColor };
+  });
+  expect(look.width).toBe('thin');
+  expect(look.color).toBe(look.expected);
+});

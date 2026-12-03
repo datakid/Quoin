@@ -522,3 +522,20 @@ test('fable matrix: the engine\'s own search clear button is hidden so the filte
   const forced = await shot();
   expect(Buffer.compare(shipped, forced)).not.toBe(0);
 });
+
+test('fable matrix: the file list and the panes keep the thin token scroll bar of the stylesheet', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright reports scrollbar-width as none on Firefox, T-NC-11 reads the rules there');
+  await openApp(page);
+  await setUpSetState(page, 'done');
+  const looks = await page.evaluate(() => ['.set-list', '.set-files', '.set-result'].map((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return { sel, missing: true };
+    const s = getComputedStyle(el);
+    return { sel, width: s.scrollbarWidth, color: s.scrollbarColor, expected: getComputedStyle(document.documentElement).scrollbarColor };
+  }));
+  for (const look of looks) {
+    expect(look.missing, look.sel).toBeUndefined();
+    expect(look.width, look.sel).toBe('thin');
+    expect(look.color, look.sel).toBe(look.expected);
+  }
+});

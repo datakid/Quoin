@@ -521,6 +521,8 @@ export const ERRORS = {
   'vba.lineLength': 'Line {line} is {n} characters long. VBA allows {max} on a line.',
   'vba.attribute': 'Line {line} starts with Attribute. Those lines are kept out of the editor; remove this one.',
   'vba.tooLarge': 'This macro is larger than {max} bytes.',
+  'vba.lineLength.row': 'Line {line} is longer than VBA allows on one line. Break it into shorter lines.',
+  'vba.tooLarge.row': 'This macro is larger than a macro project can hold. Split it into two modules.',
   'vba.signature': 'The VBA project was signed. Editing removes the signature.',
   'm.parse': '{message}',
   'm.timeout': 'Stopped after {s} s.',

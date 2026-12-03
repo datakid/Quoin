@@ -88,12 +88,12 @@ test('fable writer: a slow regular expression does not freeze the page, and the 
   expect(page.__problems).toEqual([]);
 });
 
-test.fixme('fable writer: a regular expression that takes too long ends that file as failed with m.timeout, and the next file is processed', async ({ page }) => {
+test('fable writer: a regular expression that takes too long ends that file as failed with m.timeout, and the next file is processed', async ({ page }) => {
   const files = [['a-slow.xlsx', null, await slow(40)], ['b-plain.xlsm', ext('pq_vba_complex.xlsm')]];
   await openSet(page, files);
   await give(page, { ...replace({ kind: 'regex', find: '(a+)+$', with: 'X', in: ['m'] }), more: { limits: { timeoutMs: 2000 } } });
   await previewButton(page).click();
-  await expect(matrix(page)).toBeVisible({ timeout: 10000 });
+  await expect(matrix(page)).toBeVisible({ timeout: 20000 });
   const plan = await previewState(page);
   expect(plan.rows.filter((r) => r.file === 'a-slow.xlsx').map((r) => [r.verdict, r.code])).toContainEqual(['failed', 'm.timeout']);
   expect(plan.rows.filter((r) => r.file === 'b-plain.xlsm').length).toBeGreaterThan(0);

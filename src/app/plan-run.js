@@ -93,7 +93,7 @@ export function startPlanRun({ session, pool, recipe, now, runId, mode, preview 
       let result = null;
       if (reply.status === 'done' && reply.message.type === 'applied') result = reply.message.result;
       else if (reply.status === 'done') result = fail(reply.message.code);
-      else if (reply.status === 'failed') result = fail('pool.failed');
+      else if (reply.status === 'failed') result = fail(reply.error === 'm.timeout' ? 'm.timeout' : 'pool.failed');
       if (result) {
         const outputs = Array.isArray(result.outputs) ? result.outputs : [];
         const parts = Array.isArray(result.sheetParts) ? result.sheetParts : [];

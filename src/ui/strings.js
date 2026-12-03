@@ -1,3 +1,4 @@
+import { ROW_WORDS } from './row-words.js';
 const STATUS_ERRORS = {
   'm.parse': 'Syntax error',
   'm.timeout': 'Stopped at the time limit',
@@ -337,6 +338,7 @@ export const S = {
   setResult: 'Result',
   setEmpty: 'Drop workbooks or a folder.',
   setFilter: 'Filter files',
+  setFilterClear: 'Clear filter',
   setNoMatch: 'No file matches.',
   setCount: (shown, total) => (shown === total ? `${total}` : `${shown} of ${total}`),
   setSummary: (files, queries) => `${files} ${files === 1 ? 'file' : 'files'} · ${queries} ${queries === 1 ? 'query' : 'queries'}`,
@@ -515,6 +517,7 @@ export const ERRORS = {
   'vba.nul': 'Line {line}, column {col}: a null character cannot be saved in a macro.',
   'vba.surrogate': 'Line {line}, column {col}: this is half of a character pair and cannot be saved.',
   'vba.encoding': 'Line {line}, column {col}: {char} cannot be saved in code page {cp}. Replace or remove it.',
+  'vba.encoding.row': 'Line {line}, column {col}: a character cannot be saved in the code page of this macro project. Replace or remove it.',
   'vba.lineLength': 'Line {line} is {n} characters long. VBA allows {max} on a line.',
   'vba.attribute': 'Line {line} starts with Attribute. Those lines are kept out of the editor; remove this one.',
   'vba.tooLarge': 'This macro is larger than {max} bytes.',
@@ -623,6 +626,9 @@ const DETAIL_CODES = ['unit.notTable', 'unit.binding', 'unit.nameCollision', 'un
 export function reasonWords({ verdict, reason_code: code, reason }) {
   if (!code) return reason || '';
   if (verdict === 'failed' && DETAIL_CODES.includes(code)) return errorMessage(code, { detail: reason || '' });
+  if (verdict === 'failed' && code === 'm.timeout') return reason || STATUS_ERRORS[code];
+  const position = /^(\d+):(\d+)$/.exec(reason || '');
+  if (verdict === 'refused' && position && ROW_WORDS[code]) return errorMessage(ROW_WORDS[code], { line: position[1], col: position[2] });
   if (verdict === 'refused' && reason) return `${errorMessage(code)} (${reason})`;
   return reason || errorMessage(code);
 }

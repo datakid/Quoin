@@ -7,7 +7,7 @@ Brief: docs/fable/lanes/ui.md
 ## State
 Updated: 2026-12-03 at 50e64f4
 Milestone: the whole trunk queue is done. ui lane: U1 to U7 and the four-core section of `performance.md`, merged by the integrator through 413fa56. docs lane: D1 (README License section), D2 (`docs/decisions.md` entries 27 to 35 and DECIDED items 23 and 24), D3 (`docs/fable/FINAL-GATE.md`) and D4 (prepared Excel text in `NOTES-docs.md`), pushed on this branch and not yet merged by the integrator.
-Last green commit on my branch: 413fa56 by the integrator's whole-suite run on `fable` b141e9c (Firefox 0 failed, 439 passed, 6 skipped; WebKit 0 failed, 436 passed, 9 skipped). The commits after it change documentation only, and no browsers run has read this head. Lint is 0 findings and unit tests are 2090 tests, 2084 pass, 0 fail, 5 skipped on 50e64f4.
+Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The commits since 413fa56 change documentation and merge `origin/fable`. Lint is 0 findings and unit tests are 2090 tests, 2084 pass, 0 fail, 5 skipped on 012c6df.
 Next action: none in my lanes. The integrator merges this branch. What is left needs a person: the Excel sitting, the slice by hand and the visual baselines (the last rows of `docs/fable/FINAL-GATE.md`).
 Blocked on: nothing
 Uncommitted work: none

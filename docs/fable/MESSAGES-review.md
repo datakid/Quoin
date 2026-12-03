@@ -2,6 +2,10 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-03 R3
+
+I checked `FINAL-GATE.md` independently (details: `lanes/NOTES-review.md`, "R3"). No `done` row found wrong. Open rows stand: regenerated baselines, by-hand slice, Excel sitting. Integrator: merge trunk 012c6df when its `browsers` is green; `fable` 27f6319 `browsers` was still running when I read.
+
 ## 2026-12-03 later
 
 RV8 is fixed on `fable-writer` 451b324 (`browsers` green). Integrator: merge `fable-writer` to clear `fable`'s red. Trunk 99de668: `ci` green; its only Firefox/WebKit failure is that same old test.

@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { writeFileSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readZip } from '../../src/core/zip-read.js';
 import { Package } from '../../src/core/opc.js';
@@ -159,4 +163,43 @@ test('T-VBA-SIG-9: a signature that is already invalid, bytes that are no signat
   assert.equal(done.rows[0].signature_removed, true);
   assert.equal((await openWorkbook(done.bytes, 'out.xlsm')).vba.signed, false);
   assert.ok(!partNames(done.bytes).some((n) => /vbaProjectSignature/i.test(n)));
+});
+
+const havePython = spawnSync('python3', ['-c', 'import olefile, oletools.olevba, openpyxl']).status === 0;
+const haveSoffice = spawnSync('soffice', ['--version']).status === 0;
+
+test('oracle: a workbook that lost its signatures is a valid package for zipfile, openpyxl, olevba and LibreOffice', { skip: !havePython, timeout: 200000 }, async () => {
+  const bytes = await signedWithAll();
+  const text = 'Sub Replaced()\r\n    MsgBox "quoin-signature-oracle"\r\nEnd Sub\r\n';
+  const res = await executeFile(await openWorkbook(bytes, 'x.xlsm'), planOf([['module', 'Module1']], 'replace'), { now: NOW, recipe: injectOf({ text }), acknowledgeSignature: true });
+  assert.equal(res.rows[0].verdict, 'changed');
+  const dir = mkdtempSync(join(tmpdir(), 'quoin-sig-'));
+  const file = join(dir, 'unsigned.xlsm');
+  writeFileSync(file, res.bytes);
+  const script = `
+import sys, zipfile, openpyxl
+from oletools.olevba import VBA_Parser
+z = zipfile.ZipFile(sys.argv[1])
+assert z.testzip() is None
+print('SIG', [n for n in z.namelist() if 'vbaProjectSignature' in n])
+print('CT', 'vbaProjectSignature' in z.read('[Content_Types].xml').decode())
+wb = openpyxl.load_workbook(sys.argv[1], keep_vba=True)
+print('SHEETS', len(wb.sheetnames))
+vp = VBA_Parser(sys.argv[1])
+print('MACROS', any('quoin-signature-oracle' in code for (_f, _s, _n, code) in vp.extract_macros()))
+`;
+  const r = spawnSync('python3', ['-c', script, file], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^SIG \[\]$/m);
+  assert.match(r.stdout, /^CT False$/m);
+  assert.match(r.stdout, /^SHEETS \d+$/m);
+  assert.match(r.stdout, /^MACROS True$/m);
+  if (haveSoffice) {
+    const outDir = join(dir, 'lo-out');
+    const lo = spawnSync('soffice', ['--headless', `-env:UserInstallation=file://${dir}/profile`, '--convert-to', 'csv', '--outdir', outDir, file], { encoding: 'utf8', timeout: 150000 });
+    assert.equal(lo.status, 0, lo.stderr);
+    const csv = readdirSync(outDir).find((f) => f.endsWith('.csv'));
+    assert.ok(csv);
+    assert.ok(readFileSync(join(outDir, csv), 'utf8').length > 0);
+  }
 });

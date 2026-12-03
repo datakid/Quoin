@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readVbaProject } from '../../src/core/vba/vba-project.js';
 import { writeVbaProject } from '../../src/core/vba/writeback.js';
@@ -167,5 +171,51 @@ test('T-VBA-LOCK-10: a signed and locked workbook is refused as locked, never as
       assert.ok(res.bytes === null, `${plan.actions[0].op} ${acknowledgeSignature}`);
       assert.equal(res.rows[0].reason_code, 'vba.locked', `${plan.actions[0].op} ${acknowledgeSignature}`);
     }
+  }
+});
+
+const havePython = spawnSync('python3', ['-c', 'import olefile, oletools.olevba']).status === 0;
+
+test('oracle: olefile and olevba read a locked project as it is, and an independent decryption of CMG and DPB gives back what was written', { skip: !havePython }, async () => {
+  const wb = await openBase();
+  const file = join(mkdtempSync(join(tmpdir(), 'quoin-locked-')), 'locked.bin');
+  writeFileSync(file, lockedBin(wb.vba.bytes, { cmg: encryptField(word(4)) }));
+  const script = `
+import sys, re, olefile
+from oletools.olevba import VBA_Parser
+def decrypt(hexstr):
+    b = bytes.fromhex(hexstr)
+    seed, version_enc, proj_key_enc = b[0], b[1], b[2]
+    assert version_enc ^ seed == 2
+    proj_key = proj_key_enc ^ seed
+    ignored = (seed & 6) >> 1
+    unenc1, enc1, enc2 = proj_key, proj_key_enc, version_enc
+    out = bytearray()
+    for enc in b[3:]:
+        dec = enc ^ ((enc2 + unenc1) & 255)
+        enc2, enc1, unenc1 = enc1, enc, dec
+        out.append(dec)
+    body = out[ignored:]
+    length = int.from_bytes(body[:4], 'little')
+    return bytes(body[4:4 + length])
+o = olefile.OleFileIO(sys.argv[1])
+text = o.openstream('PROJECT').read().decode('latin1')
+cmg = decrypt(re.search(r'CMG="([^"]*)"', text).group(1))
+dpb = decrypt(re.search(r'DPB="([^"]*)"', text).group(1))
+print('CMG', int.from_bytes(cmg, 'little'))
+print('DPB', dpb.hex())
+vp = VBA_Parser(sys.argv[1])
+for (_f, _s, name, code) in vp.extract_macros():
+    print('MOD', name, code.replace(chr(13), '').replace(chr(10), '|'))
+`;
+  const r = spawnSync('python3', ['-c', script, file], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const lines = r.stdout.trim().split('\n');
+  assert.equal(lines.find((l) => l.startsWith('CMG ')), 'CMG 4');
+  assert.equal(lines.find((l) => l.startsWith('DPB ')), `DPB ${Buffer.from(PASSWORD_HASH).toString('hex')}`);
+  const open = await openBase();
+  for (const m of open.vba.project.modules) {
+    const first = m.model.visible.split('\n').find((l) => l.trim());
+    if (first) assert.ok(lines.some((l) => new RegExp(`^MOD ${m.name}\\b`).test(l) && l.includes(first.trim())), m.name);
   }
 });

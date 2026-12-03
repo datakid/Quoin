@@ -117,3 +117,46 @@ test('T-VBA-SIG-6: a query change in a signed workbook keeps the project and eve
     assert.equal((await openWorkbook(res.bytes, 'out.xlsm')).vba.signed, true);
   }
 });
+
+const withSignatureBytes = async (data) => {
+  const pkg = new Package(readZip(generated('mixed.xlsm')));
+  pkg.set('xl/vbaProjectSignature.bin', data);
+  return pkg.write();
+};
+
+test('T-VBA-SIG-7: a signature part with no bytes at all still counts as signed, asks, and is removed on confirmation', async () => {
+  const bytes = await withSignatureBytes(new Uint8Array(0));
+  const plan = planOf([['module', 'Module1']], 'replace');
+  const refused = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe: injectOf({}) });
+  assert.ok(refused.bytes === null);
+  assert.equal(refused.rows[0].reason_code, 'vba.signature');
+  const done = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe: injectOf({}), acknowledgeSignature: true });
+  assert.equal(done.rows[0].signature_removed, true);
+  assert.ok(!partNames(done.bytes).includes('xl/vbaProjectSignature.bin'));
+  assert.equal((await openWorkbook(done.bytes, 'out.xlsm')).vba.signed, false);
+});
+
+test('T-VBA-SIG-8: replacing a module of a signed workbook with the text it already has changes nothing, asks nothing and writes nothing', async () => {
+  const wb = await openWorkbook(await withSignatureBytes(Uint8Array.of(1, 2, 3, 4)), 'x.xlsm');
+  const current = wb.vba.project.modules.find((m) => m.name === 'Module1').model.visible;
+  for (const acknowledgeSignature of [false, true]) {
+    const res = await executeFile(await openWorkbook(await withSignatureBytes(Uint8Array.of(1, 2, 3, 4)), 'x.xlsm'), planOf([['module', 'Module1']], 'replace'), { now: NOW, recipe: injectOf({ text: current }), acknowledgeSignature });
+    assert.equal(res.rows[0].verdict, 'unchanged', `ack ${acknowledgeSignature}`);
+    assert.equal(res.rows[0].signature_removed, false, `ack ${acknowledgeSignature}`);
+    assert.ok(res.bytes === null, `ack ${acknowledgeSignature}`);
+  }
+});
+
+test('T-VBA-SIG-9: a signature that is already invalid, bytes that are no signature on a project edited since, still asks and is still removed', async () => {
+  const signed = generated('signed.xlsm');
+  const before = await openWorkbook(signed, 'signed.xlsm');
+  assert.equal(before.vba.signed, true);
+  const plan = planOf([['module', 'Module1']], 'replace');
+  const asked = await executeFile(await openWorkbook(signed, 'signed.xlsm'), plan, { now: NOW, recipe: injectOf({}) });
+  assert.equal(asked.rows[0].reason_code, 'vba.signature');
+  assert.ok(asked.bytes === null);
+  const done = await executeFile(await openWorkbook(signed, 'signed.xlsm'), plan, { now: NOW, recipe: injectOf({}), acknowledgeSignature: true });
+  assert.equal(done.rows[0].signature_removed, true);
+  assert.equal((await openWorkbook(done.bytes, 'out.xlsm')).vba.signed, false);
+  assert.ok(!partNames(done.bytes).some((n) => /vbaProjectSignature/i.test(n)));
+});

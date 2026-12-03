@@ -150,3 +150,22 @@ test('T-VBA-LOCK-9: replacing a query in a locked workbook works and leaves the 
   assert.ok(same(after.vba.bytes, wb.vba.bytes));
   assert.equal(after.vba.project.locked, true);
 });
+
+test('T-VBA-LOCK-10: a signed and locked workbook is refused as locked, never as unsigned-to-confirm, so confirming cannot get past it', async () => {
+  const signed = generated('signed.xlsm');
+  const wb0 = await openWorkbook(signed, 'signed.xlsm');
+  const bytes = await withVbaProject(signed, lockedBin(wb0.vba.bytes, { cmg: encryptField(word(4)) }));
+  assert.equal((await openWorkbook(bytes, 'x.xlsm')).vba.signed, true);
+  const cases = [
+    [planOf([['module', 'Module1']], 'replace'), injectOf({})],
+    [planOf([['module', 'Module2']], 'add'), injectOf({ op: 'add', name: 'Module2' })],
+    [planOf([['module', 'Module1']], 'remove'), injectOf({ op: 'remove' })]
+  ];
+  for (const acknowledgeSignature of [false, true]) {
+    for (const [plan, recipe] of cases) {
+      const res = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe, acknowledgeSignature });
+      assert.ok(res.bytes === null, `${plan.actions[0].op} ${acknowledgeSignature}`);
+      assert.equal(res.rows[0].reason_code, 'vba.locked', `${plan.actions[0].op} ${acknowledgeSignature}`);
+    }
+  }
+});

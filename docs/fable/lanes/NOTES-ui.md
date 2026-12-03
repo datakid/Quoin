@@ -5,10 +5,10 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-03 at 97a32a7
-Milestone: U6.1 and U7 (U7.1 to U7.4 and the four-core section of `performance.md`) are done and pushed. In the docs lane D1 and D2 are done. D3 is next.
-Last green commit on my branch: 837d089 (browsers run 46310979089: Firefox 0 failed, WebKit 0 failed). Runs 47038985544 (on 99de668) and 47087030306 (on 413fa56) each had one failure per engine, `fable-writer-replace-code.spec.js:91`, which is Writer's spec. No ui spec failed in either run. Writer's `451b324` changes that spec and is merged into this branch, and no browsers run has read it yet.
-Next action: push this State, start `browsers.yml` on the new head and read it. Then D3 (`docs/fable/FINAL-GATE.md`, the review agent's RV3), then D4. After each merge of `origin/fable`, rewrite this State.
+Updated: 2026-12-03 at 23cea47
+Milestone: U6.1 and U7 (U7.1 to U7.4 and the four-core section of `performance.md`) are done, pushed and merged by the integrator through 413fa56. In the docs lane D1 and D2 are done and pushed. D3 is next.
+Last green commit on my branch: 413fa56 by the integrator's whole-suite run on `fable` b141e9c (`AGENTS.md` status table: Firefox 0 failed, 439 passed, 6 skipped, WebKit 0 failed, 436 passed). Browsers runs 47038985544 and 47087030306 on my branch each had one failure per engine, Writer's slow-regex spec, fixed by Writer's `451b324`. No ui spec failed in them.
+Next action: start `browsers.yml` on this head and read it, then D3 (`docs/fable/FINAL-GATE.md`, the review agent's RV3), then D4. After each merge of `origin/fable`, rewrite this State.
 Blocked on: nothing
 Uncommitted work: none
 
@@ -53,4 +53,4 @@ Existing tests changed by U6, because the user decided unchanged rows are hidden
 - integrator, `tests/e2e/visual.spec.js` `T-I-04: 08-vba-module at 390x844 in the light theme`: on my local Chromium 141 it differs by 743 pixels, and it differs by the same 743 at 96bf230^, before any U7 work. I do not know whether CI sees it. If CI is green on Chromium it is my environment's fonts.
 - integrator, `tests/lint/checks.js`: I set `NATIVE_CONTROL_DEBT` to `{}` in U7.3, as U7 allows.
 
-HAND BACK 97a32a7
+HAND BACK 23cea47

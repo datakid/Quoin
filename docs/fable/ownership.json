@@ -145,7 +145,18 @@
       "owns": [
         "docs/fable/lanes/NOTES-beta.md",
         "docs/fable/MESSAGES-beta.md",
-        "docs/fable/beta/**"
+        "docs/fable/beta/**",
+        "src/ui/tip.js",
+        "src/ui/choice.js",
+        "tests/unit/tip.test.js",
+        "tests/unit/choice.test.js",
+        "tests/e2e/fable-native-controls.spec.js",
+        "tests/e2e/fable-cancel.spec.js",
+        "tests/e2e/fable-memory.spec.js",
+        "tests/e2e/fable-batch.js",
+        "tests/e2e/fable-transform50.spec.js",
+        "tests/e2e/fable-failures.spec.js",
+        "asset-manifest.json"
       ],
       "agent": "beta agent, the integrator's right hand; commits to fable, only these files"
     }

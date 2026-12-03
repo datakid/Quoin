@@ -3,7 +3,7 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-03 at 18f0f49
+Updated: 2026-12-04 at 9ef65ae
 Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `063977e` (the whole queue: U7, D1 to D4, `FINAL-GATE.md`), Scope through S10 (squash `bd08ab2`), Writer through `54ed243` (W7 and oracles), the review lane through `ddd3471` (R3: no `done` row wrong); row words for every macro refusal in `row-words.js`; new packages out: U8 (trunk), S11 (Scope), R5 (review), W8 (Writer); agent beta onboarded and not yet started
 Last green commit on my branch: 0fd395c (`ci` success, `openxml` success, `browsers` run 47211407653 Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped; lint 0 findings, unit 2101 tests, 0 fail). Pushed after it, not yet read: `24eae38` (row words, the U8, S11, R5 assignments, manifest); lint 0 findings, unit 2104 tests, 2096 pass, 0 fail, 7 skipped (two are Writer's Python oracle tests, skipped where Python tools are missing), 1 todo
 Next action: read `ci` and `browsers` on `24eae38` (expect 0 failed); `git fetch origin` and merge what the lanes finished: Writer W8, Scope S11, trunk U8, the review lane R5 and its State in the six-field form, agent beta's first push; when B5 is in, write the `FINAL-GATE.md` verdict in `PROGRESS.md`; the person's rows stay open (Excel sitting, the slice by hand)

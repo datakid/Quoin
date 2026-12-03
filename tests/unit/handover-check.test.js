@@ -9,7 +9,7 @@ import { parseState, stateCommit, evaluate, collect, STATE_FIELDS, AGENTS } from
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WRITER_NOTES = 'docs/fable/lanes/NOTES-writer.md';
-const OWNERSHIP = { version: 1, lanes: { writer: { owns: ['src/core/pq/**', WRITER_NOTES] }, ui: { owns: ['src/ui/grid.js', 'docs/fable/lanes/NOTES-ui.md'] }, docs: { owns: ['README.md', 'docs/fable/lanes/NOTES-docs.md'] } } };
+const OWNERSHIP = { version: 1, lanes: { writer: { owns: ['src/core/pq/**', WRITER_NOTES, 'docs/fable/MESSAGES-writer.md', 'docs/fable/PROGRESS-writer.md'] }, ui: { owns: ['src/ui/grid.js', 'docs/fable/lanes/NOTES-ui.md'] }, beta: { owns: ['docs/fable/beta/**', 'docs/fable/lanes/NOTES-beta.md', 'docs/fable/MESSAGES-beta.md'] }, docs: { owns: ['README.md', 'docs/fable/lanes/NOTES-docs.md'] } } };
 
 const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8' }).trim();
 
@@ -244,7 +244,7 @@ test('T-HO-9 the ownership check reads the changed files of the branch against o
   }
 });
 
-test('T-HO-10 trunk reads the docs notes when both exist and the ui notes when only they exist; beta and the integrator on fable skip the ownership check with a note', () => {
+test('T-HO-10 trunk reads the notes file whose State names the newer commit (the first listed on a tie), and the ui notes when only they exist; beta and the integrator on fable skip the ownership check with a note', () => {
   const sb = sandbox();
   try {
     git(sb.work, 'checkout', '-q', '-b', 'fable-trunk-handover');
@@ -254,6 +254,9 @@ test('T-HO-10 trunk reads the docs notes when both exist and the ui notes when o
     assert.equal(collect(sb.work, 'trunk', { fetch: false }).notesPath, 'docs/fable/lanes/NOTES-ui.md');
     commit(sb.work, { 'docs/fable/lanes/NOTES-docs.md': stateText({ Updated: `2026-12-02 at ${code}`, Milestone: 'D1 done' }) }, 'docs notes');
     assert.equal(collect(sb.work, 'trunk', { fetch: false }).notesPath, 'docs/fable/lanes/NOTES-docs.md');
+    const later = commit(sb.work, { 'src/ui/grid.js': 'export const g = 2;\n' }, 'more ui');
+    commit(sb.work, { 'docs/fable/lanes/NOTES-ui.md': stateText({ Updated: `2026-12-02 at ${later}`, Milestone: 'U7 later' }) }, 'ui notes later');
+    assert.equal(collect(sb.work, 'trunk', { fetch: false }).notesPath, 'docs/fable/lanes/NOTES-ui.md');
 
     git(sb.work, 'checkout', '-q', 'fable');
     const beta = commit(sb.work, { 'docs/fable/BETA-DELTA.md': 'x\n' }, 'beta ledger');
@@ -284,6 +287,72 @@ test('T-HO-11 the command line prints the line, lists problems and exits 0 when 
     res = spawnSync('node', [script, 'nobody'], { cwd: sb.work, encoding: 'utf8' });
     assert.equal(res.status, 2);
     assert.match(res.stdout, /usage: handover-check\.mjs/);
+  } finally {
+    cleanup(sb);
+  }
+});
+
+test('T-HO-12 a change to the agent\'s own messages file does not make the State stale, and a change to its own notes file does not either', () => {
+  const sb = sandbox();
+  try {
+    branchReady(sb, 'fable-writer', 'src/core/pq/x.js', WRITER_NOTES);
+    commit(sb.work, { 'docs/fable/MESSAGES-writer.md': 'a message\n' }, 'message');
+    git(sb.work, 'push', '-q', 'origin', 'fable-writer');
+    assert.deepEqual(check(sb, 'writer').problems, []);
+    commit(sb.work, { 'docs/fable/PROGRESS-writer.md': 'a line\n' }, 'progress');
+    git(sb.work, 'push', '-q', 'origin', 'fable-writer');
+    assert.equal(check(sb, 'writer').ready, true);
+    commit(sb.work, { 'docs/fable/HANDOVER-writer.md': 'old\n' }, 'other doc');
+    git(sb.work, 'push', '-q', 'origin', 'fable-writer');
+    const r = check(sb, 'writer');
+    assert.equal(r.ready, false);
+    assert.match(r.problems.join('\n'), /State is stale: 1 file/);
+  } finally {
+    cleanup(sb);
+  }
+});
+
+test('T-HO-13 trunk may change tests/lint/checks.js (the debt table its brief lets it edit) and no other file of the integrator', () => {
+  const sb = sandbox();
+  try {
+    git(sb.work, 'checkout', '-q', '-b', 'fable-trunk-handover');
+    put(sb.work, 'tests/lint/checks.js', 'export const x = 1;\n');
+    put(sb.work, 'docs/fable/ownership.json', JSON.stringify({ ...OWNERSHIP, lanes: { ...OWNERSHIP.lanes } }));
+    git(sb.work, 'add', '-A');
+    git(sb.work, 'commit', '-q', '-m', 'ownership fixture');
+    git(sb.work, 'checkout', '-q', 'fable');
+    git(sb.work, 'merge', '-q', '--ff-only', 'fable-trunk-handover');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    git(sb.work, 'checkout', '-q', 'fable-trunk-handover');
+    const code = commit(sb.work, { 'tests/lint/checks.js': 'export const x = 2;\n', 'src/ui/grid.js': 'export const g = 1;\n' }, 'debt table and ui');
+    commit(sb.work, { 'docs/fable/lanes/NOTES-ui.md': stateText({ Updated: `2026-12-02 at ${code}` }) }, 'ui notes');
+    git(sb.work, 'push', '-q', '-u', 'origin', 'fable-trunk-handover');
+    assert.deepEqual(check(sb, 'trunk').problems, []);
+    const wrong = commit(sb.work, { 'src/app/main.js': 'export const main = 3;\n' }, 'integrator file');
+    commit(sb.work, { 'docs/fable/lanes/NOTES-ui.md': stateText({ Updated: `2026-12-02 at ${wrong}` }) }, 'ui notes again');
+    git(sb.work, 'push', '-q', 'origin', 'fable-trunk-handover');
+    assert.match(check(sb, 'trunk').problems.join('\n'), /ownership: 1 changed file not in ui\/docs\/harness: src\/app\/main\.js: integrator/);
+  } finally {
+    cleanup(sb);
+  }
+});
+
+test('T-HO-14 agent beta shares fable: a push of another lane after its State does not make it stale, a change to its own files does', () => {
+  const sb = sandbox();
+  try {
+    const mine = commit(sb.work, { 'docs/fable/beta/DELTA.md': 'one\n' }, 'beta ledger');
+    commit(sb.work, { 'docs/fable/lanes/NOTES-beta.md': stateText({ Updated: `2026-12-02 at ${mine}`, Milestone: 'B2 in progress' }) }, 'beta notes');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    assert.equal(check(sb, 'beta').ready, true);
+    commit(sb.work, { 'src/core/pq/merged.js': 'export const w = 1;\n', 'src/app/main.js': 'export const main = 2;\n', 'docs/fable/MESSAGES-beta.md': 'to beta\n' }, 'other lanes pushed to fable');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    const after = check(sb, 'beta');
+    assert.deepEqual(after.problems, []);
+    commit(sb.work, { 'docs/fable/beta/DELTA.md': 'two\n' }, 'beta ledger again');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    const stale = check(sb, 'beta');
+    assert.equal(stale.ready, false);
+    assert.match(stale.problems.join('\n'), /State is stale: 1 file outside the notes changed after .* \(docs\/fable\/beta\/DELTA\.md\)/);
   } finally {
     cleanup(sb);
   }

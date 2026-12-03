@@ -163,8 +163,6 @@ export function storageFindings(relPath, text) {
   return out;
 }
 
-export const NATIVE_CONTROL_DEBT = {};
-
 const NATIVE_TAGS = new Set(['select', 'progress', 'meter', 'datalist']);
 const NATIVE_INPUT_TYPES = new Set(['date', 'time', 'datetime-local', 'month', 'week', 'color', 'range']);
 const NATIVE_DIALOGS = new Set(['alert', 'confirm', 'prompt']);
@@ -284,13 +282,7 @@ export function runAll() {
     for (const x of importDirectionFindings(rel(f), text)) add('T-LINT-19', f, x.line, x.msg);
     for (const x of base64Findings(rel(f), text)) add('T-LINT-20', f, x.line, x.msg);
     for (const x of storageFindings(rel(f), text)) add('T-LINT-8', f, x.line, x.msg);
-    const native = nativeControlFindings(rel(f), text);
-    const allowed = NATIVE_CONTROL_DEBT[rel(f)] || 0;
-    for (const x of native.slice(allowed)) add('T-LINT-23', f, x.line, `native browser control: ${x.msg}`);
-    if (native.length < allowed) add('T-LINT-23', f, 0, `NATIVE_CONTROL_DEBT allows ${allowed} here and ${native.length} are left: lower it`);
-  }
-  for (const debtFile of Object.keys(NATIVE_CONTROL_DEBT)) {
-    if (!srcJs.some((f) => rel(f) === debtFile)) add('T-LINT-23', join(root, debtFile), 0, 'NATIVE_CONTROL_DEBT names a file that is not in src');
+    for (const x of nativeControlFindings(rel(f), text)) add('T-LINT-23', f, x.line, `native browser control: ${x.msg}`);
   }
   const indexHtml = read(join(root, 'index.html'));
   indexHtml.split('\n').forEach((l, i) => {

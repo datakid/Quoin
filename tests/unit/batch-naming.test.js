@@ -93,3 +93,10 @@ test('files and sheets are separate namespaces', () => {
   assert.equal(book.file('Data', '.xlsx'), 'Data.xlsx');
   assert.equal(book.sheet('Data'), 'Data-2');
 });
+
+test('an unpaired UTF-16 half in a sheet name is replaced like the other characters Excel does not take, a pair is kept', () => {
+  assert.equal(sheetNameBase('a\ud83db'), 'a_b');
+  assert.equal(sheetNameBase('a\ude00b'), 'a_b');
+  assert.equal(sheetNameBase('\ud83d'), '_');
+  assert.equal(sheetNameBase('a\ud83d\ude00b'), 'a\ud83d\ude00b');
+});

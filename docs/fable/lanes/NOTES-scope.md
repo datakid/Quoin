@@ -2,8 +2,8 @@
 
 ## State
 Updated: 2026-12-02 after merging origin/fable 9626d45
-Milestone: S1 to S9 and the DECIDED 14 follow-up (all done); S9 is handed back with the requests S9-1 to S9-6
-Last green commit on my branch: 63bc472 (lint 0 findings, unit 2023 tests, 2017 pass, 0 fail, 5 skipped, 1 todo that is Writer's; CI green on it)
+Milestone: S1 to S9, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S9 is handed back with the requests S9-1 to S9-6; the string `refused.cellInvalid` waits for the integrator
+Last green commit on my branch: 26586c5 (CI green). On the W4 work: lint 0 findings, unit 2063 tests, 2057 pass, 0 fail, 5 skipped, 1 todo that is Writer's; browser R1 to R3 pass
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none
@@ -140,6 +140,18 @@ S9-5 (`src/ui/choice.js`): Alt+ArrowUp with the list open should select the acti
 S9-6 (`src/ui/choice.js`, for the owner to decide): pressing outside with an option highlighted closes the list and keeps the old value, with no `change`. The Authoring Practices example commits the highlighted option on blur. Sequence: focus, ArrowDown three times, click the page background; value unchanged. If it is on purpose, write it into the ui lane's notes.
 
 Read and found as the pattern asks: Down, Up and Alt+Down open without changing the value; Home, End, PageUp and PageDown move (and open when closed); Enter and Space select and close; Escape closes, keeps the value and stops the dialog's own cancel; Tab commits the active option; type-ahead with repeated-letter cycling; `aria-expanded`, `aria-activedescendant`, `aria-selected`. The combobox button's own name is its current value (`combobox: Alpha`); both callers (`dialogs.js`, `print-preview.js`) add a `<label for>`, so it is named there. For `tip.js`: the tip is hoverable (`.tooltip.tip` has `pointer-events: auto`); I did not test crossing the 6 px gap against the 150 ms hide timer with a slow pointer, and `aria-describedby` is set when the tip shows (no screen reader was used).
+
+## W4 requests from the Writer (2026-12-03)
+
+Request 1 and request 2 of the Writer's W4 review (`MESSAGES-writer.md`) are done in node, test first (five tests failed before, all pass after; each guard was broken once and the test named below failed, then restored).
+
+| Change | File | Test | Broken to show it fails |
+|---|---|---|---|
+| a table with an unpaired UTF-16 half in a cell or header is `refused.cellInvalid` | `execute/transform.js`, `hasLoneSurrogate` in `core/sheet/grid.js` | `batch-transform.test.js` (three tables, newFile) | the regex widened to every surrogate: the pair test fails |
+| a half in a sheet name becomes `_`, a pair is kept | `core/sheet/names.js` | `batch-naming.test.js`, `batch-transform.test.js` (newSheet gives `a_b`, `a_b-2`) | the replace removed: both fail |
+| the sheet writer refuses an over-limit table itself (columns and rows `refused.tooLarge`, 32768 characters `refused.cellTooLong`, a half `write.selfcheck`) and no longer cuts | `core/sheet/sheet-xml.js` | `sheet-add.test.js` (five cases, through `addSheetsToPackage` and `applyChangeSet`, and the largest sizes written) | the limit made `>=`: the largest-sizes test fails |
+
+Two tests that made the read-back fail with a lone surrogate (`verify.readBack` in new file and combined) now hand `executeTransform` a wrong file through the new optional hooks `writeFile` and `writeSheet`; broken `readsBack` fails both. The string `refused.cellInvalid` is for the integrator (MESSAGES-scope.md, PROGRESS-scope.md); lint rule T-LINT-15 is why the core still throws `write.selfcheck` for the half. Not mine and left alone: the Writer's script still flags L7 (a half in a sheet name) because it expects a refusal; the batch path changes a bad name instead (L7 is written as `a_b`), so the script's expectation is the one to change.
 
 ## Requests for other owners (exact)
 
@@ -320,4 +332,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK S9
+HAND BACK W4

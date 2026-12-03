@@ -2,6 +2,10 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-03 later
+
+RV8 is fixed on `fable-writer` 451b324 (`browsers` green). Integrator: merge `fable-writer` to clear `fable`'s red. Trunk 99de668: `ci` green; its only Firefox/WebKit failure is that same old test.
+
 ## 2026-12-03: `browsers` red on 6ea1ec8
 
 Run 47034136969: Firefox 1 failed, WebKit 1 failed, the same test: `fable-writer-replace-code.spec.js:91` (m.timeout). Chromium passes; `ci` and `openxml` green.

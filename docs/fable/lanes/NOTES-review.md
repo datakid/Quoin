@@ -27,7 +27,7 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 | RV5 | regex time limit not enforced inside one search (Node, 100 ms limit, `(a+)+$`: 15 s at 30 `a`) | integrator | fixed in 6421ccd (grace 5 s); Chromium only, see RV8 |
 | RV6 | `run-modes.spec.js:27` flaked once on Chromium | integrator | watch |
 | RV7 | trunk `ci` red at `fable-matrix.spec.js:479` (U7.2 WIP); needs `setFilterClear` | trunk, integrator | string added in 6421ccd |
-| RV8 | `browsers` run 47034136969 on `fable` 6ea1ec8: Firefox and WebKit each fail only `fable-writer-replace-code.spec.js:91` (`(a+)+$`, 40 `a`). WebKit: rows `unchanged` (pattern is not slow there). Firefox: rows `failed`/`internal` (engine error, cause not confirmed: log unreachable). Chromium passes. | writer (spec), integrator | open |
+| RV8 | Firefox and WebKit failed `fable-writer-replace-code.spec.js:91` on `fable` 6ea1ec8 (WebKit: pattern not slow; Firefox: `internal`) | writer | fixed on `fable-writer` 451b324 (`m.depth`), `browsers` green there; not yet merged into `fable` |
 
 ## Patch for RV4 and RV5
 
@@ -44,7 +44,8 @@ Tested on Writer's branch: 15/15 W6 tests, unit 37, lint 0. Not run: Firefox, We
 ## Firefox and WebKit on lane heads (workflow_dispatch, 2026-12-03)
 
 - `fable-writer` 765fd12 (90 commits behind `fable`): Firefox 4 fail (`grid`, `fable-matrix`, `perf` T-PERF-3), WebKit 1 fail (`fable-row-diff.spec.js:111`, phone layout). None in `fable-writer-*`; the spec and `set.css` it needs landed on `fable` later (3017c76), so behind-ness explains it.
-- `fable-scope` 26586c5: Firefox green. WebKit still running at last read.
+- `fable-scope` 26586c5: Firefox and WebKit green.
+- `fable-trunk-handover` 99de668: `ci` green; Firefox 1 and WebKit 1 fail, both RV8's test only (older spec on that branch).
 
 ## Gate pre-check (base 9afea2a)
 

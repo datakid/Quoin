@@ -480,10 +480,8 @@ test('fable matrix: the file filter has our own clear button that shows only wit
   await openApp(page);
   await setUpSetState(page, 'ready');
   const box = page.getByRole('searchbox', { name: 'Filter files' });
-  const clear = page.getByRole('button', { name: 'Clear', exact: true });
+  const clear = page.locator('.set-files').getByRole('button', { name: 'Clear', exact: true });
   await expect(clear).toBeHidden();
-  const nativeHidden = await box.evaluate((el) => (CSS.supports('selector(::-webkit-search-cancel-button)') ? getComputedStyle(el, '::-webkit-search-cancel-button').display === 'none' : true));
-  expect(nativeHidden).toBe(true);
   await box.fill('book3');
   await expect(page.locator('.set-file')).toHaveCount(1);
   await expect(clear).toBeVisible();
@@ -500,11 +498,27 @@ test('fable matrix: the file filter has our own clear button that shows only wit
   await page.keyboard.press('Escape');
   await expect(box).toHaveValue('');
   await expect(page.locator('.set-file')).toHaveCount(4);
-  await clear.click({ force: true }).catch(() => {});
-  await page.keyboard.press('Escape');
-  await expect(box).toHaveValue('');
   await box.fill('book2');
   await clear.click();
   await expect(box).toHaveValue('');
   await expect(page.locator('.set-file')).toHaveCount(4);
+});
+
+test('fable matrix: the engine\'s own search clear button is hidden so the filter shows only one', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium draws a clear pseudo-element that a screenshot can compare');
+  await openApp(page);
+  await setUpSetState(page, 'ready');
+  const box = page.getByRole('searchbox', { name: 'Filter files' });
+  await box.fill('book3');
+  await box.focus();
+  const area = page.locator('.set-filter-box');
+  const shot = () => area.screenshot({ animations: 'disabled', caret: 'hide' });
+  const shipped = await shot();
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('.set-filter::-webkit-search-cancel-button { display: block !important; appearance: auto !important; -webkit-appearance: searchfield-cancel-button !important; }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  });
+  const forced = await shot();
+  expect(Buffer.compare(shipped, forced)).not.toBe(0);
 });

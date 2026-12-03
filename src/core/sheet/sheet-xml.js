@@ -15,7 +15,7 @@ export function textCell(ref, text, style) {
 
 function fitted(text) {
   if (text.length > MAX_CELL_TEXT && [...text].length > MAX_CELL_TEXT) throw new QuoinError('refused.cellTooLong', `a cell holds more than ${MAX_CELL_TEXT} characters`);
-  if (LONE_SURROGATE.test(text)) throw new QuoinError('write.selfcheck', 'a cell holds an unpaired UTF-16 half');
+  if (LONE_SURROGATE.test(text)) throw new QuoinError('refused.cellInvalid', 'a cell holds an unpaired UTF-16 half');
   return text;
 }
 

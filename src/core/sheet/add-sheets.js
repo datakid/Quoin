@@ -4,7 +4,7 @@ import { readUsedGrid } from '../cells.js';
 import { utf8Encode } from '../bytes.js';
 import { QuoinError } from '../errors.js';
 import { sheetXml } from './sheet-xml.js';
-import { sheetNameBase } from './names.js';
+import { sheetNameBase, nameKey as lower } from './names.js';
 import { expectedGrid, sameGrid } from './grid.js';
 
 const NS_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -14,7 +14,6 @@ const CT_WORKSHEET = 'application/vnd.openxmlformats-officedocument.spreadsheetm
 const FORMAT_DATETIME = 'yyyy\\-mm\\-dd\\ hh:mm:ss';
 const FORMAT_DURATION = '[h]:mm:ss';
 
-const lower = (text) => text.toLowerCase();
 const prefixOf = (element) => (element.name.includes(':') ? element.name.slice(0, element.name.indexOf(':') + 1) : '');
 
 function validateNames(wb, adds) {

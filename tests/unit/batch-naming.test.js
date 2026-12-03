@@ -94,6 +94,14 @@ test('files and sheets are separate namespaces', () => {
   assert.equal(book.sheet('Data'), 'Data-2');
 });
 
+test('sheet names that differ only by Unicode normalisation or case are one name', () => {
+  const book = new NameBook();
+  assert.equal(book.sheet('Caf\u00e9'), 'Caf\u00e9');
+  assert.equal(book.sheet('Cafe\u0301'), 'Cafe\u0301-2');
+  assert.equal(book.sheet('CAF\u00c9'), 'CAF\u00c9-3');
+  assert.equal(new NameBook({ sheets: ['Caf\u00e9'] }).sheet('Cafe\u0301'), 'Cafe\u0301-2');
+});
+
 test('an unpaired UTF-16 half in a sheet name is replaced like the other characters Excel does not take, a pair is kept', () => {
   assert.equal(sheetNameBase('a\ud83db'), 'a_b');
   assert.equal(sheetNameBase('a\ude00b'), 'a_b');

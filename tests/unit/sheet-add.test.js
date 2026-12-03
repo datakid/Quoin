@@ -112,14 +112,14 @@ const NO_FIT = [
   ['refused.cellTooLong', '#table({"A"}, {{Text.Repeat("x", 32768)}})'],
   ['refused.cellTooLong', '#table({Text.Repeat("h", 32768)}, {{1}})'],
   ['refused.tooLarge', COLUMNS(16385)],
-  ['write.selfcheck', '#table({"A"}, {{"a#(d83d)b"}})'],
-  ['write.selfcheck', '#table({"a#(de00)b"}, {{1}})']
+  ['refused.cellInvalid', '#table({"A"}, {{"a#(d83d)b"}})'],
+  ['refused.cellInvalid', '#table({"a#(de00)b"}, {{1}})']
 ];
 
-test('a table that no sheet can hold is refused by the writer itself, whoever calls it, and an unpaired UTF-16 half says so', async () => {
+test('a table that no sheet can hold is refused with its own code by the writer itself, whoever calls it', async () => {
   const wb = await open('pq_simple.xlsx');
   for (const [code, m] of NO_FIT) {
-    await assert.rejects(() => addSheetsToPackage(wb, wb.pkg.clone(), [entry('Probe', m)]), (e) => e instanceof QuoinError && e.code === code && (code !== 'write.selfcheck' || /unpaired UTF-16/.test(e.message)), m);
+    await assert.rejects(() => addSheetsToPackage(wb, wb.pkg.clone(), [entry('Probe', m)]), (e) => e instanceof QuoinError && e.code === code, m);
   }
 });
 
@@ -142,6 +142,13 @@ test('a name that Excel would not take, or that is already used, is a programmin
     await assert.rejects(() => addSheetsToPackage(wb, wb.pkg.clone(), [entry(bad)]), TypeError, bad);
   }
   await assert.rejects(() => addSheetsToPackage(wb, wb.pkg.clone(), [entry('Same'), entry('same')]), TypeError);
+});
+
+test('a sheet name that differs from another only by Unicode normalisation is the same name', async () => {
+  const wb = await open('pq_simple.xlsx');
+  await assert.rejects(() => addSheetsToPackage(wb, wb.pkg.clone(), [entry('Caf\u00e9'), entry('Cafe\u0301')]), TypeError);
+  const { addedParts } = await addSheetsToPackage(wb, wb.pkg.clone(), [entry('Caf\u00e9'), entry('Cafe\u0301-2')]);
+  assert.equal(addedParts.size, 2);
 });
 
 test('sheet writes into existing sheets are still not applied', async () => {

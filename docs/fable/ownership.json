@@ -129,6 +129,25 @@
         "docs/fable/FINAL-GATE.md",
         "docs/fable/lanes/NOTES-docs.md"
       ]
+    },
+    "review": {
+      "brief": "docs/fable/lanes/NOTES-review.md",
+      "branch": "fable-review",
+      "owns": [
+        "docs/fable/lanes/NOTES-review*",
+        "docs/fable/MESSAGES-review.md"
+      ],
+      "agent": "review agent, branch fable-review"
+    },
+    "beta": {
+      "brief": "docs/fable/lanes/beta.md",
+      "branch": "fable",
+      "owns": [
+        "docs/fable/lanes/NOTES-beta.md",
+        "docs/fable/MESSAGES-beta.md",
+        "docs/fable/beta/**"
+      ],
+      "agent": "beta agent, the integrator's right hand; commits to fable, only these files"
     }
   }
 }

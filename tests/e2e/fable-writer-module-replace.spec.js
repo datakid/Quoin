@@ -28,8 +28,8 @@ test('fable writer: a module text that cannot be written for one file blocks tha
     ['żółć.xlsm', 'replace', 'refused', 'vba.encoding']
   ]);
   const reason = await shownReason(page, 3);
-  expect(reason).toContain('cannot be saved in code page');
-  expect(reason).toMatch(/\(2:16\)$/);
+  expect(reason).toContain('cannot be saved in the code page of this macro project');
+  expect(reason).toMatch(/^Line 2, column 16: /);
   const entries = await download(page);
   expect([...entries.keys()].sort()).toEqual(['books/mixed.xlsm', 'books/xw_macro01.xlsm', 'report.csv']);
   const before = await indexOf(page);
@@ -46,12 +46,12 @@ test('fable writer: a module text that cannot be written for one file blocks tha
   const refused = rows.find((r) => r[header.indexOf('file')] === 'żółć.xlsm');
   expect(refused[header.indexOf('verdict')]).toBe('refused');
   expect(refused[header.indexOf('reason_code')]).toBe('vba.encoding');
-  expect(refused[header.indexOf('reason')]).toMatch(/cannot be saved in code page.*\(2:16\)$/);
+  expect(refused[header.indexOf('reason')]).toMatch(/^Line 2, column 16: a character cannot be saved in the code page of this macro project\./);
   expect(refused[header.indexOf('output')]).toBe('');
   expect(page.__problems).toEqual([]);
 });
 
-test.fixme('fable writer: the reason shown for a module text that cannot be written has no unfilled placeholder', async ({ page }) => {
+test('fable writer: the reason shown for a module text that cannot be written has no unfilled placeholder', async ({ page }) => {
   await openSet(page, [['żółć.xlsm', ext('xw_macro02.xlsm')]]);
   await give(page, replace(text('{file.name}')));
   await previewButton(page).click();

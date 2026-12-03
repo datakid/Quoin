@@ -480,7 +480,7 @@ test('fable matrix: the file filter has our own clear button that shows only wit
   await openApp(page);
   await setUpSetState(page, 'ready');
   const box = page.getByRole('searchbox', { name: 'Filter files' });
-  const clear = page.locator('.set-files').getByRole('button', { name: 'Clear', exact: true });
+  const clear = page.locator('.set-files').getByRole('button', { name: 'Clear filter', exact: true });
   await expect(clear).toBeHidden();
   await box.fill('book3');
   await expect(page.locator('.set-file')).toHaveCount(1);

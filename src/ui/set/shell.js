@@ -103,7 +103,7 @@ export class SetShell {
 
   build() {
     this.filter = h('input', { type: 'search', class: 'set-filter', 'aria-label': S.setFilter, placeholder: S.setFilter, autocomplete: 'off', spellcheck: 'false' });
-    this.filterClear = h('button', { class: 'set-filter-clear', type: 'button', hidden: true, 'aria-label': S.clearSource, onclick: () => this.setQuery('') }, h('span', { 'aria-hidden': 'true' }, '×'));
+    this.filterClear = h('button', { class: 'set-filter-clear', type: 'button', hidden: true, 'aria-label': S.setFilterClear, onclick: () => this.setQuery('') }, h('span', { 'aria-hidden': 'true' }, '×'));
     this.filterBox = h('div', { class: 'set-filter-box' }, this.filter, this.filterClear);
     this.filter.addEventListener('input', () => this.applyFilter());
     this.filter.addEventListener('keydown', (e) => {

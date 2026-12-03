@@ -59,3 +59,21 @@ Order as in `AGENTS.md`: `fable` 9626d45, then `fable-writer` 765fd12 (`--no-ff`
 - Lint 0 findings. Unit: 2035 tests, 2029 pass, 0 fail, 5 skipped, 1 todo.
 - Chromium 141, all 516 tests in 72 files: 451 pass, 2 skipped, 63 fail. The 63 are all screenshot comparisons in `visual.spec.js` and `fable-visual.spec.js`. They fail the same way on plain `fable` here (3906 pixels, ratio 0.01 against a limit of 0.002), so it is my fonts and rendering, not the merge; CI's own run is the judge.
 - Not run: Firefox, WebKit, `openxml`, the trunk branch (red on U7.2, see RV7).
+
+## Pre-check of the mechanical rows of the final gate, 2026-12-02
+
+Done on a scratch merge of `fable`, `fable-writer`, `fable-scope`, `fable-trunk-handover` and `fable-review` (no conflicts), against the merge base with `beta` (9afea2a, 2026-11-14). This is not the FINAL-GATE check: that waits for `FINAL-GATE.md`, and trunk's branch was still on U7.2 work in progress. These rows I can already confirm.
+
+| Gate row | What I ran | Result |
+|---|---|---|
+| No existing test deleted | `git diff --diff-filter=DR` on `tests` | none deleted or renamed |
+| Test titles | titles at the base against the merge | 472 at the base, 1658 merged; absent: T-B-16 twice and T-PRIV-3, the same three PROGRESS.md names, each replaced |
+| No existing test skipped | added `skip`, `fixme`, `fail`, `only` in `tests` | new: the opt-in perf test; five existing tests skip on one engine only, through `skipUnlessChromium` or `skipOnEngines`, with a stated Playwright limit each (print T-P-14b twice: `page.pdf`; refinement T-V-05: `isMobile` in Firefox; privacy offline twice: `setOffline` in WebKit); logged in `NOTES-harness.md` rows 3 to 6 according to PROGRESS.md line 748, which I did not open. Writer's two `test.fixme` are new tests for RV4 and RV5 and go away with the patch. |
+| Changed expectations | read the diffs of the 20 modified non-image test files | footnote, `title` to `data-tip`, selects to `choose`, the two T-B-16 drop tests, Alt+Up and Alt+Down listed separately, palette read-and-compare pairs became `expect.poll`, safety dialog wait: all behaviour-preserving or intended and all named in PROGRESS.md lines 148 to 149, 577 and 748 to 749; the one looser test is wb-fuzzy T-WB-05 (best of 25 runs), logged |
+| Modified screenshots | `git diff --diff-filter=M` | 40 baseline images under `tests/__visual__` changed against the base; the gate's reviewed-baselines row needs the reason for each set |
+| No new dependency | `package.json` against the base | no dependency change; only `license` and the `test:browser` and `test:browsers` scripts |
+| No network call | `git grep` for `fetch(`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` in `src` and `index.html` | 0 at the base and 0 merged |
+| Storage keys | `STORAGE_KEYS` in `tests/lint/checks.js`; `setItem` in `src` | allowlist `quoin.theme`, `quoin.recipes`, `quoin.recent`; written: `quoin.theme` in `main.js`, recipes through `recipe-store.js`; `quoin.recent` is allowed and nothing writes it; README line 282 documents all three; no binary or workbook data is stored |
+| Lint, T-LINT-1 | `npm run test:lint` on the merge | 0 findings |
+
+Not confirmed by me: every new test shown to fail without its change (per-lane notes only), keyboard and axe coverage of every new surface, the by-hand vertical slice, anything real-Excel.

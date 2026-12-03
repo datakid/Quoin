@@ -40,6 +40,11 @@ Tested on Writer's branch: 15/15 W6 tests, unit 37, lint 0. Not run: Firefox, We
 
 `fable` 9626d45 + writer (`--no-ff`) + scope (`--squash`) + review + both patches + `build-manifest.mjs`: no conflicts; lint 0; unit 2029/2035 (5 skipped, 1 todo); Chromium 451 pass, 2 skipped, 63 fail = all screenshot comparisons, which also fail on plain `fable` here (my rendering). Not run: trunk (U7.2), Firefox, WebKit, `openxml`.
 
+## Firefox and WebKit on lane heads (workflow_dispatch, 2026-12-03)
+
+- `fable-writer` 765fd12 (90 commits behind `fable`): Firefox 4 fail (`grid`, `fable-matrix`, `perf` T-PERF-3), WebKit 1 fail (`fable-row-diff.spec.js:111`, phone layout). None in `fable-writer-*`; the spec and `set.css` it needs landed on `fable` later (3017c76), so behind-ness explains it.
+- `fable-scope` 26586c5: Firefox green. WebKit still running at last read.
+
 ## Gate pre-check (base 9afea2a)
 
 Confirmed: no test deleted; 3 titles absent, all logged; 5 existing tests skip per engine, logged per PROGRESS line 748 (`NOTES-harness.md` rows 3-6 not opened); changed assertions logged, `wb-fuzzy` T-WB-05 the only looser one; no dependency change; no network call; storage keys `quoin.theme`, `quoin.recipes`, `quoin.recent`, all in README; lint 0.

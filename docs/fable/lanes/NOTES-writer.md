@@ -1,14 +1,24 @@
 # Notes: writer lane
 
+## State
+
+Updated: 2026-11-29 at ff4ee05
+Milestone: W1 to W6 done and pushed, except two W6 tests held as fixme and one todo test, each waiting on another owner (see "Waiting on others"); nothing in progress
+Last green commit on my branch: ff4ee05
+Next action: git fetch and merge origin/fable; read the integrator's reply to the requests in MESSAGES-writer.md; read CI for the pushed head; then for each item in "Waiting on others" that is fixed on fable, remove the fixme or todo and run the specs
+Blocked on: none
+Uncommitted work: none
+
 ## Milestones
 
 | milestone | commit | evidence |
 |---|---|---|
-| W1 Excel sitting kit | `9be5a03` | `scripts/make-excel-kit.mjs`, `scripts/read-excel-results.mjs`, `excel-kit.test.js` and `excel-kit-results.test.js`: 21 tests pass, 1 todo; nine mutations of the two scripts all caught; lint 0; unit 1853 tests, 1847 pass, 0 fail, 5 skipped, 1 todo. Read as a person with only desktop Excel, using the real first pack and the real second pack: see below |
+| W1 Excel sitting kit | `9be5a03`, `7789740` (second pack committed) | `scripts/make-excel-kit.mjs`, `scripts/read-excel-results.mjs`, `excel-kit.test.js` and `excel-kit-results.test.js`: 21 tests pass, 1 todo; nine mutations of the two scripts all caught; lint 0; unit 1853 tests, 1847 pass, 0 fail, 5 skipped, 1 todo. Read as a person with only desktop Excel, using the real first pack and the real second pack: see below |
 | W2 writer sequences, randomized | `f8c3d19` | `tests/unit/batch-writer-fuzz.test.js`: 300 seeded cases over 9 fixtures, 9 tests pass in about 11 s; first run wrote about 700 steps and refused or left unchanged about 440, across every operation; seven one-line breaks in `changes.js` all caught, each failure naming its seed, fixture and step; unit 1862 tests, 1856 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
 | W3 hostile inputs | `caade0f` | `pq-hostile.test.js` (7 distinct DataMashup parts) and `vba-hostile.test.js` (6 distinct compound files): 22 tests pass in about 4 s; no defect in `pq/**` or `vba/**`; one finding for `workbook.js`, below; breaking a guard so it throws an uncaught `TypeError` or `RangeError` fails the tests; unit 1884 tests, 1878 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
-| W4 review of the sheet gate | waits for S1 | |
-| W5 close the loop | partly | the table of every check and its test is under Item 3 below; W2 found nothing for another owner; W3 found one (`workbook.js`, above); the final `HAND BACK` line is below |
+| W4 review of the sheet gate | `d0b85d8` | `repro-sheet-gap.mjs` now has 28 tampers and takes a fixture; all rejected on four fixtures; sheet adds on 15 fixtures, 30 runs, change exactly the four declared parts plus the new sheet parts; Finding 5 fixed; `repro-sheet-limits.mjs`; two requests for Scope in `MESSAGES-writer.md`, none blocking |
+| W6 browser specs for the writer features | `ff4ee05` | five specs, 15 tests, `tests/e2e/fable-writer-*.spec.js`: 13 pass on Chromium here, 2 are fixme (below); each spec fails when its feature is broken in a scratch copy; lint 0; unit 1971 tests, 1965 pass, 0 fail, 5 skipped, 1 todo |
+| W5 close the loop | done with this push | the table of every check and its test is under Item 3 below; W2 found nothing for another owner; W3 found one (`workbook.js`, above); the final `HAND BACK` line is below |
 
 ### W1: what I found, and what I changed in START-HERE.md after reading the kit
 
@@ -19,16 +29,9 @@ The kit built with the real first pack and the real second pack reads as one lis
 - Scope's note on which Excel can do what (what `[needs refresh]` and `[needs VBA editor]` mean) lived in the header the kit drops. It is carried over from Scope's own checklist, with its last sentence pointed at `RESULTS.csv`.
 - Added how to save the file: CSV under the same name, keep the CSV format if Excel asks.
 
-### W1: the second pack cannot be built on `fable`
+### W1: the second pack
 
-`node scripts/make-excel-kit.mjs /tmp/kit.zip` stops on `fable` with `make-excel-pack-scope.mjs failed: Error: X01: not a verified change: [["refused","refused.excelComputeHeld",false]]`. The cause is a conflict between two decisions, not a one-line bug:
-
-- `b01773e` (Scope's branch, "Take in place and Excel compute out of the tree") removed the in-place writer and Excel compute. `executeTransform` now refuses both unconditionally (`transform.js` line 94) and refuses any other output mode as "not supported yet" (line 101).
-- `scripts/make-excel-pack-scope.mjs` builds X01 to X03 with exactly that code, so it cannot run on any tree without it. No test builds this pack, so it went unnoticed. I tried the obvious repair in a scratch copy (flags `allowExcelCompute` and `allowInPlace` through `executeFile` and `executeTransform`); the script then stops at "inPlace output is not supported yet", because the writer is gone.
-- The second pack exists to test that code in Excel, so it has to be built where the code is: `fable-scope` at `a73dd99`, the commit before `b01773e`. Built there it gives 3 cases and 12 files, SHA-256 `27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d`, and the kit builds from it with `--scope-zip`. The real kit then has 25 cases and 67 files.
-- What I did: the kit takes `--scope-zip`; without it, it runs the script and says how to pass the zip when the script fails. The test that builds the kit with the real script is marked `todo` with this reason.
-
-Request to the integrator (a decision, not a code change): the sitting needs the second pack's zip. Either Scope builds it at `a73dd99` and commits the zip (about 63 KB; `docs/fable/excel-pack/` is in the writer row, so I can commit it on your word), or you hand the zip to the user outside the repository. The README says how to build it. Until then the acceptance command in the brief cannot pass as written; `node scripts/make-excel-kit.mjs /tmp/kit.zip --scope-zip <zip>` does.
+The problem: `scripts/make-excel-pack-scope.mjs` builds X01 to X03 with the in-place writer and Excel compute that `b01773e` took out of the tree on purpose, so on `fable` it stops at `refused.excelComputeHeld`. The integrator's answer (brief, W1 item 4): build it where that code is and ship it as a file. Done: built from `fable-scope` at `a73dd99` in a scratch worktree under `/tmp`, rebuilt and compared (the same bytes: 63399, SHA-256 `27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d`), committed as `docs/fable/excel-pack/quoin-excel-pack-scope.zip` and nothing else from `a73dd99`. `make-excel-kit.mjs` uses it when `--scope-zip` is not given, so `node scripts/make-excel-kit.mjs /tmp/kit.zip` builds the 25-case kit. Evidence: `excel-kit.test.js` 25 tests pass, no `todo`; three new tests pin the zip's hash and file list, check that the kit carries every file of it unchanged, and run the command with no flags. Each fails when one byte of the zip changes, when the default path is broken, or when the default goes back to running the script (scratch copy, `scripts/make-excel-kit.mjs`).
 
 ### W2: what it found
 
@@ -87,6 +90,33 @@ index c9b9c8d..67b4ee4 100644
 ```
 
 If this is applied, the workbook-level test in `pq-hostile.test.js` should require that none of these cases rejects; I will tighten it when it is on `fable`.
+
+## Waiting on others
+
+| item | owner | what turns it green |
+|---|---|---|
+| `fable-writer-replace-code.spec.js` `test.fixme`: a slow regular expression ends the file as `failed` `m.timeout` | integrator, `src/app/pool.js` | a per-job deadline that kills the worker (MESSAGES-writer.md, W6 request 1); then remove `.fixme` |
+| `fable-writer-module-replace.spec.js` `test.fixme`: no `{…}` placeholder in a shown reason | owner of `src/ui/strings.js` | W6 request 2; then remove `.fixme` |
+| `batch-writer-corpus.test.js` `todo`: CRLF text straight to the core | safety lane, `save.js` line 171 | W6 request 3; the todo passes by itself |
+| `pq-hostile.test.js` workbook-level test: tighten to "none rejects" | integrator, `workbook.js` | W3 finding; I tighten it when the change is on `fable` |
+| pack case for the `connect` element (would be case 23) | integrator's word | "One more pack case" below |
+| two requests for Scope: name the reason for a lone surrogate; optionally repeat the size checks in the core | Scope | MESSAGES-writer.md, W4 |
+
+## How to run the browser specs here
+
+The repo's Playwright wants Chromium 1194 and this sandbox has a different build, so use a config outside the repo. With `/opt/pw-browsers/chromium-*/chrome-linux64/chrome` present, write `/tmp/pwcfg.mjs`:
+
+```js
+import base from '/home/claude/power-query-manager/playwright.config.js';
+export default {
+  ...base,
+  testDir: '/home/claude/power-query-manager/tests',
+  webServer: { command: 'node tests/e2e/server.js', cwd: '/home/claude/power-query-manager', url: 'http://localhost:5173/index.html', reuseExistingServer: true, timeout: 20000 },
+  projects: [{ name: 'chromium', use: { browserName: 'chromium', launchOptions: { executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--no-sandbox'] } } }]
+};
+```
+
+then `npx playwright test -c /tmp/pwcfg.mjs tests/e2e/fable-writer-*.spec.js`. Check the folder name under `/opt/pw-browsers`. Tests that derive a workbook use Quoin's own writer in the spec (`derive`), so a run needs no extra files. A mutation check copies `src tests scripts docs` to a scratch folder, points a second config at it, breaks one line, runs one spec and restores it.
 
 ## Earlier queue (done before the milestones replaced it)
 
@@ -408,4 +438,4 @@ index 2833207..1dbae4b 100644
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 
-HAND BACK 9be5a03
+HAND BACK ff4ee05

@@ -17,7 +17,8 @@ export const RESULT_COLUMNS = ['case', 'opened_without_repair', 'queries_ran', '
 export const EXCEL_ROW = 'excel-edition-and-version';
 
 const PACK_ONE = { name: 'quoin-excel-pack', script: join(here, 'make-excel-pack.mjs') };
-const PACK_TWO = { name: 'quoin-excel-pack-scope', script: join(here, 'make-excel-pack-scope.mjs') };
+const PACK_TWO = { name: 'quoin-excel-pack-scope' };
+export const SCOPE_PACK_ZIP = join(here, '..', 'docs', 'fable', 'excel-pack', 'quoin-excel-pack-scope.zip');
 
 function section(markdown, heading) {
   const lines = markdown.split('\n');
@@ -158,14 +159,14 @@ function runPack(command, args) {
   }
 }
 
-export async function buildKit({ packOne = PACK_ONE.script, packTwo = PACK_TWO.script, packTwoZip = null, readme = readFileSync(join(here, '..', 'docs', 'fable', 'excel-pack', 'README.md'), 'utf8') } = {}) {
+export async function buildKit({ packOne = PACK_ONE.script, packTwo = null, packTwoZip = null, readme = readFileSync(join(here, '..', 'docs', 'fable', 'excel-pack', 'README.md'), 'utf8') } = {}) {
   const work = mkdtempSync(join(tmpdir(), 'quoin-kit-'));
   try {
     const oneZip = join(work, 'pack-one.zip');
     runPack(packOne, [oneZip]);
-    if (!packTwoZip) runPack(packTwo, ['--out', join(work, 'two')]);
+    if (packTwo && !packTwoZip) runPack(packTwo, ['--out', join(work, 'two')]);
     const one = await unzip(new Uint8Array(readFileSync(oneZip)));
-    const two = await unzip(new Uint8Array(readFileSync(packTwoZip || join(work, 'two', 'quoin-excel-pack-scope.zip'))));
+    const two = await unzip(new Uint8Array(readFileSync(packTwoZip || (packTwo ? join(work, 'two', 'quoin-excel-pack-scope.zip') : SCOPE_PACK_ZIP))));
     const cases = [...casesOfPackOne(one), ...casesOfPackTwo(two)];
     const files = [];
     for (const [name, data] of one) if (name.startsWith('cases/')) files.push({ name, data });
@@ -194,7 +195,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(out, kit.bytes);
     process.stdout.write(`${out}: ${kit.cases.length} cases, ${kit.files} files, ${kit.bytes.length} bytes\n`);
   } catch (e) {
-    process.stderr.write(`${e.message}\nIf the second pack was built somewhere else, pass its zip: node scripts/make-excel-kit.mjs <out.zip> --scope-zip <quoin-excel-pack-scope.zip>\n`);
+    process.stderr.write(`${e.message}\nTo use a second pack zip from somewhere else: node scripts/make-excel-kit.mjs <out.zip> --scope-zip <quoin-excel-pack-scope.zip>\n`);
     process.exit(1);
   }
 }

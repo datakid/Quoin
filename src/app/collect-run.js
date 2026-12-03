@@ -24,7 +24,7 @@ export function startCollect({ session, pool, now, runId, ceilingBytes }) {
     let result = null;
     if (reply.status === 'done' && reply.message.type === 'applied') result = reply.message.result;
     else if (reply.status === 'done') result = failedResult(meta, filePlan, { code: reply.message.code }, options);
-    else if (reply.status === 'failed') result = failedResult(meta, filePlan, { code: 'pool.failed' }, options);
+    else if (reply.status === 'failed') result = failedResult(meta, filePlan, { code: reply.error === 'm.timeout' ? 'm.timeout' : 'pool.failed' }, options);
     if (result) {
       results.set(filePlan.fileId, result);
       const failed = result.rows.find((r) => r.verdict === 'failed');

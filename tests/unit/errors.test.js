@@ -71,3 +71,18 @@ test('the scope pattern error names the pattern, and the name-taken flag has a s
   assert.equal(/\{/.test(errorMessage('output.nameTaken')), false);
   assert.match(errorMessage('output.nameTaken'), /later units cannot read it/);
 });
+
+test('a refused module text reads with its line and column filled in, and a refused row of any other code keeps the detail in brackets', () => {
+  const text = reasonWords({ verdict: 'refused', reason_code: 'vba.encoding', reason: '2:10' });
+  assert.match(text, /^Line 2, column 10: /);
+  assert.equal(/\{\w+\}/.test(text), false);
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'vba.encoding', reason: 'x' }), `${errorMessage('vba.encoding')} (x)`);
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.loaded', reason: '2:10' }), `${errorMessage('refused.loaded')} (2:10)`);
+  assert.equal(reasonWords({ verdict: 'failed', reason_code: 'vba.encoding', reason: '2:10' }), '2:10');
+});
+
+test('a failed row with m.timeout says it stopped at the time limit unless the row has its own reason', () => {
+  assert.equal(reasonWords({ verdict: 'failed', reason_code: 'm.timeout', reason: '' }), 'Stopped at the time limit');
+  assert.equal(reasonWords({ verdict: 'failed', reason_code: 'm.timeout', reason: 'the deadline passed before the next unit' }), 'the deadline passed before the next unit');
+  assert.equal(reasonWords({ verdict: 'skipped', reason_code: 'm.timeout', reason: '' }), errorMessage('m.timeout'));
+});

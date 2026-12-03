@@ -4,6 +4,8 @@ const MIB = 1024 * 1024;
 
 export const ACK_MS = 1000;
 
+export const STOP_GRACE_MS = 5000;
+
 const RESPONSES = { open: ['opened', 'refused'], inspect: ['inspected', 'refused'], apply: ['applied', 'refused'] };
 
 const lowMemory = (deviceMemory) => Number.isFinite(deviceMemory) && deviceMemory <= 4;
@@ -21,11 +23,12 @@ export function budgetFor(deviceMemory) {
 const defaultTimers = { setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms), clearTimeout: (id) => globalThis.clearTimeout(id) };
 
 export class WorkerPool {
-  constructor({ createWorker, hardwareConcurrency, deviceMemory, budgetBytes, ackMs = ACK_MS, timers = defaultTimers }) {
+  constructor({ createWorker, hardwareConcurrency, deviceMemory, budgetBytes, ackMs = ACK_MS, stopGraceMs = STOP_GRACE_MS, timers = defaultTimers }) {
     this.createWorker = createWorker;
     this.size = poolSize(hardwareConcurrency, deviceMemory);
     this.budgetBytes = Number.isFinite(budgetBytes) ? budgetBytes : budgetFor(deviceMemory);
     this.ackMs = ackMs;
+    this.stopGraceMs = stopGraceMs;
     this.timers = timers;
     this.slots = [];
     this.queue = [];
@@ -115,6 +118,12 @@ export class WorkerPool {
   start(slot, job) {
     slot.job = job;
     this.inFlight += job.bytes;
+    const limits = job.message && job.message.options && job.message.options.limits;
+    if (limits && Number.isFinite(limits.timeoutMs)) {
+      job.timer = this.timers.setTimeout(() => {
+        if (slot.job === job && !slot.dead) this.kill(slot, { status: 'failed', error: 'm.timeout' });
+      }, limits.timeoutMs + this.stopGraceMs);
+    }
     try {
       slot.worker.postMessage(job.message, transferListFor(job.message));
     } catch (e) {
@@ -168,6 +177,7 @@ export class WorkerPool {
       if (!job || job.cancelling || !(all || job.fileId === target)) continue;
       job.cancelling = true;
       slot.worker.postMessage(cancelMessage(job.fileId));
+      this.timers.clearTimeout(job.timer);
       job.timer = this.timers.setTimeout(() => {
         if (slot.job === job && !slot.dead) this.kill(slot, { status: 'cancelled' });
       }, this.ackMs);

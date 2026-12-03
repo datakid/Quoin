@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WorkerPool, poolSize, budgetFor } from '../../src/app/pool.js';
-import { openMessage, openedMessage, inspectMessage, inspectedMessage, refusedMessage, cancelMessage, cancelledMessage, progressMessage } from '../../src/batch/protocol.js';
+import { WorkerPool, poolSize, budgetFor, STOP_GRACE_MS } from '../../src/app/pool.js';
+import { openMessage, openedMessage, inspectMessage, inspectedMessage, refusedMessage, cancelMessage, cancelledMessage, progressMessage, applyMessage, appliedMessage } from '../../src/batch/protocol.js';
 
 const MIB = 1024 * 1024;
 
@@ -394,4 +394,77 @@ test('destroy terminates every worker and cancels everything', async () => {
   assert.equal(workers.every((w) => w.terminated), true);
   assert.equal(lease.worker.terminated, true);
   assert.deepEqual((await pool.submit({ message: open('c', 'c') })).status, 'cancelled');
+});
+
+const applyJob = (id, timeoutMs) => applyMessage(ref(id), { fileId: id, source: 'rule', units: [], actions: [], skipped: null }, { now: '2026-11-14T10:00:00.000Z', dryRun: false, limits: { timeoutMs, maxRows: 1000 }, culture: 'en-US' });
+const applied = (id) => appliedMessage(id, { fileId: id, bytes: null, sha256: null, changes: [], warnings: [], rows: [] });
+
+test('T-POOL-T1 a job still running at its time limit plus the stop grace is killed and ends failed with m.timeout, and the next job gets a new worker', async () => {
+  const { pool, workers, timers } = make({ hardwareConcurrency: 2, stopGraceMs: 500 });
+  const a = pool.submit({ message: applyJob('a', 1000) });
+  await tick();
+  timers.advance(1499);
+  assert.equal(workers[0].terminated, false);
+  assert.equal(pool.stats().running, 1);
+  timers.advance(1);
+  assert.deepEqual(await a, { status: 'failed', error: 'm.timeout' });
+  assert.equal(workers[0].terminated, true);
+  assert.equal(pool.stats().running, 0);
+  const b = pool.submit({ message: applyJob('b', 1000) });
+  await tick();
+  assert.equal(workers.length, 2);
+  workers[1].emit(applied('b'));
+  assert.equal((await b).status, 'done');
+});
+
+test('T-POOL-T2 the stop grace defaults to 5000 ms after the limit', async () => {
+  assert.equal(STOP_GRACE_MS, 5000);
+  const { pool, workers, timers } = make();
+  const a = pool.submit({ message: applyJob('a', 1000) });
+  await tick();
+  timers.advance(5999);
+  assert.equal(workers[0].terminated, false);
+  timers.advance(1);
+  assert.deepEqual(await a, { status: 'failed', error: 'm.timeout' });
+});
+
+test('T-POOL-T3 a job that finishes before its limit leaves no timer and its worker is not killed later', async () => {
+  const { pool, workers, timers } = make();
+  const a = pool.submit({ message: applyJob('a', 1000) });
+  await tick();
+  assert.equal(timers.count(), 1);
+  workers[0].emit(applied('a'));
+  assert.equal((await a).status, 'done');
+  assert.equal(timers.count(), 0);
+  timers.advance(600000);
+  assert.equal(workers[0].terminated, false);
+});
+
+test('T-POOL-T4 open and inspect jobs carry no limit and get no hard stop', async () => {
+  const { pool, workers, timers } = make();
+  const a = pool.submit({ message: open('a', 'a') });
+  const b = pool.submit({ message: inspectMessage(ref('b'), ['nonEmpty']) });
+  await tick();
+  assert.equal(timers.count(), 0);
+  timers.advance(600000);
+  assert.equal(workers.every((w) => !w.terminated), true);
+  assert.equal(pool.stats().running, 2);
+  workers[0].emit(openedMessage('a', index('a')));
+  workers[1].emit(inspectedMessage('b', index('b')));
+  assert.equal((await a).status, 'done');
+  assert.equal((await b).status, 'done');
+});
+
+test('T-POOL-T5 a cancel replaces the limit timer with the acknowledgement timer and the job ends cancelled, never m.timeout', async () => {
+  const { pool, workers, timers } = make({ hardwareConcurrency: 2 });
+  const a = pool.submit({ message: applyJob('a', 100) });
+  await tick();
+  assert.equal(timers.count(), 1);
+  pool.cancel('a');
+  assert.equal(timers.count(), 1);
+  timers.advance(1000);
+  assert.deepEqual(await a, { status: 'cancelled' });
+  assert.equal(workers[0].terminated, true);
+  timers.advance(600000);
+  assert.equal(timers.count(), 0);
 });

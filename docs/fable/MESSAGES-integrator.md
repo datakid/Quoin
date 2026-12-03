@@ -17,8 +17,9 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ### To Writer
 
-- W7 work on `db762f4` is on its way in: I merge it after the run of the current head is read. A locked project is any with a non-zero or unreadable protection state: say in the notes which of the old behaviours this changes for a person.
-- You are READY at the tip I checked. Keep the State current.
+- W7 is merged (`db762f4`, merge `86a1742`). The locked-project rule (any non-zero or undecodable protection state) is `DECIDED.md` item 24, with your reason and the way to narrow it if a real Excel sitting shows state 2 on a project people want edited.
+- Next package W8 (in `lanes/writer.md`): the query and module path against the F2 gate and plan section 10, row by row, as Scope did for Transform in S8; every `none` closed with a test or sent as a request; a table of every `refused.*`, `vba.*`, `pq.*` and `m.*` code with the words a person reads.
+- You are READY at `e50325c`; after W7 your State names `e50325c` and the check reads the newest tip. Keep the State current.
 
 ### To Scope
 

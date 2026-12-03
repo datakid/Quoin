@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openWorkbook } from '../../src/core/workbook.js';
+import { readZip } from '../../src/core/zip-read.js';
+import { Package } from '../../src/core/opc.js';
+import { utf8Encode } from '../../src/core/bytes.js';
+import { executeFile } from '../../src/batch/execute/index.js';
+import { generated } from './helpers.js';
+
+const NOW = '2026-11-14T10:00:00.000Z';
+const NS = 'http://schemas.microsoft.com/office';
+const VARIANTS = [
+  { part: 'xl/vbaProjectSignature.bin', rel: `${NS}/2006/relationships/vbaProjectSignature`, type: 'application/vnd.ms-office.vbaProjectSignature' },
+  { part: 'xl/vbaProjectSignatureAgile.bin', rel: `${NS}/2014/relationships/vbaProjectSignatureAgile`, type: 'application/vnd.ms-office.vbaProjectSignatureAgile' },
+  { part: 'xl/vbaProjectSignatureV3.bin', rel: `${NS}/2020/07/relationships/vbaProjectSignatureV3`, type: 'application/vnd.ms-office.vbaProjectSignatureV3' }
+];
+const OTHER = '<Relationship Id="rId50" Type="http://example.com/other" Target="https://example.com/other" TargetMode="External"/>';
+
+async function signedWithAll({ orphan = null } = {}) {
+  const pkg = new Package(readZip(generated('mixed.xlsm')));
+  const linked = VARIANTS.filter((v) => v !== orphan);
+  const rels = linked.map((v, i) => `<Relationship Id="rId${i + 1}" Type="${v.rel}" Target="${v.part.slice(3)}"/>`).join('');
+  pkg.set('xl/_rels/vbaProject.bin.rels', utf8Encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}${OTHER}</Relationships>`));
+  const ct = await pkg.text('[Content_Types].xml');
+  const overrides = linked.map((v) => `<Override PartName="/${v.part}" ContentType="${v.type}"/>`).join('');
+  await pkg.setText('[Content_Types].xml', ct.text.replace('</Types>', `${overrides}</Types>`), ct);
+  VARIANTS.forEach((v, i) => pkg.set(v.part, Uint8Array.of(1, 2, 3, 4 + i)));
+  return pkg.write();
+}
+
+const unit = { fileId: 'f0001', kind: 'workbook', name: 'signed', index: 1 };
+const planOf = (targets, op) => ({ fileId: 'f0001', source: 'rule', units: [unit], actions: targets.map(([type, name]) => ({ unit, op, target: { type, name }, compute: null, output: null, replaces: null })), skipped: null });
+const injectOf = (over) => ({ recipe: 'inject', v: 1, scope: { type: 'workbook', match: 'all', excludeHidden: true }, inject: { target: 'module', op: 'replace', match: 'name', name: 'Module1', newName: null, source: 'inline', text: 'Option Explicit', refreshOnLoad: true, ...over } });
+const same = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
+const partNames = (bytes) => new Package(readZip(bytes)).names();
+
+test('T-VBA-SIG-1: a signed workbook is signed whichever signature part it carries, and an unlinked one counts as well', async () => {
+  const all = await openWorkbook(await signedWithAll(), 'x.xlsm');
+  assert.equal(all.vba.signed, true);
+  for (const v of VARIANTS) {
+    const pkg = new Package(readZip(generated('mixed.xlsm')));
+    pkg.set(v.part, Uint8Array.of(9));
+    assert.equal((await openWorkbook(await pkg.write(), 'x.xlsm')).vba.signed, true, v.part);
+  }
+  assert.equal((await openWorkbook(generated('mixed.xlsm'), 'x.xlsm')).vba.signed, false);
+});
+
+test('T-VBA-SIG-2: a module change that is confirmed removes every signature part, its relationships and content types, and keeps a relationship that is not a signature', async () => {
+  const bytes = await signedWithAll();
+  const wb = await openWorkbook(bytes, 'x.xlsm');
+  const res = await executeFile(wb, planOf([['module', 'Module1']], 'replace'), { now: NOW, recipe: injectOf({}), acknowledgeSignature: true });
+  assert.equal(res.rows[0].verdict, 'changed');
+  assert.equal(res.rows[0].signature_removed, true);
+  const names = partNames(res.bytes);
+  for (const v of VARIANTS) assert.ok(!names.includes(v.part), v.part);
+  const pkg = new Package(readZip(res.bytes));
+  const rels = (await pkg.text('xl/_rels/vbaProject.bin.rels')).text;
+  assert.ok(rels.includes('https://example.com/other'));
+  for (const v of VARIANTS) assert.ok(!rels.includes(v.rel), v.rel);
+  const ct = (await pkg.text('[Content_Types].xml')).text;
+  for (const v of VARIANTS) assert.ok(!ct.includes(v.part), v.part);
+  const after = await openWorkbook(res.bytes, 'out.xlsm');
+  assert.equal(after.vba.signed, false);
+  assert.equal(after.vba.project.modules.find((m) => m.name === 'Module1').model.visible, 'Option Explicit');
+});
+
+test('T-VBA-SIG-3: a signature part with no relationship and no content type is removed too', async () => {
+  const bytes = await signedWithAll({ orphan: VARIANTS[2] });
+  const res = await executeFile(await openWorkbook(bytes, 'x.xlsm'), planOf([['module', 'Module1']], 'replace'), { now: NOW, recipe: injectOf({}), acknowledgeSignature: true });
+  assert.equal(res.rows[0].verdict, 'changed');
+  const names = partNames(res.bytes);
+  for (const v of VARIANTS) assert.ok(!names.includes(v.part), v.part);
+  assert.equal((await openWorkbook(res.bytes, 'out.xlsm')).vba.signed, false);
+});
+
+test('T-VBA-SIG-4: without confirmation a module replace, add and remove on a signed workbook are refused with vba.signature and write nothing', async () => {
+  const bytes = await signedWithAll();
+  const cases = [
+    [planOf([['module', 'Module1']], 'replace'), injectOf({})],
+    [planOf([['module', 'Module2']], 'add'), injectOf({ op: 'add', name: 'Module2' })],
+    [planOf([['module', 'Module1']], 'remove'), injectOf({ op: 'remove' })]
+  ];
+  for (const [plan, recipe] of cases) {
+    const res = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe });
+    assert.ok(res.bytes === null, plan.actions[0].op);
+    assert.equal(res.rows[0].reason_code, 'vba.signature', plan.actions[0].op);
+  }
+});
+
+test('T-VBA-SIG-5: confirmed add and remove also remove the signature, and say so', async () => {
+  const bytes = await signedWithAll();
+  const cases = [
+    [planOf([['module', 'Module2']], 'add'), injectOf({ op: 'add', name: 'Module2' })],
+    [planOf([['module', 'Module1']], 'remove'), injectOf({ op: 'remove' })]
+  ];
+  for (const [plan, recipe] of cases) {
+    const res = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe, acknowledgeSignature: true });
+    assert.equal(res.rows[0].verdict, 'changed', plan.actions[0].op);
+    assert.equal(res.rows[0].signature_removed, true, plan.actions[0].op);
+    assert.equal((await openWorkbook(res.bytes, 'out.xlsm')).vba.signed, false, plan.actions[0].op);
+  }
+});
+
+test('T-VBA-SIG-6: a query change in a signed workbook keeps the project and every signature part byte for byte, and does not say the signature was removed', async () => {
+  const bytes = await signedWithAll();
+  const wb = await openWorkbook(bytes, 'x.xlsm');
+  const name = wb.queries[0].name;
+  const plan = planOf([['query', name]], 'replace');
+  const recipe = injectOf({ target: 'query', name, text: 'let Source = 1 in Source' });
+  for (const acknowledgeSignature of [false, true]) {
+    const res = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe, acknowledgeSignature });
+    assert.equal(res.rows[0].verdict, 'changed', `ack ${acknowledgeSignature}`);
+    assert.equal(res.rows[0].signature_removed, false, `ack ${acknowledgeSignature}`);
+    const before = new Package(readZip(bytes));
+    const after = new Package(readZip(res.bytes));
+    for (const part of ['xl/vbaProject.bin', ...VARIANTS.map((v) => v.part), 'xl/_rels/vbaProject.bin.rels']) assert.ok(same(await after.bytes(part), await before.bytes(part)), part);
+    assert.equal((await openWorkbook(res.bytes, 'out.xlsm')).vba.signed, true);
+  }
+});

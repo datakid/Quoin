@@ -5,10 +5,10 @@ Written by the docs lane only. The integrator reads this and moves what matters 
 Brief: docs/fable/lanes/docs.md
 
 ## State
-Updated: 2026-12-01 at 93801c7
-Milestone: D1 README is committed (93801c7) but not finished: it still lacks the License section, DECIDED.md item 21. D2, D3 and D4 are not started.
-Last green commit on my branch: 837d089 for browsers. The docs lane changes no code, so it adds no browser result.
-Next action: add `## License` to the README with the wording DECIDED.md item 21 gives, then D2 (decisions.md; open it with the Ctrl+A copy gap the ui notes name), D3, D4. The ui lane's U7 comes first, because the integrator ordered U6.1, U7 and then the docs lane.
+Updated: 2026-12-03 on top of 2d73b56
+Milestone: D1 and D2 are done: README has its License section, and `docs/decisions.md` has entries 27 to 35. D3 and D4 are not started.
+Last green commit on my branch: 99de668 for Firefox and WebKit except one Writer spec (browsers run 47038985544, see NOTES-ui.md). The docs lane changes no code, so it adds no browser result.
+Next action: D3, `docs/fable/FINAL-GATE.md` (new): section 9 and section 10 of the plan as tables, one row per checkbox, with state and evidence. Then D4.
 Blocked on: nothing
 Uncommitted work: none
 
@@ -17,6 +17,8 @@ Uncommitted work: none
 | Milestone | Files | Commits | Command and result |
 |---|---|---|---|
 | D1 README | `README.md` | the commit this file is in | `npm run test:lint`: 0 findings. `npm run test:unit`: 1980 of 1986 pass, 6 skipped, 0 failed. The five recipe examples were taken from the README text and parsed with `parseRecipe`: all five accepted with no warnings. The error table was generated from `ERRORS` in `src/ui/strings.js` by grouping codes with the same message: 124 codes, 97 messages. |
+| D1 License | `README.md` | the commit this file is in | `## License` at the end of the README, in the words DECIDED.md item 21 gives: "MIT. See `LICENSE`. Bundled third-party components keep their own licences." `node tests/lint/run.js`: 0 findings. `npm run test:unit`: 2050 of 2056 pass, 5 skipped, 0 failed (`licence.test.js` T-LIC-1 to T-LIC-3 pass). |
+| D2 decisions | `docs/decisions.md` | the commit this file is in | Entries 27 to 35 added to the 26 that existed: the copy gap, the 22 items of `DECIDED.md`, D1 to D6, Scope's S5 text, Writer's W5 checks, the squash, the ownership model, the ui engine findings, and what is held or open. `node tests/lint/run.js`: 0 findings. Checked for this entry: all 52 rows of Scope's claims table were re-read mechanically (71 test references found in their files, 5 source references exist, the one parametrised title read by hand); all 22 commit hashes in entries 27 to 35 exist and all 20 test files they name exist; `git log origin/fable -S allowInPlace -- src` is empty, so the held code is not on `fable`; the copy gap was read in `selectionTsv` in `src/ui/grid.js`. |
 
 ## Claims in the README and where each is checked
 
@@ -53,7 +55,7 @@ Uncommitted work: none
 | Storage: the three keys `quoin.theme`, `quoin.recipes` and `quoin.recent`, and nothing else | `STORAGE_KEYS` in `tests/lint/checks.js`, `src/app/main.js`, `src/app/theme-init.js`, `src/app/recipe-store.js`; `quoin.recent` is allowed and nothing writes it yet |
 | The library has 545 entries: 511 full, 2 partial, 32 unsupported | `docs/m-coverage.md` |
 | The browser suite runs on Chromium, Firefox and WebKit with the skips named | `.github/workflows/browsers.yml`, `docs/fable/lanes/NOTES-harness.md` |
-
+| The licence is MIT, `LICENSE` holds the text, the two font licences stay in `public/fonts/` | `LICENSE`, `package.json` (`"license": "MIT"`), `public/fonts/LICENSE-*.txt`, `tests/unit/licence.test.js` (T-LIC-1 to T-LIC-3) |
 ## Open
 
 - D1 describes the beta behaviour in the sections above it ("What it does") unchanged, except that the library count was re-checked against `docs/m-coverage.md`.
@@ -61,4 +63,4 @@ Uncommitted work: none
 
 ## Needed from another owner
 
-Nothing.
+- No test checks that the README has a `## License` section. The docs lane writes no tests. If the integrator wants one, it is a `T-LIC-4` in `tests/unit/licence.test.js` that matches `/\n## License\n\nMIT\. See `LICENSE`\./` against `README.md`, and DECIDED.md item 21 gets its test column filled with it.

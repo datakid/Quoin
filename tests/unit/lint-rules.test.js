@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { commentFindings, layerPurityFindings, importDirectionFindings, base64Findings, storageFindings, conflictMarkerFindings, nativeControlFindings, NATIVE_CONTROL_DEBT, STORAGE_KEYS } from '../lint/checks.js';
+import * as checks from '../lint/checks.js';
+import { commentFindings, layerPurityFindings, importDirectionFindings, base64Findings, storageFindings, conflictMarkerFindings, nativeControlFindings, STORAGE_KEYS } from '../lint/checks.js';
 
 const lines = (relPath, source) => commentFindings(relPath, source).map((f) => f.line);
 
@@ -159,6 +160,7 @@ test('T-LINT-23 flags showPicker', () => {
   assert.deepEqual(native('input.showPicker();'), ['showPicker()']);
 });
 
-test('T-LINT-23 keeps the debt table as small as the sites it names', () => {
-  for (const [file, count] of Object.entries(NATIVE_CONTROL_DEBT)) assert.ok(count > 0 && Number.isInteger(count), file);
+test('T-LINT-23 has no allowance table: every native control in src fails the lint', () => {
+  assert.equal(checks.NATIVE_CONTROL_DEBT, undefined);
+  assert.equal(nativeControlFindings('src/ui/x.js', "h('select', null);").length, 1);
 });

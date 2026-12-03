@@ -143,4 +143,5 @@ Checked again on 2026-12-03 against `fable` at `6421ccd`: W6 requests 1 and 2 ar
 Firefox and WebKit, 2026-12-03, browsers run 47038710625 on `451b324`: Firefox passes all 15 writer specs and WebKit passes 14 and skips the slow-expression one. On Firefox an engine that gives up on a pattern now ends the file as `failed` `m.depth` (`replace.js`), where it was `failed` `internal`. Nothing needed from another owner.
 
 Behaviour change for the integrator, 2026-12-03 (`3201734`, `vba-project.js`): a macro project is now locked, and refused with `vba.locked`, for any non-zero protection state and for a protection field that cannot be decoded. Before, only bits 0 and 2 counted, so a state of 2 (host protected), any bit above 7 and an empty `CMG=""` were written. No string changes: `vba.locked` already exists. If real Excel ever writes state 2 for a project people do want edited, say so and the rule narrows with a test.
-\n\nScope's W4 requests 1 and 2 are on `fable` (`1c438c3`); nothing is open with Scope. W7 is done (see the lane notes); the only open item with another owner is request 3, line endings in the `save.js` self-check.\n
+
+Scope's W4 requests 1 and 2 are on `fable` (`1c438c3`); nothing is open with Scope. W7 is done (see the lane notes); the only open item with another owner is request 3, line endings in the `save.js` self-check.

@@ -10,6 +10,8 @@ import { executeTransform } from '../../src/batch/execute/transform.js';
 import { executeFile } from '../../src/batch/execute/index.js';
 import { REPORT_COLUMNS } from '../../src/batch/execute/collect.js';
 import { QuoinError } from '../../src/core/errors.js';
+import { runOnce } from '../../src/core/m/engine.js';
+import { tableToXlsx } from '../../src/core/export/xlsx.js';
 import { fixture } from './helpers.js';
 
 const NOW = '2026-11-14T10:00:00.000Z';
@@ -125,6 +127,27 @@ test('a cell with more than 32767 characters is refused, not cut', async () => {
   const { result } = await run('pq_simple.xlsx', recipeOf(m, { mode: 'newFile' }));
   assert.deepEqual(result.outputs, []);
   assert.deepEqual(result.rows.map((r) => [r.verdict, r.reason_code]), [['refused', 'refused.cellTooLong'], ['refused', 'refused.cellTooLong']]);
+});
+
+test('an unpaired UTF-16 half in a cell or a header is refused with a code of its own, not left to the final check', async () => {
+  for (const m of ['#table({"A"}, {{"a#(d83d)b"}})', '#table({"A"}, {{"a#(de00)b"}})', '#table({"a#(d83d)b"}, {{1}})']) {
+    const { result } = await run('pq_simple.xlsx', recipeOf(m, { mode: 'newFile' }));
+    assert.deepEqual(result.outputs, [], m);
+    assert.deepEqual(result.rows.map((r) => [r.verdict, r.reason_code, r.verified, r.output]), [['refused', 'refused.cellInvalid', false, ''], ['refused', 'refused.cellInvalid', false, '']], m);
+  }
+});
+
+test('a surrogate pair is text and is written', async () => {
+  const { result } = await run('pq_simple.xlsx', recipeOf('#table({"A"}, {{"a#(d83d)#(de00)b"}})', { mode: 'newFile' }));
+  assert.equal(result.rows[0].verified, true);
+  const grid = await gridOf(result.outputs[0].bytes);
+  assert.equal(grid[1][0].v, 'a\ud83d\ude00b');
+});
+
+test('an unpaired UTF-16 half in the name of a new sheet is replaced and the sheet is written', async () => {
+  const { result, back } = await runSheet('pq_simple.xlsx', recipeOf('#table({"A"}, {{1}})', { mode: 'newSheet', name: 'a\ud83db' }));
+  assert.deepEqual(result.rows.map((r) => [r.verdict, r.verified]), [['changed', true], ['changed', true]]);
+  assert.deepEqual(back.sheets.slice(-2).map((s) => s.name), ['a_b', 'a_b-2']);
 });
 
 test('the same file run twice gives byte-identical outputs', async () => {
@@ -251,16 +274,17 @@ test('a recipe that asks Excel to compute is refused for every unit, not run and
   assert.deepEqual([result.outputs, result.bytes, result.sha256], [[], null, null]);
 });
 
-const LONE_SURROGATE = '#table({\"A\"}, {{\"a#(D800)b\"}})';
+const OTHER_TABLE = runOnce({ sectionText: 'section Section1;\r\n\r\nshared Result =\r\n#table({"Other"}, {{"x"}});', queryName: 'Result', now: NOW, previewRows: 1 }).value;
+const EMPTY_SHEET = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>';
 
 test('a new file whose content does not read back as written is not released and no file is made', async () => {
-  const { result } = await run('pq_simple.xlsx', recipeOf(LONE_SURROGATE, { mode: 'newFile' }));
+  const { result } = await run('pq_simple.xlsx', recipeOf(CURRENT, { mode: 'newFile' }), { writeFile: (table, culture, opts) => tableToXlsx(OTHER_TABLE, culture, opts) });
   assert.deepEqual(result.rows.map((r) => [r.unit, r.verdict, r.reason_code, r.verified, r.output]), [['StudentNames', 'not-released', 'verify.readBack', false, ''], ['StudentResults', 'not-released', 'verify.readBack', false, '']]);
   assert.deepEqual([result.outputs, result.bytes, result.sha256], [[], null, null]);
 });
 
 test('a combined sheet part whose content does not read back as written is not released and is left out', async () => {
-  const { result } = await run('pq_simple.xlsx', recipeOf(LONE_SURROGATE, { mode: 'combined', name: '{unit.name}' }));
+  const { result } = await run('pq_simple.xlsx', recipeOf(CURRENT, { mode: 'combined', name: '{unit.name}' }), { writeSheet: () => EMPTY_SHEET });
   assert.deepEqual(result.rows.map((r) => [r.unit, r.verdict, r.reason_code, r.verified]), [['StudentNames', 'not-released', 'verify.readBack', false], ['StudentResults', 'not-released', 'verify.readBack', false]]);
   assert.deepEqual(result.sheetParts, []);
 });

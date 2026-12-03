@@ -2,11 +2,11 @@
 
 ## State
 
-Updated: 2026-12-03 at afbc48b
-Milestone: W1 to W6 done and pushed, except two W6 tests held as fixme and one todo test, each waiting on another owner (see "Waiting on others"); DECIDED item 18 tightened in `pq-hostile.test.js`; pack case 23 (16-emoji sheet name) added; nothing in progress
-Last green commit on my branch: afbc48b
-Next action: git fetch and merge origin/fable; for each item in "Waiting on others" that is fixed on fable, remove the fixme or todo and run the specs; read the person's RESULTS.csv with `node scripts/read-excel-results.mjs` if one has been sent
-Blocked on: none
+Updated: 2026-12-03 at 06d7244
+Milestone: W1 to W6 done and pushed; all 15 writer browser specs pass on Chromium; one todo test waits on the safety lane (line endings in `save.js`), pack case for `connect` waits on the integrator, two requests wait on Scope; nothing in progress
+Last green commit on my branch: 06d7244
+Next action: git fetch and merge origin/fable; check whether `save.js` line 171 now normalises line endings, and if so remove the `todo` of `batch-writer-corpus.test.js`; read the person's RESULTS.csv with `node scripts/read-excel-results.mjs` if one has been sent
+Blocked on: a valid GitHub token for the push of `fable-writer` from 5801bd4 on (the one pasted on 2026-12-03 gives 401 Bad credentials)
 Uncommitted work: none
 
 ## Milestones
@@ -19,7 +19,7 @@ Uncommitted work: none
 | W4 review of the sheet gate | `d0b85d8` | `repro-sheet-gap.mjs` now has 28 tampers and takes a fixture; all rejected on four fixtures; sheet adds on 15 fixtures, 30 runs, change exactly the four declared parts plus the new sheet parts; Finding 5 fixed; `repro-sheet-limits.mjs`; two requests for Scope in `MESSAGES-writer.md`, none blocking |
 | W3 follow-up, DECIDED item 18 | `5801bd4` | the workbook-level case of `pq-hostile.test.js` now requires that a damaged query part never rejects the workbook, that unreadable data names its reason and lists no queries, and that some case is unreadable; run against `workbook.js` from `765fd12` it fails with 12 rejected workbooks (`zip.inflate`, `xml.parse`, `limit.entry`), on the fix it passes; lint 0; unit 2037 tests, 2031 pass, 0 fail, 5 skipped, 1 todo |
 | Pack case 23, 16-emoji sheet name | `afbc48b` | `new-sheet-emoji-name`: transform to a new sheet named with 16 emoji over `pq_simple.xlsx`; the output has the first 15 emoji and the first 14 plus `-2`, each at most 31 UTF-16 units; `recipe/sheet-name.txt` holds the emoji to paste; the checklist asks for a rename in Excel and what Excel does. Two new tests, each failing when the `name` option or the text file is removed (scratch copy); pack 23 cases and 28 outputs, kit 26 cases; `--only=writer-added` builds 10 cases. Findings 3 and 4 were already cases (`new-sheet-macro-workbook`, `new-sheet-signed-workbook`) |
-| W6 browser specs for the writer features | `ff4ee05` | five specs, 15 tests, `tests/e2e/fable-writer-*.spec.js`: 13 pass on Chromium here, 2 are fixme (below); each spec fails when its feature is broken in a scratch copy; lint 0; unit 1971 tests, 1965 pass, 0 fail, 5 skipped, 1 todo |
+| W6 browser specs for the writer features | `ff4ee05` | five specs, 15 tests, `tests/e2e/fable-writer-*.spec.js`: 15 pass on Chromium here since `6421ccd` (the integrator removed the two `fixme` when RV4 and RV5 landed: the per-job deadline in `pool.js`, and a `vba.encoding.row` string with only line and column); on 2026-12-03 each of the two was shown to fail when its fix is undone in a scratch copy (deadline off: the `m.timeout` spec fails; row words pointed at the old template: both module specs fail); each spec fails when its feature is broken in a scratch copy; lint 0; unit 1971 tests, 1965 pass, 0 fail, 5 skipped, 1 todo |
 | W5 close the loop | done with this push | the table of every check and its test is under Item 3 below; W2 found nothing for another owner; W3 found one (`workbook.js`, above); the final `HAND BACK` line is below |
 
 ### W1: what I found, and what I changed in START-HERE.md after reading the kit
@@ -97,8 +97,6 @@ If this is applied, the workbook-level test in `pq-hostile.test.js` should requi
 
 | item | owner | what turns it green |
 |---|---|---|
-| `fable-writer-replace-code.spec.js` `test.fixme`: a slow regular expression ends the file as `failed` `m.timeout` | integrator, `src/app/pool.js` | a per-job deadline that kills the worker (MESSAGES-writer.md, W6 request 1); then remove `.fixme` |
-| `fable-writer-module-replace.spec.js` `test.fixme`: no `{…}` placeholder in a shown reason | owner of `src/ui/strings.js` | W6 request 2; then remove `.fixme` |
 | `batch-writer-corpus.test.js` `todo`: CRLF text straight to the core | safety lane, `save.js` line 171 | W6 request 3; the todo passes by itself |
 | pack case for the `connect` element (would now be case 24) | integrator's word | "One more pack case" below |
 | two requests for Scope: name the reason for a lone surrogate; optionally repeat the size checks in the core | Scope | MESSAGES-writer.md, W4 |

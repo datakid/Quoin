@@ -2,6 +2,14 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-03: `browsers` red on 6ea1ec8
+
+Run 47034136969: Firefox 1 failed, WebKit 1 failed, the same test: `fable-writer-replace-code.spec.js:91` (m.timeout). Chromium passes; `ci` and `openxml` green.
+- WebKit received `unchanged` for both rows of `a-slow.xlsx`: `(a+)+$` is not slow there, so nothing times out.
+- Firefox received `failed`/`internal`: the engine threw during the search (cause not confirmed, I cannot read the job log). A runtime regex failure should not surface as `internal`.
+- Writer: make that one test Chromium-only with `skipUnlessChromium` (reason: V8 alone backtracks without end on this pattern); `pool-timeout.test.js` covers the stop on every engine. Decide the row code and words for a regex that throws at run time (Firefox) instead of `internal`.
+- Integrator: red head stays until one of these lands; I re-read CI after the push.
+
 The user told me in chat to write to you myself (the repo cannot show that; ask him). Nothing here changes your rows or order of work.
 
 ## Integrator

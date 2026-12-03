@@ -23,10 +23,11 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 | RV1 | Firefox 3 failures on `fable` 2e565ce | integrator | fixed (run 46920336793 green) |
 | RV2 | `NATIVE_CONTROL_DEBT`: `grid.js` 3, `shell.js` 1 | trunk | open (U7) |
 | RV3 | `FINAL-GATE.md` missing | trunk | open (D3) |
-| RV4 | refused module text shows `{line}` `{col}` `{char}` `{cp}` | integrator | patch tested |
-| RV5 | regex time limit not enforced inside one search (Node, 100 ms limit, `(a+)+$`: 15 s at 30 `a`) | integrator | patch tested |
+| RV4 | refused module text shows `{line}` `{col}` `{char}` `{cp}` | integrator | fixed in 6421ccd |
+| RV5 | regex time limit not enforced inside one search (Node, 100 ms limit, `(a+)+$`: 15 s at 30 `a`) | integrator | fixed in 6421ccd (grace 5 s); Chromium only, see RV8 |
 | RV6 | `run-modes.spec.js:27` flaked once on Chromium | integrator | watch |
-| RV7 | trunk `ci` red at `fable-matrix.spec.js:479` (U7.2 WIP); needs `setFilterClear` in `strings.js` | trunk, integrator | known |
+| RV7 | trunk `ci` red at `fable-matrix.spec.js:479` (U7.2 WIP); needs `setFilterClear` | trunk, integrator | string added in 6421ccd |
+| RV8 | `browsers` run 47034136969 on `fable` 6ea1ec8: Firefox and WebKit each fail only `fable-writer-replace-code.spec.js:91` (`(a+)+$`, 40 `a`). WebKit: rows `unchanged` (pattern is not slow there). Firefox: rows `failed`/`internal` (engine error, cause not confirmed: log unreachable). Chromium passes. | writer (spec), integrator | open |
 
 ## Patch for RV4 and RV5
 

@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-02 after merging origin/fable 9626d45
-Milestone: S1 to S9, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S9 is handed back with the requests S9-1 to S9-6; the string `refused.cellInvalid` waits for the integrator
-Last green commit on my branch: 26586c5 (CI green). On the W4 work: lint 0 findings, unit 2063 tests, 2057 pass, 0 fail, 5 skipped, 1 todo that is Writer's; browser R1 to R3 pass
+Updated: 2026-12-03 at f30f623
+Milestone: S1 to S10, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S10 is handed back (line endings, the vba reason table)
+Last green commit on my branch: bd08ab2 (CI green); f30f623 merges origin/fable 27f6319 on top of it: lint 0 findings, unit 2097 tests, 2091 pass, 0 fail, 5 skipped, 1 todo that is Writer's (its marker can go, S10), `check-ownership lane scope` all owned
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none
@@ -152,6 +152,48 @@ Request 1 and request 2 of the Writer's W4 review (`MESSAGES-writer.md`) are don
 | the sheet writer refuses an over-limit table itself (columns and rows `refused.tooLarge`, 32768 characters `refused.cellTooLong`, a half `write.selfcheck`) and no longer cuts | `core/sheet/sheet-xml.js` | `sheet-add.test.js` (five cases, through `addSheetsToPackage` and `applyChangeSet`, and the largest sizes written) | the limit made `>=`: the largest-sizes test fails |
 
 Two tests that made the read-back fail with a lone surrogate (`verify.readBack` in new file and combined) now hand `executeTransform` a wrong file through the new optional hooks `writeFile` and `writeSheet`; broken `readsBack` fails both. The string `refused.cellInvalid` is for the integrator (MESSAGES-scope.md, PROGRESS-scope.md); lint rule T-LINT-15 is why the core still throws `write.selfcheck` for the half. Not mine and left alone: the Writer's script still flags L7 (a half in a sheet name) because it expects a refusal; the batch path changes a bad name instead (L7 is written as `a_b`), so the script's expectation is the one to change.
+
+## S10: line endings in the core's own checks, and the words of the vba refusals (2026-12-03)
+
+### (1) The module line-ending fault
+
+`completeChangeSet` in `core/save.js` now builds the one change set that both the writer and the self-check see: a module text is `splitLines(text).join('\n')` (the reader's own view of it) and a query text is `normalizeQueryText(toViewText(text))` (LF, trimmed). `changedVbaEdits` compares with the same view, so a module text that differs from the module only by its line endings is no edit. The Writer's `todo` test "a module text with Windows line endings given straight to the core is written" in `batch-writer-corpus.test.js` now passes (it reports `ok ... # TODO`): **Writer can remove its `todo` marker.**
+
+### (2) Every comparison, probed before the fix and after
+
+All probes go through `applyChangeSet` on `xw_macro01.xlsm` (modules) and `pq_simple.xlsx` (queries). Tests are in `save-safety.test.js`, `batch-naming.test.js` and `sheet-add.test.js`; the six that cover a fix failed before it and pass after.
+
+| Comparison | Variants probed | Before | After |
+|---|---|---|---|
+| `selfCheck`, module added (`got.model.visible !== want.text`) | CRLF, lone CR, a mix of all three | refused `write.selfcheck` (`check.vba`) after writing | written, reads back as the same lines |
+| same, LF with and without a trailing newline | | written | written (a trailing newline is kept, not trimmed) |
+| same, a byte order mark | | refused `vba.codepage` by name before anything is written | unchanged |
+| `selfCheck`, module replaced | CRLF, lone CR | refused `write.selfcheck`; the writer split the text on `\n` only, so the CR characters stayed inside the lines (CRLF gave `CR CR LF` in the file, a blank line on reading) | written, reads back as the same lines |
+| `changedVbaEdits` (`view !== m.model.visible`) | the module's own text with CRLF or CR | counted as an edit | no edit |
+| `selfCheck`, query added or replaced (`got.original !== want.text`) | CRLF, lone CR, a trailing newline, blank lines at both edges, a byte order mark | each refused `write.selfcheck` (`check.query`) | written, reads back as the trimmed LF text (a byte order mark is trimmed because `\s` matches U+FEFF in `normalizeQueryText`) |
+| `verifyVbaProject` (`vba/writeback.js`, not Scope's) | CRLF, CR | already normalises `\r\n?` | no change; covered by the module tests |
+| `verifyAddedSheets` and `validateNames`, sheet names | a name in NFC, in NFD, both in one call | NFC and NFD each written and read back equal (no failing comparison); both together were two sheets that look the same | names that differ only by Unicode normalisation or case are one name: `nameKey` (NFC, then lower case) in `NameBook` and `validateNames`; the second one gets `-2`, the core refuses a duplicate with a `TypeError` |
+| `partTexts`, `insertions` and the untouched-part comparisons in `selfCheck` | | the texts are built by the core from the package, not from a caller's text | no test; reasoned, not probed |
+
+Whether Excel treats an NFC and an NFD name as the same sheet name I could not check here; the change is defensive and costs at most a suffix. It belongs to the Excel pack. Observed and left alone: `sanitizeFileName` turns a combining mark in an output file name into `_` (`Cafe` plus U+0301 gives `Cafe_.xlsx`), so a decomposed accent never reaches a file name.
+
+The sheet writer now throws `refused.cellInvalid` for an unpaired UTF-16 half (the string is in `strings.js`), where it threw `write.selfcheck` before.
+
+### (3) The `reason` of a `vba.*` refusal row
+
+A row for a module text a macro cannot hold carries `verdict` `refused`, `reason_code` the code and `reason` the text `line:col` of the first problem, nothing else. It is built in `src/batch/execute/changes.js`, function `invalidText` (the `reason` template literal), from `validateModuleText` in `src/core/vba/validate.js`. Line and column are 1-based, columns count UTF-16 units. The first problem is the first line that has any, and within one line the order is: `vba.nul`, `vba.surrogate`, `vba.encoding` (the first character only), `vba.lineLength`, `vba.attribute`; `vba.tooLarge` is the row only when no line has a problem. Examples are the rows the engine gave for a module add on `mixed.xlsm` (code page 1252).
+
+| Code | Exact `reason` | Built in | Example | What `strings.js` needs that the row does not carry |
+|---|---|---|---|---|
+| `vba.encoding` | `line:col` of the first character the code page cannot hold | `validate.js` line 41 | `x = "Ā"` on line 2 gives `2:6` | `{char}` (the character at that line and column of the text) and `{cp}` (the project's code page, 1252 here); `row-words.js` already has `vba.encoding.row` without them |
+| `vba.nul` | `line:col` of the first NUL | `validate.js` line 35 | `2:6` | nothing beyond `{line}` and `{col}` |
+| `vba.surrogate` | `line:col` of the first unpaired half | `validate.js` line 37 | `2:6` | nothing beyond `{line}` and `{col}` |
+| `vba.lineLength` | `line:1024`: the column is always the first one past the 1023 allowed | `validate.js` line 46 | a 1036-character line 2 gives `2:1024` | `{n}` (the line's length) and `{max}` (1023, `maxVbaLineChars` in `core/limits.js`) |
+| `vba.tooLarge` | always `1:1` | `validate.js` line 49 | a 4.3 MB module gives `1:1` | `{max}` (4194304, `maxModuleBytes`); no line or column means anything here |
+| `vba.attribute` | `line:1`: the column is always 1 | `validate.js` line 47 | `Attribute` on line 1 gives `1:1`, on line 2 `2:1` | nothing beyond `{line}` |
+| `vba.codepage` | no engine row carries it | `vba/codepages.js` lines 81, 93, 106 (`code page N is not supported`, `character X cannot be saved in code page N`, detail the code page) | none produced | the editor path (`app/main.js` line 886) passes `{cp}` from the error's `part`; `validate.js` finds the same character first as `vba.encoding`, so a row never reaches it |
+
+The limits are fixed (`DEFAULT_LIMITS`), so `row-words` can state 1023 and 4194304 without the row carrying them; for `{char}` and `{cp}` it needs either the module text and project at hand or the row to carry them, which is the integrator's decision.
 
 ## Requests for other owners (exact)
 
@@ -332,4 +374,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK W4
+HAND BACK S10

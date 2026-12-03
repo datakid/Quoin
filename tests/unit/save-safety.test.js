@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openWorkbook } from '../../src/core/workbook.js';
-import { buildWorkbook } from '../../src/core/save.js';
+import { buildWorkbook, applyChangeSet, emptyChangeSet, changedVbaEdits } from '../../src/core/save.js';
+import { checkSection } from '../../src/core/m/engine.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Session } from '../../src/app/session.js';
@@ -108,4 +109,74 @@ test('T-B-06: the fixtures exercise query edits, module edits and no-edit saves'
   const seen = new Set(kinds.values());
   assert.ok(seen.has('query'));
   assert.ok(seen.has('module'));
+});
+
+const NOW = new Date(2026, 10, 14, 10, 0, 0);
+const toLf = (text) => text.replace(/\r\n?/g, '\n');
+const applied = async (wb, change) => {
+  const cs = emptyChangeSet();
+  change(cs);
+  cs.acknowledgeSignature = true;
+  return openWorkbook((await applyChangeSet(wb, cs, { now: NOW, checkSection })).bytes, wb.fileName);
+};
+const macroBook = () => openWorkbook(fixture('xw_macro01.xlsm'), 'xw_macro01.xlsm');
+const visibleOf = (back, name) => back.vba.project.modules.find((m) => m.name === name).model.visible;
+const MODULE_TEXTS = [
+  ['CRLF', 'Sub A()\r\n    x = 1\r\nEnd Sub\r\n'],
+  ['a lone CR', 'Sub A()\r    x = 1\rEnd Sub\r'],
+  ['a mix of all three', 'Sub A()\r\n    x = 1\n    y = 2\rEnd Sub\r\n'],
+  ['LF and a trailing newline', 'Sub A()\n    x = 1\nEnd Sub\n'],
+  ['LF and no trailing newline', 'Sub A()\n    x = 1\nEnd Sub']
+];
+
+test('S10: a module added with any line ending, given straight to the core, is written and reads back as the same lines', async () => {
+  const wb = await macroBook();
+  for (const [label, text] of MODULE_TEXTS) {
+    const back = await applied(wb, (cs) => cs.modules.add.set('ProbeA', text));
+    assert.equal(visibleOf(back, 'ProbeA'), toLf(text), label);
+  }
+});
+
+test('S10: a module replaced with any line ending is written, not doubled into blank lines, and reads back as the same lines', async () => {
+  const wb = await macroBook();
+  const visible = wb.vba.project.modules.find((m) => m.name === 'Module1').model.visible;
+  const edited = `${visible}\n' edit`;
+  for (const [label, eol] of [['CRLF', '\r\n'], ['a lone CR', '\r'], ['LF', '\n']]) {
+    const back = await applied(wb, (cs) => cs.modules.replace.set('Module1', edited.replace(/\n/g, eol)));
+    assert.equal(visibleOf(back, 'Module1'), edited, label);
+  }
+});
+
+test('S10: a module text that differs from the module only by its line endings is no edit', async () => {
+  const wb = await macroBook();
+  const visible = wb.vba.project.modules.find((m) => m.name === 'Module1').model.visible;
+  for (const eol of ['\r\n', '\r', '\n']) assert.equal(changedVbaEdits(wb, new Map([['Module1', visible.replace(/\n/g, eol)]])).size, 0, JSON.stringify(eol));
+  assert.equal(changedVbaEdits(wb, new Map([['Module1', `${visible}\n`]])).size, 1);
+});
+
+test('S10: a module with a byte order mark is refused by name before anything is written', async () => {
+  const wb = await macroBook();
+  await assert.rejects(() => applied(wb, (cs) => cs.modules.add.set('ProbeA', '\ufeffSub A()\nEnd Sub\n')), (e) => e.code === 'vba.codepage');
+  await assert.rejects(() => applied(wb, (cs) => cs.modules.replace.set('Module1', '\ufeffSub A()\nEnd Sub\n')), (e) => e.code === 'vba.codepage');
+});
+
+const QUERY = 'let\n    Source = 1\nin\n    Source';
+const QUERY_TEXTS = [
+  ['CRLF', QUERY.replace(/\n/g, '\r\n')],
+  ['a lone CR', QUERY.replace(/\n/g, '\r')],
+  ['a trailing newline', `${QUERY}\n`],
+  ['a leading and a trailing blank line', `\n\n${QUERY}\r\n\r\n`],
+  ['a byte order mark', `\ufeff${QUERY}`],
+  ['LF', QUERY]
+];
+
+test('S10: a query added or replaced with any line ending, edge blank lines or a byte order mark is written and reads back as the trimmed LF text', async () => {
+  const wb = await openWorkbook(fixture('pq_simple.xlsx'), 'pq_simple.xlsx');
+  const name = wb.queries[0].name;
+  for (const [label, text] of QUERY_TEXTS) {
+    const added = await applied(wb, (cs) => cs.queries.add.set('ProbeQ', text));
+    assert.equal(added.queries.find((q) => q.name === 'ProbeQ').original, QUERY, `add ${label}`);
+    const replaced = await applied(wb, (cs) => cs.queries.replace.set(name, text));
+    assert.equal(replaced.queries.find((q) => q.name === name).original, QUERY, `replace ${label}`);
+  }
 });

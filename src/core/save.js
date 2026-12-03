@@ -6,10 +6,16 @@ import { writeVbaProject } from './vba/writeback.js';
 import { openWorkbook } from './workbook.js';
 import { parseXml } from './xml.js';
 import { equalBytes } from './bytes.js';
+import { normalizeQueryText, toViewText } from './pq/section.js';
+import { splitLines } from './vba/module-source.js';
 import { suggestedFileName } from './filename.js';
 import { addSheetsToPackage, verifyAddedSheets } from './sheet/add-sheets.js';
 
 export { suggestedFileName };
+
+const moduleView = (text) => splitLines(text).join('\n');
+const queryView = (text) => normalizeQueryText(toViewText(text));
+const mapped = (map, convert) => new Map([...map].map(([name, text]) => [name, convert(text)]));
 
 export function changedVbaEdits(wb, edits) {
   const out = new Map();
@@ -17,7 +23,8 @@ export function changedVbaEdits(wb, edits) {
   for (const [name, view] of edits) {
     const m = wb.vba.project.modules.find((x) => x.name === name);
     if (!m || !m.model) throw new QuoinError('vba.unknown', name);
-    if (view !== m.model.visible) out.set(name, view);
+    const wanted = moduleView(view);
+    if (wanted !== m.model.visible) out.set(name, wanted);
   }
   return out;
 }
@@ -32,11 +39,14 @@ export function emptyChangeSet() {
   };
 }
 
+const viewedQueries = (q) => ({ ...q, add: mapped(q.add, queryView), replace: mapped(q.replace, queryView) });
+const viewedModules = (m) => ({ ...m, add: mapped(m.add, moduleView), replace: mapped(m.replace, moduleView) });
+
 function completeChangeSet(changeSet) {
   const base = emptyChangeSet();
   return {
-    queries: { ...base.queries, ...(changeSet.queries || {}) },
-    modules: { ...base.modules, ...(changeSet.modules || {}) },
+    queries: viewedQueries({ ...base.queries, ...(changeSet.queries || {}) }),
+    modules: viewedModules({ ...base.modules, ...(changeSet.modules || {}) }),
     sheets: { ...base.sheets, ...(changeSet.sheets || {}) },
     refreshOnLoad: changeSet.refreshOnLoad || base.refreshOnLoad,
     acknowledgeSignature: !!changeSet.acknowledgeSignature

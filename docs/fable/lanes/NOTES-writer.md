@@ -2,9 +2,9 @@
 
 ## State
 
-Updated: 2026-12-03 at 451b324
+Updated: 2026-12-03 at e50325c
 Milestone: W1 to W6 done and pushed; all 15 writer browser specs pass on Chromium and Firefox and 14 pass with 1 skipped on WebKit (browsers run 47038710625 on 451b324); one todo test waits on the safety lane (line endings in `save.js`), pack case for `connect` waits on the integrator, two requests wait on Scope; nothing in progress
-Last green commit on my branch: 451b324
+Last green commit on my branch: e50325c
 Next action: git fetch and merge origin/fable; check whether `save.js` line 171 now normalises line endings, and if so remove the `todo` of `batch-writer-corpus.test.js`; read the person's RESULTS.csv with `node scripts/read-excel-results.mjs` if one has been sent
 Blocked on: none
 Uncommitted work: none
@@ -438,4 +438,4 @@ index 2833207..1dbae4b 100644
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 
-HAND BACK 451b324
+HAND BACK e50325c

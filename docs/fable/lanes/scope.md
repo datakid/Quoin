@@ -76,6 +76,13 @@ Each milestone has a deliverable you can show and a test that proves it. Push `f
 
 Blocked and not yours to unblock: real Excel for both packs, F3-08 and F3-09 until X03 passes, section 9 decision 2.
 
+**S11. Every reason code the app can show, from throw to words (assignment from the integrator, 2026-12-03).** S10 is merged (squash `bd08ab2` in `0fd395c`) and its table is in `src/ui/row-words.js`. Writer's W8 covers the writer's codes (`pq.*`, `vba.*` of the writer, `refused.*` of the module path); you take every other code: `sheet.*`, `refused.*` and `write.*` from the sheet path and the Transform path, `skip.*`, `unit.*`, `pool.*`, `m.*`, `zip.*`, `file.*`, `xml.*`.
+- A table in your notes: for each code that any file under `src/` can put in a `QuoinError` or in a row's `reason_code`: where it is thrown (file and line), the words a person reads (copy from `strings.js` or `row-words.js`, through `errorMessage` or `reasonWords`), the test that reaches the throw and checks the words, or `none`.
+- For each `none`: a test that makes the app produce it through the public path (`resolvePlan` and `executeFile`, or the executor, or `readFile`) and checks the words, shown to fail when the words are removed. A code that cannot be reached by any input is dead: say so in the notes and send the integrator the request to delete it with its string.
+- Words that only repeat the code, say "error" with nothing to do, or leave a `{placeholder}` in the text are defects: an exact request to the integrator (`strings.js` and `row-words.js` are mine) with the wording you propose and the situation it describes. Keep the words plain: what happened, what the person can do.
+- When W8's table is on `fable`, read it as the second pair of eyes: any writer code whose words you cannot understand without the code name is a request to Writer, in the notes.
+- Acceptance: lint 0, unit 0 failures, `check-ownership lane scope` prints `all owned`; the table is in your notes with the command, the result, the commit and the breaks you made. Then the handover line.
+
 ## Ruled out
 
 - Releasing in place or Excel compute in any form, including behind a flag.

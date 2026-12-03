@@ -27,7 +27,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S7 | every behavioural sentence of the decisions text mapped to a test or a `src` line: done (52 sentences, 85 references, all found; merged `c6cd446`) | done |
 | scope | S8 | the Transform path against plan sections 9 and 10 row by row, each row a test or a CI run or `none`, every `none` closed or sent to its owner: done (squash `376db4e`) | done |
 | scope | S9 | independent check of R1 to R4 with six requests (S9-1 to S9-5 went to agent beta as A1, S9-6 is `DECIDED.md` item 23): done (squash `f675099`) | done |
-| scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal | nothing |
+| scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal: done (squash `bd08ab2`, merged in `0fd395c`; the words are in `row-words.js`) | done |
+| scope | S11 | every reason code outside the writer's, from throw to words, a test for each, dead codes named | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
 | writer | W2 | writer sequences, randomized, 300 cases | nothing |
 | writer | W3 | hostile inputs for the compound-file and query readers | nothing |
@@ -48,7 +49,10 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | D1 | README checked claim by claim against code and tests: done (`93801c7`, the `## License` section `2d73b56`, merged `fd20433`; the README line is `tests/unit/licence.test.js` T-LIC-4) | done |
 | trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item: covers items 1 to 23 (merged `fd20433`); left: item 24 and whatever S10, W8 and the beta work decide | S5, W5 for their text; starts without them |
 | trunk agent | D3 | `FINAL-GATE.md`: sections 9 and 10 row by row with evidence | nothing |
-| trunk agent | D4 | prepared replacement text for the Excel sitting outcomes | W1 for the case list |
+| trunk agent | D3 | `FINAL-GATE.md`: done (`c474e11`, merged `0fd395c`); the review agent's R3 found no `done` row wrong |  done |
+| trunk agent | D4 | prepared replacement text for the Excel sitting outcomes: done (`50e64f4`, in `NOTES-docs.md`) | done |
+| trunk agent | U8 | the whole slice walked at the final head with every screenshot opened, every changed visual baseline opened, one line each, defects fixed or sent to their owner | nothing |
+| review agent | R5 | every visual baseline changed since `1c83b2b` opened by the second pair of eyes, one line each | nothing |
 | integrator | I1 | strings for Scope's codes, the closing run message, strings for D2: done (`9c964a3` and after); the D2 grid work moved to the trunk agent as U6 | done |
 | integrator | I3 | CI loop: push, read the `browsers` run, send each failure to its owner | lanes pushing |
 | integrator | I2 | merge each push, regenerate the manifest, strings for new codes from the notes | lanes pushing |

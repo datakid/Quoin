@@ -208,3 +208,15 @@ test('a project whose dir stream has trailing bytes can be read but is not writa
   assert.equal(readVbaProject(fixture('xw_vbaProject01.bin')).writable, true);
 });
 
+
+test('verifyVbaProject accepts a module text with any line ending when the module was written from it', () => {
+  const project = readVbaProject(fixture('xw_vbaProject01.bin'));
+  for (const eol of ['\n', '\r\n', '\r']) {
+    const text = ['Sub A()', '    B', 'End Sub', ''].join(eol);
+    const bytes = writeVbaProject(project, new Map(), { add: new Map([['EolMod', text]]) });
+    assert.equal(verifyVbaProject(bytes, new Map([['EolMod', text]])).modules.length, project.modules.length + 1, JSON.stringify(eol));
+  }
+  const mixed = 'Sub A()\r\n    B\nEnd Sub\r';
+  assert.equal(verifyVbaProject(writeVbaProject(project, new Map(), { add: new Map([['EolMod', mixed]]) }), new Map([['EolMod', mixed]])).modules.length, project.modules.length + 1);
+  refuses(() => verifyVbaProject(writeVbaProject(project, new Map(), { add: new Map([['EolMod', 'Sub A()\r\nEnd Sub\r\n']]) }), new Map([['EolMod', 'Sub B()\r\nEnd Sub\r\n']])), 'check.vba', /module text changed during write/);
+});

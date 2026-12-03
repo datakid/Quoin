@@ -218,7 +218,7 @@ export function verifyVbaProject(bytes, expected) {
   for (const [name, view] of expected) {
     const mod = back.modules.find((m) => m.name === name);
     if (!mod || !mod.model) throw new QuoinError('check.vba', 'module missing after write', name);
-    if (mod.model.visible !== view) throw new QuoinError('check.vba', 'module text changed during write', name);
+    if (mod.model.visible !== view.replace(/\r\n?/g, '\n')) throw new QuoinError('check.vba', 'module text changed during write', name);
   }
   return back;
 }

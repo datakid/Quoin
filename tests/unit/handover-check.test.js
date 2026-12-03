@@ -9,7 +9,7 @@ import { parseState, stateCommit, evaluate, collect, STATE_FIELDS, AGENTS } from
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WRITER_NOTES = 'docs/fable/lanes/NOTES-writer.md';
-const OWNERSHIP = { version: 1, lanes: { writer: { owns: ['src/core/pq/**', WRITER_NOTES, 'docs/fable/MESSAGES-writer.md', 'docs/fable/PROGRESS-writer.md'] }, ui: { owns: ['src/ui/grid.js', 'docs/fable/lanes/NOTES-ui.md'] }, docs: { owns: ['README.md', 'docs/fable/lanes/NOTES-docs.md'] } } };
+const OWNERSHIP = { version: 1, lanes: { writer: { owns: ['src/core/pq/**', WRITER_NOTES, 'docs/fable/MESSAGES-writer.md', 'docs/fable/PROGRESS-writer.md'] }, ui: { owns: ['src/ui/grid.js', 'docs/fable/lanes/NOTES-ui.md'] }, beta: { owns: ['docs/fable/beta/**', 'docs/fable/lanes/NOTES-beta.md', 'docs/fable/MESSAGES-beta.md'] }, docs: { owns: ['README.md', 'docs/fable/lanes/NOTES-docs.md'] } } };
 
 const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8' }).trim();
 
@@ -332,6 +332,27 @@ test('T-HO-13 trunk may change tests/lint/checks.js (the debt table its brief le
     commit(sb.work, { 'docs/fable/lanes/NOTES-ui.md': stateText({ Updated: `2026-12-02 at ${wrong}` }) }, 'ui notes again');
     git(sb.work, 'push', '-q', 'origin', 'fable-trunk-handover');
     assert.match(check(sb, 'trunk').problems.join('\n'), /ownership: 1 changed file not in ui\/docs\/harness: src\/app\/main\.js: integrator/);
+  } finally {
+    cleanup(sb);
+  }
+});
+
+test('T-HO-14 agent beta shares fable: a push of another lane after its State does not make it stale, a change to its own files does', () => {
+  const sb = sandbox();
+  try {
+    const mine = commit(sb.work, { 'docs/fable/beta/DELTA.md': 'one\n' }, 'beta ledger');
+    commit(sb.work, { 'docs/fable/lanes/NOTES-beta.md': stateText({ Updated: `2026-12-02 at ${mine}`, Milestone: 'B2 in progress' }) }, 'beta notes');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    assert.equal(check(sb, 'beta').ready, true);
+    commit(sb.work, { 'src/core/pq/merged.js': 'export const w = 1;\n', 'src/app/main.js': 'export const main = 2;\n', 'docs/fable/MESSAGES-beta.md': 'to beta\n' }, 'other lanes pushed to fable');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    const after = check(sb, 'beta');
+    assert.deepEqual(after.problems, []);
+    commit(sb.work, { 'docs/fable/beta/DELTA.md': 'two\n' }, 'beta ledger again');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    const stale = check(sb, 'beta');
+    assert.equal(stale.ready, false);
+    assert.match(stale.problems.join('\n'), /State is stale: 1 file outside the notes changed after .* \(docs\/fable\/beta\/DELTA\.md\)/);
   } finally {
     cleanup(sb);
   }

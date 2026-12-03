@@ -12,6 +12,8 @@ The rule: one owner per file. A lane edits only the paths listed for it. Every o
 | harness | `playwright.config.js`, `.github/workflows/browsers.yml`, `tests/e2e/helpers.js`, and the specs for apply and collect worker, recipe tokens, print, refinement, privacy, safety | `src/**`, `styles/**` | `docs/fable/lanes/harness.md` (finished by the trunk agent, merged `00c322c`) |
 | ui | `src/ui/grid.js`, `src/ui/set/**`, `styles/grid.css`, `styles/set.css`, `src/app/plan-run.js`, `docs/fable/performance.md`, and the specs for matrix, grid, grid limits, perf, row diff, responsive | the rest of `src/app/**`, `src/ui/strings.js`, `tests/e2e/helpers.js` | `docs/fable/lanes/ui.md` (trunk agent) |
 | docs | `README.md`, `docs/decisions.md`, `docs/fable/FINAL-GATE.md` | everything else | `docs/fable/lanes/docs.md` (trunk agent) |
+| review | `docs/fable/lanes/NOTES-review*`, `docs/fable/MESSAGES-review.md` | everything else | `docs/fable/lanes/NOTES-review.md` (branch `fable-review`) |
+| beta | `docs/fable/lanes/NOTES-beta.md`, `docs/fable/MESSAGES-beta.md`, `docs/fable/beta/**`, and for A1 `src/ui/tip.js`, `src/ui/choice.js`, their unit tests and the native-control, cancel, memory, batch, transform50 and failures specs (`ownership.json` has the list) | every other lane's files | `docs/fable/lanes/beta.md` (works on `fable`, own files only) |
 
 Each lane also owns its own notes file, `docs/fable/lanes/NOTES-<lane>.md`. Only that lane writes it. The integrator reads it and moves what matters into `PROGRESS.md` and `MANAGER.md`.
 

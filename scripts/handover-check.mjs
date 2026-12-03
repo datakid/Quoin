@@ -40,7 +40,8 @@ export const AGENTS = {
     quiet: ['docs/fable/MESSAGES-beta.md'],
     allow: [],
     lanes: ['beta'],
-    sharesTrunk: true
+    sharesTrunk: true,
+    staleOnlyOwn: true
   },
   integrator: {
     branch: 'fable',
@@ -167,23 +168,27 @@ function pickNotes(cwd, candidates) {
   return best.p;
 }
 
-function checkOwnership(cwd, agent, def) {
+function ownersOf(cwd, files) {
   const script = join(cwd, 'scripts', 'check-ownership.mjs');
+  if (!existsSync(script)) return null;
+  const rows = [];
+  for (let i = 0; i < files.length; i += 150) {
+    const res = spawnSync('node', [script, 'who', ...files.slice(i, i + 150)], { cwd, encoding: 'utf8' });
+    for (const row of lines(res.stdout)) {
+      const at = row.lastIndexOf(': ');
+      rows.push({ row, file: row.slice(0, at), owners: row.slice(at + 2).split(', ') });
+    }
+  }
+  return rows;
+}
+
+function checkOwnership(cwd, agent, def) {
   if (def.sharesTrunk) return { ran: false, detail: `${agent} commits to fable; run check-ownership who on your files` };
-  if (!existsSync(script)) return { ran: false, detail: 'scripts/check-ownership.mjs is not in this clone' };
+  if (!existsSync(join(cwd, 'scripts', 'check-ownership.mjs'))) return { ran: false, detail: 'scripts/check-ownership.mjs is not in this clone' };
   const base = git(cwd, ['rev-parse', '--verify', 'origin/fable'], { allowFail: true });
   if (!base) return { ran: false, detail: 'origin/fable is not fetched' };
   const changed = lines(git(cwd, ['diff', '--name-only', 'origin/fable...HEAD']));
-  const foreign = [];
-  for (let i = 0; i < changed.length; i += 150) {
-    const res = spawnSync('node', [script, 'who', ...changed.slice(i, i + 150)], { cwd, encoding: 'utf8' });
-    for (const row of lines(res.stdout)) {
-      const at = row.lastIndexOf(': ');
-      const owners = row.slice(at + 2).split(', ');
-      if (def.allow.includes(row.slice(0, at))) continue;
-      if (!owners.some((o) => def.lanes.includes(o))) foreign.push(row);
-    }
-  }
+  const foreign = ownersOf(cwd, changed).filter((r) => !def.allow.includes(r.file) && !r.owners.some((o) => def.lanes.includes(o))).map((r) => r.row);
   if (foreign.length) return { ran: true, ok: false, detail: `${foreign.length} changed file${foreign.length === 1 ? '' : 's'} not in ${def.lanes.join('/')}: ${foreign.slice(0, 3).join('; ')}` };
   return { ran: true, ok: true, detail: `${changed.length} changed files, all owned` };
 }
@@ -218,6 +223,10 @@ export function collect(cwd, agent, { fetch = true, notes = null, run = false } 
       stateKnown = hash;
       const own = new Set([...def.notes, ...def.quiet]);
       changedSinceState = lines(git(cwd, ['diff', '--name-only', `${full}..HEAD`])).filter((f) => !own.has(f));
+      if (def.staleOnlyOwn) {
+        const rows = ownersOf(cwd, changedSinceState);
+        if (rows) changedSinceState = rows.filter((r) => r.owners.some((o) => def.lanes.includes(o))).map((r) => r.file);
+      }
     }
   }
   const base = hasFable && def.branch !== 'fable' ? 'origin/fable' : remote ? `origin/${def.branch}` : null;

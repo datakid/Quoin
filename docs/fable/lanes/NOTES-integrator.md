@@ -3,10 +3,10 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-03 at 5c2c3fb
-Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6 (except the README line), I7 handover signal, R1 to R4: done; Writer through `e50325c`, trunk through `99de668` (U7.2), Scope S9 (squash `f675099`) and the review lane (`23ccb0d`) merged; agent beta and the review agent onboarded
-Last green commit on my branch: b141e9c (merge of Writer `e50325c` and trunk `99de668`: `ci` success, `openxml` success, `browsers` run 47087051797 Firefox 0 failed, 439 passed, 6 skipped, WebKit 0 failed, 436 passed, 9 skipped; lint 0 findings, unit 2066 tests, 2060 pass, 0 fail, 5 skipped, 1 todo). The two new skips are trunk's Chromium-only cases with their reasons in the spec
-Next action: `git fetch origin` and look for new pushes on `fable-trunk-handover` (rest of U7, then D1 with the `## License` section), `fable-writer` (W7), `fable-scope` (S10), `fable-review` (State block in the six-field form) and agent beta (B1, A1) on `fable`; merge each finished milestone by the recipes in `AGENTS.md`; extend `src/ui/row-words.js` from Scope's S10 table of `vba.*` reasons; when U7 lands, sweep the whole app for native controls and delete `NATIVE_CONTROL_DEBT`; read beta's `Second look log` and the review agent's findings; read `ci` and `browsers` of the head after `5c2c3fb` (docs and one unit test file only)
+Updated: 2026-12-03 at 5900ddb
+Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5 (native controls: U7 complete, `NATIVE_CONTROL_DEBT` deleted), I6 (except the README line), I7 handover signal, R1 to R4: done; Writer through `e50325c`, trunk through `413fa56` (U7.3, U7.4), Scope S9 (squash `f675099`) and the review lane (`23ccb0d`) merged; agent beta and the review agent onboarded
+Last green commit on my branch: b141e9c (`ci` success, `openxml` success, `browsers` run 47087051797 Firefox 0 failed, 439 passed, 6 skipped, WebKit 0 failed, 436 passed, 9 skipped; lint 0 findings, unit 2066 tests, 2060 pass, 0 fail, 5 skipped, 1 todo). The head after the trunk merge of `413fa56` was pushed after that: read `ci` and `browsers` for it; trunk's own run on `413fa56` failed Firefox and WebKit only at `fable-writer-replace-code.spec.js:91`, which Writer's `m.depth` stop (already on `fable`) fixes
+Next action: read `ci` and the `##[notice]## firefox:` and `## webkit:` lines of `browsers` on the head that holds the trunk merge (expect 0 failed for both); then `git fetch origin` and merge what the lanes finished: Writer W7 (`fable-writer`), Scope S10 (`fable-scope`), trunk D1 with the `## License` section (add the README assertion to `tests/unit/licence.test.js`), the review lane when its State is in the six-field form; extend `src/ui/row-words.js` from Scope's S10 table of `vba.*` reasons; read agent beta's `Second look log` and the review agent's findings
 Blocked on: none
 Uncommitted work: none
 
@@ -14,10 +14,10 @@ Uncommitted work: none
 
 | Agent | Tip | Result |
 |---|---|---|
-| Writer | `e50325c` | READY |
+| Writer | `e50325c` | READY (it has pushed W7 work since) |
 | Scope | `26586c5` | READY |
-| Trunk | `99de668` | NOT READY: the State names `96bf230`, and the merge of `origin/fable` and the U7.2 commits came after it |
-| Review | `8989aa0` | NOT READY: the State is one list line, not the six fields, and names no commit |
+| Trunk | `413fa56` | NOT READY: the State still reads U7.2 in progress at `96bf230`; U7.2 to U7.4 and the merge of `origin/fable` came after it |
+| Review | `e9c0771` | NOT READY at `8989aa0` (not re-checked at the newest tip): the State is one list line, not the six fields, and names no commit |
 | Beta | not started | the seed State names `6ea1ec8` |
 
 ## Open items
@@ -38,3 +38,4 @@ Uncommitted work: none
 | 2026-12-03 | `fable-scope` | `f675099` | squash | S9; `git status` showed only new files |
 | 2026-12-03 | `fable-writer` | `59927da` | `--no-ff` | `m.depth` stop; ownership clean; lint 0, unit 2065 tests 0 fail |
 | 2026-12-03 | `fable-trunk-handover` | `ec23e4e` | `--no-ff` | U7.2; ownership clean (`tests/lint/checks.js` is the allowed debt-table edit); lint 0, unit 0 fail |
+| 2026-12-03 | `fable-trunk-handover` | `413fa56` | `--no-ff` | U7.3, U7.4, performance numbers; ownership clean; lint 0, unit 2066 tests 0 fail |

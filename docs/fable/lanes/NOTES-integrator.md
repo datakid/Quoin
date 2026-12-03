@@ -3,10 +3,10 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-03 at 38c6f8f
+Updated: 2026-12-03 at 5c2c3fb
 Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6 (except the README line), I7 handover signal, R1 to R4: done; Writer through `e50325c`, trunk through `99de668` (U7.2), Scope S9 (squash `f675099`) and the review lane (`23ccb0d`) merged; agent beta and the review agent onboarded
-Last green commit on my branch: eaea218 (`ci` success; `browsers` Firefox 0 failed, 420 passed, 4 skipped; WebKit 0 failed, 418 passed, 6 skipped). `b141e9c` (the merge of Writer `e50325c` and trunk `99de668`): lint 0 findings, unit 2066 tests, 2060 pass, 0 fail, 5 skipped, 1 todo; `openxml` success; `ci` and `browsers` (run 47087051797) were still running when this was written
-Next action: read `ci` and the `##[notice]## firefox:` and `## webkit:` lines of `browsers` run 47087051797 on `b141e9c` (expected 0 failed for both: the one failure of `6ea1ec8`, `fable-writer-replace-code.spec.js:91`, is fixed by Writer's `m.depth` stop); then merge trunk at the end of U7 or at D1 with the `## License` section, Writer at W7, Scope at S10, the review lane at its next State fix; extend `src/ui/row-words.js` from Scope's S10 table of `vba.*` reasons; when U7 lands, sweep the whole app for native controls and delete `NATIVE_CONTROL_DEBT`; read agent beta's `Second look log` and the review agent's findings at every loop
+Last green commit on my branch: b141e9c (merge of Writer `e50325c` and trunk `99de668`: `ci` success, `openxml` success, `browsers` run 47087051797 Firefox 0 failed, 439 passed, 6 skipped, WebKit 0 failed, 436 passed, 9 skipped; lint 0 findings, unit 2066 tests, 2060 pass, 0 fail, 5 skipped, 1 todo). The two new skips are trunk's Chromium-only cases with their reasons in the spec
+Next action: `git fetch origin` and look for new pushes on `fable-trunk-handover` (rest of U7, then D1 with the `## License` section), `fable-writer` (W7), `fable-scope` (S10), `fable-review` (State block in the six-field form) and agent beta (B1, A1) on `fable`; merge each finished milestone by the recipes in `AGENTS.md`; extend `src/ui/row-words.js` from Scope's S10 table of `vba.*` reasons; when U7 lands, sweep the whole app for native controls and delete `NATIVE_CONTROL_DEBT`; read beta's `Second look log` and the review agent's findings; read `ci` and `browsers` of the head after `5c2c3fb` (docs and one unit test file only)
 Blocked on: none
 Uncommitted work: none
 

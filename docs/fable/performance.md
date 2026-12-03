@@ -25,6 +25,26 @@ Index time, Preview and Get are for the whole set, from the click or drop to the
 
 Typing in the filter over 2,000 files: longest stall 108 ms.
 
+The two tables above are the two-core build sandbox. The next section is a four-core CI runner. Both are kept, and they were not measured with the same Chromium.
+
+## Four-core CI runner
+
+`perf.yml` was run by hand (`workflow_dispatch`) on `fable` commit `53b9fae`, after U6: run 46464551687, success.
+
+| | CI runner |
+| --- | --- |
+| CPU | AMD EPYC 9V74, 4 cores |
+| Memory | 8 GiB |
+| Browser | Chromium 141 |
+| Worker pool | `min(4, cores - 1)` gives 3 workers by the formula; the run did not record the count |
+
+| Files | Index | Preview | Get (zip) | Longest main-thread task (Index, Preview, Get) | Heap after |
+| --- | --- | --- | --- | --- | --- |
+| 500 | 1,277 ms (392 files/s) | 2,335 ms (214 files/s) | 3,343 ms (150 files/s), 7.6 MiB zip | 0 ms, 0 ms, 0 ms | 5 to 6 MiB |
+| 2,000 | 5,771 ms (347 files/s) | 9,399 ms (213 files/s) | 13,522 ms (148 files/s), 30.4 MiB zip | 0 ms, 0 ms, 59 ms | 9 to 11 MiB |
+
+The plan's F1 limit, 500 files indexed in under 60 s, is met about 47 times over. These are the first four-core CI numbers and the first taken after U6. The two-core sandbox numbers above predate U6 and were taken with another Chromium, so the two sets differ by machine, browser and code, and the ratio between them is not a measure of one cause.
+
 ### Preview stall, before and after
 
 Longest main-thread task while one Preview ran, from a Chromium CPU profile and a long-task observer. Measured by the trunk agent on 1 core with Chromium 141, not in the build sandbox, so only the three columns of one row are comparable with each other.
@@ -65,8 +85,8 @@ The 5,000 file Preview took 83 s here and showed two tasks over 100 ms, one at t
 - The zip ceiling (1 GiB). The largest zip made was 30.4 MiB.
 - Folders above 5,000 files, and Index and Get at 5,000.
 - Firefox and WebKit speed.
-- Machines with more than two cores. The `perf` workflow in CI can be run by hand (`workflow_dispatch`) to measure on a four-core runner.
+- Machines with more than four cores, and a four-core machine other than the CI runner.
 
 ## Q4 and Q6 numbers
 
-No number in the plan has been changed. Q4's definition now matches the code (see 2 above). The Q6 targets are met on this machine. The Preview stall is 74 ms at 2,000 files and 153 ms at 5,000.
+No number in the plan has been changed. Q4's definition now matches the code (see 2 above). The Q6 targets are met on the two-core sandbox and on the four-core runner. On the sandbox the Preview stall is 74 ms at 2,000 files and 153 ms at 5,000; on the runner the longest task in Index and Preview is 0 ms.

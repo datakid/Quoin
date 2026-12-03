@@ -3,21 +3,21 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-03 at e5a9f9a
-Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5 (native controls: U7 complete, `NATIVE_CONTROL_DEBT` deleted), I6 (README License section and its test T-LIC-4 now in), I7 handover signal, R1 to R4: done; merged: Writer through `35188c8` (W7, DECIDED 24, locked and signed browser specs), trunk through `d76b9bc` (U7, D1, D2 to item 23), Scope W4 requests 1 and 2 (squash `1c438c3`), the review lane (`23ccb0d`); agent beta and the review agent onboarded; W8 given to Writer
-Last green commit on my branch: eadc152 (`ci` success; `browsers` run 47208029762 Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped; lint 0 findings, unit 2091 tests, 2085 pass, 0 fail, 5 skipped, 1 todo). One WebKit job of the run on `27f6319` hung for 24 minutes in `playwright install --with-deps webkit` (infrastructure); I cancelled that run and the run on `eadc152` replaced it
-Next action: `git fetch origin` and merge what the lanes finished: Scope S10 (`fable-scope` is at `2082bba`), Writer W8, trunk D3 `FINAL-GATE.md`, the review lane when its State is in the six-field form, agent beta's first push; extend `src/ui/row-words.js` from Scope's S10 table of `vba.*` reasons; read agent beta's `Second look log` and the review agent's findings; when D3 exists, R3 and B5 check it and I write the verdict in `PROGRESS.md`
+Updated: 2026-12-03 at 18f0f49
+Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `063977e` (the whole queue: U7, D1 to D4, `FINAL-GATE.md`), Scope through S10 (squash `bd08ab2`), Writer through `54ed243` (W7 and oracles), the review lane through `ddd3471` (R3: no `done` row wrong); row words for every macro refusal in `row-words.js`; new packages out: U8 (trunk), S11 (Scope), R5 (review), W8 (Writer); agent beta onboarded and not yet started
+Last green commit on my branch: 0fd395c (`ci` success, `openxml` success, `browsers` run 47211407653 Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped; lint 0 findings, unit 2101 tests, 0 fail). Pushed after it, not yet read: `24eae38` (row words, the U8, S11, R5 assignments, manifest); lint 0 findings, unit 2104 tests, 2096 pass, 0 fail, 7 skipped (two are Writer's Python oracle tests, skipped where Python tools are missing), 1 todo
+Next action: read `ci` and `browsers` on `24eae38` (expect 0 failed); `git fetch origin` and merge what the lanes finished: Writer W8, Scope S11, trunk U8, the review lane R5 and its State in the six-field form, agent beta's first push; when B5 is in, write the `FINAL-GATE.md` verdict in `PROGRESS.md`; the person's rows stay open (Excel sitting, the slice by hand)
 Blocked on: none
 Uncommitted work: none
 
-## Handover checks at the branch tips (2026-12-03, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)
+## Handover checks at the branch tips (2026-12-03 21:30 UTC, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)
 
 | Agent | Tip | Result |
 |---|---|---|
-| Writer | `35188c8` | NOT READY: the State names `e50325c`; W7 and the merge of `origin/fable` came after it |
-| Scope | `2082bba` | NOT READY: the State names `9626d45`; later commits and the merge of `origin/fable` came after it |
-| Trunk | `d76b9bc` | NOT READY: the State names a commit before the merge of `origin/fable` of 10:38; files changed after it |
-| Review | `e9c0771` | NOT READY: the State is a list, not the six fields, and names no commit |
+| Writer | `54ed243` | NOT READY: the State names `ccc5ab5`; files changed after it |
+| Scope | `b9937ea` | READY |
+| Trunk | `063977e` | READY |
+| Review | `ddd3471` | NOT READY: the State is a list, not the six fields, and names no commit |
 | Beta | not started | the seed State names `6ea1ec8` |
 
 ## Open items
@@ -42,3 +42,7 @@ Uncommitted work: none
 | 2026-12-03 | `fable-writer` | `db762f4` | `--no-ff` `86a1742` | W7; ownership clean; lint 0, unit 2090 tests 0 fail |
 | 2026-12-03 | `fable-trunk-handover` | `d76b9bc` | `--no-ff` `fd20433` | D1 License section, D2 items 1 to 23; ownership clean; lint 0, unit 2091 tests 0 fail |
 | 2026-12-03 | `fable-writer` | `35188c8` | `--no-ff` `45b66a6` | W7 browser specs; ownership clean; Writer's dispatch run 47140510147 Firefox and WebKit pass the three new specs; head `eadc152` green on both |
+| 2026-12-03 | `fable-trunk-handover` | `063977e` | `--no-ff` | D3 `FINAL-GATE.md`, D4, D2 item 24; docs and notes only; ownership clean |
+| 2026-12-03 | `fable-scope` | `b9937ea` | squash | S10; ownership clean; lint 0, unit 2101 tests 0 fail |
+| 2026-12-03 | `fable-writer` | `54ed243` | `--no-ff` | W7 oracles; ownership clean |
+| 2026-12-03 | `fable-review` | `ddd3471` | `--no-ff` | R3; notes and messages only; ownership clean; `0fd395c` green on all four |

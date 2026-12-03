@@ -88,7 +88,7 @@ Agent beta built the `beta` branch alone and knows what a finished Quoin looks l
 
 ## Status of each agent
 
-Updated by the integrator at each merge. As of `fable` `eadc152` (2026-12-03), whole-suite run read on that head: `ci` success, `browsers` Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped. "Handover" is the check of `scripts/handover-check.mjs` on each branch tip that day; this file is in the commit after `eadc152`.
+Updated by the integrator at each merge. As of `fable` `24eae38` (2026-12-03). Last whole-suite run read, on `0fd395c`: `ci` and `openxml` success, `browsers` Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped. "Handover" is the check of `scripts/handover-check.mjs` on each branch tip at 21:30 UTC; this file is in the commit after `24eae38`.
 
 | Agent | Done and merged | In progress or next | Handover |
 |---|---|---|---|

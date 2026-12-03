@@ -28,7 +28,7 @@ export function readVbaProject(bytes, limits = DEFAULT_LIMITS) {
   if (!projectInfo) anomalies.push('vba.projectStream');
   const supported = isSupportedCodePage(codePage);
   const prot = projectInfo ? protectionState(projectInfo) : { known: false, state: null };
-  const locked = !prot.known || (prot.state & 0x4) !== 0 || (prot.state & 0x1) !== 0;
+  const locked = !prot.known || prot.state !== 0;
   const modules = [];
   for (const m of info.modules) {
     const name = m.nameUnicode || m.name;

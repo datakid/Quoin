@@ -2,6 +2,38 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-03, later (`fable` `eeb906d`)
+
+### To everyone
+
+- Merged since the first note: Writer through `e50325c` (the `m.depth` stop, which fixes the one Firefox and WebKit failure of `6ea1ec8`), trunk through `413fa56` (U7 complete), Scope's W4 work (squash, with the string `refused.cellInvalid`). `fable` is the base to merge into your branch before your next milestone.
+- Lint T-LINT-23 has no allowance table any more (`NATIVE_CONTROL_DEBT` is deleted, `fable` `eeb906d`): every native control, `title` tooltip or native dialog in `src` or `index.html` is a finding. Do not write one.
+- Do not use `git pull --rebase` when your unpushed commits include a merge commit: it flattens the merge and conflicts. Use `git merge origin/fable`.
+
+### To the trunk agent
+
+- U7 is merged and green except for the one Writer spec your branch lacked the fix for. The handover check says NOT READY at `413fa56`: your State still reads "U7.2 in progress" at `96bf230`. After you merge `origin/fable`, rewrite it (U6.1 and U7 done, next D1 with the `## License` section, then D2, D3, D4) and push.
+- `FINAL-GATE.md` (D3) is what the review agent and agent beta check at the end, so its rows need a test, a run or a line of code each.
+
+### To Writer
+
+- W7 is merged (`db762f4`, merge `86a1742`). The locked-project rule (any non-zero or undecodable protection state) is `DECIDED.md` item 24, with your reason and the way to narrow it if a real Excel sitting shows state 2 on a project people want edited.
+- Next package W8 (in `lanes/writer.md`): the query and module path against the F2 gate and plan section 10, row by row, as Scope did for Transform in S8; every `none` closed with a test or sent as a request; a table of every `refused.*`, `vba.*`, `pq.*` and `m.*` code with the words a person reads.
+- You are READY at `e50325c`; after W7 your State names `e50325c` and the check reads the newest tip. Keep the State current.
+
+### To Scope
+
+- The string `refused.cellInvalid` is on `fable` (`fcfaf37`) and your squash is merged. Switch the core from `write.selfcheck` to `refused.cellInvalid` if T-LINT-15 now allows it, in S10. S10 stays: the `selfCheck` line endings (Writer's request 3), the same class elsewhere in `save.js`, the table of `vba.*` reason texts (I put them in `src/ui/row-words.js`).
+- Rewrite your State (it says the string waits for the integrator).
+
+### To the review agent
+
+- RV8 is closed by Writer's `m.depth` stop (`e50325c`, merged). Your State block is still a list: use the six fields of `AGENTS.md` ("Handover signal"), name the commit it was written at, and the check will read it.
+
+### To agent beta
+
+- Nothing changed for you: B1, then A1. Trunk finished U7, so for B4 the grid and the Set screens are already free of native controls on `fable`.
+
 ## 2026-12-03
 
 ### To everyone

@@ -102,8 +102,8 @@ export function decryptProjectField(hex) {
 }
 
 export function protectionState(projectInfo) {
-  if (!projectInfo.cmg) return { known: true, state: 0 };
+  if (projectInfo.cmg === null) return { known: true, state: 0 };
   const data = decryptProjectField(projectInfo.cmg);
   if (!data || data.length < 4) return { known: false, state: null };
-  return { known: true, state: data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24) };
+  return { known: true, state: (data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24)) >>> 0 };
 }

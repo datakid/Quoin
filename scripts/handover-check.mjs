@@ -46,7 +46,7 @@ export const AGENTS = {
   integrator: {
     branch: 'fable',
     notes: ['docs/fable/lanes/NOTES-integrator.md'],
-    quiet: [],
+    quiet: ['docs/fable/MESSAGES-integrator.md'],
     allow: [],
     lanes: [],
     sharesTrunk: true

@@ -1,0 +1,85 @@
+diff --git a/src/app/collect-run.js b/src/app/collect-run.js
+index eeed473..7ceb9cf 100644
+--- a/src/app/collect-run.js
++++ b/src/app/collect-run.js
+@@ -24,7 +24,7 @@ export function startCollect({ session, pool, now, runId, ceilingBytes }) {
+     let result = null;
+     if (reply.status === 'done' && reply.message.type === 'applied') result = reply.message.result;
+     else if (reply.status === 'done') result = failedResult(meta, filePlan, { code: reply.message.code }, options);
+-    else if (reply.status === 'failed') result = failedResult(meta, filePlan, { code: 'pool.failed' }, options);
++    else if (reply.status === 'failed') result = failedResult(meta, filePlan, { code: reply.error === 'm.timeout' ? 'm.timeout' : 'pool.failed' }, options);
+     if (result) {
+       results.set(filePlan.fileId, result);
+       const failed = result.rows.find((r) => r.verdict === 'failed');
+diff --git a/src/app/plan-run.js b/src/app/plan-run.js
+index 1760dbb..5f8b55e 100644
+--- a/src/app/plan-run.js
++++ b/src/app/plan-run.js
+@@ -93,7 +93,7 @@ export function startPlanRun({ session, pool, recipe, now, runId, mode, preview
+       let result = null;
+       if (reply.status === 'done' && reply.message.type === 'applied') result = reply.message.result;
+       else if (reply.status === 'done') result = fail(reply.message.code);
+-      else if (reply.status === 'failed') result = fail('pool.failed');
++      else if (reply.status === 'failed') result = fail(reply.error === 'm.timeout' ? 'm.timeout' : 'pool.failed');
+       if (result) {
+         const outputs = Array.isArray(result.outputs) ? result.outputs : [];
+         const parts = Array.isArray(result.sheetParts) ? result.sheetParts : [];
+diff --git a/src/app/pool.js b/src/app/pool.js
+index c401806..657ef75 100644
+--- a/src/app/pool.js
++++ b/src/app/pool.js
+@@ -115,6 +115,12 @@ export class WorkerPool {
+   start(slot, job) {
+     slot.job = job;
+     this.inFlight += job.bytes;
++    const limits = job.message && job.message.options && job.message.options.limits;
++    if (limits && Number.isFinite(limits.timeoutMs)) {
++      job.timer = this.timers.setTimeout(() => {
++        if (slot.job === job && !slot.dead) this.kill(slot, { status: 'failed', error: 'm.timeout' });
++      }, limits.timeoutMs + this.ackMs);
++    }
+     try {
+       slot.worker.postMessage(job.message, transferListFor(job.message));
+     } catch (e) {
+@@ -168,6 +174,7 @@ export class WorkerPool {
+       if (!job || job.cancelling || !(all || job.fileId === target)) continue;
+       job.cancelling = true;
+       slot.worker.postMessage(cancelMessage(job.fileId));
++      this.timers.clearTimeout(job.timer);
+       job.timer = this.timers.setTimeout(() => {
+         if (slot.job === job && !slot.dead) this.kill(slot, { status: 'cancelled' });
+       }, this.ackMs);
+diff --git a/src/ui/row-words.js b/src/ui/row-words.js
+new file mode 100644
+index 0000000..1942eaa
+--- /dev/null
++++ b/src/ui/row-words.js
+@@ -0,0 +1 @@
++export const ROW_WORDS = { 'vba.encoding': 'vba.encoding.row' };
+diff --git a/src/ui/strings.js b/src/ui/strings.js
+index ad1bc75..dd42c3e 100644
+--- a/src/ui/strings.js
++++ b/src/ui/strings.js
+@@ -1,3 +1,4 @@
++import { ROW_WORDS } from './row-words.js';
+ const STATUS_ERRORS = {
+   'm.parse': 'Syntax error',
+   'm.timeout': 'Stopped at the time limit',
+@@ -515,6 +516,7 @@ export const ERRORS = {
+   'vba.nul': 'Line {line}, column {col}: a null character cannot be saved in a macro.',
+   'vba.surrogate': 'Line {line}, column {col}: this is half of a character pair and cannot be saved.',
+   'vba.encoding': 'Line {line}, column {col}: {char} cannot be saved in code page {cp}. Replace or remove it.',
++  'vba.encoding.row': 'Line {line}, column {col}: a character cannot be saved in the code page of this macro project. Replace or remove it.',
+   'vba.lineLength': 'Line {line} is {n} characters long. VBA allows {max} on a line.',
+   'vba.attribute': 'Line {line} starts with Attribute. Those lines are kept out of the editor; remove this one.',
+   'vba.tooLarge': 'This macro is larger than {max} bytes.',
+@@ -623,6 +625,9 @@ const DETAIL_CODES = ['unit.notTable', 'unit.binding', 'unit.nameCollision', 'un
+ export function reasonWords({ verdict, reason_code: code, reason }) {
+   if (!code) return reason || '';
+   if (verdict === 'failed' && DETAIL_CODES.includes(code)) return errorMessage(code, { detail: reason || '' });
++  if (verdict === 'failed' && code === 'm.timeout') return STATUS_ERRORS[code];
++  const position = /^(\d+):(\d+)$/.exec(reason || '');
++  if (verdict === 'refused' && position && ROW_WORDS[code]) return errorMessage(ROW_WORDS[code], { line: position[1], col: position[2] });
+   if (verdict === 'refused' && reason) return `${errorMessage(code)} (${reason})`;
+   return reason || errorMessage(code);
+ }

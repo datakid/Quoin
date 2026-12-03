@@ -1,5 +1,5 @@
 {
-  "version": "6d423b68643f5aba",
+  "version": "de3ff38485c89185",
   "files": [
     "./",
     "index.html",
@@ -151,6 +151,7 @@
     "src/ui/mark.js",
     "src/ui/print-preview.js",
     "src/ui/print-render.js",
+    "src/ui/row-words.js",
     "src/ui/set/recipe-panel.js",
     "src/ui/set/result-matrix.js",
     "src/ui/set/shell.js",

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { openWorkbook } from '../../src/core/workbook.js';
+import { executeFile } from '../../src/batch/execute/index.js';
 import { applyChangeSet, emptyChangeSet } from '../../src/core/save.js';
 import { checkSection } from '../../src/core/m/engine.js';
 import { readVbaProject } from '../../src/core/vba/vba-project.js';
@@ -247,3 +248,39 @@ for (const f of macroFiles.filter((x) => queryFiles.some((q) => q.name === x.nam
     assert.ok(back.vba.project.modules.some((m) => m.name === 'Corpus1'));
   });
 }
+
+const batchUnit = { fileId: 'f0001', kind: 'workbook', name: 'corpus', index: 1 };
+const batchModule = (wb, op, name, text) => executeFile(wb, {
+  fileId: 'f0001',
+  source: 'rule',
+  units: [batchUnit],
+  actions: [{ unit: batchUnit, op, target: { type: 'module', name }, compute: null, output: null, replaces: null }],
+  skipped: null
+}, {
+  now: '2026-11-14T10:00:00.000Z',
+  recipe: { recipe: 'inject', v: 1, scope: { type: 'workbook', match: 'all', excludeHidden: true }, inject: { target: 'module', op, name, match: 'name', newName: null, source: 'inline', text, refreshOnLoad: true } },
+  acknowledgeSignature: true
+});
+
+for (const f of macroFiles) {
+  test(`corpus: ${f.name}: a module added or replaced with Windows or old Mac line endings is written, and read back with the same lines`, async () => {
+    const wb = await open(f);
+    const added = await batchModule(wb, 'add', 'Corpus1', 'Sub Corpus1()\r\n    MsgBox "one"\r\nEnd Sub\r\n');
+    const addedBack = await reopenAndCompare(wb, added.bytes, f.name, moduleParts(wb), `${f.name} add with CRLF`);
+    assert.equal(addedBack.vba.project.modules.find((m) => m.name === 'Corpus1').model.visible, 'Sub Corpus1()\n    MsgBox "one"\nEnd Sub\n');
+    const mac = await batchModule(wb, 'add', 'Corpus2', 'Sub Corpus2()\r    MsgBox "two"\rEnd Sub\r');
+    const macBack = await reopenAndCompare(wb, mac.bytes, f.name, moduleParts(wb), `${f.name} add with CR`);
+    assert.equal(macBack.vba.project.modules.find((m) => m.name === 'Corpus2').model.visible, 'Sub Corpus2()\n    MsgBox "two"\nEnd Sub\n');
+    const target = wb.vba.project.modules.find((m) => m.model);
+    const replaced = await batchModule(wb, 'replace', target.name, `${target.model.visible.replace(/\n/g, '\r\n')}\r\n' corpus crlf\r\n`);
+    const replacedBack = await reopenAndCompare(wb, replaced.bytes, f.name, moduleParts(wb), `${f.name} replace with CRLF`);
+    assert.equal(replacedBack.vba.project.modules.find((m) => m.name === target.name).model.visible, `${target.model.visible}\n' corpus crlf\n`);
+  });
+}
+
+test('corpus: a module text with Windows line endings given straight to the core is written', { todo: 'save.js selfCheck compares got.model.visible with the declared text without normalising line endings; see MESSAGES-writer.md, request to the safety lane' }, async () => {
+  const wb = await open(macroFiles[0]);
+  const back = await reopenAndCompare(wb, await runChange(wb, (cs) => cs.modules.add.set('Corpus1', 'Sub Corpus1()\r\nEnd Sub\r\n')), macroFiles[0].name, moduleParts(wb), 'core add with CRLF');
+  assert.equal(back.vba.project.modules.find((m) => m.name === 'Corpus1').model.visible, 'Sub Corpus1()\nEnd Sub\n');
+});
+

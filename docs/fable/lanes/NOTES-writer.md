@@ -2,10 +2,10 @@
 
 ## State
 
-Updated: 2026-11-29 at ff4ee05
-Milestone: W1 to W6 done and pushed, except two W6 tests held as fixme and one todo test, each waiting on another owner (see "Waiting on others"); nothing in progress
-Last green commit on my branch: ff4ee05
-Next action: git fetch and merge origin/fable; read the integrator's reply to the requests in MESSAGES-writer.md; read CI for the pushed head; then for each item in "Waiting on others" that is fixed on fable, remove the fixme or todo and run the specs
+Updated: 2026-12-03 at afbc48b
+Milestone: W1 to W6 done and pushed, except two W6 tests held as fixme and one todo test, each waiting on another owner (see "Waiting on others"); DECIDED item 18 tightened in `pq-hostile.test.js`; pack case 23 (16-emoji sheet name) added; nothing in progress
+Last green commit on my branch: afbc48b
+Next action: git fetch and merge origin/fable; for each item in "Waiting on others" that is fixed on fable, remove the fixme or todo and run the specs; read the person's RESULTS.csv with `node scripts/read-excel-results.mjs` if one has been sent
 Blocked on: none
 Uncommitted work: none
 
@@ -17,6 +17,8 @@ Uncommitted work: none
 | W2 writer sequences, randomized | `f8c3d19` | `tests/unit/batch-writer-fuzz.test.js`: 300 seeded cases over 9 fixtures, 9 tests pass in about 11 s; first run wrote about 700 steps and refused or left unchanged about 440, across every operation; seven one-line breaks in `changes.js` all caught, each failure naming its seed, fixture and step; unit 1862 tests, 1856 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
 | W3 hostile inputs | `caade0f` | `pq-hostile.test.js` (7 distinct DataMashup parts) and `vba-hostile.test.js` (6 distinct compound files): 22 tests pass in about 4 s; no defect in `pq/**` or `vba/**`; one finding for `workbook.js`, below; breaking a guard so it throws an uncaught `TypeError` or `RangeError` fails the tests; unit 1884 tests, 1878 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
 | W4 review of the sheet gate | `d0b85d8` | `repro-sheet-gap.mjs` now has 28 tampers and takes a fixture; all rejected on four fixtures; sheet adds on 15 fixtures, 30 runs, change exactly the four declared parts plus the new sheet parts; Finding 5 fixed; `repro-sheet-limits.mjs`; two requests for Scope in `MESSAGES-writer.md`, none blocking |
+| W3 follow-up, DECIDED item 18 | `5801bd4` | the workbook-level case of `pq-hostile.test.js` now requires that a damaged query part never rejects the workbook, that unreadable data names its reason and lists no queries, and that some case is unreadable; run against `workbook.js` from `765fd12` it fails with 12 rejected workbooks (`zip.inflate`, `xml.parse`, `limit.entry`), on the fix it passes; lint 0; unit 2037 tests, 2031 pass, 0 fail, 5 skipped, 1 todo |
+| Pack case 23, 16-emoji sheet name | `afbc48b` | `new-sheet-emoji-name`: transform to a new sheet named with 16 emoji over `pq_simple.xlsx`; the output has the first 15 emoji and the first 14 plus `-2`, each at most 31 UTF-16 units; `recipe/sheet-name.txt` holds the emoji to paste; the checklist asks for a rename in Excel and what Excel does. Two new tests, each failing when the `name` option or the text file is removed (scratch copy); pack 23 cases and 28 outputs, kit 26 cases; `--only=writer-added` builds 10 cases. Findings 3 and 4 were already cases (`new-sheet-macro-workbook`, `new-sheet-signed-workbook`) |
 | W6 browser specs for the writer features | `ff4ee05` | five specs, 15 tests, `tests/e2e/fable-writer-*.spec.js`: 13 pass on Chromium here, 2 are fixme (below); each spec fails when its feature is broken in a scratch copy; lint 0; unit 1971 tests, 1965 pass, 0 fail, 5 skipped, 1 todo |
 | W5 close the loop | done with this push | the table of every check and its test is under Item 3 below; W2 found nothing for another owner; W3 found one (`workbook.js`, above); the final `HAND BACK` line is below |
 
@@ -98,8 +100,7 @@ If this is applied, the workbook-level test in `pq-hostile.test.js` should requi
 | `fable-writer-replace-code.spec.js` `test.fixme`: a slow regular expression ends the file as `failed` `m.timeout` | integrator, `src/app/pool.js` | a per-job deadline that kills the worker (MESSAGES-writer.md, W6 request 1); then remove `.fixme` |
 | `fable-writer-module-replace.spec.js` `test.fixme`: no `{…}` placeholder in a shown reason | owner of `src/ui/strings.js` | W6 request 2; then remove `.fixme` |
 | `batch-writer-corpus.test.js` `todo`: CRLF text straight to the core | safety lane, `save.js` line 171 | W6 request 3; the todo passes by itself |
-| `pq-hostile.test.js` workbook-level test: tighten to "none rejects" | integrator, `workbook.js` | W3 finding; I tighten it when the change is on `fable` |
-| pack case for the `connect` element (would be case 23) | integrator's word | "One more pack case" below |
+| pack case for the `connect` element (would now be case 24) | integrator's word | "One more pack case" below |
 | two requests for Scope: name the reason for a lone surrogate; optionally repeat the size checks in the core | Scope | MESSAGES-writer.md, W4 |
 
 ## How to run the browser specs here
@@ -107,16 +108,16 @@ If this is applied, the workbook-level test in `pq-hostile.test.js` should requi
 The repo's Playwright wants Chromium 1194 and this sandbox has a different build, so use a config outside the repo. With `/opt/pw-browsers/chromium-*/chrome-linux64/chrome` present, write `/tmp/pwcfg.mjs`:
 
 ```js
-import base from '/home/claude/power-query-manager/playwright.config.js';
+import base from '/home/claude/quoin/playwright.config.js';
 export default {
   ...base,
-  testDir: '/home/claude/power-query-manager/tests',
-  webServer: { command: 'node tests/e2e/server.js', cwd: '/home/claude/power-query-manager', url: 'http://localhost:5173/index.html', reuseExistingServer: true, timeout: 20000 },
+  testDir: '/home/claude/quoin/tests',
+  webServer: { command: 'node tests/e2e/server.js', cwd: '/home/claude/quoin', url: 'http://localhost:5173/index.html', reuseExistingServer: true, timeout: 20000 },
   projects: [{ name: 'chromium', use: { browserName: 'chromium', launchOptions: { executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--no-sandbox'] } } }]
 };
 ```
 
-then `npx playwright test -c /tmp/pwcfg.mjs tests/e2e/fable-writer-*.spec.js`. Check the folder name under `/opt/pw-browsers`. Tests that derive a workbook use Quoin's own writer in the spec (`derive`), so a run needs no extra files. A mutation check copies `src tests scripts docs` to a scratch folder, points a second config at it, breaks one line, runs one spec and restores it.
+then `npm ci` once in the clone (lint needs `acorn`) and `npx playwright test -c /tmp/pwcfg.mjs tests/e2e/fable-writer-*.spec.js` in two slices of at most 280 seconds each. Check the folder name under `/opt/pw-browsers`. Tests that derive a workbook use Quoin's own writer in the spec (`derive`), so a run needs no extra files. A mutation check copies `src tests scripts docs` to a scratch folder, points a second config at it, breaks one line, runs one spec and restores it.
 
 ## Earlier queue (done before the milestones replaced it)
 
@@ -438,4 +439,4 @@ index 2833207..1dbae4b 100644
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 
-HAND BACK ff4ee05
+HAND BACK afbc48b

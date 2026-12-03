@@ -5,10 +5,10 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-03 at 23cea47
-Milestone: U6.1 and U7 (U7.1 to U7.4 and the four-core section of `performance.md`) are done, pushed and merged by the integrator through 413fa56. In the docs lane D1 and D2 are done and pushed. D3 is next.
-Last green commit on my branch: 413fa56 by the integrator's whole-suite run on `fable` b141e9c (`AGENTS.md` status table: Firefox 0 failed, 439 passed, 6 skipped, WebKit 0 failed, 436 passed). Browsers runs 47038985544 and 47087030306 on my branch each had one failure per engine, Writer's slow-regex spec, fixed by Writer's `451b324`. No ui spec failed in them.
-Next action: start `browsers.yml` on this head and read it, then D3 (`docs/fable/FINAL-GATE.md`, the review agent's RV3), then D4. After each merge of `origin/fable`, rewrite this State.
+Updated: 2026-12-03 at 50e64f4
+Milestone: the whole trunk queue is done. ui lane: U1 to U7 and the four-core section of `performance.md`, merged by the integrator through 413fa56. docs lane: D1 (README License section), D2 (`docs/decisions.md` entries 27 to 35 and DECIDED items 23 and 24), D3 (`docs/fable/FINAL-GATE.md`) and D4 (prepared Excel text in `NOTES-docs.md`), pushed on this branch and not yet merged by the integrator.
+Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The commits since 413fa56 change documentation and merge `origin/fable`. Lint is 0 findings and unit tests are 2090 tests, 2084 pass, 0 fail, 5 skipped on 012c6df.
+Next action: none in my lanes. The integrator merges this branch. What is left needs a person: the Excel sitting, the slice by hand and the visual baselines (the last rows of `docs/fable/FINAL-GATE.md`).
 Blocked on: nothing
 Uncommitted work: none
 
@@ -45,6 +45,7 @@ Existing tests changed by U6, because the user decided unchanged rows are hidden
 - Ctrl+A then Ctrl+C on a selection larger than the loaded pages copies empty text for the rows that are not loaded. This is how selection copy already worked; I did not change it.
 - The 5,000 file Preview stall is 153 ms, at the 150 ms line.
 - The variants list's summary arrow sits about 16 px before the name (its margin plus the row's gap). I left it, because changing it moves visual baselines.
+- Engine skips on tests I added: `fable-matrix.spec.js` twice and `grid.spec.js` once skip off Chromium with the reason on the skip line (the clear pseudo-element screenshot and the scroll bar width, which Playwright reports as none on Firefox).
 - Scaled scroll: a grid taller than 10 million px maps scroll to row by a ratio of 3 at 1,000,000 rows, so one pixel of scroll is three rows.
 
 ## Needed from another owner
@@ -53,4 +54,4 @@ Existing tests changed by U6, because the user decided unchanged rows are hidden
 - integrator, `tests/e2e/visual.spec.js` `T-I-04: 08-vba-module at 390x844 in the light theme`: on my local Chromium 141 it differs by 743 pixels, and it differs by the same 743 at 96bf230^, before any U7 work. I do not know whether CI sees it. If CI is green on Chromium it is my environment's fonts.
 - integrator, `tests/lint/checks.js`: I set `NATIVE_CONTROL_DEBT` to `{}` in U7.3, as U7 allows.
 
-HAND BACK 23cea47
+HAND BACK 50e64f4

@@ -5,10 +5,10 @@ Written by the docs lane only. The integrator reads this and moves what matters 
 Brief: docs/fable/lanes/docs.md
 
 ## State
-Updated: 2026-12-03 on top of 2d73b56
-Milestone: D1 and D2 are done: README has its License section, and `docs/decisions.md` has entries 27 to 35. D3 and D4 are not started.
-Last green commit on my branch: 99de668 for Firefox and WebKit except one Writer spec (browsers run 47038985544, see NOTES-ui.md). The docs lane changes no code, so it adds no browser result.
-Next action: D3, `docs/fable/FINAL-GATE.md` (new): section 9 and section 10 of the plan as tables, one row per checkbox, with state and evidence. Then D4.
+Updated: 2026-12-03 on top of d76b9bc
+Milestone: D1, D2, D3 and D4 are done. The docs lane has no queue left.
+Last green commit on my branch: b141e9c on `fable`, which merged my branch through 413fa56 (`browsers` Firefox 0 failed, WebKit 0 failed). The docs lane changes no code.
+Next action: none in the docs lane. Fetch and merge `origin/fable` when the integrator asks; apply the D4 text only when `RESULTS.csv` comes back.
 Blocked on: nothing
 Uncommitted work: none
 
@@ -18,7 +18,9 @@ Uncommitted work: none
 |---|---|---|---|
 | D1 README | `README.md` | the commit this file is in | `npm run test:lint`: 0 findings. `npm run test:unit`: 1980 of 1986 pass, 6 skipped, 0 failed. The five recipe examples were taken from the README text and parsed with `parseRecipe`: all five accepted with no warnings. The error table was generated from `ERRORS` in `src/ui/strings.js` by grouping codes with the same message: 124 codes, 97 messages. |
 | D1 License | `README.md` | the commit this file is in | `## License` at the end of the README, in the words DECIDED.md item 21 gives: "MIT. See `LICENSE`. Bundled third-party components keep their own licences." `node tests/lint/run.js`: 0 findings. `npm run test:unit`: 2050 of 2056 pass, 5 skipped, 0 failed (`licence.test.js` T-LIC-1 to T-LIC-3 pass). |
-| D2 decisions | `docs/decisions.md` | the commit this file is in | Entries 27 to 35 added to the 26 that existed: the copy gap, the 22 items of `DECIDED.md`, D1 to D6, Scope's S5 text, Writer's W5 checks, the squash, the ownership model, the ui engine findings, and what is held or open. `node tests/lint/run.js`: 0 findings. Checked for this entry: all 52 rows of Scope's claims table were re-read mechanically (71 test references found in their files, 5 source references exist, the one parametrised title read by hand); all 22 commit hashes in entries 27 to 35 exist and all 20 test files they name exist; `git log origin/fable -S allowInPlace -- src` is empty, so the held code is not on `fable`; the copy gap was read in `selectionTsv` in `src/ui/grid.js`. |
+| D2 decisions | `docs/decisions.md` | the commit this file is in | Entries 27 to 35 added to the 26 that existed: the copy gap, the items of `DECIDED.md` (22 at first, 23 and 24 added after the merges of 2026-12-03), D1 to D6, Scope's S5 text, Writer's W5 checks, the squash, the ownership model, the ui engine findings, and what is held or open. `node tests/lint/run.js`: 0 findings. Checked for this entry: all 52 rows of Scope's claims table were re-read mechanically (71 test references found in their files, 5 source references exist, the one parametrised title read by hand); all 22 commit hashes in entries 27 to 35 exist and all 20 test files they name exist; `git log origin/fable -S allowInPlace -- src` is empty, so the held code is not on `fable`; the copy gap was read in `selectionTsv` in `src/ui/grid.js`. |
+| D3 final gate | `docs/fable/FINAL-GATE.md` | the commit this file is in | Sections 9 and 10 as tables, 7 every-phase rows, 21 phase-line rows, 8 section 10 rows, the two rules of 2026-12-01, and the user's list. Ran on `d76b9bc`: `git diff 9afea2a HEAD -- package.json` (only the licence and two test scripts), `grep` for network calls in `src` (none), `STORAGE_KEYS` in `tests/lint/checks.js` and the `quoin.` keys in `src`, `git diff --diff-filter=D` on `tests` (no test file deleted), test titles at `9afea2a` against now by script (3 absent), skip markers at both (0 and 7), removed assertion lines in modified test files (11 in 7 files), `node tests/lint/run.js` (0 findings), `npm run test:unit` (2073 tests, 2067 pass, 0 fail, 5 skipped, 1 todo). Rows taken from lane records and not re-run: the break proofs of the Writer, Scope and integrator lanes, and the claim that the parity spec covers every row of Fable section 6.1. Open: the reviewed baselines. User: the by-hand slice, real Excel. |
+| D4 Excel sitting text | `docs/fable/lanes/NOTES-docs.md` (this section) | the commit this file is in | Exact replacement text for outcome A (no case marked `no`) and outcome B (some case marked `no`, by case), for the two README bullets, the first paragraph of "Waiting for real Excel", one new paragraph and the MX-3 row in `docs/observations.md`, and the 26 case ids with names. Checked: the kit built with `node scripts/make-excel-kit.mjs /tmp/kit.zip` (26 cases, 70 files); case ids and titles read from its `CHECKLIST.md`; `scripts/read-excel-results.mjs` read for the sentence it prints; the README lines 276 and 277 and the observations paragraphs quoted from the files; only MX-3 maps to a case (`scripts/make-excel-pack.mjs` line 83). Not run: the reader on a filled `RESULTS.csv`, because no result exists. |
 
 ## Claims in the README and where each is checked
 
@@ -56,6 +58,99 @@ Uncommitted work: none
 | The library has 545 entries: 511 full, 2 partial, 32 unsupported | `docs/m-coverage.md` |
 | The browser suite runs on Chromium, Firefox and WebKit with the skips named | `.github/workflows/browsers.yml`, `docs/fable/lanes/NOTES-harness.md` |
 | The licence is MIT, `LICENSE` holds the text, the two font licences stay in `public/fonts/` | `LICENSE`, `package.json` (`"license": "MIT"`), `public/fonts/LICENSE-*.txt`, `tests/unit/licence.test.js` (T-LIC-1 to T-LIC-3) |
+## Prepared text for the Excel sitting (D4)
+
+For the integrator, who owns `docs/observations.md`, to apply the day `RESULTS.csv` comes back. Nothing here is true until that file says so: apply a block only when the cells justify it, and run `node scripts/read-excel-results.mjs RESULTS.csv` first. Its output supplies every slot written `<READER>` below: after the line "Wording for docs/observations.md and the README sentence about real Excel:" it prints one sentence that starts "Checked in real Excel (<edition>): Of the N cases checked for a repair message, ..." and it counts empty cells as not checked. `<DATE>` is the day of the sitting and `<EDITION>` is the `excel-edition-and-version` cell. The text below was written against the kit that `node scripts/make-excel-kit.mjs` builds on `fable` at `d76b9bc`: 26 cases, 23 from `quoin-excel-pack.zip` and `X01` to `X03` from the committed second pack.
+
+Where it goes, and what the text replaces. In `README.md` the bullet that starts "- Real Excel has been tried only informally." (line 276) and the bullet after it that starts "- Writing in place and Excel compute are held." (line 277). In `docs/observations.md` the first paragraph of "Waiting for real Excel" ("None of the manual checks in spec section 14.10 has been ticked off one by one."), a new paragraph after the paragraph that starts "On 2026-11-25 an agent with no Excel", and the MX-3 row. The 2026-11-24 and 2026-11-25 paragraphs stay as history.
+
+### Outcome A: no case is marked `no`
+
+README, replacing the bullet "- Real Excel has been tried only informally. ...":
+
+> - Real Excel: on <DATE> a person opened the outputs of the 26 cases of the Excel kit in desktop Excel and recorded the result of each in `RESULTS.csv`. <READER> The case-by-case results are in [`docs/observations.md`](docs/observations.md).
+
+Then the second README bullet depends on X01, X02 and X03:
+
+- X01, X02 and X03 all `yes` in `opened_without_repair`, and the held code merged behind a test by the integrator first (that is a code change, not text): replace the bullet "- Writing in place and Excel compute are held. ..." with
+
+> - Writing in place and Excel computing on open opened without a repair message in real Excel on <DATE> (cases X01 to X03 of the Excel kit, <EDITION>), and a recipe can ask for either.
+
+- X03 empty or `cannot`, or X01 or X02 not `yes`: leave the bullet "- Writing in place and Excel compute are held. ..." exactly as it is.
+
+observations.md, replacing "None of the manual checks in spec section 14.10 has been ticked off one by one.":
+
+> The manual checks in spec section 14.10 are not ticked off one by one. The Excel kit's 26 cases are a different list: only MX-3 maps to one of them, case 01.
+
+New paragraph, after the 2026-11-25 paragraph:
+
+> On <DATE> a person ran the Excel kit (26 cases, built by `scripts/make-excel-kit.mjs`) in <EDITION> and recorded each result in `RESULTS.csv`. <READER> No case was marked `no`.
+
+MX-3 row, by case 01:
+
+- `opened_without_repair` is `yes` and the note does not mention `output-no-bindings.xlsx`:
+
+> | MX-3 | Excel opens an edited workbook with its permission bindings written unchanged: case 01 of the Excel kit, <DATE>, <EDITION> |
+
+- `yes` and the note says the first output was rejected and `output-no-bindings.xlsx` opened clean (case 01 then reads as a failure of the stored bindings; use outcome B for it and this row):
+
+> | MX-3 | Excel rejected the edited workbook with its stored permission bindings and opened the copy without them (case 01 of the Excel kit, <DATE>, <EDITION>). Write length 0 for `PermissionBindings` and test again |
+
+- `cannot` or empty: leave the MX-3 row as it is. No other MX row maps to a kit case; they stay "Not run".
+
+### Outcome B: some case is marked `no`
+
+The reader prints "Cases that failed:" with one line per failed check: the case, the pack, the step and the note. Turn those lines into `<FAILED>`, one clause per failed case, in the form `case <id> (<name from the table below>, <step>): <note>`, separated by semicolons, and "no note" where the person gave none. A case with two failed checks gets two clauses.
+
+README, replacing the bullet "- Real Excel has been tried only informally. ...":
+
+> - Real Excel: on <DATE> a person opened the outputs of the 26 cases of the Excel kit in desktop Excel and recorded the result of each in `RESULTS.csv`. <READER> Failed: <FAILED>. Each is an open defect, listed in [`docs/observations.md`](docs/observations.md).
+
+The bullet "- Writing in place and Excel compute are held. ..." stays as it is, and so does the rule that no mode is built from a case that failed. If X03 is the failed case, replace it with
+
+> - Writing in place and Excel compute are held. Case X03 of the Excel kit, an in-place output, failed in real Excel on <DATE> (<note of X03>), so a recipe that asks for either is refused row by row.
+
+observations.md, replacing the first paragraph of "Waiting for real Excel" as in outcome A, and the new paragraph after the 2026-11-25 paragraph:
+
+> On <DATE> a person ran the Excel kit (26 cases, built by `scripts/make-excel-kit.mjs`) in <EDITION> and recorded each result in `RESULTS.csv`. <READER> Failed: <FAILED>. These are open defects in the writer or in the kit, and none has been fixed or explained yet.
+
+MX-3 row: as in outcome A. If case 01 is marked `no` in `opened_without_repair`, use instead
+
+> | MX-3 | Failed: neither output of case 01 of the Excel kit opened without a repair message (<DATE>, <EDITION>). <note of case 01> |
+
+### The 26 cases by the id in `RESULTS.csv`
+
+| Id | What it is |
+| --- | --- |
+| `01-query-replace` | Replace a query |
+| `02-query-add` | Add a query to a workbook that has queries |
+| `03-query-add-excel-made` | Add a query to a workbook that Excel made |
+| `04-query-remove` | Remove a query that Quoin added |
+| `05-query-rename` | Rename a query that Quoin added |
+| `06-query-replace-refresh` | Replace a query and make it refresh when the file opens |
+| `07-query-add-awkward-names` | Add queries whose names need quoting |
+| `08-module-replace` | Replace a module |
+| `09-module-add` | Add a module |
+| `10-module-remove` | Remove a module |
+| `11-signature-removed` | Change a module in a signed macro project |
+| `12-module-excel-made-replace` | Replace a module in an Excel-made macro workbook |
+| `13-module-excel-made-add` | Add a module to an Excel-made macro workbook |
+| `14-module-excel-made-remove` | Remove a module from an Excel-made macro workbook |
+| `15-signed-add-remove` | Add and remove a module in a signed macro project |
+| `16-module-locked-project` | A project locked for viewing must be refused |
+| `17-replace-in-code` | Replace text in code |
+| `18-new-file` | Transform: a new file per unit |
+| `19-new-sheet` | Transform: a new sheet in a copy |
+| `20-combined` | Transform: one combined workbook |
+| `21-new-sheet-macro-workbook` | Transform: new sheets in a copy of a macro workbook |
+| `22-new-sheet-signed-workbook` | A new sheet in a copy of a signed macro workbook |
+| `23-new-sheet-emoji-name` | Transform: a new sheet named with 16 emoji |
+| `X01` | Second pack: the query StudentResults, which reads the table StudentNames and keeps people aged 30 or more, refreshing when the file opens |
+| `X02` | Second pack: a macro workbook where the table FinalTable has the columns of RawInput plus a column Pack |
+| `X03` | Second pack: an in-place output, a small table written from E1 on Sheet1 (held until X01 and X02 pass) |
+
+The names of `X01` to `X03` are worded from their checklist lines, not from a heading, because the kit gives them no title, and the kit does not say which of them test Excel computing on open and which test in place output. Case 16 has no output: the person makes the locked file, so a `yes` there means Quoin refused it and Excel opened the file unchanged.
+
 ## Open
 
 - D1 describes the beta behaviour in the sections above it ("What it does") unchanged, except that the library count was re-checked against `docs/m-coverage.md`.

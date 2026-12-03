@@ -32,6 +32,7 @@ const AWKWARD = ['Totals (2026)', 'Résumé 2026', 'a.b', 'q1_2026'];
 const MACRO1 = 'Sub Macro1()\r\n    MsgBox "Macro1 replaced by Quoin"\r\nEnd Sub\r\n';
 const NEW_MODULE = 'Sub quoin_added()\r\n    MsgBox "Added by Quoin"\r\nEnd Sub\r\n';
 
+const SIXTEEN_EMOJI = '\u{1F34E}\u{1F350}\u{1F34A}\u{1F34B}\u{1F34C}\u{1F349}\u{1F347}\u{1F353}\u{1F348}\u{1F352}\u{1F351}\u{1F34D}\u{1F965}\u{1F95D}\u{1F345}\u{1F346}';
 const inject = (spec) => ({ recipe: 'inject', v: 1, inject: { match: 'name', source: 'inline', refreshOnLoad: false, ...spec } });
 const replaceIn = (where, find, replacement) => ({ recipe: 'replace', v: 1, replace: { in: where, find, with: replacement, kind: 'text', matchCase: true } });
 const transform = (output) => ({ recipe: 'transform', v: 1, scope: { type: 'tables', match: 'all' }, query: { source: 'inline', m: CURRENT }, output });
@@ -338,6 +339,19 @@ async function build() {
       'Debug > Compile VBAProject gives no error and the macros still run.'
     ]
   });
+
+  const emojiOut = await execute('pq_simple.xlsx', simple, transform({ mode: 'newSheet', name: SIXTEEN_EMOJI }));
+  add({
+    slug: 'new-sheet-emoji-name', title: 'Transform: a new sheet named with 16 emoji', input: ['pq_simple.xlsx', simple], outputs: emojiOut.outputs.map((o) => [o.name, o.bytes]),
+    extraFiles: [['sheet-name.txt', new TextEncoder().encode(`${SIXTEEN_EMOJI}\n`)]],
+    look: [
+      'The output opens with no repair or recovery message.',
+      'It has every sheet the input had, then two new sheets, one per table. The first new tab is named with the first 15 of the 16 emoji in recipe/sheet-name.txt (the last one is left off); the second is the first 14 emoji followed by -2.',
+      'Both tab names show in full. Write down any emoji that shows as an empty box.',
+      'Excel allows 31 characters in a sheet name and counts each of these emoji as two. Right-click the first new tab > Rename, delete the name, paste the 16 emoji from recipe/sheet-name.txt and press Enter. Write down what Excel does: it stops at 15 emoji or shows a message that the name is too long (Quoin is right), or it accepts all 16 (Quoin cuts too early).',
+      'Close the file without saving the rename.'
+    ]
+  });
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -369,7 +383,7 @@ function checklist(sums) {
   return lines.join('\n');
 }
 
-export const WRITER_ADDED = ['query-replace-refresh', 'query-add-awkward-names', 'module-excel-made-replace', 'module-excel-made-add', 'module-excel-made-remove', 'signed-add-remove', 'module-locked-project', 'new-sheet-macro-workbook', 'new-sheet-signed-workbook'];
+export const WRITER_ADDED = ['query-replace-refresh', 'query-add-awkward-names', 'module-excel-made-replace', 'module-excel-made-add', 'module-excel-made-remove', 'signed-add-remove', 'module-locked-project', 'new-sheet-macro-workbook', 'new-sheet-signed-workbook', 'new-sheet-emoji-name'];
 
 export async function makePack({ only = null } = {}) {
   cases.length = 0;

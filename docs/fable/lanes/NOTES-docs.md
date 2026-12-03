@@ -5,10 +5,10 @@ Written by the docs lane only. The integrator reads this and moves what matters 
 Brief: docs/fable/lanes/docs.md
 
 ## State
-Updated: 2026-12-03 on top of 2d73b56
-Milestone: D1 and D2 are done: README has its License section, and `docs/decisions.md` has entries 27 to 35. D3 and D4 are not started.
-Last green commit on my branch: 99de668 for Firefox and WebKit except one Writer spec (browsers run 47038985544, see NOTES-ui.md). The docs lane changes no code, so it adds no browser result.
-Next action: D3, `docs/fable/FINAL-GATE.md` (new): section 9 and section 10 of the plan as tables, one row per checkbox, with state and evidence. Then D4.
+Updated: 2026-12-03 on top of d76b9bc
+Milestone: D1, D2 and D3 are done. D4 is next.
+Last green commit on my branch: b141e9c on `fable`, which merged my branch through 413fa56 (`browsers` Firefox 0 failed, WebKit 0 failed). The docs lane changes no code.
+Next action: D4, the last item of `docs/fable/lanes/docs.md`.
 Blocked on: nothing
 Uncommitted work: none
 
@@ -19,6 +19,7 @@ Uncommitted work: none
 | D1 README | `README.md` | the commit this file is in | `npm run test:lint`: 0 findings. `npm run test:unit`: 1980 of 1986 pass, 6 skipped, 0 failed. The five recipe examples were taken from the README text and parsed with `parseRecipe`: all five accepted with no warnings. The error table was generated from `ERRORS` in `src/ui/strings.js` by grouping codes with the same message: 124 codes, 97 messages. |
 | D1 License | `README.md` | the commit this file is in | `## License` at the end of the README, in the words DECIDED.md item 21 gives: "MIT. See `LICENSE`. Bundled third-party components keep their own licences." `node tests/lint/run.js`: 0 findings. `npm run test:unit`: 2050 of 2056 pass, 5 skipped, 0 failed (`licence.test.js` T-LIC-1 to T-LIC-3 pass). |
 | D2 decisions | `docs/decisions.md` | the commit this file is in | Entries 27 to 35 added to the 26 that existed: the copy gap, the 22 items of `DECIDED.md`, D1 to D6, Scope's S5 text, Writer's W5 checks, the squash, the ownership model, the ui engine findings, and what is held or open. `node tests/lint/run.js`: 0 findings. Checked for this entry: all 52 rows of Scope's claims table were re-read mechanically (71 test references found in their files, 5 source references exist, the one parametrised title read by hand); all 22 commit hashes in entries 27 to 35 exist and all 20 test files they name exist; `git log origin/fable -S allowInPlace -- src` is empty, so the held code is not on `fable`; the copy gap was read in `selectionTsv` in `src/ui/grid.js`. |
+| D3 final gate | `docs/fable/FINAL-GATE.md` | the commit this file is in | Sections 9 and 10 as tables, 7 every-phase rows, 21 phase-line rows, 8 section 10 rows, the two rules of 2026-12-01, and the user's list. Ran on `d76b9bc`: `git diff 9afea2a HEAD -- package.json` (only the licence and two test scripts), `grep` for network calls in `src` (none), `STORAGE_KEYS` in `tests/lint/checks.js` and the `quoin.` keys in `src`, `git diff --diff-filter=D` on `tests` (no test file deleted), test titles at `9afea2a` against now by script (3 absent), skip markers at both (0 and 7), removed assertion lines in modified test files (11 in 7 files), `node tests/lint/run.js` (0 findings), `npm run test:unit` (2073 tests, 2067 pass, 0 fail, 5 skipped, 1 todo). Rows taken from lane records and not re-run: the break proofs of the Writer, Scope and integrator lanes, and the claim that the parity spec covers every row of Fable section 6.1. Open: the reviewed baselines. User: the by-hand slice, real Excel. |
 
 ## Claims in the README and where each is checked
 

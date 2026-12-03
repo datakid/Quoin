@@ -294,7 +294,7 @@ export class Grid {
       const col = this.columns[c];
       const cell = h(
         'div',
-        { class: 'grid-hcell', role: 'columnheader', 'aria-colindex': String(c + 2), tabindex: '-1', title: `${col.name} (${col.type})` },
+        { class: 'grid-hcell', role: 'columnheader', 'aria-colindex': String(c + 2), tabindex: '-1', 'data-tip': `${col.name} (${col.type})` },
         h('span', { class: 'hname' }, col.name),
         h('span', { class: 'htype' }, typeLabel(col))
       );
@@ -338,8 +338,9 @@ export class Grid {
       if (this.active && this.active.r === i && this.active.c === c) classes.push('active');
       const attrs = { class: classes.join(' '), role: 'gridcell', id: `gc-${i}-${c}`, 'aria-colindex': String(c + 2) };
       if (this.isSelected(i, c)) attrs['aria-selected'] = 'true';
-      if (d.raw !== undefined && d.raw !== d.text) attrs.title = d.raw;
-      if (diff) attrs.title = S.cellDiffTitle;
+      const note = diff ? S.cellDiffTitle : d.raw !== undefined && d.raw !== d.text ? d.raw : '';
+      if (note) attrs['data-tip'] = note;
+      if (diff || d.cls === 'err') attrs['aria-description'] = note;
       const cell = h('div', attrs, d.text);
       cell.style.left = `${this.xs[c]}px`;
       cell.style.width = `${this.widths[c]}px`;

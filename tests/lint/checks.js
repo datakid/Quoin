@@ -163,9 +163,7 @@ export function storageFindings(relPath, text) {
   return out;
 }
 
-export const NATIVE_CONTROL_DEBT = {
-  'src/ui/grid.js': 3
-};
+export const NATIVE_CONTROL_DEBT = {};
 
 const NATIVE_TAGS = new Set(['select', 'progress', 'meter', 'datalist']);
 const NATIVE_INPUT_TYPES = new Set(['date', 'time', 'datetime-local', 'month', 'week', 'color', 'range']);

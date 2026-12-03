@@ -107,6 +107,8 @@ Where each rule of Fable §3.2 and §3.3 is tested in this branch:
 
 ## Strings and codes trunk adds when it merges
 
+Refusal (W4 request 1): `refused.cellInvalid` ("A cell or a column name holds text that a sheet cannot store. Nothing was written.").
+
 Row errors (F3-03): `unit.parse`, `unit.error`, `unit.notTable`, `unit.binding`, `unit.nameCollision`, `unit.missing`, plus `recipe.token` on a row. Existing: `m.rows`, `m.timeout`, `m.depth`.
 
 Planning errors (`plan.errors`): `scope.headerOnSheets` ("The header row filter applies to tables only."), `scope.needsInspect` (the file has not been checked for empty sheets), `scope.pattern` (the name pattern is not valid). Existing: `recipe.token`, `skip.noMatchingUnit`.

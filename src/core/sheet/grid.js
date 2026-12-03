@@ -4,6 +4,7 @@ import { cellValue, serialOf, exportText } from '../export/cells.js';
 import { MAX_ROWS, MAX_COLS } from '../export/limits.js';
 
 export const MAX_CELL_TEXT = 32767;
+export const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
 
 const TICKS_PER_DAY = 864000000000;
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g;
@@ -77,5 +78,10 @@ export const tooLarge = (table) => table.columns.length > MAX_COLS || table.rowC
 
 export function hasLongText(grid) {
   for (const row of grid) for (const cell of row) if (cell && cell.t === 's' && [...cell.v].length > MAX_CELL_TEXT) return true;
+  return false;
+}
+
+export function hasLoneSurrogate(grid) {
+  for (const row of grid) for (const cell of row) if (cell && cell.t === 's' && LONE_SURROGATE.test(cell.v)) return true;
   return false;
 }

@@ -115,3 +115,48 @@ test('a result with many columns renders only the visible ones', async ({ page }
   });
   await expect(page.locator('.grid-hcell .hname').last()).not.toHaveText('C0');
 });
+
+const tipBox = (page) => page.locator('.tooltip.tip');
+
+test('no element in the grid has a title attribute, and a cut cell and a column header show their text in our tooltip', async ({ page }) => {
+  await runExpression(page, '#table({\"Id\",\"Note\"}, {{1, \"line one#(lf)line two\"}})');
+  await expect(page.locator('.grid [title]')).toHaveCount(0);
+  const cell = page.locator('.grid-cell', { hasText: 'line one' });
+  await expect(cell).toHaveAttribute('data-tip', 'line one\nline two');
+  await cell.hover();
+  await expect(tipBox(page)).toBeVisible();
+  await expect(tipBox(page)).toHaveText('line one line two');
+  await page.mouse.move(2, 2);
+  await expect(tipBox(page)).toHaveCount(0);
+  const head = page.locator('.grid-hcell:not(.grid-index)').first();
+  await expect(head).toHaveAttribute('data-tip', /^Id \(.+\)$/);
+  await head.hover();
+  await expect(tipBox(page)).toHaveText(/^Id \(.+\)$/);
+  await expect(page.locator('.grid [title]')).toHaveCount(0);
+});
+
+test('an error cell and a differing cell carry their explanation as an accessible description, not only in the tooltip', async ({ page }) => {
+  await runExpression(page, 'Table.TransformColumnTypes(#table({\"A\"}, {{\"1\"},{\"x\"}}), {{\"A\", type number}})');
+  const err = page.locator('.grid-cell.err');
+  await expect(err).toHaveAttribute('data-tip', /DataFormat\.Error/);
+  await expect(err).toHaveAccessibleDescription(/DataFormat\.Error/);
+  await expect(page.locator('.grid [title]')).toHaveCount(0);
+  await page.evaluate(() => window.__quoin.ws.grid.setDiffs(new Set(['0:0'])));
+  const diff = page.locator('.grid-cell.diff');
+  await expect(diff).toHaveCount(1);
+  await expect(diff).toHaveAttribute('data-tip', 'Differs from the last Excel refresh.');
+  await expect(diff).toHaveAccessibleDescription('Differs from the last Excel refresh.');
+  await diff.hover();
+  await expect(tipBox(page)).toHaveText('Differs from the last Excel refresh.');
+});
+
+test('the grid scroller keeps the thin token scroll bar of the stylesheet', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright reports scrollbar-width as none on Firefox, T-NC-11 reads the rules there');
+  await runExpression(page, '#table({\"A\"}, {{1}})');
+  const look = await page.evaluate(() => {
+    const s = getComputedStyle(document.querySelector('.grid'));
+    return { width: s.scrollbarWidth, color: s.scrollbarColor, expected: getComputedStyle(document.documentElement).scrollbarColor };
+  });
+  expect(look.width).toBe('thin');
+  expect(look.color).toBe(look.expected);
+});

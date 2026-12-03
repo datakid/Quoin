@@ -4,7 +4,7 @@ import { readUsedGrid } from '../../core/cells.js';
 import { tableToXlsx, workbookFromSheets, STANDARD_STYLES } from '../../core/export/xlsx.js';
 import { sheetXml } from '../../core/sheet/sheet-xml.js';
 import { NameBook } from '../../core/sheet/names.js';
-import { expectedGrid, hasLongText, sameGrid, tooLarge } from '../../core/sheet/grid.js';
+import { expectedGrid, hasLoneSurrogate, hasLongText, sameGrid, tooLarge } from '../../core/sheet/grid.js';
 import { sha256Bytes } from '../index/hash.js';
 import { reportRow, sheetOutput } from './changes.js';
 import { zipClock } from './collect.js';
@@ -33,14 +33,15 @@ function fitsASheet(table, culture) {
   if (tooLarge(table)) return refusal('refused.tooLarge');
   const grid = expectedGrid(table, culture);
   if (hasLongText(grid)) return refusal('refused.cellTooLong');
+  if (hasLoneSurrogate(grid)) return refusal('refused.cellInvalid');
   return { grid };
 }
 
-async function writeNewFiles(items, culture, clock) {
+async function writeNewFiles(items, culture, clock, writeFile) {
   const settled = new Map();
   const outputs = [];
   for (const { run, action, grid } of items) {
-    const bytes = await tableToXlsx(run.table, culture, { now: clock });
+    const bytes = await writeFile(run.table, culture, { now: clock });
     if (!(await readsBack(bytes, grid))) {
       settled.set(run, { verdict: 'not-released', reason_code: 'verify.readBack', verified: false });
       continue;
@@ -52,11 +53,11 @@ async function writeNewFiles(items, culture, clock) {
   return { settled, outputs, bytes: null, sha256: null, sheetParts: [] };
 }
 
-async function writeSheetParts(items, culture, clock, runs) {
+async function writeSheetParts(items, culture, clock, runs, writeSheet) {
   const settled = new Map();
   const sheetParts = [];
   for (const { run, action, grid } of items) {
-    const xml = sheetXml(run.table, culture, STANDARD_STYLES);
+    const xml = writeSheet(run.table, culture, STANDARD_STYLES);
     const alone = await workbookFromSheets([{ name: SHEET, xml }], { now: clock });
     if (!(await readsBack(alone, grid))) {
       settled.set(run, { verdict: 'not-released', reason_code: 'verify.readBack', verified: false });
@@ -87,7 +88,7 @@ async function writeNewSheets(wb, items, culture, apply) {
   return { settled, outputs: [{ unit: null, name: written.name, bytes: written.bytes, sha256 }], bytes: written.bytes, sha256, sheetParts: [] };
 }
 
-export async function executeTransform(wb, filePlan, recipe, { now, meta, runId = '', apply, shouldStop } = {}) {
+export async function executeTransform(wb, filePlan, recipe, { now, meta, runId = '', apply, shouldStop, writeFile = tableToXlsx, writeSheet = sheetXml } = {}) {
   const started = performance.now();
   const file = meta || { name: wb.fileName, relPath: wb.fileName };
   const warnings = wb.warnings.map((w) => (w.part ? { code: w.code, part: w.part } : { code: w.code }));
@@ -123,7 +124,7 @@ export async function executeTransform(wb, filePlan, recipe, { now, meta, runId 
     else items.push({ run, action, grid: fits.grid });
   }
   const clock = zipClock(now);
-  const written = mode === 'newFile' ? await writeNewFiles(items, culture, clock) : mode === 'combined' ? await writeSheetParts(items, culture, clock, runs) : await writeNewSheets(wb, items, culture, apply);
+  const written = mode === 'newFile' ? await writeNewFiles(items, culture, clock, writeFile) : mode === 'combined' ? await writeSheetParts(items, culture, clock, runs, writeSheet) : await writeNewSheets(wb, items, culture, apply);
   const rows = runs.map((run) => {
     const action = filePlan.actions.find((a) => a.unit.index === run.unit.index);
     const settled = early.get(run) || written.settled.get(run);

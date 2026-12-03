@@ -116,7 +116,7 @@ test('the command line builds the kit from a second pack zip, and says how to wh
   execFileSync(process.execPath, [standIn, '--out', join(work, 'cli')]);
   const out = join(work, 'cli-kit.zip');
   const said = execFileSync(process.execPath, ['scripts/make-excel-kit.mjs', out, '--scope-zip', join(work, 'cli', 'quoin-excel-pack-scope.zip')], { encoding: 'utf8' });
-  assert.match(said, /: 25 cases, \d+ files, \d+ bytes\n$/);
+  assert.match(said, /: 26 cases, \d+ files, \d+ bytes\n$/);
   const failed = spawnSync(process.execPath, ['scripts/make-excel-kit.mjs', join(work, 'x.zip'), '--scope-zip', join(work, 'missing.zip')], { encoding: 'utf8' });
   assert.equal(failed.status, 1);
   assert.match(failed.stderr, /node scripts\/make-excel-kit\.mjs <out\.zip> --scope-zip/);
@@ -156,5 +156,5 @@ test('the kit with no options reads the committed second pack: all of its cases,
 test('the command line with no flags builds the kit from the committed second pack', () => {
   const out = join(work, 'default-kit.zip');
   const said = execFileSync(process.execPath, ['scripts/make-excel-kit.mjs', out], { encoding: 'utf8' });
-  assert.match(said, /: 25 cases, \d+ files, \d+ bytes\n$/);
+  assert.match(said, /: 26 cases, \d+ files, \d+ bytes\n$/);
 });

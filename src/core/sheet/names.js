@@ -4,6 +4,7 @@ const MAX_SHEET = 31;
 const MAX_FILE = 120;
 const FORBIDDEN = /[:\\/?*[\]\u0000-\u001f]/g;
 const EDGE_APOSTROPHES = /^'+|'+$/g;
+const LONE_SURROGATES = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
 
 const lower = (text) => text.toLowerCase();
 const takeCodePoints = (text, n) => [...text].slice(0, Math.max(0, n)).join('');
@@ -17,7 +18,7 @@ const takeUnits = (text, n) => {
 };
 
 export function sheetNameBase(raw) {
-  const cleaned = String(raw === undefined || raw === null ? '' : raw).replace(FORBIDDEN, '_').replace(EDGE_APOSTROPHES, '');
+  const cleaned = String(raw === undefined || raw === null ? '' : raw).replace(FORBIDDEN, '_').replace(LONE_SURROGATES, '_').replace(EDGE_APOSTROPHES, '');
   const cut = takeUnits(cleaned, MAX_SHEET).replace(EDGE_APOSTROPHES, '');
   return cut.length ? cut : 'Sheet';
 }

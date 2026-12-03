@@ -6,12 +6,51 @@ import { pathToFileURL } from 'node:url';
 export const STATE_FIELDS = ['Updated', 'Milestone', 'Last green commit on my branch', 'Next action', 'Blocked on', 'Uncommitted work'];
 
 export const AGENTS = {
-  trunk: { branch: 'fable-trunk-handover', notes: ['docs/fable/lanes/NOTES-docs.md', 'docs/fable/lanes/NOTES-ui.md'], lanes: ['ui', 'docs', 'harness'] },
-  writer: { branch: 'fable-writer', notes: ['docs/fable/lanes/NOTES-writer.md'], lanes: ['writer'] },
-  scope: { branch: 'fable-scope', notes: ['docs/fable/lanes/NOTES-scope.md'], lanes: ['scope'] },
-  review: { branch: 'fable-review', notes: ['docs/fable/lanes/NOTES-review.md'], lanes: ['review'] },
-  beta: { branch: 'fable', notes: ['docs/fable/lanes/NOTES-beta.md'], lanes: ['beta'], sharesTrunk: true },
-  integrator: { branch: 'fable', notes: ['docs/fable/lanes/NOTES-integrator.md'], lanes: [], sharesTrunk: true }
+  trunk: {
+    branch: 'fable-trunk-handover',
+    notes: ['docs/fable/lanes/NOTES-docs.md', 'docs/fable/lanes/NOTES-ui.md'],
+    quiet: ['docs/fable/lanes/NOTES-harness.md', 'docs/fable/MESSAGES-trunk.md'],
+    allow: ['tests/lint/checks.js'],
+    lanes: ['ui', 'docs', 'harness']
+  },
+  writer: {
+    branch: 'fable-writer',
+    notes: ['docs/fable/lanes/NOTES-writer.md'],
+    quiet: ['docs/fable/MESSAGES-writer.md', 'docs/fable/PROGRESS-writer.md'],
+    allow: [],
+    lanes: ['writer']
+  },
+  scope: {
+    branch: 'fable-scope',
+    notes: ['docs/fable/lanes/NOTES-scope.md'],
+    quiet: ['docs/fable/MESSAGES-scope.md', 'docs/fable/PROGRESS-scope.md'],
+    allow: [],
+    lanes: ['scope']
+  },
+  review: {
+    branch: 'fable-review',
+    notes: ['docs/fable/lanes/NOTES-review.md'],
+    quiet: ['docs/fable/MESSAGES-review.md'],
+    allow: [],
+    lanes: ['review']
+  },
+  beta: {
+    branch: 'fable',
+    notes: ['docs/fable/lanes/NOTES-beta.md'],
+    quiet: ['docs/fable/MESSAGES-beta.md'],
+    allow: [],
+    lanes: ['beta'],
+    sharesTrunk: true,
+    staleOnlyOwn: true
+  },
+  integrator: {
+    branch: 'fable',
+    notes: ['docs/fable/lanes/NOTES-integrator.md'],
+    quiet: [],
+    allow: [],
+    lanes: [],
+    sharesTrunk: true
+  }
 };
 
 const PLACEHOLDER = /^(|tbd|todo|\.\.\.|n\/a|-|none|nothing)$/i;
@@ -110,30 +149,46 @@ function lines(text) {
   return text ? text.split('\n').filter(Boolean) : [];
 }
 
+function commitOf(cwd, hash) {
+  return hash ? git(cwd, ['rev-parse', '--verify', `${hash}^{commit}`], { allowFail: true }) : null;
+}
+
 function pickNotes(cwd, candidates) {
   const present = candidates.filter((p) => existsSync(join(cwd, p)));
-  for (const p of present) {
-    if (parseState(readFileSync(join(cwd, p), 'utf8')).found) return p;
+  const found = present
+    .map((p) => ({ p, commit: null, state: parseState(readFileSync(join(cwd, p), 'utf8')) }))
+    .filter((c) => c.state.found);
+  if (!found.length) return present[0] || null;
+  for (const c of found) c.commit = commitOf(cwd, stateCommit(c.state.fields));
+  let best = found[0];
+  for (const c of found.slice(1)) {
+    const newer = c.commit && (!best.commit || (c.commit !== best.commit && git(cwd, ['merge-base', '--is-ancestor', best.commit, c.commit], { allowFail: true }) !== null));
+    if (newer) best = c;
   }
-  return present[0] || null;
+  return best.p;
+}
+
+function ownersOf(cwd, files) {
+  const script = join(cwd, 'scripts', 'check-ownership.mjs');
+  if (!existsSync(script)) return null;
+  const rows = [];
+  for (let i = 0; i < files.length; i += 150) {
+    const res = spawnSync('node', [script, 'who', ...files.slice(i, i + 150)], { cwd, encoding: 'utf8' });
+    for (const row of lines(res.stdout)) {
+      const at = row.lastIndexOf(': ');
+      rows.push({ row, file: row.slice(0, at), owners: row.slice(at + 2).split(', ') });
+    }
+  }
+  return rows;
 }
 
 function checkOwnership(cwd, agent, def) {
-  const script = join(cwd, 'scripts', 'check-ownership.mjs');
   if (def.sharesTrunk) return { ran: false, detail: `${agent} commits to fable; run check-ownership who on your files` };
-  if (!existsSync(script)) return { ran: false, detail: 'scripts/check-ownership.mjs is not in this clone' };
+  if (!existsSync(join(cwd, 'scripts', 'check-ownership.mjs'))) return { ran: false, detail: 'scripts/check-ownership.mjs is not in this clone' };
   const base = git(cwd, ['rev-parse', '--verify', 'origin/fable'], { allowFail: true });
   if (!base) return { ran: false, detail: 'origin/fable is not fetched' };
   const changed = lines(git(cwd, ['diff', '--name-only', 'origin/fable...HEAD']));
-  const foreign = [];
-  for (let i = 0; i < changed.length; i += 150) {
-    const res = spawnSync('node', [script, 'who', ...changed.slice(i, i + 150)], { cwd, encoding: 'utf8' });
-    for (const row of lines(res.stdout)) {
-      const at = row.lastIndexOf(': ');
-      const owners = row.slice(at + 2).split(', ');
-      if (!owners.some((o) => def.lanes.includes(o))) foreign.push(row);
-    }
-  }
+  const foreign = ownersOf(cwd, changed).filter((r) => !def.allow.includes(r.file) && !r.owners.some((o) => def.lanes.includes(o))).map((r) => r.row);
   if (foreign.length) return { ran: true, ok: false, detail: `${foreign.length} changed file${foreign.length === 1 ? '' : 's'} not in ${def.lanes.join('/')}: ${foreign.slice(0, 3).join('; ')}` };
   return { ran: true, ok: true, detail: `${changed.length} changed files, all owned` };
 }
@@ -166,8 +221,12 @@ export function collect(cwd, agent, { fetch = true, notes = null, run = false } 
     const ancestor = full && git(cwd, ['merge-base', '--is-ancestor', full, 'HEAD'], { allowFail: true }) !== null;
     if (ancestor) {
       stateKnown = hash;
-      const own = new Set(def.notes);
+      const own = new Set([...def.notes, ...def.quiet]);
       changedSinceState = lines(git(cwd, ['diff', '--name-only', `${full}..HEAD`])).filter((f) => !own.has(f));
+      if (def.staleOnlyOwn) {
+        const rows = ownersOf(cwd, changedSinceState);
+        if (rows) changedSinceState = rows.filter((r) => r.owners.some((o) => def.lanes.includes(o))).map((r) => r.file);
+      }
     }
   }
   const base = hasFable && def.branch !== 'fable' ? 'origin/fable' : remote ? `origin/${def.branch}` : null;
@@ -198,7 +257,7 @@ function main(argv) {
   const notes = at >= 0 ? argv[at + 1] : null;
   const agent = args.find((a) => a !== notes);
   if (!agent || !AGENTS[agent]) {
-    console.log('usage: handover-check.mjs <trunk|writer|scope|beta|integrator> [--notes <file>] [--no-fetch] [--run]');
+    console.log('usage: handover-check.mjs <trunk|writer|scope|review|beta|integrator> [--notes <file>] [--no-fetch] [--run]');
     return 2;
   }
   const cwd = git(process.cwd(), ['rev-parse', '--show-toplevel']);

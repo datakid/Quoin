@@ -273,3 +273,59 @@ test('F2-08: a slow replace over a very long text is stopped between matches', a
   assert.equal(res.rows[0].reason_code, 'm.timeout');
   assert.equal(state.calls, 500);
 });
+
+function engineAbort(error) {
+  const original = String.prototype.matchAll;
+  String.prototype.matchAll = function matchAll() {
+    return { [Symbol.iterator]() { return this; }, next() { throw error; } };
+  };
+  return () => { String.prototype.matchAll = original; };
+}
+
+const firefoxAbort = () => Object.assign(new Error('too much recursion'), { name: 'InternalError' });
+
+test('F2-08: a search the engine gives up on as too deep is a named stop with m.depth, not an unnamed error', () => {
+  const restore = engineAbort(firefoxAbort());
+  try {
+    assert.throws(() => replaceInText('aaa!', spec({ find: '(a+)+$', kind: 'regex' })), (e) => e.code === 'm.depth' && /recursion|deep|complex/i.test(e.message));
+  } finally {
+    restore();
+  }
+});
+
+test('F2-08: a call stack overflow inside a search is also m.depth', () => {
+  const restore = engineAbort(new RangeError('Maximum call stack size exceeded'));
+  try {
+    assert.throws(() => replaceInText('aaa!', spec({ find: '(a+)+$', kind: 'regex' })), (e) => e.code === 'm.depth');
+  } finally {
+    restore();
+  }
+});
+
+test('F2-08: any other error inside a search is not renamed, so a bug stays visible', () => {
+  const fault = new TypeError('not a regex problem');
+  const restore = engineAbort(fault);
+  try {
+    assert.throws(() => replaceInText('aaa!', spec({ find: 'a', kind: 'text' })), (e) => e === fault && e.code === undefined);
+  } finally {
+    restore();
+  }
+});
+
+test('F2-08: a deadline that passes in the middle of a search is still m.timeout', () => {
+  const state = countingStop(2);
+  assert.throws(() => replaceInText('a'.repeat(50), spec({ find: 'a', kind: 'text' }), state.stop), (e) => e.code === 'm.timeout');
+});
+
+test('F2-08: a file whose search the engine gives up on fails with m.depth and writes nothing', async () => {
+  const wb = await openSimple();
+  const restore = engineAbort(firefoxAbort());
+  try {
+    const res = await executeFile(wb, planOf([['query', 'StudentResults']]), { now: NOW, recipe: recipeOf({ find: '(a+)+$', with: 'X', kind: 'regex' }) });
+    assert.ok(res.bytes === null);
+    assert.equal(res.rows[0].verdict, 'failed');
+    assert.equal(res.rows[0].reason_code, 'm.depth');
+  } finally {
+    restore();
+  }
+});

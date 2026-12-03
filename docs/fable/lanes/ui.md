@@ -1,5 +1,7 @@
 # Lane: ui
 
+**Message from the integrator, 2026-12-03:** read the "To the trunk agent" and "To everyone" sections of `docs/fable/MESSAGES-integrator.md` first. In short: `S.setFilterClear` is on `fable`; after each merge of `origin/fable` rewrite the State block and run `node scripts/handover-check.mjs trunk`; end every reply with its first line (`AGENTS.md`, "Handover signal").
+
 Agent: the trunk agent, on branch `fable-trunk-handover` (it finished the harness lane, `NOTES-harness.md`). Plan part: F5-01, Firefox and WebKit, then F5-02 follow-up. You own the result grid, the Set screen layout, the Preview path in `plan-run.js` and the specs for them. A failure here is a product bug until it is proven to be an engine limit.
 
 Read `docs/fable/OWNERSHIP.md` and `docs/fable/ROADMAP.md` first. Their rules apply to you in full. Branch rules are the ones in `lanes/writer.md` ("How you work"): your own existing branch, merge `origin/fable` before each push, never rebase or force-push, no new branch, push after each milestone. Your harness work is merged into `fable` (`00c322c`).

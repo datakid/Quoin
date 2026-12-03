@@ -107,6 +107,35 @@ test('a workbook whose styles have no number formats gets them created in the ri
   assert.deepEqual([...addedParts], ['xl/worksheets/sheet3.xml']);
 });
 
+const COLUMNS = (n) => `Table.FromRows({List.Numbers(1, ${n})}, List.Transform(List.Numbers(1, ${n}), each "c" & Text.From(_)))`;
+const NO_FIT = [
+  ['refused.cellTooLong', '#table({"A"}, {{Text.Repeat("x", 32768)}})'],
+  ['refused.cellTooLong', '#table({Text.Repeat("h", 32768)}, {{1}})'],
+  ['refused.tooLarge', COLUMNS(16385)],
+  ['write.selfcheck', '#table({"A"}, {{"a#(d83d)b"}})'],
+  ['write.selfcheck', '#table({"a#(de00)b"}, {{1}})']
+];
+
+test('a table that no sheet can hold is refused by the writer itself, whoever calls it, and an unpaired UTF-16 half says so', async () => {
+  const wb = await open('pq_simple.xlsx');
+  for (const [code, m] of NO_FIT) {
+    await assert.rejects(() => addSheetsToPackage(wb, wb.pkg.clone(), [entry('Probe', m)]), (e) => e instanceof QuoinError && e.code === code && (code !== 'write.selfcheck' || /unpaired UTF-16/.test(e.message)), m);
+  }
+});
+
+test('a table that no sheet can hold is refused through the change set too', async () => {
+  const [code, m] = NO_FIT[3];
+  await assert.rejects(() => saved('pq_simple.xlsx', withSheets(entry('Probe', m))), (e) => e instanceof QuoinError && e.code === code);
+});
+
+test('the largest cell text and the most columns a sheet holds are written', async () => {
+  const wb = await open('pq_simple.xlsx');
+  for (const m of ['#table({"A"}, {{Text.Repeat("x", 32767)}})', COLUMNS(16384), '#table({"A"}, {{"a#(d83d)#(de00)b"}})']) {
+    const { addedParts } = await addSheetsToPackage(wb, wb.pkg.clone(), [entry('Probe', m)]);
+    assert.equal(addedParts.size, 1, m);
+  }
+});
+
 test('a name that Excel would not take, or that is already used, is a programming error', async () => {
   const wb = await open('pq_simple.xlsx');
   for (const bad of ['', 'a/b', 'x'.repeat(32), 'Input', 'input', 'History']) {

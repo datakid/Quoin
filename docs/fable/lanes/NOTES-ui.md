@@ -5,12 +5,14 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-11-30 at 3f6f8bd (code); this file is in the commit after it
-Milestone: U6 hide unchanged rows (done on Chromium, unverified until CI on Firefox and WebKit); next is D1 of the docs lane
-Last green commit on my branch: 837d089 (browsers run 46310979089: Firefox 0 failed, WebKit 0 failed). 3f6f8bd is pushed; its browsers run 46353250134 and ci run 46353250590 were queued when this was written, read them first. U6 changes two visual baselines and one integrator test on purpose (see Needed), so `ci` on 3f6f8bd is expected to show the visual failures until the baselines are regenerated.
-Next action: read browsers run 46353250134, then start D1 in `lanes/docs.md`
-Blocked on: nothing for D1. The visual baselines and the `fable-scale.spec.js` expectation need the integrator.
+Updated: 2026-12-01 at 96bf230
+Milestone: U7.2 (the file filter's own clear button) is in progress: its WIP commit 96bf230 is on the branch and two checks fail. U6.1 and U7.1 are done on Chromium.
+Last green commit on my branch: 837d089 (browsers run 46310979089: Firefox 0 failed, WebKit 0 failed). The U6 head, run 46353250134, had one failure, `fable-scale.spec.js:108`, which the integrator has since fixed. U6.1, U7.1 and U7.2 have had no browsers run yet.
+Next action: finish U7.2, then U7.3 (tooltips), U7.4 (scrollbars) and the four-core section of `performance.md`, then add a row here for U6.1 and U7. After U7, return to the docs lane: add the License section to the README, then D2, D3, D4.
+Blocked on: a string. U7.2 needs an accessible name such as `setFilterClear`: "Clear filter" in `src/ui/strings.js`, which is not mine. It uses `S.clearSource` ("Clear") for now.
 Uncommitted work: none
+
+What U7.2 still needs. (1) My new test asserts that the engine's clear button computes to `display: none`, and that fails on Chromium: check whether the pseudo-element rule is applied, or drop that assertion and check it by a screenshot instead. (2) `fable-visual` `fable-shell-file-open-390x844-light` now differs, so the filter's layout changed where it should not have. Compare the actual and expected images before changing anything.
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
 
@@ -30,6 +32,9 @@ Local command for every Chromium result below: `npx playwright test -c <config> 
 | U4 forced colors and dark | `styles/grid.css`, `tests/e2e/fable-matrix.spec.js` | 1b515db | Selected cells get a 1 px rule, and under forced-colors a Highlight outline, a thicker one on the active cell, a dotted one on a differing cell, a wavy underline on an error cell and a 3 px grid focus ring. Dark selection tint against hover was contrast 1.04. Matrix and visual specs pass on Chromium. Run 46310979089 passes. | With `grid.css` stashed both new tests fail |
 | U5 keyboard | `src/ui/grid.js`, `tests/e2e/fable-matrix.spec.js` | 34d21b8 | After a click the focus fell to the page body, because the press replaced every row. Selection is now restyled in place, Ctrl+A or Cmd+A is added, and navigation paints at once. Five new tests, 42 of 42 over six repeats, 215 of 216 in the broad run (the one failure was the PageDown race, fixed before the commit). Run 46310979089 passes. | With `grid.js` stashed all five fail |
 | U6 hidden unchanged rows | `src/ui/set/result-matrix.js`, `src/ui/set/shell.js`, `styles/set.css`, `tests/e2e/fable-matrix.spec.js`, `tests/e2e/fable-row-diff.spec.js` | 851370b, 3017c76 | Six new tests pass on Chromium, the matrix and row-diff specs pass (25 together). Firefox and WebKit: unverified until browsers run 46353250134. | The six fail without the feature. The mapping test also fails if the visible index is passed instead of the source index |
+| U6.1 no aria-pressed | `src/ui/set/result-matrix.js`, `tests/e2e/fable-matrix.spec.js` | f42654c | The button keeps its changing words and loses `aria-pressed`. The matrix spec passes on Chromium. Not yet run on Firefox or WebKit. | Two of the four updated expectations fail with the attribute back |
+| U7.1 run bar | `src/ui/set/shell.js`, `styles/set.css`, `tests/e2e/fable-matrix.spec.js`, `tests/lint/checks.js` | a7f7da2 | The run bar is a div with `role="progressbar"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and a fill. The `shell.js` entry is removed from `NATIVE_CONTROL_DEBT`. Lint 0 findings and the matrix and shell specs pass on Chromium. Not yet run on Firefox or WebKit. | Three of the four new tests fail without the change |
+| U7.2 filter clear button | `src/ui/set/shell.js`, `styles/set.css`, `tests/e2e/fable-matrix.spec.js` | 96bf230 (WIP) | Unfinished, see State. | |
 
 Existing tests changed by U6, because the user decided unchanged rows are hidden: in `fable-matrix.spec.js`, the row count test (now visible plus unchanged equals all), the neutral status test and the verdict words test (both press Show unchanged rows first) and the five thousand rows test (the first visible row is book0001, book0000 is hidden); in `fable-row-diff.spec.js`, the arrow keys test and the unchanged row test (both press Show unchanged rows first).
 
@@ -47,4 +52,4 @@ Existing tests changed by U6, because the user decided unchanged rows are hidden
 - integrator, `tests/e2e/fable-scale.spec.js` line 131: it expects `grid.rowCount` to be `COUNT * 6`, and unchanged rows are no longer drawn. Replace that line with `const counts = await page.evaluate(() => ({ visible: window.__quoin.shell.matrix.grid.rowCount, hidden: window.__quoin.shell.matrix.verdicts.filter((v) => v === 'unchanged').length })); expect(counts.visible + counts.hidden).toBe(COUNT * 6);`. The CSV assertion above it still holds.
 - integrator, strings: none needed beyond `matrixHiddenCount`, `matrixShowUnchanged` and `matrixHideUnchanged`.
 
-HAND BACK 3f6f8bd
+HAND BACK 96bf230

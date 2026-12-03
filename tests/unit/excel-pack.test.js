@@ -28,10 +28,10 @@ const built = async () => {
 
 test('the pack has a checklist first and an input and an output folder for every case', async () => {
   const { made, files } = await built();
-  assert.equal(made.cases, 22);
+  assert.equal(made.cases, 23);
   assert.equal(files.has('CHECKLIST.md'), true);
   const folders = new Set([...files.keys()].filter((n) => n.startsWith('cases/')).map((n) => n.split('/')[1]));
-  assert.equal(folders.size, 22);
+  assert.equal(folders.size, 23);
   for (const f of folders) {
     assert.ok([...files.keys()].some((n) => n.startsWith(`cases/${f}/input/`)), f);
     const manual = [...files.keys()].some((n) => n.startsWith(`cases/${f}/recipe/`)) && ![...files.keys()].some((n) => n.startsWith(`cases/${f}/output/`));
@@ -43,7 +43,7 @@ test('every output opens with Quoin and appears in the checklist with its SHA-25
   const { files } = await built();
   const list = new TextDecoder().decode(files.get('CHECKLIST.md'));
   const outputs = [...files.keys()].filter((n) => n.includes('/output/'));
-  assert.equal(outputs.length, 27);
+  assert.equal(outputs.length, 28);
   for (const name of outputs) {
     const wb = await openWorkbook(files.get(name), name.split('/').pop());
     assert.ok(wb.sheets.length > 0, name);
@@ -54,9 +54,9 @@ test('every output opens with Quoin and appears in the checklist with its SHA-25
 test('the checklist lists every case, marks nothing as verified, and tells the person how to report', async () => {
   const { files } = await built();
   const list = new TextDecoder().decode(files.get('CHECKLIST.md'));
-  assert.equal((list.match(/^## \d\d /gm) || []).length, 22);
-  assert.equal((list.match(/^- \[ \] pass$/gm) || []).length, 22);
-  assert.equal((list.match(/^- \[ \] fail\./gm) || []).length, 22);
+  assert.equal((list.match(/^## \d\d /gm) || []).length, 23);
+  assert.equal((list.match(/^- \[ \] pass$/gm) || []).length, 23);
+  assert.equal((list.match(/^- \[ \] fail\./gm) || []).length, 23);
   assert.equal(/\[x\]/i.test(list), false);
   assert.match(list, /Nothing here is marked verified until you say so\./);
   assert.match(list, /repair or recovery message on opening is a fail/);
@@ -111,3 +111,35 @@ test('the no-bindings variant of case 01 differs from output.xlsx only in the pe
   assert.deepEqual(changed, ['customXml/item1.xml']);
 });
 
+
+const SIXTEEN = '\u{1F34E}\u{1F350}\u{1F34A}\u{1F34B}\u{1F34C}\u{1F349}\u{1F347}\u{1F353}\u{1F348}\u{1F352}\u{1F351}\u{1F34D}\u{1F965}\u{1F95D}\u{1F345}\u{1F346}';
+
+test('the sheet-name case gives a 16-emoji name that Quoin cuts to 15, and the sheet names fit in 31 UTF-16 units', async () => {
+  const { files } = await built();
+  const out = [...files.keys()].filter((n) => n.includes('-new-sheet-emoji-name/output/'));
+  assert.equal(out.length, 1);
+  assert.equal([...SIXTEEN].length, 16);
+  assert.equal(SIXTEEN.length, 32);
+  const wb = await openWorkbook(files.get(out[0]), 'emoji.xlsx');
+  const input = await openWorkbook(files.get([...files.keys()].find((n) => n.includes('-new-sheet-emoji-name/input/'))), 'in.xlsx');
+  const added = wb.sheets.map((s) => s.name).slice(input.sheets.length);
+  assert.equal(added.length, 2);
+  for (const name of added) assert.ok(name.length <= 31, name);
+  assert.equal(added[0], [...SIXTEEN].slice(0, 15).join(''));
+  assert.equal(added[1], `${[...SIXTEEN].slice(0, 14).join('')}-2`);
+  assert.deepEqual(wb.sheets.map((s) => s.name).slice(0, input.sheets.length), input.sheets.map((s) => s.name));
+});
+
+test('the sheet-name case hands the person the 16 emoji to paste and says what to write down', async () => {
+  const { files } = await built();
+  const txt = [...files.keys()].find((n) => n.includes('-new-sheet-emoji-name/recipe/'));
+  assert.ok(txt);
+  assert.equal(new TextDecoder().decode(files.get(txt)).trim(), SIXTEEN);
+  const list = new TextDecoder().decode(files.get('CHECKLIST.md'));
+  const at = list.indexOf('new-sheet-emoji-name');
+  assert.ok(at > 0);
+  const section = list.slice(at, list.indexOf('\n## ', at) === -1 ? undefined : list.indexOf('\n## ', at));
+  assert.match(section, /31/);
+  assert.match(section, /Rename/);
+  assert.match(section, /write down/i);
+});

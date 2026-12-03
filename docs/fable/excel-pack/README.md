@@ -56,16 +56,16 @@ Quoin writes Excel files itself, and its own reader and checks cannot say whethe
 node scripts/make-excel-pack.mjs [path/to/quoin-excel-pack.zip]
 ```
 
-The second zip is Scope's: `node scripts/make-excel-pack-scope.mjs --out <folder>` writes `quoin-excel-pack-scope.zip` and `CHECKLIST-SCOPE.md` (cases X01, X02, X03: Excel compute and in place). The script is on `fable`, but it can only build where the in-place and Excel-compute code exists, and `b01773e` took that code out of the tree. Build it on `fable-scope` at `a73dd99` (the commit before that one). Built there it is 3 cases and 12 files, and its SHA-256 is `27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d`.
+The second zip is Scope's, and it is committed as `docs/fable/excel-pack/quoin-excel-pack-scope.zip` because it tests code (in place, Excel computes on open) that is not in the tree on purpose. It was built with `node scripts/make-excel-pack-scope.mjs --out <folder>` on `fable-scope` at `a73dd99`, in a scratch worktree, and building it there again gives the same bytes: 3 cases, 12 files, 63399 bytes, SHA-256 `27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d`. The script itself cannot build on `fable`, and a test pins the hash of the committed zip.
 
 ## Build the kit and read the results
 
 ```
-node scripts/make-excel-kit.mjs /tmp/kit.zip --scope-zip path/to/quoin-excel-pack-scope.zip
+node scripts/make-excel-kit.mjs /tmp/kit.zip
 node scripts/read-excel-results.mjs path/to/RESULTS.csv
 ```
 
-The kit is one zip: `START-HERE.md`, one `CHECKLIST.md` with all 25 cases in the order to open them, one folder per case under `cases/`, and an empty `RESULTS.csv`. Without `--scope-zip` the kit runs `scripts/make-excel-pack-scope.mjs` itself, which fails on `fable` for the reason above. `read-excel-results.mjs` reads the filled file and prints the wording for `docs/observations.md` and the README, claiming only what the filled cells justify: an empty cell is "not checked", never "yes".
+The kit is one zip: `START-HERE.md`, one `CHECKLIST.md` with all 25 cases in the order to open them, one folder per case under `cases/`, and an empty `RESULTS.csv`. Without `--scope-zip` the kit uses the committed second pack. `read-excel-results.mjs` reads the filled file and prints the wording for `docs/observations.md` and the README, claiming only what the filled cells justify: an empty cell is "not checked", never "yes".
 
 With no path it writes `quoin-excel-pack.zip` in the current folder (ignored by git). `--only=a,b` builds just the named cases (case names are the folder names without the number); `--only=writer-added` builds the nine cases Writer added (the query, module and signed-project cases that cover Writer's paths), which are the ones nobody has opened in Excel yet. That smaller pack is numbered from 01 and has its own checklist. The clock is frozen, so building twice gives the same zip, byte for byte. The script runs every case through the path the app will use (`parseRecipe`, `resolvePlan`, `executeFile`, `combineOutputs`, `applyChangeSet`) and stops with an error if a case does not give a verified change, so a pack that builds is a pack whose files Quoin itself verified.
 

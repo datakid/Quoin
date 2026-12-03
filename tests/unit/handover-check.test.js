@@ -357,3 +357,20 @@ test('T-HO-14 agent beta shares fable: a push of another lane after its State do
     cleanup(sb);
   }
 });
+
+test('T-HO-15 the integrator\'s message board does not make the integrator\'s State stale', () => {
+  assert.deepEqual(AGENTS.integrator.quiet, ['docs/fable/MESSAGES-integrator.md']);
+  const sb = sandbox();
+  try {
+    const code = commit(sb.work, { 'src/app/main.js': 'export const main = 5;\n' }, 'integrator work');
+    commit(sb.work, { 'docs/fable/lanes/NOTES-integrator.md': stateText({ Updated: `2026-12-03 at ${code}` }) }, 'integrator notes');
+    commit(sb.work, { 'docs/fable/MESSAGES-integrator.md': 'to everyone\n' }, 'board');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    assert.deepEqual(check(sb, 'integrator').problems, []);
+    commit(sb.work, { 'docs/fable/ROADMAP.md': 'a row\n' }, 'roadmap');
+    git(sb.work, 'push', '-q', 'origin', 'fable');
+    assert.match(check(sb, 'integrator').problems.join('\n'), /State is stale: 1 file/);
+  } finally {
+    cleanup(sb);
+  }
+});

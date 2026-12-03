@@ -88,7 +88,7 @@ Agent beta built the `beta` branch alone and knows what a finished Quoin looks l
 
 ## Status of each agent
 
-Updated by the integrator at each merge. As of `fable` `b761017` (2026-12-03). Last whole-suite run read, on `eeb906d`: `ci` and `openxml` success, `browsers` Firefox 0 failed, 441 passed, 8 skipped, WebKit 0 failed, 438 passed, 11 skipped; the head after the Writer W7 merge is read in `lanes/NOTES-integrator.md`. "Handover" is the check of `scripts/handover-check.mjs` on each branch tip that day; this file is in the commit after `b761017`.
+Updated by the integrator at each merge. As of `fable` `eadc152` (2026-12-03), whole-suite run read on that head: `ci` success, `browsers` Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped. "Handover" is the check of `scripts/handover-check.mjs` on each branch tip that day; this file is in the commit after `eadc152`.
 
 | Agent | Done and merged | In progress or next | Handover |
 |---|---|---|---|

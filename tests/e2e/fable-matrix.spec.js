@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { readZip } from '../../src/core/zip-read.js';
 import { ext, fx, openApp, dropTree, waitForSet, saveDownload, skipUnlessChromium, skipOnEngines } from './helpers.js';
+import { setUpSetState } from './states.js';
 
 const b64 = (path) => readFileSync(path).toString('base64');
 const text = (s) => Buffer.from(s).toString('base64');
@@ -342,15 +343,17 @@ test('fable matrix: unchanged rows are hidden by default, the line says how many
   expect(await visibleRows(page)).toBe(12);
   await expect(matrix(page).locator('.grid-cell[role=gridcell]', { hasText: /^No$/ })).toHaveCount(0);
   const show = filterBar(page).getByRole('button', { name: 'Show unchanged rows' });
-  await expect(show).toHaveAttribute('aria-pressed', 'false');
+  await expect(show).not.toHaveAttribute('aria-pressed');
   await show.click();
   expect(await visibleRows(page)).toBe(14);
   const hide = filterBar(page).getByRole('button', { name: 'Hide unchanged rows' });
-  await expect(hide).toHaveAttribute('aria-pressed', 'true');
+  await expect(hide).not.toHaveAttribute('aria-pressed');
+  await expect(filterBar(page).getByRole('button', { name: 'Show unchanged rows' })).toHaveCount(0);
   await expect(filterBar(page).getByRole('status')).toHaveText('');
   await hide.click();
   expect(await visibleRows(page)).toBe(12);
-  await expect(filterBar(page).getByRole('button', { name: 'Show unchanged rows' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(filterBar(page).getByRole('button', { name: 'Show unchanged rows' })).not.toHaveAttribute('aria-pressed');
+  await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toHaveCount(0);
 });
 
 test('fable matrix: one unchanged row says so in the singular and a result with none draws neither the line nor the button', async ({ page }) => {
@@ -373,7 +376,7 @@ test('fable matrix: the toggle is reachable and works from the keyboard, and its
   await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toBeFocused();
   await page.evaluate((rows) => window.__quoin.shell.showResult(rows, 'report'), fakeRows(21));
   expect(await visibleRows(page)).toBe(21);
-  await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(filterBar(page).getByRole('button', { name: 'Hide unchanged rows' })).not.toHaveAttribute('aria-pressed');
   await filterBar(page).getByRole('button', { name: 'Hide unchanged rows' }).press('Space');
   expect(await visibleRows(page)).toBe(18);
 });
@@ -431,3 +434,108 @@ for (const theme of ['light', 'dark']) {
     }
   });
 }
+
+for (const state of ['indexing', 'running']) {
+  test(`fable matrix: the run bar while ${state} is a progressbar with its range and value, and is not a progress element`, async ({ page }) => {
+    await openApp(page);
+    await setUpSetState(page, state);
+    const bar = page.locator('.set-bar');
+    await expect(bar).toBeVisible();
+    await expect(bar).toHaveAttribute('role', 'progressbar');
+    await expect(bar).toHaveAttribute('aria-valuemin', '0');
+    await expect(bar).toHaveAttribute('aria-valuemax', '4');
+    await expect(bar).toHaveAttribute('aria-valuenow', '1');
+    await expect(bar).toHaveAttribute('aria-label', /.+/);
+    expect(await bar.evaluate((el) => el.tagName.toLowerCase())).not.toBe('progress');
+    const filled = await bar.evaluate((el) => el.querySelector('.set-bar-fill').getBoundingClientRect().width / el.getBoundingClientRect().width);
+    expect(filled).toBeCloseTo(0.25, 1);
+  });
+}
+
+test('fable matrix: the run bar is hidden outside a run', async ({ page }) => {
+  await openApp(page);
+  await setUpSetState(page, 'ready');
+  await expect(page.locator('.set-bar')).toBeHidden();
+});
+
+test('fable matrix: in forced colors the run bar has a border and its fill is the Highlight system colour', async ({ page, browserName }) => {
+  skipUnlessChromium(test, browserName, 'forced-colors emulation is asserted in Chromium only');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await openApp(page);
+  await setUpSetState(page, 'indexing');
+  const look = await page.locator('.set-bar').evaluate((el) => {
+    const fill = getComputedStyle(el.querySelector('.set-bar-fill')).backgroundColor;
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'Highlight';
+    document.body.append(probe);
+    const highlight = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return { fill, highlight, border: getComputedStyle(el).borderTopWidth };
+  });
+  expect(look.fill).toBe(look.highlight);
+  expect(parseFloat(look.border)).toBeGreaterThanOrEqual(1);
+});
+
+test('fable matrix: the file filter has our own clear button that shows only with text, can be tabbed to, and Escape clears it too', async ({ page }) => {
+  await openApp(page);
+  await setUpSetState(page, 'ready');
+  const box = page.getByRole('searchbox', { name: 'Filter files' });
+  const clear = page.locator('.set-files').getByRole('button', { name: 'Clear filter', exact: true });
+  await expect(clear).toBeHidden();
+  await box.fill('book3');
+  await expect(page.locator('.set-file')).toHaveCount(1);
+  await expect(clear).toBeVisible();
+  await box.focus();
+  await page.keyboard.press('Tab');
+  await expect(clear).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(box).toHaveValue('');
+  await expect(box).toBeFocused();
+  await expect(page.locator('.set-file')).toHaveCount(4);
+  await expect(clear).toBeHidden();
+  await box.fill('zzz');
+  await expect(page.locator('.set-file')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveValue('');
+  await expect(page.locator('.set-file')).toHaveCount(4);
+  await box.fill('book2');
+  await clear.click();
+  await expect(box).toHaveValue('');
+  await expect(page.locator('.set-file')).toHaveCount(4);
+});
+
+test('fable matrix: the engine\'s own search clear button is hidden so the filter shows only one', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium draws a clear pseudo-element that a screenshot can compare');
+  await openApp(page);
+  await setUpSetState(page, 'ready');
+  const box = page.getByRole('searchbox', { name: 'Filter files' });
+  await box.fill('book3');
+  await box.focus();
+  const area = page.locator('.set-filter-box');
+  const shot = () => area.screenshot({ animations: 'disabled', caret: 'hide' });
+  const shipped = await shot();
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('.set-filter::-webkit-search-cancel-button { display: block !important; appearance: auto !important; -webkit-appearance: searchfield-cancel-button !important; }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  });
+  const forced = await shot();
+  expect(Buffer.compare(shipped, forced)).not.toBe(0);
+});
+
+test('fable matrix: the file list and the panes keep the thin token scroll bar of the stylesheet', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Playwright reports scrollbar-width as none on Firefox, T-NC-11 reads the rules there');
+  await openApp(page);
+  await setUpSetState(page, 'done');
+  const looks = await page.evaluate(() => ['.set-list', '.set-files', '.set-result'].map((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return { sel, missing: true };
+    const s = getComputedStyle(el);
+    return { sel, width: s.scrollbarWidth, color: s.scrollbarColor, expected: getComputedStyle(document.documentElement).scrollbarColor };
+  }));
+  for (const look of looks) {
+    expect(look.missing, look.sel).toBeUndefined();
+    expect(look.width, look.sel).toBe('thin');
+    expect(look.color, look.sel).toBe(look.expected);
+  }
+});

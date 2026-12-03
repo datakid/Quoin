@@ -151,8 +151,28 @@ for (const m of mashups) {
   });
 }
 
-test('pq hostile: a workbook whose DataMashup part is damaged opens with the damage named, or is refused with a code', async () => {
+async function openDamaged(defects, label, file, counts) {
+  const started = performance.now();
+  try {
+    const opened = await openWorkbook(file, 'hostile.xlsx');
+    if (opened.sheets.length < 1) defects.push(`${label}: opened with no sheets`);
+    if (!opened.mashup) defects.push(`${label}: opened with no query data record`);
+    else if (opened.mashup.error) {
+      counts.unreadable++;
+      if (typeof opened.mashup.error !== 'string' || !opened.mashup.error) defects.push(`${label}: unreadable without a named reason`);
+      if (opened.queries.length) defects.push(`${label}: unreadable query data still lists ${opened.queries.length} queries`);
+    } else if (!opened.mashup.model || !opened.mashup.section || !opened.mashup.split || !opened.mashup.meta) defects.push(`${label}: readable query data with a missing part`);
+    else counts.readable++;
+  } catch (e) {
+    defects.push(`${label}: rejected with ${e && e.code ? e.code : e && e.constructor && e.constructor.name}`);
+  }
+  const ms = performance.now() - started;
+  if (ms > LIMIT_MS) defects.push(`${label}: took ${Math.round(ms)} ms`);
+}
+
+test('pq hostile: a workbook whose DataMashup part is damaged always opens, and names the damage when the query data cannot be read', async () => {
   const defects = [];
+  const counts = { unreadable: 0, readable: 0 };
   for (const m of mashups.slice(0, 4)) {
     const doc = parseXml(m.wb.mashup.text.text, m.wb.mashup.part);
     const cases = [...truncations(m.bytes), ...bitFlips(m.bytes)].filter((_, i) => i % 5 === 0);
@@ -160,8 +180,9 @@ test('pq hostile: a workbook whose DataMashup part is damaged opens with the dam
       const pkg = m.wb.pkg.clone();
       await pkg.setText(m.wb.mashup.part, applyEdits(m.wb.mashup.text.text, [textContentEdit(doc.root, base64Encode(c.bytes))]), m.wb.mashup.text);
       const file = await pkg.write({ now: new Date(2026, 10, 14, 10, 0, 0) });
-      await probe(defects, `${m.name} in a workbook: ${c.label}`, () => openWorkbook(file, 'hostile.xlsx'), file.length, null);
+      await openDamaged(defects, `${m.name} in a workbook: ${c.label}`, file, counts);
     }
   }
   assert.deepEqual(defects.slice(0, 12), [], `${defects.length} defects`);
+  assert.ok(counts.unreadable > 0, 'no damaged case made the query data unreadable, so the test checks nothing');
 });

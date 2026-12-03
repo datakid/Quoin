@@ -587,6 +587,7 @@ export const ERRORS = {
   'refused.referenced': 'Other queries refer to this name, so it cannot be renamed. Nothing was changed.',
   'refused.tooLarge': 'This table has more rows or columns than a sheet holds. Nothing was written.',
   'refused.cellTooLong': 'A cell holds more text than a sheet cell can. Nothing was written.',
+  'refused.cellInvalid': 'A cell or a column name holds text that a sheet cannot store. Nothing was written.',
   'refused.inPlaceHeld': 'Writing in place is not released yet. Nothing was written.',
   'refused.excelComputeHeld': 'Letting Excel compute on open is not released yet. Nothing was written.',
   'skip.missingColumn': 'A column or field this query reads is not in this unit, so it was skipped. The other units are not affected.',

@@ -58,6 +58,8 @@ function lineStarts(text) {
   return starts;
 }
 
+const engineGaveUp = (e) => e instanceof Error && (e.name === 'InternalError' || e instanceof RangeError);
+
 export function replaceInText(text, { find, with: replacement, kind, matchCase }, shouldStop = () => false) {
   if (!find) return { text, count: 0, matches: [] };
   if (shouldStop()) throw new QuoinError('m.timeout', 'the deadline passed before the search began');
@@ -68,17 +70,22 @@ export function replaceInText(text, { find, with: replacement, kind, matchCase }
   let last = 0;
   let count = 0;
   let line = 0;
-  for (const m of text.matchAll(re)) {
-    if (shouldStop()) throw new QuoinError('m.timeout', 'the deadline passed during the search');
-    if (m[0].length === 0) continue;
-    const after = kind === 'regex' ? expand(m, text, replacement) : replacement;
-    out += text.slice(last, m.index) + after;
-    last = m.index + m[0].length;
-    count++;
-    if (matches.length < MATCH_LIST_LIMIT) {
-      while (line + 1 < starts.length && starts[line + 1] <= m.index) line++;
-      matches.push({ index: m.index, line: line + 1, col: m.index - starts[line] + 1, before: cut(m[0]), after: cut(after) });
+  try {
+    for (const m of text.matchAll(re)) {
+      if (shouldStop()) throw new QuoinError('m.timeout', 'the deadline passed during the search');
+      if (m[0].length === 0) continue;
+      const after = kind === 'regex' ? expand(m, text, replacement) : replacement;
+      out += text.slice(last, m.index) + after;
+      last = m.index + m[0].length;
+      count++;
+      if (matches.length < MATCH_LIST_LIMIT) {
+        while (line + 1 < starts.length && starts[line + 1] <= m.index) line++;
+        matches.push({ index: m.index, line: line + 1, col: m.index - starts[line] + 1, before: cut(m[0]), after: cut(after) });
+      }
     }
+  } catch (e) {
+    if (engineGaveUp(e)) throw new QuoinError('m.depth', 'the regular expression is too deep for this browser to finish');
+    throw e;
   }
   if (!count) return { text, count: 0, matches: [] };
   return { text: out + text.slice(last), count, matches };

@@ -89,11 +89,28 @@ export class SetShell {
     this.render();
   }
 
+  applyFilter() {
+    this.query = this.filter.value.trim().toLowerCase();
+    this.filterClear.hidden = this.filter.value === '';
+    this.render();
+  }
+
+  setQuery(text) {
+    this.filter.value = text;
+    this.applyFilter();
+    this.filter.focus();
+  }
+
   build() {
     this.filter = h('input', { type: 'search', class: 'set-filter', 'aria-label': S.setFilter, placeholder: S.setFilter, autocomplete: 'off', spellcheck: 'false' });
-    this.filter.addEventListener('input', () => {
-      this.query = this.filter.value.trim().toLowerCase();
-      this.render();
+    this.filterClear = h('button', { class: 'set-filter-clear', type: 'button', hidden: true, 'aria-label': S.setFilterClear, onclick: () => this.setQuery('') }, h('span', { 'aria-hidden': 'true' }, '×'));
+    this.filterBox = h('div', { class: 'set-filter-box' }, this.filter, this.filterClear);
+    this.filter.addEventListener('input', () => this.applyFilter());
+    this.filter.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !this.filter.value) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.setQuery('');
     });
     this.count = h('span', { class: 'set-count item-meta' });
     this.list = h('ul', { class: 'set-list' });
@@ -103,12 +120,12 @@ export class SetShell {
       if (btn) this.rovingId = btn.dataset.id;
     });
     this.empty = h('p', { class: 'set-empty item-meta' });
-    this.files = h('section', { class: 'set-pane set-files', 'aria-label': S.setFiles }, h('div', { class: 'set-pane-head' }, h('h2', { class: 'set-pane-title' }, S.setFiles), this.count), this.filter, this.list, this.empty);
+    this.files = h('section', { class: 'set-pane set-files', 'aria-label': S.setFiles }, h('div', { class: 'set-pane-head' }, h('h2', { class: 'set-pane-title' }, S.setFiles), this.count), this.filterBox, this.list, this.empty);
     this.recipe = h('section', { class: 'set-pane set-recipe', 'aria-label': S.setRecipe, tabindex: 0 }, h('h2', { class: 'set-pane-title' }, S.setRecipe));
     this.recipePanel = new RecipePanel(this.recipe, { onLoad: (file) => this.onLoadRecipe(file), onClear: () => this.onClearRecipe(), onPreview: () => this.onPreview(), onGet: () => this.onGet(), onGetFolder: () => this.onGetFolder(), onSave: () => this.onSaveRecipe(), onDownload: () => this.onDownloadRecipe(), onUse: (name) => this.onUseStored(name), onDelete: (name) => this.onDeleteStored(name), canPickFolder: this.canPickFolder });
     this.result = h('section', { class: 'set-pane set-result', 'aria-label': S.setResult, tabindex: 0 }, h('h2', { class: 'set-pane-title' }, S.setResult));
     this.runText = h('span', { class: 'set-run-text' });
-    this.bar = h('progress', { class: 'set-bar', hidden: true, 'aria-label': S.setRunRunning(0, 0) });
+    this.bar = h('div', { class: 'set-bar', role: 'progressbar', hidden: true, 'aria-valuemin': '0', 'aria-valuemax': '1', 'aria-valuenow': '0', 'aria-label': S.setRunRunning(0, 0) }, h('div', { class: 'set-bar-fill' }));
     this.collectBtn = h('button', { class: 'btn btn-primary set-collect', type: 'button', hidden: true, onclick: () => this.onCollect() }, S.setCollect);
     this.cancelBtn = h('button', { class: 'btn set-cancel', type: 'button', hidden: true, onclick: () => this.onCancel() }, S.cancel);
     this.runbar = h('div', { class: 'set-runbar' }, h('div', { class: 'set-run-status', role: 'status' }, this.runText, this.bar), this.collectBtn, this.cancelBtn);
@@ -159,7 +176,7 @@ export class SetShell {
     this.settleRoving(focused);
     this.empty.hidden = shown.length > 0;
     this.empty.textContent = all.length === 0 ? S.setEmpty : S.setNoMatch;
-    this.filter.hidden = all.length === 0;
+    this.filterBox.hidden = all.length === 0;
     this.renderVariants(all);
     this.runText.textContent = runBarText(this.session);
     const bar = runBarProgress(this.session);
@@ -167,6 +184,9 @@ export class SetShell {
     if (bar) {
       this.bar.max = bar.max;
       this.bar.value = bar.value;
+      this.bar.setAttribute('aria-valuemax', String(bar.max));
+      this.bar.setAttribute('aria-valuenow', String(bar.value));
+      this.bar.style.setProperty('--fill', `${bar.max > 0 ? Math.min(100, (100 * bar.value) / bar.max) : 0}%`);
       this.bar.setAttribute('aria-label', this.runText.textContent);
     }
     const counts = this.session.counts();

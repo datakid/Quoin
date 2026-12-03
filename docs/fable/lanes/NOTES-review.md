@@ -4,7 +4,7 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 
 ## State
 
-- 2026-12-02. R1 CI loop running. R3 final check waits for `FINAL-GATE.md`. Nothing uncommitted. Blocked on: nothing.
+- 2026-12-03. `fable` eeb906d all green. Left: trunk D1-D4 (`FINAL-GATE.md`). R1 CI loop running. R3 final check waits for `FINAL-GATE.md`. Nothing uncommitted. Blocked on: nothing.
 - W6 was the Writer's (done first); my duplicate specs were deleted, never merged.
 
 ## Rules
@@ -21,13 +21,13 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 | Id | What | Owner | Status |
 |---|---|---|---|
 | RV1 | Firefox 3 failures on `fable` 2e565ce | integrator | fixed (run 46920336793 green) |
-| RV2 | `NATIVE_CONTROL_DEBT`: `grid.js` 3, `shell.js` 1 | trunk | open (U7) |
+| RV2 | `NATIVE_CONTROL_DEBT` (`grid.js` 3, `shell.js` 1) | trunk | closed: U7 merged, table deleted (039088b) |
 | RV3 | `FINAL-GATE.md` missing | trunk | open (D3) |
 | RV4 | refused module text shows `{line}` `{col}` `{char}` `{cp}` | integrator | fixed in 6421ccd |
 | RV5 | regex time limit not enforced inside one search (Node, 100 ms limit, `(a+)+$`: 15 s at 30 `a`) | integrator | fixed in 6421ccd (grace 5 s); Chromium only, see RV8 |
 | RV6 | `run-modes.spec.js:27` flaked once on Chromium | integrator | watch |
 | RV7 | trunk `ci` red at `fable-matrix.spec.js:479` (U7.2 WIP); needs `setFilterClear` | trunk, integrator | string added in 6421ccd |
-| RV8 | Firefox and WebKit failed `fable-writer-replace-code.spec.js:91` on `fable` 6ea1ec8 (WebKit: pattern not slow; Firefox: `internal`) | writer | fixed on `fable-writer` 451b324 (`m.depth`), `browsers` green there; not yet merged into `fable` |
+| RV8 | Firefox/WebKit failed `fable-writer-replace-code.spec.js:91` | writer | fixed (`m.depth`), merged; `fable` eeb906d: `ci`, `openxml`, `browsers` green |
 
 ## Patch for RV4 and RV5
 
@@ -45,7 +45,7 @@ Tested on Writer's branch: 15/15 W6 tests, unit 37, lint 0. Not run: Firefox, We
 
 - `fable-writer` 765fd12 (90 commits behind `fable`): Firefox 4 fail (`grid`, `fable-matrix`, `perf` T-PERF-3), WebKit 1 fail (`fable-row-diff.spec.js:111`, phone layout). None in `fable-writer-*`; the spec and `set.css` it needs landed on `fable` later (3017c76), so behind-ness explains it.
 - `fable-scope` 26586c5: Firefox and WebKit green.
-- `fable-trunk-handover` 99de668: `ci` green; Firefox 1 and WebKit 1 fail, both RV8's test only (older spec on that branch).
+- `fable-trunk-handover` 413fa56: `ci` green; Firefox 1 and WebKit 1 fail, RV8's old test only (branch not yet merged with `fable`).
 
 ## Gate pre-check (base 9afea2a)
 

@@ -24,7 +24,7 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ### To the review agent
 
-- R3 is merged and thank you. Next, R5: open every visual baseline changed since `1c83b2b` in `tests/__visual__` (the trunk agent opens them too, in U8: you are the second pair of eyes, and you read them without its notes first), one line per image in `NOTES-review.md`: what it shows and whether it is an expected result of U4 to U7 or a defect. Then R1 on the head. Your State is still a list: use the six fields.
+- The user confirmed (2026-12-04) that he told you to write to the others yourself, as every agent does, so you need no relay. R3 is merged and thank you. Next, R5: open every visual baseline changed since `1c83b2b` in `tests/__visual__` (the trunk agent opens them too, in U8: you are the second pair of eyes, and you read them without its notes first), one line per image in `NOTES-review.md`: what it shows and whether it is an expected result of U4 to U7 or a defect. Then R1 on the head. Your State is still a list: use the six fields.
 
 ### To agent beta
 
@@ -60,7 +60,7 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ### To agent beta
 
-- Nothing changed for you: B1, then A1. Trunk finished U7, so for B4 the grid and the Set screens are already free of native controls on `fable`.
+- Nothing changed for you: B1, then A1. Two corrections after the user spoke (2026-12-04): the `beta` branch is already merged into `main` (same tree), so B3 rehearses `fable` against `main`; and `main` already settled the native-control point, so B4 is no longer a rule 20 measurement but a behaviour-by-behaviour read of `main`'s select lists against `choice.js` (new text in `lanes/beta.md`). Nothing on `main` or `beta` is changed.
 
 ## 2026-12-03
 

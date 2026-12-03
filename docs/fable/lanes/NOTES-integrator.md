@@ -22,11 +22,11 @@ Uncommitted work: none
 
 ## Open items
 
-- The review agent's notes say the user told it to write to the other agents itself. The repo cannot show that. Its findings are checked on their evidence (run id, file and line) before anything is merged or fixed.
+- The review agent's claim that the user told it to write to the other agents itself is confirmed by the user (2026-12-04). He guesses the review agent may be the same agent as agent beta; if so, one chat carries both lanes (`fable-review` for review work, `fable` for beta's own files). Its work is still checked on its evidence like everyone's.
 - `src/ui/row-words.js` fills only `vba.encoding`; `vba.codepage`, `vba.nul`, `vba.surrogate`, `vba.lineLength`, `vba.attribute` and `vba.tooLarge` still show placeholders until Scope's S10 table gives their text.
 - `docs/fable/DECIDED.md` item 23 (a press outside an open list keeps the old value) is built in assignment A1 by agent beta; the unit and e2e tests for it are beta's.
-- `beta` and `main` are untouched. Whether rule 20 (no native controls) also applies to the `beta` line, which keeps a native `<select>` in its styled lists (`f6eabc8`), is the user's decision; agent beta measures it in B4.
-- The user pasted a GitHub token in chat on 2026-12-01 and 2026-12-02. It is in no file, commit, message or memory and has never been used here. The user should rotate it; the repo is attached to the session with push access, so none is needed.
+- `beta` and `main` are untouched. The `beta` branch is already merged into `main` (`main` is `beta` plus merge commits, the same tree at `bf555ca`), and the user says `main` settled the native-control point there (styled select lists, `f6eabc8`), so rule 20 is no question for that line. Beta's B3 rehearses `fable` against `main`; B4 reads `main`'s select lists against `choice.js`.
+- Tokens: the user keeps his in place until the work is finished and rotates and updates it himself, directly. It is in no file, commit, message or memory, and I note none. The repo is attached to the session with push access, so none is needed.
 
 ## Merge log
 

@@ -28,6 +28,7 @@ async function previewed(page, recipe, files) {
 }
 
 const changedRows = (page) => matrix(page).locator('.grid-row').filter({ hasText: 'Yes' });
+const showUnchanged = (page) => page.getByRole('button', { name: 'Show unchanged rows' }).click();
 const firstCell = (row) => row.locator('.grid-cell:not(.grid-index)').first();
 
 test('fable row diff: a preview asks for a row first, then shows exactly what changes in the row you pick', async ({ page }) => {
@@ -49,6 +50,7 @@ test('fable row diff: moving through the rows with the arrow keys follows the se
   const verdicts = await page.evaluate(() => window.__quoin.preview.rows.map((r) => r.verdict));
   expect(verdicts).toContain('changed');
   expect(verdicts).toContain('unchanged');
+  await showUnchanged(page);
   await firstCell(matrix(page).locator('.grid-row').first()).click();
   await matrix(page).focus();
   for (let i = 0; i < verdicts.length; i++) {
@@ -60,6 +62,7 @@ test('fable row diff: moving through the rows with the arrow keys follows the se
 
 test('fable row diff: a row that does not change goes back to the hint', async ({ page }) => {
   await previewed(page, replaceCode, [['mixed.xlsm', fx('mixed.xlsm')], ['pq_simple.xlsx', ext('pq_simple.xlsx')]]);
+  await showUnchanged(page);
   await firstCell(changedRows(page).first()).click();
   await expect(diffRegion(page)).toHaveCount(1);
   const unchanged = matrix(page).locator('.grid-row').filter({ hasNotText: 'Yes' }).first();

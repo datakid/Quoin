@@ -121,6 +121,28 @@
   border-radius: var(--r-1);
 }
 
+.matrix-filter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: var(--t-sm-lh);
+}
+
+.matrix-filter[hidden] {
+  display: none;
+}
+
+.set-list-long .set-file {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3.25rem;
+}
+
 .set-file-main {
   display: flex;
   flex-direction: column;

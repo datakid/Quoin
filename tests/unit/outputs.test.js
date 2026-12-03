@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildCollectOutput, collectZipName, loadTargetText } from '../../src/app/outputs.js';
+import { buildCollectOutput, collectZipName, loadTargetText, reportRows } from '../../src/app/outputs.js';
 import { tableToXlsx, tablesToXlsx } from '../../src/core/export/xlsx.js';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readUsedGrid } from '../../src/core/cells.js';
@@ -122,6 +122,17 @@ test('a file that failed or has no result still appears, as failed or cancelled'
   assert.deepEqual([a.length, a[0].verdict, a[0].reason_code], [1, 'failed', 'zip.eocd']);
   assert.deepEqual([b.length, b[0].verdict, b[0].reason_code], [1, 'cancelled', 'pool.cancelled']);
   assert.equal(names(out.bytes).some((n) => n.startsWith('a/mixed/')), false);
+});
+
+test('a cancelled file gives one cancelled row for each of its units, in index order', () => {
+  const indexes = [{ id: 'f1', name: 'a.xlsx', relPath: 'x/a.xlsx' }, { id: 'f2', name: 'b.xlsx', relPath: 'b.xlsx' }];
+  const units = (n) => Array.from({ length: n }, (_, i) => ({ name: `S${i + 1}`, index: i + 1 }));
+  const plan = { recipe: { recipe: 'transform' }, files: [{ fileId: 'f1', units: units(3), skipped: null }, { fileId: 'f2', units: [], skipped: null }] };
+  const rows = reportRows(plan, indexes, new Map(), 'r1');
+  const a = rows.filter((r) => r.file === 'a.xlsx');
+  assert.deepEqual(a.map((r) => [r.unit, r.unit_index, r.verdict, r.reason_code]), [['S1', 1, 'cancelled', 'pool.cancelled'], ['S2', 2, 'cancelled', 'pool.cancelled'], ['S3', 3, 'cancelled', 'pool.cancelled']]);
+  const b = rows.filter((r) => r.file === 'b.xlsx');
+  assert.deepEqual(b.map((r) => [r.unit, r.unit_index, r.verdict]), [['', 0, 'cancelled']]);
 });
 
 test('the report guards file names that start like a formula', async () => {

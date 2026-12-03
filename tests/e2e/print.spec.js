@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, fx, openApp, loadFile, item, editor, runButton, skipUnlessChromium } from './helpers.js';
+import { ext, fx, openApp, loadFile, item, editor, runButton, skipUnlessChromium, choose } from './helpers.js';
 
 const THOUSAND = 'Table.FromColumns({List.Numbers(1, 1000), List.Transform(List.Numbers(1, 1000), each _ * 2)}, {"N", "Double"})';
 const WIDE = '#table(List.Transform({1..30}, each "Column" & Text.From(_)), {{1..30}})';
@@ -89,7 +89,7 @@ test('T-P-14b: the generated PDF has the preview page count and A4 landscape pap
   await loadFile(page, ext('pq_simple.xlsx'));
   await runQuery(page, THOUSAND);
   await openPreview(page);
-  await page.locator('#pp-orient').selectOption('landscape');
+  await choose(page, page.locator('#pp-orient'), 'landscape');
   await page.locator('#pp-rows').fill('25');
   await settled(page, 40);
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
@@ -107,7 +107,7 @@ test('T-P-14b: letter portrait gives a letter-sized PDF', async ({ page, browser
   await loadFile(page, ext('pq_simple.xlsx'));
   await runQuery(page, THOUSAND);
   await openPreview(page);
-  await page.locator('#pp-paper').selectOption('letter');
+  await choose(page, page.locator('#pp-paper'), 'letter');
   await page.locator('#pp-rows').fill('50');
   await settled(page, 20);
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
@@ -121,7 +121,7 @@ test('T-P-14e: a row count that cannot fit at full size is shrunk and says so, w
   await loadFile(page, ext('pq_simple.xlsx'));
   await runQuery(page, THOUSAND);
   await openPreview(page);
-  await page.locator('#pp-orient').selectOption('landscape');
+  await choose(page, page.locator('#pp-orient'), 'landscape');
   await page.locator('#pp-rows').fill('60');
   await expect(page.locator('.print-notes')).toContainText('of their height');
   await expect.poll(() => pages(page).count()).toBe(17);
@@ -249,9 +249,9 @@ test('T-P-15: opening, changing every setting and closing the preview raises no 
   await runButton(page).click();
   await expect(page.locator('.grid-cell:not(.grid-index)').first()).toBeVisible();
   await openPreview(page);
-  await page.locator('#pp-paper').selectOption('legal');
-  await page.locator('#pp-orient').selectOption('landscape');
-  await page.locator('#pp-margins').selectOption('wide');
+  await choose(page, page.locator('#pp-paper'), 'legal');
+  await choose(page, page.locator('#pp-orient'), 'landscape');
+  await choose(page, page.locator('#pp-margins'), 'wide');
   await page.locator('#pp-scale').fill('80');
   await page.locator('#pp-rep-top').fill('1');
   await page.locator('#pp-head').uncheck();

@@ -11,6 +11,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | F5-04 real Excel closure | the person has not yet run the packs in one sitting | W1, then the user |
 | F5-05 README and decisions | partly done | S5, W5, D1, D2 |
 | F5-06 final gate | not started | D3, I4 |
+| The user's rules of 2026-12-01: no native browser controls, the MIT licence (`DECIDED.md` items 20 and 21) | lint T-LINT-23 and `LICENSE` done; the rest is open | U7, I5, D1, D3 |
 | Not in the plan, found on the way | sheet names cut by code points, undeclared parts in sheet writes, hostile-input behaviour of the readers, writer behaviour over random sequences | S1, S3, W2, W3 |
 
 ## Lanes and milestones
@@ -21,7 +22,10 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S2 | Transform outputs over the whole fixture corpus, three modes | nothing |
 | scope | S3 | resolve properties, 500 seeded recipes | nothing |
 | scope | S4 | 300 workbooks, 1,200 units, stop in the middle | nothing |
-| scope | S5 | decisions text, strings table, requests to other owners | S1 to S4 |
+| scope | S5 | decisions text, strings table, requests to other owners: done (`6f84630`) | done |
+| scope | S6 | a deadline between the units of a Transform file, the `.xlsx` rule, the name-taken flag on the report row (`DECIDED.md` items 14 to 16): done (`d9f1e73`, merged `228ca30`) | done |
+| scope | S7 | every behavioural sentence of the decisions text mapped to a test or a `src` line: done (52 sentences, 85 references, all found; merged `c6cd446`) | done |
+| scope | S8 | the Transform path against plan sections 9 and 10 row by row, each row a test or a CI run or `none`, every `none` closed or sent to its owner | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
 | writer | W2 | writer sequences, randomized, 300 cases | nothing |
 | writer | W3 | hostile inputs for the compound-file and query readers | nothing |
@@ -29,12 +33,14 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W5 | table of checks and tests, requests to other owners | W1 to W4 |
 | writer | W6 | browser specs for query remove and rename, module replace, replace in code with a pathological regex, align (plan F2-04 to F2-09) | nothing |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
-| trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run | nothing |
-| trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md` | nothing |
-| trunk agent | U3 | phone and tablet audit at 320, 375 and 768 px with assertions | nothing |
-| trunk agent | U4 | forced colours and dark, with a spec case | nothing |
-| trunk agent | U5 | grid keyboard completeness with tests | nothing |
-| trunk agent | U6 | hide `unchanged` rows by default with a count and a toggle (user decision D2), strings already in place | nothing |
+| trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |
+| trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md`: done (484 ms to 74 ms, merged `1547515`) | done |
+| trunk agent | U3 | phone and tablet audit at 320, 375 and 768 px with assertions: done (`da32272`; Firefox 0 failed and WebKit 0 failed on its head; row in `NOTES-ui.md`) | done |
+| trunk agent | U4 | forced colours and dark, with a spec case: done (`da32272`; Firefox 0 failed and WebKit 0 failed on its head; row in `NOTES-ui.md`) | done |
+| trunk agent | U5 | grid keyboard completeness with tests: done (`da32272`; Firefox 0 failed and WebKit 0 failed on its head; row in `NOTES-ui.md`) | done |
+| trunk agent | U6 | hide `unchanged` rows by default with a count and a toggle (user decision D2): done (merged `f57f1fb`; `fable` `807f1d1`: Firefox 0 failed, WebKit 0 failed, `ci` only the two matrix scenes that CI regenerated in `b478983`) | done |
+| trunk agent | U6.1 | remove `aria-pressed` from the show and hide unchanged button (`DECIDED.md` item 19), a note row, before D1 | nothing |
+| trunk agent | U7 | no native browser controls in `grid.js` and `set/shell.js`: the progress bar, the search clear button, `data-tip` for the three titles, scroll bars checked (`DECIDED.md` item 20) | items 1 and 2 nothing; item 3 needs I5 |
 | trunk agent | D1 | README checked claim by claim against code and tests | nothing |
 | trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item | S5, W5 for their text; starts without them |
 | trunk agent | D3 | `FINAL-GATE.md`: sections 9 and 10 row by row with evidence | nothing |
@@ -42,6 +48,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | integrator | I1 | strings for Scope's codes, the closing run message, strings for D2: done (`9c964a3` and after); the D2 grid work moved to the trunk agent as U6 | done |
 | integrator | I3 | CI loop: push, read the `browsers` run, send each failure to its owner | lanes pushing |
 | integrator | I2 | merge each push, regenerate the manifest, strings for new codes from the notes | lanes pushing |
+| integrator | I5 | no native browser controls, the integrator's part (`DECIDED.md` item 20): done and green on `eaea218` (ci, openxml, Firefox 0 failed, WebKit 0 failed): the `data-tip` tooltip (`src/ui/tip.js`, `styles/app.css`), the `choice` drop-down that replaced the four `<select>` (`src/ui/choice.js`, WAI-ARIA select-only combobox), `title` to `data-tip` in `main.js`, `workspace.js` and `steps-panel.js`, drawn checkbox, radio, number, summary arrow and scroll bars, `tests/e2e/fable-native-controls.spec.js` (T-NC-1 to T-NC-11). Left: the print preview radio and the search clear button are U7's or covered by the CSS only, `NATIVE_CONTROL_DEBT` is deleted when U7 lands | U7 (two files, 4 sites) |
+| integrator | I6 | the MIT licence (`DECIDED.md` item 21): `LICENSE` and `package.json` done (`61786ff`), `tests/unit/licence.test.js` done; the README line is trunk's D1 | done except D1 |
 | integrator | I4 | check `FINAL-GATE.md` rows against the repo; the check is read by someone who did not write the code | D3 and everything above |
 
 ## Decided, and what still needs a person
@@ -52,6 +60,6 @@ Needs a person and blocks no agent: the Excel sitting with the kit from W1. Its 
 
 ## Next packages, ready when a lane finishes
 
-- scope: output formats for the combined workbook (freeze panes, widths, header style) with tests, only if the user wants them; otherwise help harness on the Safari offline question by reading how the service worker caches.
+- scope: after S8, ask the integrator for the next package; keep the Scope lane's tests mutation-checked as the code changes.
 - writer: password-protected macro project fixture and its refusal path; signature removal corner cases.
 - trunk agent: the visual baselines for each new surface in Firefox and WebKit, once the whole-suite browsers run is green (CI regenerates them; the agent reviews the images).

@@ -8,6 +8,7 @@ import { diffTable } from '../dialogs.js';
 const REDRAW_MS = 200;
 
 const SETTLED = ['ready', 'done', 'doneWithFailures'];
+const LONG_LIST = 300;
 const BUSY = ['previewing', 'running'];
 
 const BADGE_TEXT = { ready: S.setBadgeReady, edited: S.setBadgeEdited, skipped: S.setBadgeSkipped, failed: S.setBadgeFailed, pending: S.setBadgePending };
@@ -73,6 +74,9 @@ export class SetShell {
     this.resultMode = null;
     this.openId = null;
     this.rovingId = null;
+    this.rowCache = new Map();
+    this.rovingEl = null;
+    this.showUnchanged = false;
     this.matrix = null;
     this.loadVariantText = loadVariantText;
     this.groupVariants = groupVariants;
@@ -145,8 +149,13 @@ export class SetShell {
     this.root.dataset.mode = this.openId ? 'file' : 'set';
     this.count.textContent = all.length ? S.setCount(shown.length, all.length) : '';
     const focused = this.list.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset.id : null;
-    clear(this.list);
-    for (const f of shown) this.list.append(this.row(f));
+    this.list.classList.toggle('set-list-long', shown.length > LONG_LIST);
+    const kept = new Map();
+    const rows = document.createDocumentFragment();
+    for (const f of shown) rows.append(this.cachedRow(f, kept));
+    this.rowCache = kept;
+    this.list.replaceChildren(rows);
+    if (this.rovingEl) this.rovingEl.tabIndex = -1;
     this.settleRoving(focused);
     this.empty.hidden = shown.length > 0;
     this.empty.textContent = all.length === 0 ? S.setEmpty : S.setNoMatch;
@@ -165,6 +174,14 @@ export class SetShell {
     this.cancelBtn.hidden = !BUSY.includes(this.session.state);
     this.recipePanel.setState({ locked: BUSY.includes(this.session.state), ready: SETTLED.includes(this.session.state) && counts.ready + counts.edited > 0 });
     this.onSummary(counts);
+  }
+
+  cachedRow(f, kept) {
+    const sig = [f.name, f.relPath, f.badge || 'pending', f.status, noteOf(f), f.id === this.openId ? 1 : 0].join('\u0001');
+    const hit = this.rowCache && this.rowCache.get(f.id);
+    const el = hit && hit.sig === sig ? hit.el : this.row(f);
+    kept.set(f.id, { sig, el });
+    return el;
   }
 
   row(f) {
@@ -188,11 +205,15 @@ export class SetShell {
     return [...this.list.querySelectorAll('.set-file-open')];
   }
 
+  openButton(id) {
+    return id ? this.list.querySelector(`.set-file-open[data-id="${CSS.escape(id)}"]`) : null;
+  }
+
   settleRoving(focusedId) {
-    const buttons = this.buttons();
-    if (!buttons.length) return;
-    const wanted = buttons.find((b) => b.dataset.id === (focusedId || this.rovingId)) || buttons.find((b) => b.dataset.id === this.openId) || buttons[0];
+    const wanted = this.openButton(focusedId || this.rovingId) || this.openButton(this.openId) || this.list.querySelector('.set-file-open');
+    if (!wanted) return;
     wanted.tabIndex = 0;
+    this.rovingEl = wanted;
     if (focusedId && wanted.dataset.id === focusedId) wanted.focus();
   }
 
@@ -205,6 +226,7 @@ export class SetShell {
     e.preventDefault();
     const next = buttons[Math.max(0, Math.min(buttons.length - 1, to))];
     for (const b of buttons) b.tabIndex = b === next ? 0 : -1;
+    this.rovingEl = next;
     next.focus();
   }
 
@@ -229,16 +251,25 @@ export class SetShell {
   showResult(rows, mode = 'report', { detailFor = null } = {}) {
     this.clearResult();
     this.detailFor = detailFor;
-    this.matrix = new ResultMatrix(this.result, { mode, onSelectRow: (i) => this.showDetail(i) });
+    this.result.dataset.matrix = 'true';
+    this.matrix = new ResultMatrix(this.result, { mode, onSelectRow: (i) => this.showDetail(i), showUnchanged: this.showUnchanged, onToggle: (shown) => { this.showUnchanged = shown; } });
     this.matrix.setRows(rows);
     this.resultMode = mode;
-    this.result.dataset.matrix = 'true';
     this.detail = h('div', { class: 'set-detail' });
     this.result.append(this.detail);
     this.showDetail(-1);
   }
 
   revealResult() {
+    const scroller = this.root;
+    if (scroller.scrollHeight > scroller.clientHeight) {
+      const view = scroller.getBoundingClientRect();
+      const box = this.result.getBoundingClientRect();
+      const down = box.bottom - view.bottom;
+      const up = box.top - view.top;
+      if (down > 0) scroller.scrollTop += Math.min(down, Math.max(0, up));
+      else if (up < 0) scroller.scrollTop += up;
+    }
     this.result.scrollIntoView({ block: 'nearest' });
   }
 

@@ -390,3 +390,16 @@ test('a regular expression that does not compile is the planning error scope.pat
   assert.deepEqual(plan.files[0].units, []);
   assert.deepEqual(plan.files[0].skipped, { code: 'skip.noMatchingUnit', detail: null });
 });
+
+test('a new file name that does not end in .xlsx in any case gets .xlsx, and new sheet and combined names are left alone', () => {
+  const names = (output) => resolvePlan(transform({}, { output }), [withSheets('f1', 'east/book.xlsx', ['Data'])], { now: NOW }).files[0].actions.map((a) => a.output.name);
+  assert.deepEqual(names({ mode: 'newFile', name: '{file.name}-{unit.index}' }), ['book-1.xlsx']);
+  assert.deepEqual(names({ mode: 'newFile', name: '{unit.name}.XLSX' }), ['Data.XLSX']);
+  assert.deepEqual(names({ mode: 'newFile', name: '{unit.name}.xlsx' }), ['Data.xlsx']);
+  assert.deepEqual(names({ mode: 'newFile', name: '{unit.name}.xlsm' }), ['Data.xlsm.xlsx']);
+  assert.deepEqual(names({ mode: 'newFile', name: '{unit.name}.' }), ['Data..xlsx']);
+  assert.deepEqual(names({ mode: 'newFile', name: '{unit.name}.xlsx.bak' }), ['Data.xlsx.bak.xlsx']);
+  assert.deepEqual(names({ mode: 'newFile' }), ['book__Data.xlsx']);
+  assert.deepEqual(names({ mode: 'newSheet', name: '{unit.name}-{unit.index}' }), ['Data-1']);
+  assert.deepEqual(names({ mode: 'combined', name: '{unit.name}.xlsm' }), ['Data.xlsm']);
+});

@@ -55,7 +55,7 @@ export class StepsPanel {
       const bead = h('span', { class: `bead bead-${r ? r.status : 'never'}`, role: 'img', 'aria-label': S.stepsPanel.status[r ? r.status : 'never'] });
       const delta = r && r.status === 'ok' && r.rowCount !== undefined ? (prevRows !== null && prevRows !== r.rowCount ? S.stepsPanel.delta(r.rowCount - prevRows) : S.stepsPanel.rows(r.rowCount)) : null;
       if (r && r.status === 'ok' && r.rowCount !== undefined) prevRows = r.rowCount;
-      const warn = st.forward.length ? h('span', { class: 'step-warn', title: S.stepsPanel.forward(st.forward[0]) }, '!') : null;
+      const warn = st.forward.length ? h('span', { class: 'step-warn', 'data-tip': S.stepsPanel.forward(st.forward[0]) }, '!') : null;
       const row = h('button', { class: `step-row${st.bypassed ? ' is-bypassed' : ''}${st.name === caretName ? ' is-current' : ''}`, type: 'button', 'data-index': String(i), tabindex: st.name === (this.focusName || caretName || model.steps[0].name) ? '0' : '-1', 'aria-current': st.name === caretName ? 'true' : null, onclick: () => this.actions.go(st) },
         bead,
         h('span', { class: 'step-name' }, st.name),

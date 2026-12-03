@@ -193,6 +193,57 @@ Counts after this task: lint 0 findings; unit 1131 tests.
 - Resolved: `quoin-fable.md` was supplied and is `docs/fable/00_FABLE.md`; F0-12, F3-02 and F3-10 are unblocked.
 - Resolved: the six tests that failed on beta were fixed on this branch (F0-15, approved by the user); the 36 screenshot mismatches were closed by regenerating every baseline on the CI runner (F0-16, decided by the assistant, see below).
 
+### F0-13 Responsiveness
+Layer: test only
+Files: tests/e2e/fable-responsive.spec.js
+Do: drop a folder of 200 generated workbooks and measure main-thread long tasks from the moment of the drop; check that indexing finishes within 60 s with every file ready; type into the filter and check that each change takes under 100 ms and no long task is over 100 ms.
+Test that fails without it: not applicable, this is a test-only task. The long-task observer was checked on the page: it reports a 155 ms task during application start-up, which is why the measurement counts only tasks that start after the drop or after typing begins.
+Result: Done. CI at 55332c8: browser 215 pass, 41 fail (the baseline set; both new tests pass); unit 1052 tests, 0 fail.
+Fails without: not applicable
+Changed expectations: none
+Deviations: none
+Note: the application's own start-up has one long task of about 155 ms in local Chromium. It is outside this acceptance criterion and unchanged from beta.
+
+### Gate (phase F0, section 9)
+*Integrator note, 2026-11-30: F0-13, this gate, F0-15 and F0-16 were deleted by mistake in `5d3edbc` (F0-12) and are restored here word for word from `5d3edbc^`. The gate text is a snapshot of the F0 state at that commit; `docs/fable/FINAL-GATE.md` (D3) is the current gate.*
+Not passed yet: two rows are open (the by-hand slice and the parity spec, which depends on F0-12). Evidence, row by row:
+- [x] `npm test` is green (on CI; locally the bundled Chromium is unstable, see F0-06). Lint 0 findings: ticked (0 findings, T-LINT-1 included, `npm run test:lint`). Unit: ticked (1052 tests, 0 fail on CI except the timing test T-WB-05 on slow runners). Browser: ticked on CI at 5a3ce1c (all tests pass, including 61 screenshot tests).
+- [x] Every new test was shown to fail without its change: recorded in each task above.
+- [x] No existing test was weakened, skipped or deleted. Changed expectations: two named T-B-16 drop tests (F0-10) and six repairs the user approved (F0-15), each with its cause; every original assertion was kept.
+- [x] Every new surface has a keyboard path, axe checks in both themes, contrast pairs and reviewed visual baselines: done for the shell (F0-16); contrast pairs are covered by axe.
+- [x] No new dependency, no network call, no new storage key, no base64 or binary data persisted (T-LINT-4, T-LINT-8, T-LINT-20 green).
+- [ ] The vertical slice works by hand in Chromium: not done. Drop and index were exercised through browser tests only; there is no preview or get yet.
+- [x] README, `docs/decisions.md` and PROGRESS.md are updated.
+- [ ] F0: the parity spec covers every row of Fable section 6.1: not done, F0-12 and the Fable document are missing.
+- [x] F0: folder intake works (F0-10, `fable-intake.spec.js`).
+- [x] F0: the responsiveness spec passes (F0-13, also on CI).
+- [ ] F0: a single-file drop behaves exactly as in `beta`: the existing single-file tests pass unchanged on CI, but the parity spec that proves it row by row is not written.
+
+### F0-15 Fixes for tests that already failed on beta
+Layer: tests only
+Files: tests/e2e/keyboard.spec.js, tests/e2e/palette.spec.js, tests/e2e/steps-panel.spec.js, tests/e2e/store.spec.js, tests/unit/wb-fuzzy.test.js
+Approved by the user in this conversation ("you should fix them", on the Fable branch only; the beta branch is left to its own agent).
+Changed expectations, each with its cause:
+- `keyboard.spec.js` T-E-12 (shortcut sheet): the sheet is generated from the command registry and lists Alt+Up and Alt+Down as two rows, so the test now expects the two rows instead of one row "Alt+Up / Alt+Down". Stale expectation after WB-13. Also waits for the button to have focus before pressing Ctrl+O, which removes an intermittent timeout on CI.
+- `palette.spec.js` T-WB-13 (`@` and `#`): the test read the caret line straight after Enter, before the palette had closed and focus had moved. It now polls for the line. Same lines, same expected numbers.
+- `steps-panel.spec.js` T-WB-14 (move and rewire): the test read the editor text before the move had been applied. It now waits for the step row to move first, then makes the same three assertions. The move itself works (checked by waiting 800 ms).
+- `store.spec.js` T-WB-08 (cancel a batch): the endless query `List.Generate` no longer runs forever because the row cap (`maxRows`, 1,000,000) stops it with status `stopped` in about 0.7 s, so the batch finished before the 600 ms cancel on a fast machine. The test now passes `limits: { maxRows: 1e12 }` so the query really does not end. Every assertion is unchanged.
+- `wb-fuzzy.test.js` T-WB-05: the 30 ms limit is unchanged, but the time is now the best of five runs instead of one run, so a slow CI runner no longer fails it.
+Result: Done. CI at 1547b4a: every non-visual test passes (browser 220 pass, 36 fail, all 36 being screenshot comparisons); unit 1052 tests, 0 fail.
+Fails without: not applicable, these repair existing tests.
+
+### F0-16 Visual baselines
+Layer: tests, CI
+Files: tests/e2e/fable-visual.spec.js, .github/workflows/ci.yml, tests/__visual__/ (61 images), styles/set.css
+Decision (the user left it to the assistant): generate every baseline on the CI runner (ubuntu-24.04, Chromium 141) and keep the author's older images only in history. A commit message containing the marker `[update-baselines]` makes a CI job regenerate the images of `visual.spec.js` and `fable-visual.spec.js` and commit them to `fable`; no other job writes to the repository. The old images mismatched the runner by 0.4 to 3.4 percent of pixels.
+Review done: for the 40 existing images the old and new pictures were compared by pixel difference and four of the largest differences (VBA module and settings at 390 wide, selected query and print preview at 1280 wide) were opened side by side with a difference mask; the layout is identical and only glyph edges differ. The 21 new shell images (seven states, light and dark at 1280x800 and light at 390x844) were opened as contact sheets. One defect was found and fixed: with no files the empty prompt sat at the bottom of the Files pane; it now sits at the top, and the three empty images were regenerated and checked.
+Result: Done. CI at 5a3ce1c is green across lint, unit and browser, including all screenshot tests.
+Not part of this task: in the old and new 390 px baselines of the VBA view the file name in the top bar overlaps the word "Search". It exists on beta and is unchanged.
+
+### Blocked
+- Resolved: `quoin-fable.md` was supplied and is `docs/fable/00_FABLE.md`; F0-12, F3-02 and F3-10 are unblocked.
+- Resolved: the six tests that failed on beta were fixed on this branch (F0-15, approved by the user); the 36 screenshot mismatches were closed by regenerating every baseline on the CI runner (F0-16, decided by the assistant, see below).
+
 ### Deviations
 - See F0-00.
 
@@ -647,5 +698,83 @@ Result: `fable` at `69488b1`: lint 0 findings; unit 1937 tests, 1931 pass, 0 fai
 Changed expectations: none; the two `todo` flags on the repro tests were removed because the defects are fixed.
 Deviations: the commit trailers carry `Co-Authored-By` only; this session's `Claude-Session` URL was not available.
 
+### Integrator log, 2026-11-29
+Layer: merges, defects, decisions, strings
+Files: docs/fable/AGENTS.md, ROADMAP.md, DECIDED.md, ownership.json, lanes/scope.md, lanes/writer.md, MESSAGES-scope.md, src/app/outputs.js, src/app/main.js, src/batch/execute/index.js, src/core/workbook.js, src/ui/strings.js, tests/unit/outputs.test.js, errors.test.js, workbook-damaged-mashup.test.js, batch-scale.test.js (one line), asset-manifest.json
+Do: merged Scope S4 and S5 (`6f84630`, squash) and Writer W3 (`6885f90`, `--no-ff`); `ownership.json` lists `batch-scale.test.js` for Scope; `reportRows` gives one `cancelled` row per unit of a cancelled file (Scope request 4); strings for the detail codes and `scope.pattern`, `reasonWords` shows them as sentences, `output.nameTaken` sentence added (request 7); the file deadline is passed to `executeTransform` (request 5, the executor half is Scope's S6); `loadMashup` records a late `DataMashup` error and the workbook opens (Writer's W3 finding, `DECIDED.md` item 18). Decided items 15 to 18. Scope has S6 and S7; Writer has a note after W3. Later the same day trunk's U1 and U2 were proven and merged (see the next entry).
+Result: `fable` at `845fdc8`: lint 0 findings; unit 1970 tests, 1964 pass, 0 fail, 5 skipped, 1 todo. Each new test was shown to fail without its change by reverting that change: `reportRows` (the new `outputs.test.js` case and the scale test), `strings.js` (two of the three new `errors.test.js` cases; the third guards unchanged codes and passes either way), `workbook.js` (all three cases of `workbook-damaged-mashup.test.js`). The two `todo` flags of the S3 repro tests were already removed.
+Changed expectations: `batch-scale.test.js` now expects one `cancelled` row per unit instead of per file, as Scope's request 4 asked.
+Deviations: none. `Claude-Session` trailers are on every commit of this session.
+
+### Integrator log, 2026-11-29 (trunk merge)
+Layer: merge
+Files: docs/fable/AGENTS.md, ROADMAP.md, lanes/ui.md, src/ui/grid.js, src/ui/set/recipe-panel.js, src/ui/set/shell.js, styles/set.css, tests/e2e/fable-matrix.spec.js, fable-perf.spec.js, grid-limits.spec.js, grid.spec.js, docs/fable/performance.md, asset-manifest.json
+Do: merged `fable-trunk-handover` `1547515` (U1 and U2, `--no-ff`) after checking its evidence: `ci` success, whole-suite `browsers` run 46229930342 at Firefox 0 failed (387 passed, 3 skipped) and WebKit 0 failed (386 passed, 4 skipped), the ownership check on the net diff (all ui lane), and a fresh fetch after a ten hour pause that showed no branch had moved. The same suite on `fable` `e0fdd74`, before the merge, had Firefox 4 and WebKit 1 failed: `fable-matrix.spec.js:96` and `:124`, `grid.spec.js:46`, `perf.spec.js:39` (T-PERF-3) and `fable-row-diff.spec.js:111`, all in ui lane files and all closed by trunk's U1 commits. Regenerated the manifest. Asked trunk to fill `NOTES-ui.md`, which is still empty.
+Result: merged tree: lint 0 findings; unit 1970 tests, 1964 pass, 0 fail, 5 skipped, 1 todo.
+Changed expectations: none by me. Trunk's net changes to four e2e specs were read and none weakens an assertion: `grid.spec.js` reads the copy text from the event it dispatched (same assertion), `fable-matrix.spec.js` and `grid-limits.spec.js` gain new tests and a button after the table for Tab to reach, `fable-perf.spec.js` clicks through the DOM instead of Playwright's role polling (every assertion kept; the polling was most of the recorded Preview stall).
+Deviations: none.
+
+### Integrator log, 2026-11-29 (Scope S6 merge)
+Layer: merge
+Files: src/batch/execute/transform.js, src/batch/resolve/resolve.js, tests/unit/batch-transform-deadline.test.js, batch-resolve-properties.test.js, batch-scope.test.js, docs/fable/lanes/NOTES-scope.md, MESSAGES-scope.md, AGENTS.md, ROADMAP.md
+Do: squash-merged Scope S6 (`d9f1e73`, with its `.xlsx` rule `25993ea`): `executeTransform` takes `shouldStop` and the units not started report `failed` with `m.timeout` (`DECIDED.md` 15), the report row of a unit named like a table carries `output.nameTaken` and stays `changed` (16), `resolve` appends `.xlsx` (14). Checked before committing: `ci` on `d9f1e73` success, a fresh fetch, all seven staged files owned by Scope, no conflict.
+Result: merged tree: lint 0 findings; unit 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo. Mutation check by the integrator on `batch-transform-deadline.test.js` (15 tests): `transform.js` reverted to the previous version, 11 fail; the `shouldStop` argument removed from the `executeTransform` call in `index.js`, 9 fail; restored, all 15 pass.
+Changed expectations: none.
+Deviations: Scope's notes have no S6 row and the State block is still at `25993ea`; the merge relied on the checks above, not on its notes. S6's evidence row is Scope's to add.
+
+### Integrator log, 2026-11-29 (Scope S7, trunk U3 to U5)
+Layer: merges, check, routing
+Files: docs/fable/AGENTS.md, ROADMAP.md, lanes/scope.md, lanes/ui.md, MESSAGES-scope.md, NOTES-scope.md, src/ui/grid.js, styles/grid.css, tests/e2e/fable-matrix.spec.js, fable-responsive.spec.js, asset-manifest.json
+Do: squash-merged Scope S7 (`ae42f3c`, notes and messages only) after checking its claims table mechanically (52 sentences, 85 references, every test title and source path found, none without a reference); gave Scope S8 (the Transform path against plan sections 9 and 10, each row a test, a CI run or `none`). Merged trunk `837d089` (U3, U4, U5, `--no-ff`): whole-suite `browsers` run 46310979089 at Firefox 0 failed (396 passed) and WebKit 0 failed (394 passed); net diff four ui files; the deleted lines are unused imports and the `repaintAll()` calls U5 replaces. Trunk's `ci` had one Chromium failure, `run-modes.spec.js` T-WB-09 (my inherited file): the second Ctrl+Shift+Enter showed no "Nothing to run"; it does not touch the grid, passes 40 of 40 alone on the merged tree, and is recorded as an unexplained load flake, not fixed blind. Trunk's `NOTES-ui.md` is still empty after five milestones, so U3 to U5 are marked "merged, not done" in `ROADMAP.md` until its rows exist.
+Result: merged tree: lint 0 findings; unit 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo.
+Changed expectations: none.
+Deviations: none.
+
+### Integrator log, 2026-11-30 (trunk U6)
+Layer: merge, test, baselines
+Files: src/ui/set/result-matrix.js, shell.js, styles/set.css, tests/e2e/fable-matrix.spec.js, fable-row-diff.spec.js, fable-scale.spec.js, docs/fable/lanes/NOTES-ui.md, lanes/ui.md, DECIDED.md, AGENTS.md, ROADMAP.md, asset-manifest.json, tests/__visual__ (regenerated by CI)
+Do: merged `fable-trunk-handover` `d65e9e6` (U6 and its notes State block and rows, `--no-ff`, `f57f1fb`). Evidence: trunk's `ci` on `d65e9e6` 3 failed and 478 passed (the two matrix scenes and the scale spec, all integrator-owned and all caused by decision D2); its `browsers` run on `3f6f8bd` Firefox 1 failed (402 passed) and WebKit 1 failed (400 passed), both only `fable-scale.spec.js:108`; ownership check: five ui files and the notes file. Rewrote the tail of the scale test for D2 (3,000 rows hidden and a grid of 0, then Show unchanged rows: 3,000 rows and fewer than 80 in the DOM). Mutation check: `result-matrix.js` reverted to `4fa431e`, the rewritten test fails on "3000 unchanged rows are hidden", restored. Rendered the 32 T-I-04-FABLE scenes locally before and after U6: only the matrix scene differs, light and dark, in the region 548,106 to 1268,375 (the filter bar and the hidden `book1` row). Pushed `807f1d1` with `[update-baselines]`; CI's baselines job pushed `b478983`: the two matrix scenes changed over the same region, and eight other scenes moved by 1 to 44 pixels at a channel difference of 2 or less (the indexing spinner by up to 20), which is rendering noise. Recorded `DECIDED.md` item 19 (the toggle changes its words and also sets `aria-pressed`, so a screen reader hears two states; the words stay, `aria-pressed` goes) and sent it to trunk as U6.1 with the rest of its open points answered in `lanes/ui.md`.
+Result: `807f1d1`: `ci` 479 passed, 2 failed (the two matrix scenes, before regeneration), `openxml` success, `browsers` Firefox 0 failed (403 passed, 4 skipped) and WebKit 0 failed (401 passed, 6 skipped). Lint 0 findings; unit 1986 tests, 1980 pass, 0 fail, 5 skipped, 1 todo. `b478983` has no run of its own (a push by Actions starts none); the next push is its first.
+Changed expectations: `fable-scale.spec.js` (mine) for D2, and the two regenerated baselines. Trunk's U6 edits to five existing tests (`fable-matrix.spec.js` row count, neutral status, verdict words and the five thousand rows test; `fable-row-diff.spec.js` arrow keys) each state the D2 default: press Show unchanged rows first, or count visible plus unchanged against all rows, or assert `book0001` first and `book0000` absent. None drops an assertion.
+Deviations: none. T-WB-09 did not recur on `807f1d1`.
+
+### Integrator log, 2026-11-30 (gate audit before D3, and the first four-core perf run)
+Layer: audit, CI
+Files: docs/fable/PROGRESS.md (four F0 sections restored), docs/fable/lanes/ui.md
+Do: ran the checks that sections 9 and 10 name, on my own, so that the rows of D3 (`FINAL-GATE.md`) can be compared with them. Every comparison is against `git merge-base origin/beta origin/fable` (`9afea2a`, 2026-11-14), never against `origin/beta`: `beta` has 68 commits that `fable` does not carry (the newest 2026-11-30 12:03), so comparing the two tips reports 423 `beta` tests as missing and is wrong.
+- Dependencies: `package.json` changed scripts only (`test:browser` takes `--project=chromium`, `test:browsers` is new, `build:names` is gone); no dependency was added or changed.
+- Network: no `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` or `EventSource` in `src/`, on `beta` or on `fable`.
+- Storage: the T-LINT-8 allowlist is `quoin.theme`, `quoin.recipes`, `quoin.recent` (the F4 change the plan asks for). `src/` calls `localStorage` directly only for `quoin.theme`; recipes go through `createRecipeStore(storage)`; `quoin.recent` is never written (`docs/decisions.md`). T-PRIV-3 is two tests, one for the default and one after saving a recipe.
+- Tests by title: 465 titles at the merge base, 462 present on `fable`. The 3 absent are T-B-16 twice (F0-10) and T-PRIV-3 (F4), each replaced by the test the plan names. One new skip marker, the opt-in `fable-perf.spec.js` (`QUOIN_PERF`); engine-only skips go through `skipUnlessChromium` and `skipOnEngines` and are logged in `NOTES-harness.md` rows 3 to 6.
+- Tests by body: of the 462, 444 are identical and 18 changed, each with a logged cause. F0-15 (below): keyboard T-E-12 twice, palette T-WB-13 twice, steps-panel T-WB-14, store T-WB-08, wb-fuzzy T-WB-05. `NOTES-harness.md` rows 3 to 6: print T-P-14b twice, privacy offline twice, refinement T-V-05, safety T-B-05. `NOTES-ui.md` U1.4: the grid copy test. The home footnote: app T-E2E-1 (F4-01 and F4-03). Three only look changed because tests were appended after them (grid-limits T-B-11, errors T-E-11, export). Two have fewer assertion calls (palette T-WB-13: three read-and-compare pairs became one helper with `expect.poll`; the same lines 3, 9 and 4 are asserted). The only looser test is wb-fuzzy T-WB-05: the 30 ms limit is kept, the time is the best of 25 runs instead of one; it is logged.
+- Finding and fix: `5d3edbc` (F0-12) deleted F0-13, the F0 gate, F0-15 and F0-16 from this file, so the log of the six repaired tests existed only in git history, against section 9 ("every changed expectation is logged"). Restored word for word from `5d3edbc^`, with a note. Comparing every heading this file ever had with the current file, the only other one missing is an F4-01 heading whose title said "CI result pending".
+- Perf: `perf.yml` dispatched on `53b9fae`, run 46464551687, success. Runner 4 cores, 8 GiB, AMD EPYC 9V74, Chromium 141. 500 workbooks: index 1,277 ms (392 files/s), Preview 2,335 ms (214 files/s), Get 3,343 ms (150 files/s, zip 7.6 MiB), longest main-thread task 0 ms in all three, heap 5 to 6 MiB. 2,000 workbooks: index 5,771 ms (347 files/s), Preview 9,399 ms (213 files/s), Get 13,522 ms (148 files/s, zip 30.4 MiB), longest task 0 ms, 0 ms and 59 ms (Get), heap 9 to 11 MiB. The plan's F1 limit (500 files indexed in under 60 s) is met about 47 times over. These are the first four-core CI numbers and the first taken after U6; they go into `performance.md` (the ui lane's file, so trunk does it: integrator note 4 in `lanes/ui.md`).
+Result: no violation of the mechanical rows of sections 9 and 10 found, apart from the deleted log, now restored. Lint 0 findings.
+Deviations: none.
+
+### Integrator log, 2026-11-30 (Scope S8)
+Layer: merge, test
+Files: docs/fable/lanes/NOTES-scope.md, MESSAGES-scope.md, tests and fixtures Scope added for S8
+Do: squash-merged `fable-scope` `5eee963` (S8, the Transform path against plan sections 9 and 10) as `376db4e`. Four specs S8 asked the integrator to own are R1 to R4 (the 50-file Transform, its failures, Cancel mid-run, memory); R1 and R2 are written, R3 and R4 are next.
+Result: `376db4e`: `ci` run 46520429639, 481 passed; `browsers` run 46520429525, Firefox 0 failed (403 passed), WebKit 0 failed (401 passed).
+Changed expectations: none.
+Deviations: none.
+
+### Integrator log, 2026-12-01 (the user's two rules: no native browser controls, the MIT licence)
+Layer: lint, licence, notes
+Files: tests/lint/checks.js, tests/unit/lint-rules.test.js, LICENSE, package.json, tests/unit/licence.test.js, docs/fable/DECIDED.md, AGENTS.md, ROADMAP.md, MANAGER.md, lanes/ui.md, lanes/docs.md
+Do: the user said "no native browser controls, everything in our CSS" and "include the MIT licence like the main version". Recorded as `DECIDED.md` items 20 and 21 and as the standing rules in `AGENTS.md`. Lint T-LINT-23 finds native controls by syntax tree in `src` and by line in `index.html`. Audit of `src` found 15 sites in 7 files: `title` tooltips (`main.js` 3, `workspace.js` 3, `grid.js` 3, `steps-panel.js` 1), three `<select>` in the settings dialog, one in the print preview, one `<progress>` in `set/shell.js`. No `alert`, `confirm`, `prompt`, `showPicker`, date, time, colour or range input anywhere. Not caught by lint and put in the I5 and U7 acceptance spec instead: nothing in `styles/` sets `scrollbar-width` or `scrollbar-color`, checkbox, radio, number and search inputs are not restyled (only `.set-file-open`, `.set-bar` and `.variant-version` set `appearance: none`), and `<details>` and `<dialog>` keep the engine's marker and backdrop. `LICENSE` copied from `origin/beta` with `cmp` identical (MIT, "Copyright (c) 2026 datakid"); `beta` has no `license` field in `package.json`, `fable` now has `"license": "MIT"`, a metadata line, not a dependency. `beta`'s own log says a tree without `LICENSE` deletes it on merge, so `fable` carries it now.
+Result: lint 0 findings; the ratchet checked both ways (a new `<select>` fails with its line; an allowance one too high fails with "lower it"); unit 2013 tests, 2007 pass, 0 fail, 5 skipped, 1 todo (6 new lint tests, 3 licence tests); `asset-manifest.json` unchanged. Work routed: U7 (ui lane), I5 (integrator), D1 and D3 (docs lane).
+Changed expectations: none.
+Deviations: none.
+
+### Integrator log, 2026-12-01 (I5, no native browser controls in the integrator's files)
+Layer: ui, lint, e2e
+Files: src/ui/tip.js, src/ui/choice.js, src/app/main.js, src/app/workspace.js, src/ui/dialogs.js, src/ui/print-preview.js, src/ui/wb/steps-panel.js, styles/app.css, styles/print.css, tests/lint/checks.js, tests/unit/tip.test.js, tests/unit/choice.test.js, tests/e2e/fable-native-controls.spec.js, tests/e2e/helpers.js and six specs that drove a select
+Do: `data-tip` replaces `title` (a delegated tooltip: 450 ms on hover, at once on keyboard focus, Escape hides it, the pointer can move onto it as WCAG 1.4.13 asks, drawn inside an open `dialog` so it is not under the top layer). `choice` replaces the four `<select>` (settings theme, density, culture; print preview paper, orientation and margins): a button with `role="combobox"`, a `listbox` of `option`s, `aria-activedescendant`, Arrow, Home, End, PageUp, PageDown, Enter, Space, Tab, typing to find, Escape closes the list first and the dialog next. Drawn from tokens: checkbox, radio, number box without spin buttons, `summary` arrow, scroll bars (`scrollbar-width`, `scrollbar-color`), `forced-colors` rules. The status dots in the rail keep their accessible name through a hidden text child, so the tree item names do not change.
+Result: lint 0 findings and the allowance 15 sites to 4; unit 2023 tests, 2017 pass, 0 fail, 5 skipped, 1 todo; the whole Chromium suite without the visual specs 372 passed after one fix (368 passed, 4 failed first: the drop-down opened under the print preview, whose z-index is 40; the list now sits at 50), then print and native-controls specs 24 passed. Removing `installTips()` fails T-NC-1 to T-NC-3; removing the Escape guard in `choice` fails T-NC-6. Firefox, WebKit and the visual scenes are read on CI: `eaea218` is green on `ci`, `openxml`, Firefox (420 passed) and WebKit (418 passed), after three Firefox-only faults that Chromium and WebKit did not show: the engine builds its own click on a focused button at Enter (`keypress`, without the Ctrl key the person held, so Ctrl+Enter opened the list and the first Escape then only closed it) and at Space (`keyup`, so Space opened the list and shut it again), both defaults are now cancelled in `choice.js` (T-NC-12, T-NC-13); Playwright's Firefox reports `scrollbar-width` as `none` and its WebKit drops `scrollbar-color`, so T-NC-11 reads our stylesheet's rules.
+Changed expectations: 12 test lines called `selectOption` on a select that no longer exists, so they call `choose` (open the list, click the option by its value): `app`, `culture`, `fable-parity`, `print`, `privacy`, `refinement`. Two assertions on the download button's `title` read `data-tip` (`app`, `dirty`). The harness lane is finished, so I edited its `helpers.js`, `print.spec.js`, `privacy.spec.js` and `refinement.spec.js` for this; the behaviour each test checks is the same.
+Deviations: none. Open: the visual scenes moved (scroll bars, checkboxes, arrows), CI regenerated them in `be2baa8` and the next push passed on them; U7 for `grid.js` and the Set progress bar and search box.
+
 ### Next
-The F3 gate (F3-11): the sheet-write check (S1) is on `fable` and the three differences are decided in `DECIDED.md`. F4 is through its gate. F5: Firefox and WebKit are being closed by the trunk agent (U1), the README, decisions and final gate are its docs lane (D1 to D3), and the Excel sitting is the only item that needs the person. Start from `docs/fable/AGENTS.md`. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.
+The F3 gate (F3-11): the sheet-write check (S1) is on `fable` and the three differences are decided in `DECIDED.md`. F4 is through its gate. F5: Firefox and WebKit are at 0 failed in whole-suite runs (U1, and again on `807f1d1` with U6: Firefox 403 passed, WebKit 401 passed); the UI milestones U1 to U6 are merged with notes rows; the README, decisions and final gate are the trunk agent's docs lane (D1 to D4, after the small aria-pressed job); Writer's W4 to W6 and the second pack zip and Scope's S8 are open; and the Excel sitting is the only item that needs the person. Start from `docs/fable/AGENTS.md`. Scope's in-place output (F3-08, `c15016d` on `fable-scope`) stays unmerged until a person has opened an in-place result in Excel; Excel-computes-on-open (F3-09) likewise.

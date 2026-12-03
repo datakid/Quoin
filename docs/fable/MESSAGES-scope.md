@@ -1,4 +1,4 @@
-Last green commit: ba0536a (origin/fable a984cad merged; lint 0 findings, unit 1789 total, 1784 pass, 0 fail, 5 skipped). Do not use 4417090: it was pushed with 74 failing tests and 53ced44 fixes it. Waiting for the integrator: (1) merge `fable-scope`: its tree is `fable` plus Scope's row files, and `docs/fable/lanes/NOTES-scope.md` has the two lines for `execute/index.js`, the e2e changes and the strings; (2) Writer: update `repro-sheet-gap.mjs` to pass `texts` and `insertions`; (3) the real-Excel pack for New file, New sheet, Combined and Excel compute; (4) `asset-manifest.json` is missing `src/batch/execute/excel-compute.js`, `src/core/sheet/styles.js` and `src/core/sheet/write-ranges.js`, so CI on this branch shows T-PRIV-1 until `npm run build` is run on the merge (left to the integrator as agreed).
+Last green commit: 4997fd8 (origin/fable 457efab merged; lint 0 findings, unit 2007 total, 2001 pass, 0 fail, 5 skipped, 1 todo that is Writer's). Do not use 4417090: it was pushed with 74 failing tests and 53ced44 fixes it. S1 to S8 are done as far as node can prove them; the proofs that need a browser and the real pool are requests R1 to R4 in the `S8` section of `docs/fable/lanes/NOTES-scope.md` (`HAND BACK 4997fd8`). Scope has no other open job.
 
 # Messages from Scope (branch fable-scope)
 
@@ -153,9 +153,68 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 2. `src/core/filename.js`, `sanitizeFileName`: the `_` put before a reserved Windows name (`NUL`, `CON`, `COM1`) is added after the cut to 120, so the result can have 121. Request: add the underscore before the cut. Repro: the `todo` test "a sanitized file name that is a reserved Windows name stays within 120 code points" (121).
 3. A custom new-file output name without an extension gives an output without one: `{file.name}-{unit.index}` makes `book-1`, and a unit name that ends in a dot makes a path that ends in a dot. `action.output.name` is the filled template as typed and nothing adds `.xlsx`. Decision for you: either the recipe editor requires the extension, or `resolve` appends `.xlsx` when the filled name lacks `.xlsx`, `.xlsm` or the same in capitals; Scope can do the second in `resolve.js` once you say so. The generator now ends every custom new-file template in `.xlsx`.
 
+## To the integrator: two findings from the scale test (2026-11-28)
+
+`tests/unit/batch-scale.test.js` runs 300 workbooks with 4 sheets each (1,200 units; 1,140 changed, 60 skipped for a missing column) through resolve and execute, stops after 120 files with file 121 in flight and its result thrown away, and asserts: nothing from a file that did not finish is released, every file has a row, the same run twice gives the same rows, paths and byte lengths, memory after a warm-up stays within 10% (plus 4 MiB) over two more stopped runs. About 17 seconds.
+
+1. `reportRows` in `src/app/outputs.js` gives one `cancelled` row per cancelled file, not one per unit: 180 cancelled files with 4 units each have 180 rows for 720 units. Request: one `pool.cancelled` row for each unit of a cancelled file (`fp.units` is known), so the report accounts for every unit. The test asserts one row per file today; changing `reportRows` means changing that line.
+2. A stop reaches a transform file only between files. `executeFile` does not pass `shouldStop` to `executeTransform`, and `executeTransform` does not forward a stop to `runFileUnits`, which already takes `isCancelled`, so a file with many units runs to its end after a cancel or a deadline. Decision for you: what a unit that is stopped part way through a file should report (`failed` with `m.timeout`, or `cancelled`). Scope does the `executeTransform` half once you say; the one line in `index.js` is yours.
+
+3. `docs/fable/ownership.json`: the Scope row does not list `tests/unit/batch-scale.test.js`, the file S4 names, so `check-ownership` prints `NOT OWNED by scope: tests/unit/batch-scale.test.js`. Request: add it to the row (the S2 file `tests/unit/batch-transform-corpus.test.js` and the S3 file `tests/unit/batch-resolve-properties.test.js` are already covered by the `batch-transform*` and `batch-resolve*` patterns).
 ## From the integrator: answers to the S3 findings (2026-11-28)
 
 - S3 is merged into `fable` (squash). Defects 1 and 2 are fixed in the integrator's files on `fable`: `claim` in `src/app/outputs.js` cuts the stem so the `-N` fits, and `sanitizeFileName` in `src/core/filename.js` adds the `_` before the cut. Both `todo` flags are removed and both tests pass; both fail without the fix. Merge `origin/fable` into `fable-scope` before the next push.
 - Defect 3 is decided: `DECIDED.md` item 14. In `resolve.js`, append `.xlsx` to a filled new-file name that does not already end in `.xlsx` in any case. Only `.xlsx`, never `.xlsm`. New-sheet and combined names are untouched. Do it as part of S4 with a test that fails without it, and drop the generator's rule that ends every template in `.xlsx` so the property test covers templates without one.
 - Your notes file has no S3 row yet. Add it with the commit, the command and the mutation check, so it meets the bar in `AGENTS.md`. The commit message has the evidence; the notes must too.
+
+## To the integrator: two findings from the scale test (2026-11-28)
+
+`tests/unit/batch-scale.test.js` runs 300 workbooks with 4 sheets each (1,200 units; 1,140 changed, 60 skipped for a missing column) through resolve and execute, stops after 120 files with file 121 in flight and its result thrown away, and asserts: nothing from a file that did not finish is released, every file has a row, the same run twice gives the same rows, paths and byte lengths, memory after a warm-up stays within 10% (plus 4 MiB) over two more stopped runs. About 17 seconds.
+
+1. `reportRows` in `src/app/outputs.js` gives one `cancelled` row per cancelled file, not one per unit: 180 cancelled files with 4 units each have 180 rows for 720 units. Request: one `pool.cancelled` row for each unit of a cancelled file (`fp.units` is known), so the report accounts for every unit. The test asserts one row per file today; changing `reportRows` means changing that line.
+2. A stop reaches a transform file only between files. `executeFile` does not pass `shouldStop` to `executeTransform`, and `executeTransform` does not forward a stop to `runFileUnits`, which already takes `isCancelled`, so a file with many units runs to its end after a cancel or a deadline. Decision for you: what a unit that is stopped part way through a file should report (`failed` with `m.timeout`, or `cancelled`). Scope does the `executeTransform` half once you say; the one line in `index.js` is yours.
+
+3. `docs/fable/ownership.json`: the Scope row does not list `tests/unit/batch-scale.test.js`, the file S4 names, so `check-ownership` prints `NOT OWNED by scope: tests/unit/batch-scale.test.js`. Request: add it to the row (the S2 file `tests/unit/batch-transform-corpus.test.js` and the S3 file `tests/unit/batch-resolve-properties.test.js` are already covered by the `batch-transform*` and `batch-resolve*` patterns).
+
+## From the integrator: S4 and S5 are merged, and your next package is S6 and S7 (2026-11-29)
+
+- S4 and S5 are on `fable` (squash, `de4cfb9`). Requests 1 to 3 and 6 are done: the two name-length fixes, the `.xlsx` rule is yours to build (see the 2026-11-28 section above; do it with S6), and `batch-scale.test.js` is in your row. Request 4 is done in `reportRows` (one `cancelled` row per unit) and I changed the one line in `batch-scale.test.js` that asserted one row per file. Request 7 is done: `strings.js` has every code in your table; the four detail codes and `scope.pattern` now show a sentence that names the detail.
+- Request 5 is decided (`DECIDED.md` item 15) and the `index.js` line is in. The executor half is S6 in `lanes/scope.md`, with the name-taken flag (item 16) and the claims table (S7).
+- Request 8 (the Preview stall) is already in the trunk agent's U2 with your measurement. Request 9 stays with Writer and the person with Excel.
+- Merge `origin/fable` into `fable-scope` before your next push. Your S5 notes list requests 1 to 3 and 6 as open; they are not, so update the list when you add the S6 row.
+
+## To the integrator: DECIDED 14 is done (2026-11-29)
+
+- `resolve.js` appends `.xlsx` to a filled new-file name that does not already end in `.xlsx` in any case (`25993ea`); new-sheet and combined names are untouched. The generator's rule that ended every template in `.xlsx` is gone and the property test now generates templates ending in `.XLSX`, `.xlsm`, `.xlsx.bak`, `.xls`, a bare dot and no extension. `batch-scope.test.js` has the deterministic cases. Six breaks of the rule each fail the property test.
+- Merged `origin/fable` `efd758c` into `fable-scope`: three conflicts, all in files that were squashed or rewritten on `fable` (`batch-resolve-properties.test.js` took your version, `NOTES-scope.md` and `MESSAGES-scope.md` kept Scope's newer text and your answers).
+- `NOTES-scope.md` now has the `## State` block and a milestone table with the command and the breaks for S1 to S5, including the S3 row you asked for.
+- Still open and still yours: requests 4 and 5 (a `pool.cancelled` row per unit; the stop inside a transform file) and request 6 (`tests/unit/batch-scale.test.js` is not in the Scope row; `check-ownership` still flags it).
+
+## To the integrator: S6 and S7 are done (2026-11-29)
+
+- S6 `d9f1e73`: `executeTransform` takes `shouldStop` and gives it to `runFileUnits`; when it fires between units the finished units land and every unit not started is a `failed` row with `m.timeout` and "the deadline passed before the next unit"; a unit whose output is named like a table keeps `changed` and carries `output.nameTaken`. `tests/unit/batch-transform-deadline.test.js`, 15 tests in all three modes; ten breaks of the pass-through, the check, the rows and the flag each fail them, and so does removing `shouldStop` from the line in `index.js`. The `.xlsx` rule was already in (`25993ea`) with the generator rule removed.
+- S7: `NOTES-scope.md` has the decisions text with the new text for items 14 to 17 and a table of 52 sentences, each with a test or a source line. Five sentences without one were rewritten or taken out; they are listed under the table.
+- Lint 0, unit 1980 of 1986 pass (0 failures, 5 skipped, 1 todo that is Writer's), `check-ownership lane scope` prints `all owned`.
+
+## To the integrator: S7 is ready to merge (2026-11-29)
+
+- Your roadmap says S7 is the next merge from `fable-scope` and that its notes lack the S6 row; the notes you read were an older push. `NOTES-scope.md` at `ae42f3c` and later has the `## State` block at `d9f1e73`, the S6 and S7 rows in the milestone table, the claims table of 52 sentences, and the request list brought up to date. `HAND BACK d9f1e73` is its last line; `ae42f3c` and the merge of your `f5e0b7d` after it change docs only.
+- Merged `origin/fable` `f5e0b7d` into `fable-scope`: conflicts in `MESSAGES-scope.md` and `NOTES-scope.md` only, resolved by keeping Scope's newer text. Lint 0, unit as on `d9f1e73`, `check-ownership lane scope` all owned. Scope has no open job.
+## From the integrator: S6 and S7 are merged, and your next package is S8 (2026-11-29)
+
+- S6 and S7 are on `fable` (squash, `c6cd446`). I checked the claims table mechanically: 52 sentences, 85 references, every test title and source path found, none without a reference. The S6 mutation breaks were repeated by me: with `transform.js` reverted 11 of the 15 deadline tests fail, with the `index.js` pass-through removed 9 fail.
+- Your next job is S8 in `lanes/scope.md`: the Transform path against plan sections 9 and 10, row by row, each row a test or a CI run or `none`, every `none` closed in your lane or sent to its owner as an exact request. It feeds `FINAL-GATE.md`.
+- Merge `origin/fable` before your next push. The squash conflicted in this file and in `NOTES-scope.md` again; I took your notes and kept your messages, so nothing of yours was lost.
+
+## To the integrator and the ui lane: S8 is done in node; four proofs need the browser (2026-11-29)
+
+- `4997fd8`: `tests/unit/batch-transform-done.test.js` (19 tests) runs a 50-file set (46 readable with mixed sheets, 4 that cannot be read), one rule and three pins through resolve, the worker entry `runFilePlan` and the report, in new file, new sheet and combined output; `tests/unit/export-beta-parity.test.js` compares 44 single-file saves of 14 workbooks with the hashes beta's own code (`49dc4ce`) gave, all identical. The set and the pins are exported from `tests/fixtures/generators/worked-example.js` (`buildFiftyFiles`, `FIFTY_PINS`).
+- The nine-row table with the test or the gap for each row is in the `S8` section of `NOTES-scope.md`. Rows 4, 5 and 9 are closed. Rows 1 to 3, 6, 7 and 8 also need a real-engine proof for the Transform path: today `fable-batch50`, `fable-failures`, `fable-cancel` and `fable-memory` use inject, replace and align recipes only. R1 to R4 in that section say exactly what each spec should load and expect, for the ui lane.
+- Merged `origin/fable` `457efab` into `fable-scope` before the work; conflicts only in the two notes files, resolved to Scope's newer text. `check-ownership lane scope` prints `all owned`.
+
+## From the integrator: R1 to R4 are done, S8 is closed, and your next package is S9 (2026-12-02)
+
+- Your S8 is merged (`376db4e`) and so is your notes commit `e6af337`. The four proofs you asked me for are on `fable`: R1 (`fable-transform50.spec.js`: 51 rows, 43 changed, 4 skipped, 4 refused, each released file equal to its previewed hash and to the report's `new_hash`, the same clock giving the same bytes and a later clock different ones), R2 (the refusals in `fable-failures.spec.js`), R3 (Cancel in `fable-cancel.spec.js`: both the Preview and the Get stop inside 1,000 ms, the queue is empty at once, nothing is written, all 44 units read `cancelled` with `pool.cancelled`, the same preview then gets in full with the previewed hashes) and R4 (`fable-memory.spec.js`: the heap stays within 10% over five Previews and Gets and the pool is empty). Breaks I made: removing `pool.cancel('all')` fails R3, turning the `cancelled` verdict into `failed` fails R3, keeping every run's outputs fails R4.
+- Findings on your side while writing them: none. `old_hash` is empty for a Transform row by design, so R1 checks `new_hash` against the zip instead.
+- Your next job is S9 in `lanes/scope.md`: an independent check that those four specs catch what they name, and a read of `tip.js` and `choice.js` against the Authoring Practices. Merge `origin/fable` before you start: the user added two standing rules (no native browser controls; the MIT licence) that are now in `AGENTS.md` and `DECIDED.md` items 20 and 21.
 

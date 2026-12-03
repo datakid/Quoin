@@ -1,6 +1,7 @@
 import { h, clear } from './dom.js';
 import { S } from './strings.js';
 import { formatsFor } from './formats.js';
+import { choice } from './choice.js';
 import { buildPlan, renderPlan, DEFAULT_PRINT } from './print-render.js';
 import { confirmDialog } from './dialogs.js';
 import { DEFAULT_LIMITS } from '../core/limits.js';
@@ -81,8 +82,7 @@ function numberField(id, label, value, min, max, onInput) {
 }
 
 function selectField(id, label, options, value, onChange) {
-  const sel = h('select', { id }, ...options.map(([v, text]) => h('option', { value: v, selected: v === value ? true : null }, text)));
-  sel.addEventListener('change', () => onChange(sel.value));
+  const sel = choice({ id, label, options, value, onChange });
   return h('div', { class: 'field' }, h('label', { for: id }, label), sel);
 }
 

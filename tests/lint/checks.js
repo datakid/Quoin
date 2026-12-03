@@ -163,6 +163,46 @@ export function storageFindings(relPath, text) {
   return out;
 }
 
+export const NATIVE_CONTROL_DEBT = {
+  'src/ui/grid.js': 3,
+  'src/ui/set/shell.js': 1
+};
+
+const NATIVE_TAGS = new Set(['select', 'progress', 'meter', 'datalist']);
+const NATIVE_INPUT_TYPES = new Set(['date', 'time', 'datetime-local', 'month', 'week', 'color', 'range']);
+const NATIVE_DIALOGS = new Set(['alert', 'confirm', 'prompt']);
+
+export function nativeControlFindings(relPath, text) {
+  const out = [];
+  const add = (line, msg) => out.push({ line, msg });
+  const literal = (n) => (n && n.type === 'Literal' && typeof n.value === 'string' ? n.value : null);
+  const property = (obj, key) => (obj && obj.type === 'ObjectExpression' ? obj.properties.find((p) => p.type === 'Property' && (p.key.name === key || p.key.value === key)) : null);
+  visit(parseSource(text).ast, (n) => {
+    if (n.type === 'CallExpression') {
+      const c = n.callee;
+      const name = c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' && !c.computed ? c.property.name : null;
+      const first = literal(n.arguments[0]);
+      const line = n.loc.start.line;
+      if ((name === 'h' || name === 'createElement') && first) {
+        if (NATIVE_TAGS.has(first)) add(line, `<${first}>`);
+        if (first === 'input' && NATIVE_INPUT_TYPES.has(literal((property(n.arguments[1], 'type') || {}).value))) add(line, '<input> of a type the browser draws');
+        if (name === 'h' && property(n.arguments[1], 'title')) add(line, 'title tooltip');
+      }
+      if (name === 'setAttribute' && first === 'title') add(line, 'title tooltip');
+      if (name === 'showPicker') add(line, 'showPicker()');
+      const dialog = c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' && c.object.type === 'Identifier' && c.object.name === 'window' ? c.property.name : null;
+      if (NATIVE_DIALOGS.has(dialog)) add(line, `${dialog}()`);
+    }
+    if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && !n.left.computed && n.left.property.name === 'title') {
+      const o = n.left.object;
+      if (o.type !== 'ThisExpression' && !(o.type === 'Identifier' && o.name === 'document')) add(n.loc.start.line, 'title tooltip');
+    }
+  });
+  return out;
+}
+
+const NATIVE_HTML = /<(select|progress|meter|datalist)\b|\stitle=/;
+
 export function layerPurityFindings(relPath, text) {
   if (!relPath.startsWith('src/batch/')) return [];
   return identifierRefs(text, LAYER_GLOBALS, { members: false });
@@ -247,7 +287,18 @@ export function runAll() {
     for (const x of importDirectionFindings(rel(f), text)) add('T-LINT-19', f, x.line, x.msg);
     for (const x of base64Findings(rel(f), text)) add('T-LINT-20', f, x.line, x.msg);
     for (const x of storageFindings(rel(f), text)) add('T-LINT-8', f, x.line, x.msg);
+    const native = nativeControlFindings(rel(f), text);
+    const allowed = NATIVE_CONTROL_DEBT[rel(f)] || 0;
+    for (const x of native.slice(allowed)) add('T-LINT-23', f, x.line, `native browser control: ${x.msg}`);
+    if (native.length < allowed) add('T-LINT-23', f, 0, `NATIVE_CONTROL_DEBT allows ${allowed} here and ${native.length} are left: lower it`);
   }
+  for (const debtFile of Object.keys(NATIVE_CONTROL_DEBT)) {
+    if (!srcJs.some((f) => rel(f) === debtFile)) add('T-LINT-23', join(root, debtFile), 0, 'NATIVE_CONTROL_DEBT names a file that is not in src');
+  }
+  const indexHtml = read(join(root, 'index.html'));
+  indexHtml.split('\n').forEach((l, i) => {
+    if (NATIVE_HTML.test(l)) add('T-LINT-23', join(root, 'index.html'), i + 1, 'native browser control in the page');
+  });
 
   for (const f of srcJs) {
     const entry = parsed.get(f);

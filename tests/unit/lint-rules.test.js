@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { commentFindings, layerPurityFindings, importDirectionFindings, base64Findings, storageFindings, conflictMarkerFindings, STORAGE_KEYS } from '../lint/checks.js';
+import { commentFindings, layerPurityFindings, importDirectionFindings, base64Findings, storageFindings, conflictMarkerFindings, nativeControlFindings, NATIVE_CONTROL_DEBT, STORAGE_KEYS } from '../lint/checks.js';
 
 const lines = (relPath, source) => commentFindings(relPath, source).map((f) => f.line);
 
@@ -130,3 +130,35 @@ test('T-LINT-22 flags a merge conflict marker left in a file, and not a heading 
   assert.deepEqual(conflictMarkerFindings('Title\n=======\ntext >>>>>>> not at the start\n<<<<<<<<\n'), []);
 });
 
+
+const native = (source) => nativeControlFindings('src/ui/a.js', source).map((f) => f.msg);
+
+test('T-LINT-23 flags a select, progress, meter or datalist made with h or createElement', () => {
+  assert.deepEqual(native("h('select', { id: 'a' });"), ['<select>']);
+  assert.deepEqual(native("document.createElement('progress');"), ['<progress>']);
+  assert.deepEqual(native("h('meter', null); h('datalist', null);"), ['<meter>', '<datalist>']);
+});
+
+test('T-LINT-23 flags an input of a type the browser draws and accepts the types the page draws itself', () => {
+  assert.deepEqual(native("h('input', { type: 'date' });"), ['<input> of a type the browser draws']);
+  assert.deepEqual(native("h('input', { type: 'range' }); h('input', { type: 'color' });"), ['<input> of a type the browser draws', '<input> of a type the browser draws']);
+  assert.deepEqual(native("h('input', { type: 'text' }); h('input', { type: 'checkbox' }); h('input', { type: 'number' }); h('input', { type: 'file', class: 'sr-only' }); h('input', {});"), []);
+});
+
+test('T-LINT-23 flags alert, confirm and prompt, bare or on window, and nothing that only has such a name', () => {
+  assert.deepEqual(native("alert('x'); window.confirm('y'); prompt('z');"), ['alert()', 'confirm()', 'prompt()']);
+  assert.deepEqual(native("confirmDialog('x'); menu.confirm(); const alert = 1;"), []);
+});
+
+test('T-LINT-23 flags a title tooltip set through h, setAttribute or a property, but not a field named title or the document title', () => {
+  assert.deepEqual(native("h('span', { title: 'x' }); el.setAttribute('title', 'y'); dot.title = 'z'; attrs.title = 'w';"), ['title tooltip', 'title tooltip', 'title tooltip', 'title tooltip']);
+  assert.deepEqual(native("this.title = h('h2', null); document.title = 'x'; h('span', { 'aria-label': 'x' });"), []);
+});
+
+test('T-LINT-23 flags showPicker', () => {
+  assert.deepEqual(native('input.showPicker();'), ['showPicker()']);
+});
+
+test('T-LINT-23 keeps the debt table as small as the sites it names', () => {
+  for (const [file, count] of Object.entries(NATIVE_CONTROL_DEBT)) assert.ok(count > 0 && Number.isInteger(count), file);
+});

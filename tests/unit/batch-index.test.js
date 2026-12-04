@@ -28,11 +28,12 @@ test('sha256Text hashes the UTF-8 text to 64 lower case hex characters', async (
   assert.match(await sha256Text('x'), /^[0-9a-f]{64}$/);
 });
 
-test('refusalFor maps core errors to the nine refusal codes', () => {
+test('refusalFor keeps the nine refusal codes and names a damaged workbook by its own code', () => {
   for (const code of REFUSAL_CODES) assert.equal(refusalFor(new QuoinError(code)), code);
   assert.equal(REFUSAL_CODES.length, 9);
-  assert.equal(refusalFor(new QuoinError('zip.crc')), 'file.notWorkbook');
-  assert.equal(refusalFor(new QuoinError('xml.parse')), 'file.notWorkbook');
+  assert.equal(refusalFor(new QuoinError('zip.eocd')), 'file.notWorkbook');
+  assert.equal(refusalFor(new QuoinError('pq.package')), 'file.notWorkbook');
+  for (const code of ['zip.crc', 'zip.central', 'zip.method', 'zip.zip64', 'zip.name', 'xml.parse', 'xml.doctype']) assert.equal(refusalFor(new QuoinError(code)), code, code);
   assert.equal(refusalFor(new QuoinError('limit.ratio')), 'file.tooLarge');
   assert.equal(refusalFor(new QuoinError('limit.total')), 'file.tooLarge');
   assert.equal(refusalFor(new QuoinError('zip.encrypted')), 'file.encrypted');
@@ -181,4 +182,23 @@ test('every workbook fixture gets the status and counts that openWorkbook report
     }
   }
   assert.ok(seen.length >= 14, `fixtures seen: ${seen.length}`);
+});
+
+test('a workbook with a wrong checksum is refused at indexing with the words of a damaged file, not "not an Excel workbook"', async () => {
+  const { errorMessage } = await import('../../src/ui/strings.js');
+  const bytes = load(WB, 'signed.xlsm').slice();
+  const view = new DataView(bytes.buffer);
+  let patched = 0;
+  for (let o = 0; o + 46 < bytes.length; o++) {
+    if (view.getUint32(o, true) === 0x02014b50) {
+      view.setUint32(o + 16, view.getUint32(o + 16, true) ^ 0xffffffff, true);
+      patched += 1;
+    }
+  }
+  assert.ok(patched > 3);
+  const ix = await indexWorkbook(bytes, meta('crc.xlsx', bytes));
+  assert.equal(ix.status, 'refused');
+  assert.equal(ix.refused.code, 'zip.crc');
+  assert.match(errorMessage(ix.refused.code), /damaged/);
+  assert.doesNotMatch(errorMessage(ix.refused.code), /not an Excel workbook/);
 });

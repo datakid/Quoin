@@ -103,3 +103,13 @@ test('every macro refusal a batch row can carry names its line and leaves no pla
     assert.doesNotMatch(words, new RegExp(reason.replace(':', '\\:') + '\\)'), code);
   }
 });
+
+test('the words of the S11 requests: a damaged or oversize file, a missing scope, a stopped file, no lower case product name, no dead string', () => {
+  assert.equal(ERRORS['file.tooLarge'], 'This file is too large to open safely. It is over 200 MB, or it expands to more than Quoin can hold.');
+  assert.equal(ERRORS['xml.parse'], 'A part of the workbook is not valid XML and could not be read. Open the file in Excel, save a copy and try that copy.');
+  assert.equal(ERRORS['xml.doctype'], 'This workbook contains XML features that Quoin does not open. Open it in Excel, save a copy and try that copy.');
+  assert.equal(ERRORS['skip.noMatchingUnit'], 'No sheet or table in this file matches the scope. The file was left as it is.');
+  assert.equal(ERRORS['pool.failed'], 'Quoin stopped working on this file before it finished, so nothing was written for it. Run it again.');
+  assert.equal(ERRORS['unit.missingColumn'], undefined);
+  for (const [code, words] of Object.entries(ERRORS)) assert.doesNotMatch(String(words), /\bquoin\b/, code);
+});

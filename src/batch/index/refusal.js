@@ -7,5 +7,6 @@ export function refusalFor(error) {
   if (REFUSAL_CODES.includes(error.code)) return error.code;
   if (error.code === 'zip.encrypted') return 'file.encrypted';
   if (error.code.startsWith('limit.')) return 'file.tooLarge';
+  if (error.code !== 'zip.eocd' && (error.code.startsWith('zip.') || error.code.startsWith('xml.'))) return error.code;
   return 'file.notWorkbook';
 }

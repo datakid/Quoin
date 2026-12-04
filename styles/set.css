@@ -340,6 +340,14 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: max-content max-content max-content max-content;
     overflow: auto;
+    scroll-padding-block: var(--s-3);
+  }
+
+  .set-shell:is([data-state="indexing"], [data-state="previewing"], [data-state="running"]) .set-runbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--ground);
   }
 
   .set-result[data-matrix] {

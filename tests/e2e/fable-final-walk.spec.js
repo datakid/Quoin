@@ -99,3 +99,43 @@ for (const size of SIZES) {
     });
   }
 }
+
+for (const size of SIZES.filter((s) => s.width < 900)) {
+  test.describe(`narrow layout at ${size.name}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
+
+    test('a control that keyboard focus scrolls into view keeps its whole focus ring inside the scroller', async ({ page }) => {
+      await openSet(page, BOOKS);
+      const shell = page.locator('.set-shell');
+      await shell.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      await page.evaluate(() => {
+        const input = document.querySelector('.set-filter');
+        input.scrollIntoView({ block: 'nearest' });
+        input.focus({ preventScroll: true });
+      });
+      const gap = await page.evaluate(() => {
+        const input = document.querySelector('.set-filter');
+        const scroller = document.querySelector('.set-shell');
+        const style = getComputedStyle(input);
+        const ring = parseFloat(style.outlineWidth) + Math.max(0, parseFloat(style.outlineOffset));
+        return input.getBoundingClientRect().top - ring - scroller.getBoundingClientRect().top;
+      });
+      expect(gap).toBeGreaterThanOrEqual(0);
+    });
+
+    test('the run bar with its progress and Cancel stays on screen while a run is going', async ({ page }) => {
+      await openApp(page);
+      await setUpSetState(page, 'running');
+      const bar = page.locator('.set-runbar');
+      await expect(bar).toBeVisible();
+      await page.locator('.set-shell').evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      const box = await bar.boundingBox();
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    });
+  });
+}

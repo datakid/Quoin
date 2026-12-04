@@ -43,13 +43,15 @@ export function reportRow(meta, action, recipe, values) {
 const withTexts = (change, before, after) => ({ ...change, texts: { before, after } });
 
 const skipped = (code) => ({ verdict: 'skipped', reason_code: code, old_hash: '', new_hash: '', change: null });
+
+const absentQuery = (wb) => (wb.mashup && wb.mashup.error ? refused('pq.format') : skipped('skip.notApplicable'));
 const refused = (code, oldHash = '', newHash = '') => ({ verdict: 'refused', reason_code: code, old_hash: oldHash, new_hash: newHash, change: null });
 
 async function renameQuery(wb, action, recipe, changeSet) {
   const name = action.target.name;
   const to = recipe.inject.newName;
   const query = wb.queries.find((x) => x.name === name);
-  if (!query) return skipped('skip.notApplicable');
+  if (!query) return absentQuery(wb);
   const hash = await sha256Text(normalizeQueryText(query.original));
   if (name === to) return { verdict: 'unchanged', reason_code: '', old_hash: hash, new_hash: hash, change: null };
   if (queryNameProblem(to)) return refused('refused.name', hash, hash);
@@ -64,7 +66,7 @@ async function renameQuery(wb, action, recipe, changeSet) {
 async function removeQuery(wb, action, changeSet) {
   const name = action.target.name;
   const query = wb.queries.find((x) => x.name === name);
-  if (!query) return skipped('skip.notApplicable');
+  if (!query) return absentQuery(wb);
   const oldHash = await sha256Text(normalizeQueryText(query.original));
   const problem = queryRemovalProblem(wb, name);
   if (problem) return { ...refused(problem.code, oldHash), reason: problem.detail };
@@ -100,7 +102,7 @@ async function stageQuery(query, text, changeSet) {
 async function replaceQuery(wb, action, recipe, changeSet) {
   const name = action.target.name;
   const query = wb.queries.find((x) => x.name === name);
-  if (!query) return skipped('skip.notApplicable');
+  if (!query) return absentQuery(wb);
   const outcome = await stageQuery(query, toViewText(normalizeQueryText(recipe.inject.text)), changeSet);
   if (outcome.change && recipe.inject.refreshOnLoad === true) {
     if (query.connection) changeSet.refreshOnLoad.add(name);
@@ -197,7 +199,7 @@ async function replaceText(wb, action, recipe, changeSet, { acknowledgeSignature
   if (!spec.in.includes(CODE_KIND[type])) return skipped('skip.notApplicable');
   if (type === 'query') {
     const query = wb.queries.find((x) => x.name === name);
-    if (!query) return skipped('skip.notApplicable');
+    if (!query) return absentQuery(wb);
     const found = replaceInText(normalizeQueryText(query.original), spec, shouldStop);
     return withMatches(await stageQuery(query, toViewText(normalizeQueryText(found.text)), changeSet), found);
   }
@@ -223,7 +225,7 @@ async function alignTarget(wb, action, recipe, changeSet, source, { acknowledgeS
   if (type !== recipe.align.target) return skipped('skip.notApplicable');
   if (type === 'query') {
     const query = wb.queries.find((x) => x.name === name);
-    if (!query) return skipped('skip.notApplicable');
+    if (!query) return absentQuery(wb);
     if (!source.ok) return { verdict: 'failed', reason_code: 'align.sourceChanged', old_hash: '', new_hash: '', change: null };
     return asAlign(await stageQuery(query, source.text, changeSet));
   }

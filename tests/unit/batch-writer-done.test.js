@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import v8 from 'node:v8';
+import vm from 'node:vm';
 import { readZip } from '../../src/core/zip-read.js';
 import { Package } from '../../src/core/opc.js';
 import { openWorkbook } from '../../src/core/workbook.js';
@@ -13,7 +15,7 @@ import { resolvePlan } from '../../src/batch/resolve/resolve.js';
 import { executeFile } from '../../src/batch/execute/index.js';
 import { runFilePlan } from '../../src/batch/execute/run-file.js';
 import { reportRows, reportCsvBytes, releasedFiles } from '../../src/app/outputs.js';
-import { reasonWords } from '../../src/ui/strings.js';
+import { reasonWords, ERRORS } from '../../src/ui/strings.js';
 import { fixture, generated } from './helpers.js';
 
 const NOW = '2026-11-14T10:00:00.000Z';
@@ -130,8 +132,8 @@ const FILE_REFUSED = { truncated: ['refused', 'file.notWorkbook'], notzip: ['ref
 const EXPECTED = {
   'query add': { source: C, simple: C, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: ['refused', 'pq.none'], plain: ['refused', 'pq.none'], mashup: ['refused', 'pq.format'] },
   'query replace': { source: C, simple: S, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: S, plain: S, mashup: S },
-  'query remove': { source: S, added: C, simple: S, mixed: S, complex: S, signed: S, vba: S, locked: S, macro: S, plain: S, mashup: S },
-  'query rename': { source: S, added: C, simple: S, mixed: S, complex: S, signed: S, vba: S, locked: S, macro: S, plain: S, mashup: S },
+  'query remove': { source: S, added: C, simple: S, mixed: S, complex: S, signed: S, vba: S, locked: S, macro: S, plain: S, mashup: ['refused', 'pq.format'] },
+  'query rename': { source: S, added: C, simple: S, mixed: S, complex: S, signed: S, vba: S, locked: S, macro: S, plain: S, mashup: ['refused', 'pq.format'] },
   'module add': { source: C, simple: NOMACROS, plain: NOMACROS, macro: C, mixed: C, complex: C, signed: SIGNED, added: C, mashup: C, vba: BADVBA, locked: LOCKED },
   'module replace': { source: C, simple: S, plain: S, macro: C, mixed: C, complex: S, signed: SIGNED, added: C, mashup: C, vba: BADVBA, locked: LOCKED },
   'module remove': { source: C, simple: S, plain: S, macro: C, mixed: C, complex: S, signed: SIGNED, added: C, mashup: C, vba: BADVBA, locked: LOCKED },
@@ -159,8 +161,10 @@ export async function recipeOf(op) {
   return parseRecipe(JSON.stringify(raw)).recipe;
 }
 
-export async function runSet(op, { acknowledgeSignature = false, withPins = false, shouldStop, now = NOW } = {}) {
-  const set = await prepare();
+export async function runSet(op, { acknowledgeSignature = false, withPins = false, shouldStop, now = NOW, exclude = [], stopAfter = Infinity } = {}) {
+  const whole = await prepare();
+  const keep = whole.files.map((f, i) => i).filter((i) => !exclude.includes(whole.files[i].group));
+  const set = { ...whole, files: keep.map((i) => whole.files[i]), indexes: keep.map((i) => whole.indexes[i]) };
   const raw = structuredClone(OPS[op]);
   if (op === 'align query') raw.align.hash = await sha256Text(ALIGN_M);
   if (withPins) raw.overrides = PINS;
@@ -171,6 +175,7 @@ export async function runSet(op, { acknowledgeSignature = false, withPins = fals
   const results = new Map();
   for (const fp of plan.files) {
     if (!fp.actions.length) continue;
+    if (results.size >= stopAfter) break;
     const at = set.indexes.findIndex((i) => i.id === fp.fileId);
     results.set(fp.fileId, await runFilePlan(set.files[at].bytes, set.indexes[at], fp, { now, recipe, runId: 'r1', acknowledgeSignature, alignText: ALIGN_M, shouldStop }));
   }
@@ -346,4 +351,145 @@ test('done 4: every output verifies against its input: only the declared parts d
     assert.equal(checked > 0, op !== 'module rename', op);
   }
   for (const [i, f] of set.files.entries()) assert.equal(sha(f.bytes), set.inputHashes[i], `${f.name}: the input is untouched`);
+});
+
+const BAD_GROUPS = ['truncated', 'notzip', 'mashup', 'vba', 'locked', 'encrypted'];
+
+test('done 6: the six bad files answer with their own reason and the other 44 are planned and run exactly as if the bad ones were not there', async () => {
+  for (const op of PER_OP) {
+    const full = await runSet(op);
+    const clean = await runSet(op, { exclude: BAD_GROUPS });
+    assert.equal(clean.set.files.length, 44);
+    const cleanRows = byFile(clean.rows);
+    const fullRows = byFile(full.rows);
+    for (const f of clean.set.files) assert.deepEqual(stable(fullRows.get(f.name)), stable(cleanRows.get(f.name)), `${op} ${f.name}`);
+    for (const f of full.set.files.filter((x) => x.group.length && BAD_GROUPS.includes(x.group))) assert.deepEqual(fullRows.get(f.name).map((r) => [r.verdict, r.reason_code]), expectedRows(op, f, full.set.infos), `${op} ${f.name}`);
+    for (const [id, r] of clean.results) {
+      const at = full.set.indexes.findIndex((i) => i.id === id);
+      assert.equal(full.results.get(id).sha256, r.sha256, `${op} ${full.set.files[at].name}`);
+    }
+  }
+});
+
+test('done 6: a file damaged after it was indexed fails or refuses its own rows with a reason that has words, and the files next to it are unchanged', async () => {
+  const set = await prepare();
+  const target = set.files.findIndex((f) => f.name === 'mixed-00.xlsm');
+  const encrypted = generated('encrypted.xlsx');
+  const damage = {
+    truncated: set.files[target].bytes.slice(0, 900),
+    mashup: await withPart(set.files[target].bytes, 'customXml/item1.xml', () => DAMAGED_MASHUP),
+    vba: await withPart(set.files[target].bytes, 'xl/vbaProject.bin', flipFirst),
+    locked: await lockedCopy(set.files[target].bytes),
+    encrypted
+  };
+  const expectation = {
+    'module replace': { truncated: 'failed', mashup: 'changed', vba: ['refused', 'cfb.header'], locked: ['refused', 'vba.locked'], encrypted: ['failed', 'file.encrypted'] },
+    'query replace': { truncated: 'failed', mashup: ['refused', 'pq.format'], vba: 'changed', locked: 'changed', encrypted: ['failed', 'file.encrypted'] },
+    'replace code': { truncated: 'failed', mashup: 'mixed', vba: 'mixed', locked: 'mixed', encrypted: ['failed', 'file.encrypted'] }
+  };
+  for (const op of Object.keys(expectation)) {
+    const clean = await runSet(op);
+    const fp = clean.plan.files.find((f) => f.fileId === set.indexes[target].id);
+    for (const [kind, bytes] of Object.entries(damage)) {
+      const res = await runFilePlan(bytes, set.indexes[target], fp, { now: NOW, recipe: clean.recipe, runId: 'r1', alignText: ALIGN_M });
+      const want = expectation[op][kind];
+      const verdicts = [...new Set(res.rows.map((r) => r.verdict))];
+      if (typeof want === 'string' && want !== 'mixed') assert.deepEqual(verdicts, [want], `${op} ${kind}`);
+      else if (want === 'mixed') assert.ok(verdicts.length >= 1 && res.rows.length === fp.actions.length, `${op} ${kind}`);
+      else assert.deepEqual([res.rows[0].verdict, res.rows[0].reason_code], want, `${op} ${kind}`);
+      for (const r of res.rows) {
+        if (r.verdict === 'failed' || r.verdict === 'refused') assert.ok(ERRORS[r.reason_code] && ERRORS[r.reason_code] !== r.reason_code, `${op} ${kind}: ${r.reason_code} has words`);
+      }
+      if (res.rows.every((r) => r.verdict !== 'changed')) assert.ok(res.bytes === null && res.sha256 === null, `${op} ${kind}: nothing is released for a file that did not change`);
+    }
+    const next = [...clean.results].filter(([id]) => id !== set.indexes[target].id).slice(0, 5);
+    const again = await runSet(op);
+    for (const [id, r] of next) assert.equal(again.results.get(id).sha256, r.sha256, `${op} ${id}`);
+  }
+});
+
+test('done 7: a deadline in the middle of a file fails every row of that file with m.timeout and releases nothing half written, and a fresh deadline gives the full result', async () => {
+  const set = await prepare();
+  const target = set.files.findIndex((f) => f.name === 'mixed-00.xlsm');
+  for (const op of ['replace code', 'module replace', 'query replace']) {
+    const clean = await runSet(op);
+    const fp = clean.plan.files.find((f) => f.fileId === set.indexes[target].id);
+    for (const allowed of [0, 1, 2]) {
+      let calls = 0;
+      const res = await runFilePlan(set.files[target].bytes, set.indexes[target], fp, { now: NOW, recipe: clean.recipe, runId: 'r1', alignText: ALIGN_M, shouldStop: () => calls++ >= allowed });
+      if (allowed >= fp.actions.length) continue;
+      assert.deepEqual([...new Set(res.rows.map((r) => `${r.verdict}/${r.reason_code}`))], ['failed/m.timeout'], `${op} after ${allowed}`);
+      assert.equal(res.rows.length, fp.actions.length, `${op} after ${allowed}`);
+      assert.ok(res.bytes === null && res.sha256 === null, `${op} after ${allowed}: nothing is released`);
+    }
+    const fresh = await runFilePlan(set.files[target].bytes, set.indexes[target], fp, { now: NOW, recipe: clean.recipe, runId: 'r1', alignText: ALIGN_M, shouldStop: () => false });
+    assert.equal(fresh.sha256, clean.results.get(fp.fileId).sha256, `${op}: a fresh deadline gives the clean result`);
+  }
+});
+
+test('done 7: a set stopped after some files reports the rest as cancelled and releases only what finished and verified', async () => {
+  for (const op of ['module replace', 'query replace', 'replace code']) {
+    const whole = await runSet(op);
+    const stopped = await runSet(op, { stopAfter: 12 });
+    assert.equal(stopped.results.size, 12, op);
+    const done = new Set([...stopped.results.keys()]);
+    const byName = byFile(stopped.rows);
+    for (const f of stopped.set.files) {
+      const fp = stopped.plan.files.find((p) => p.fileId === stopped.set.indexes[stopped.set.files.indexOf(f)].id);
+      const rows = byName.get(f.name);
+      if (done.has(fp.fileId) || fp.skipped || !fp.actions.length) continue;
+      assert.deepEqual([...new Set(rows.map((r) => `${r.verdict}/${r.reason_code}`))], ['cancelled/pool.cancelled'], `${op} ${f.name}`);
+      assert.equal(rows.length, fp.units.length, `${op} ${f.name}: one cancelled row for each unit`);
+    }
+    const released = releasedFiles({ indexes: stopped.set.indexes, perFile: new Map([...stopped.results].map(([id, r]) => [id, { outputs: r.bytes ? [{ name: stopped.set.indexes.find((i) => i.id === id).name, bytes: r.bytes, sha256: r.sha256 }] : [], rows: r.rows }])) });
+    for (const r of released) {
+      assert.ok(done.has(r.fileId), `${op}: ${r.path} finished`);
+      assert.equal(sha(r.data), whole.results.get(r.fileId).sha256, `${op}: ${r.path} is the whole run's output`);
+    }
+    assert.equal(released.length, [...stopped.results.values()].filter((r) => r.bytes).length, op);
+  }
+});
+
+const collect = (() => {
+  v8.setFlagsFromString('--expose-gc');
+  return vm.runInNewContext('gc');
+})();
+
+test('done 8: main-thread memory after a warm-up stays within 10% over repeated 50-file runs of a query and a module operation', async () => {
+  const used = () => {
+    collect();
+    const m = process.memoryUsage();
+    return m.heapUsed + m.arrayBuffers;
+  };
+  for (const op of ['module replace', 'replace code']) {
+    await runSet(op);
+    const baseline = used();
+    for (let i = 0; i < 3; i++) {
+      await runSet(op);
+      const now = used();
+      assert.ok(now <= baseline * 1.1 + 4 * 1024 * 1024, `${op} run ${i + 2}: ${Math.round(now / 1048576)} MiB against ${Math.round(baseline / 1048576)} MiB`);
+    }
+  }
+});
+
+test('done 6: a query operation on a workbook whose query data cannot be read is refused as pq.format, never skipped as not applicable', async () => {
+  const set = await prepare();
+  const target = set.files.findIndex((f) => f.name === 'mixed-00.xlsm');
+  const damaged = await withPart(set.files[target].bytes, 'customXml/item1.xml', () => DAMAGED_MASHUP);
+  const named = (op, over) => ({ ...OPS[op], inject: { ...OPS[op].inject, ...over } });
+  const recipes = {
+    replace: named('query replace', { match: 'name', name: 'RawInput' }),
+    remove: named('query remove', { name: 'RawInput' }),
+    rename: named('query rename', { name: 'RawInput', newName: 'RawInput2' }),
+    align: { ...OPS['align query'], align: { ...OPS['align query'].align, hash: await sha256Text(ALIGN_M) } }
+  };
+  for (const [label, raw] of Object.entries(recipes)) {
+    const recipe = parseRecipe(JSON.stringify(raw)).recipe;
+    const unit = { fileId: 'f00', kind: 'workbook', name: 'mixed-00', index: 1 };
+    const op = { replace: 'replace', remove: 'remove', rename: 'rename', align: 'align' }[label];
+    const plan = { fileId: 'f00', source: 'rule', units: [unit], actions: [{ unit, op, target: { type: 'query', name: 'RawInput' }, compute: null, output: null, replaces: null }], skipped: null };
+    const res = await runFilePlan(damaged, set.indexes[target], plan, { now: NOW, recipe, runId: 'r1', alignText: ALIGN_M });
+    assert.deepEqual(res.rows.map((r) => [r.verdict, r.reason_code]), [['refused', 'pq.format']], label);
+    assert.ok(res.bytes === null, label);
+  }
 });

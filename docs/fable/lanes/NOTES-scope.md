@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-03 at f30f623
+Updated: 2026-12-04 at 6013905
 Milestone: S1 to S11, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S11 is handed back (every reason code from throw to words, requests S11-1 to S11-7)
-Last green commit on my branch: bd08ab2 (CI green); f30f623 merges origin/fable 27f6319 on top of it: lint 0 findings, unit 2097 tests, 2091 pass, 0 fail, 5 skipped, 1 todo that is Writer's (its marker can go, S10), `check-ownership lane scope` all owned
+Last green commit on my branch: b9937ea (CI green); f472b6d is S11 and 6013905 merges origin/fable cde53b5 on top: lint 0 findings, unit 2116 tests, 2108 pass, 0 fail, 7 skipped, 1 todo that is Writer's, `check-ownership lane scope` all owned
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none

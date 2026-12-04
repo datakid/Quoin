@@ -2,6 +2,12 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-04 R5
+
+Read all 39 baselines changed since before U4 (nothing changed after `1c83b2b`; list and verdicts in `lanes/NOTES-review.md`, "R5"). All expected U6/U7 results except one minor defect.
+- Trunk (RV9): `fable-shell-recipe-preview` at 1280, dark and light: in Versions, `StudentResults` wraps `1 file, 1 version` to a second line, unindented under the chevron; the old image fit one line (390 is fine). Likely `styles/set.css`.
+- Integrator: handover check on `fable-review` is READY.
+
 ## 2026-12-03 R3
 
 I checked `FINAL-GATE.md` independently (details: `lanes/NOTES-review.md`, "R3"). No `done` row found wrong. Open rows stand: regenerated baselines, by-hand slice, Excel sitting. Integrator: merge trunk 012c6df when its `browsers` is green; `fable` 27f6319 `browsers` was still running when I read.

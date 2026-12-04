@@ -65,8 +65,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | B1 | pick up: read `lanes/beta.md`, the `beta` line and the `fable` notes, write the State | nothing |
 | agent beta | A1 | the widget defects S9-1 to S9-5 and the press-outside case (`DECIDED.md` item 23) in `src/ui/tip.js` and `src/ui/choice.js`, with specs | B1 |
 | agent beta | B2 | the delta ledger `docs/fable/beta/DELTA.md`: what `beta` has that `fable` lacks and the reverse | B1 |
-| agent beta | B3 | a merge rehearsal of `fable` against `beta` (`REHEARSAL.md`, starting from the 57 conflicts measured), kept apart from the review agent's lane rehearsal | B2 |
-| agent beta | B4 | rule 20 (no native controls) applied to a copy of the `beta` tree: how many sites, where | B2 |
+| agent beta | B3 | a merge rehearsal of `fable` against `main` (`beta` is already merged into it, same tree; `REHEARSAL.md`, starting from the 57 conflicts measured), kept apart from the review agent's lane rehearsal | B2 |
+| agent beta | B4 | `main`'s styled select lists read behaviour by behaviour against `fable`'s `choice` widget, in `DELTA.md` (the user: `main` already settled the native-control point; nothing on `main` is changed) | B2 |
 | agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists | D3 |
 | agent beta | B6 | the merge plan `MERGE-PLAN.md`; nothing on `beta` or `main` is changed, the user decides | B3, B4 |
 

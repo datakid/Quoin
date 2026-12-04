@@ -36,7 +36,7 @@ One row per merge the integrator makes on `fable`.
 | B1 pick up | | |
 | A1 widget defects and two spec margins (S9-1 to S9-5) | | |
 | B2 delta ledger | | |
-| B3 merge rehearsal | | |
-| B4 rule 20 on the `beta` branch | | |
+| B3 merge rehearsal (`fable` against `main`) | | |
+| B4 `main`'s select lists against `choice.js` | | |
 | B5 second look at the final gate | | |
 | B6 merge plan | | |

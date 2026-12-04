@@ -27,7 +27,11 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S7 | every behavioural sentence of the decisions text mapped to a test or a `src` line: done (52 sentences, 85 references, all found; merged `c6cd446`) | done |
 | scope | S8 | the Transform path against plan sections 9 and 10 row by row, each row a test or a CI run or `none`, every `none` closed or sent to its owner: done (squash `376db4e`) | done |
 | scope | S9 | independent check of R1 to R4 with six requests (S9-1 to S9-5 went to agent beta as A1, S9-6 is `DECIDED.md` item 23): done (squash `f675099`) | done |
-| scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal | nothing |
+| scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal: done (squash `bd08ab2`, merged in `0fd395c`; the words are in `row-words.js`) | done |
+| scope | S11 | every reason code outside the writer's, from throw to words, a test for each, dead codes named: done (squash `c06c602`; the `[object Object]` reason fixed; requests S11-1 to S11-7 built in `225ccdd`, `DECIDED.md` item 25) | done |
+| scope | S12 | every fixture through six kinds of recipe, each non-`changed` result judged, defects fixed or sent | nothing |
+| scope | S13 | 200 seeded generated workbooks: one verdict per unit, determinism, plan equals run, no throw, no placeholder in any words; 2,000 once | nothing |
+| scope | S14 | five files changed one condition at a time, the changes no test catches pinned by a new test | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
 | writer | W2 | writer sequences, randomized, 300 cases | nothing |
 | writer | W3 | hostile inputs for the compound-file and query readers | nothing |
@@ -45,10 +49,14 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | U6 | hide `unchanged` rows by default with a count and a toggle (user decision D2): done (merged `f57f1fb`; `fable` `807f1d1`: Firefox 0 failed, WebKit 0 failed, `ci` only the two matrix scenes that CI regenerated in `b478983`) | done |
 | trunk agent | U6.1 | remove `aria-pressed` from the show and hide unchanged button (`DECIDED.md` item 19), a note row, before D1: done (`f42654c`, merged `ec23e4e`) | done |
 | trunk agent | U7 | no native browser controls in `grid.js` and `set/shell.js` (`DECIDED.md` item 20): done and merged: the progress bar (U7.1, `a7f7da2`), the search clear button (U7.2, `99de668`), `data-tip` for the grid titles with an accessible description (U7.3, `f973e6f`), the scroll bar guard (U7.4, `1521f5a`), the four-core numbers in `performance.md` (`413fa56`); `NATIVE_CONTROL_DEBT` is deleted | done |
-| trunk agent | D1 | README checked claim by claim against code and tests: rewritten (`93801c7`, merged `ec23e4e`); left: the `## License` section (`DECIDED.md` item 21), then the README line in `tests/unit/licence.test.js` | nothing |
-| trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item | S5, W5 for their text; starts without them |
+| trunk agent | D1 | README checked claim by claim against code and tests: done (`93801c7`, the `## License` section `2d73b56`, merged `fd20433`; the README line is `tests/unit/licence.test.js` T-LIC-4) | done |
+| trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item: covers items 1 to 23 (merged `fd20433`); left: item 24 and whatever S10, W8 and the beta work decide | S5, W5 for their text; starts without them |
 | trunk agent | D3 | `FINAL-GATE.md`: sections 9 and 10 row by row with evidence | nothing |
-| trunk agent | D4 | prepared replacement text for the Excel sitting outcomes | W1 for the case list |
+| trunk agent | D3 | `FINAL-GATE.md`: done (`c474e11`, merged `0fd395c`); the review agent's R3 found no `done` row wrong |  done |
+| trunk agent | D4 | prepared replacement text for the Excel sitting outcomes: done (`50e64f4`, in `NOTES-docs.md`) | done |
+| trunk agent | U8 | the whole slice walked at the final head with every screenshot opened, every changed visual baseline opened, one line each, defects fixed or sent to their owner | nothing |
+| review agent | R5 | every visual baseline changed since `1c83b2b` opened by the second pair of eyes, one line each: done (39 images, one cosmetic defect RV9) | done |
+| review agent | R6 | every sentence in `ERRORS` and `S` read as someone who has never seen Quoin, and the damaged-file change of `DECIDED.md` item 25 seen in the browser | nothing |
 | integrator | I1 | strings for Scope's codes, the closing run message, strings for D2: done (`9c964a3` and after); the D2 grid work moved to the trunk agent as U6 | done |
 | integrator | I3 | CI loop: push, read the `browsers` run, send each failure to its owner | lanes pushing |
 | integrator | I2 | merge each push, regenerate the manifest, strings for new codes from the notes | lanes pushing |
@@ -61,8 +69,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | B1 | pick up: read `lanes/beta.md`, the `beta` line and the `fable` notes, write the State | nothing |
 | agent beta | A1 | the widget defects S9-1 to S9-5 and the press-outside case (`DECIDED.md` item 23) in `src/ui/tip.js` and `src/ui/choice.js`, with specs | B1 |
 | agent beta | B2 | the delta ledger `docs/fable/beta/DELTA.md`: what `beta` has that `fable` lacks and the reverse | B1 |
-| agent beta | B3 | a merge rehearsal of `fable` against `beta` (`REHEARSAL.md`, starting from the 57 conflicts measured), kept apart from the review agent's lane rehearsal | B2 |
-| agent beta | B4 | rule 20 (no native controls) applied to a copy of the `beta` tree: how many sites, where | B2 |
+| agent beta | B3 | a merge rehearsal of `fable` against `main` (`beta` is already merged into it, same tree; `REHEARSAL.md`, starting from the 57 conflicts measured), kept apart from the review agent's lane rehearsal | B2 |
+| agent beta | B4 | `main`'s styled select lists read behaviour by behaviour against `fable`'s `choice` widget, in `DELTA.md` (the user: `main` already settled the native-control point; nothing on `main` is changed) | B2 |
 | agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists | D3 |
 | agent beta | B6 | the merge plan `MERGE-PLAN.md`; nothing on `beta` or `main` is changed, the user decides | B3, B4 |
 

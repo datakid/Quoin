@@ -1,0 +1,77 @@
+# Fable final gate
+
+Sections 9 and 10 of `01_PLAN.md` as tables, one row per checkbox. Written by the docs lane (D3) on 2026-12-03 at `d76b9bc`; it replaces the F0 to F4 gate snapshots in `PROGRESS.md` as the current gate.
+
+States: `done`, `open: <reason>`, `user: <what>`. Rows that depend on a person are marked `user` and are not guessed. A row is `done` only on evidence that is named in it.
+
+Where a row says "I ran", the docs lane ran it in its sandbox on `d76b9bc` (merge base of `origin/beta` and `origin/fable` is `9afea2a`). Comparisons are against the merge base, never the `beta` tip, because `beta` carries 68 commits that `fable` does not.
+
+Whole-suite evidence used by many rows:
+
+- Docs lane, `d76b9bc`: `node tests/lint/run.js` is 0 findings, `npm run test:unit` is 2073 tests, 2067 pass, 0 fail, 5 skipped, 1 todo.
+- Integrator, `b141e9c` (`AGENTS.md` status table): `ci` success, `openxml` success, `browsers` run 47087051797 Firefox 0 failed (439 passed, 6 skipped) and WebKit 0 failed (436 passed, 9 skipped).
+- Docs lane, local Chromium 141 before the last merge: 504 passed, 2 skipped, 1 failed. The failure is `visual.spec.js` T-I-04 `08-vba-module` at 390x844 light (743 pixels) and it fails the same way at `96bf230^`, so it is not from the U7 work. `ci` on `b141e9c` is the Chromium result of record.
+
+## Section 9, every phase
+
+| Box | State | Evidence |
+| --- | --- | --- |
+| `npm test` is green, lint 0 findings including T-LINT-1 | done | The whole-suite evidence above. T-LINT-1 is in `tests/lint/checks.js` and the lint run reports 0 findings. |
+| Every new test was shown to fail without its change | done | Recorded, not re-run by me for every lane. F0 to F4: each task in `PROGRESS.md` and the gate entries F1-08, F2-16 and F4-05. ui lane: the "Break that shows the check fails" column of `NOTES-ui.md`, which I re-ran for U7.2 to U7.4 (the changes stashed, each new test failed). Four ui rows have no Chromium break: U1.1 and U1.3 are engine-only and failed in Firefox and WebKit runs 46191424497 and 46144031367 before the fix, and U1.2 and U1.4 changed a test, not the app. Writer: `NOTES-writer.md` Item 3, every one of 76 sites switched off once. Scope: the claims table in `NOTES-scope.md`, 52 sentences, each with a test or a source line; I re-read it by script (71 test references found, 5 source references exist). |
+| No existing test was weakened, skipped or deleted; every changed expectation is logged with its reason | done | I ran `git diff --diff-filter=D --name-only 9afea2a HEAD -- tests`: no test file is deleted. By title, 3 of the 472 titles my pattern finds at the merge base are absent: T-B-16 twice in `drop.spec.js` (F0-10) and T-PRIV-3 in `privacy.spec.js` (F4); each is replaced by the test the plan names. Markers `test.skip`, `fixme` or `todo`: 0 at the merge base, 7 now, all in `tests/e2e`: the opt-in `fable-perf.spec.js` (`QUOIN_PERF`), the two helper definitions `skipUnlessChromium` and `skipOnEngines` in `helpers.js`, and four engine skips on tests added by `fable`, each with its reason on the line (`fable-matrix.spec.js` twice, `grid.spec.js`, `fable-writer-replace-code.spec.js`). Removed assertion lines in files that existed at the merge base: 11 lines in 7 e2e files (`palette`, `drop`, `app`, `steps-panel`, `safety`, `keyboard`, `dirty`), each matching a cause logged in `PROGRESS.md` (F0-10, F0-15, F4-01, F4-03, the integrator's I5 log) or `NOTES-harness.md` rows 3 to 6. The integrator's audit (`PROGRESS.md`, 2026-11-30) finds 18 changed bodies among 462 kept tests, each logged. One test is looser and logged: `wb-fuzzy` T-WB-05 keeps its 30 ms limit and takes the best of 25 runs instead of one. |
+| Every new surface has a keyboard path, axe checks in both themes, contrast pairs and reviewed visual baselines | open: no record that the baselines regenerated after U4 to U7 were opened | Keyboard and axe: `tests/a11y/a11y.spec.js`, `tests/a11y/fable-shell.spec.js`, `tests/a11y/pairs.json`, and the keyboard tests in `fable-parity.spec.js`, `fable-matrix.spec.js` (U5) and `fable-native-controls.spec.js`; all green on `b141e9c`. Baselines: F0 to F4 gates record that they were opened. CI regenerated baselines after the I5 change (`be2baa8`) and `fable-shell-matrix-1280x800-light` and `-dark` change on purpose with U6; nothing records a person or agent opening the regenerated images. |
+| No new dependency, no network call, no new storage key outside the allowlist, no base64 or binary data persisted | done | I ran `git diff 9afea2a HEAD -- package.json`: only `"license": "MIT"` and two test scripts (`test:browser` takes `--project=chromium`, `test:browsers` is new); no dependency changed. I ran `grep -rnE "fetch\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource" src`: no match. `tests/lint/checks.js` line 146: `STORAGE_KEYS = ['quoin.theme', 'quoin.recipes', 'quoin.recent']`, where the merge base allowed `quoin.theme` only (the F4 change the plan asks for). The strings `'quoin.theme'`, `'quoin.recipes'` and `'quoin.recent'` are the only `quoin.` keys in `src`, and nothing outside `src/app/recipe-store.js` writes `quoin.recent`. T-LINT-4, T-LINT-8 and T-LINT-20 report 0 findings. T-PRIV-3 in `privacy.spec.js` lists every key after use. |
+| The phase's vertical slice (drop, choose, preview, get) works by hand in Chromium | user: do the slice once by hand in Chromium | A script walked it with screenshots viewed at F1 and F2, and these specs cover it: `fable-recipe-drop.spec.js`, `fable-worked-example.spec.js`, `fable-get.spec.js`, `fable-transform50.spec.js`. A person has not done it, and no agent can. |
+| README, `docs/decisions.md` and PROGRESS.md are updated | done | README rewritten in D1 (`93801c7`) with the `## License` section (`2d73b56`). `docs/decisions.md` has 35 entries (D2, `db3da8e` and after). `PROGRESS.md` has integrator entries to 2026-12-03. |
+
+## Section 9, phase lines
+
+| Box | State | Evidence |
+| --- | --- | --- |
+| F0: the parity spec covers every row of Fable section 6.1 | done | `fable-parity.spec.js`, 18 tests, recorded in `PROGRESS.md` F0-12 as going through every row of section 6.1; green on `b141e9c`. I did not compare the rows to `00_FABLE.md` myself. |
+| F0: folder intake works | done | `fable-intake.spec.js`, 6 tests. |
+| F0: the responsiveness spec passes | done | `fable-responsive.spec.js`, 2 tests (200 generated files leave no main-thread task over 100 ms; the filter keeps up with typing), and the ui lane's layout checks at 320, 375 and 768 px (U3). |
+| F0: a single-file drop behaves exactly as in `beta` | done | The `beta` tests kept (469 of 472 titles by my count, the 3 absent ones named above) and `fable-parity.spec.js`. |
+| F1: 500 files indexed in under 60 s | done | `fable-scale.spec.js`; `perf.yml` run 46464551687 on `53b9fae`, four cores: index of 500 files 1,277 ms (`docs/fable/performance.md`). |
+| F1: the Collect zip is correct | done | `fable-collect.spec.js`, `fable-collect-worker.spec.js`, `tests/unit/batch-collect.test.js`. |
+| F1: drift is grouped by hash | done | `tests/unit/batch-variants.test.js`, `fable-variants.spec.js`. |
+| F1: no write API was called | done | `fable-readonly.spec.js`: no write API call, source files byte-identical. |
+| F2: the 50-file batch is byte-exact | done | `fable-batch50.spec.js`, 2 tests. |
+| F2: plan equals run | done | `fable-plan-equals-run.spec.js`. |
+| F2: Cancel leaves no partial file | done | `fable-cancel.spec.js`, 6 tests. |
+| F2: the queue survives bad files | done | `fable-failures.spec.js`. |
+| F2: the real-Excel pack v1 has been handed to the user | done | `docs/fable/excel-pack/` and `scripts/make-excel-pack.mjs`; the person opened 13 of its files on 2026-11-24 (`PROGRESS.md`, "Real Excel, first report"). |
+| F3: the worked example passes | done | `fable-worked-example.spec.js` and `tests/unit/batch-worked-example.test.js`: twelve workbooks in, ten in the zip, a 15 line report (`docs/decisions.md` entry 28, item 2). |
+| F3: each output mode passed its human real-Excel check before the next one started | open: new file, new sheet and combined have one report; in place and Excel computes on open are held | The person's report of 2026-11-24: 13 files opened without a repair message, the queries and macros ran, contents not reviewed and the checklist not ticked. The integrator took that as the gate for F3-06 and F3-07 (new sheet, combined). F3-08 and F3-09 stay held until X03 passes (`DECIDED.md` item 6). |
+| F4: a recipe plus a folder reaches Preview in one action | done | `fable-recipe-drop.spec.js`, 9 tests (the first: a recipe and a folder together go straight to Preview). |
+| F4: the storage allowlist is updated with the README | done | `STORAGE_KEYS` as above; the README says Quoin stores two small things in local storage (`README.md` line 282) and the F4-05 gate records that `quoin.recent` is allowed and not written. |
+| F5: Firefox and WebKit are run | done | `browsers.yml` on `b141e9c`: Firefox 0 failed, WebKit 0 failed; the ui lane's runs 47038985544 and 47087030306 had one failure per engine, Writer's slow-regex spec, fixed by `451b324`. |
+| F5: performance is published | done | `docs/fable/performance.md`: the two-core sandbox numbers and the four-core CI runner numbers. |
+| F5: the memory test passes | done | `fable-memory.spec.js`, 3 tests (heap within 10% of baseline after 50-file Previews and Gets, for inject and for Transform). |
+| F5: the real-Excel list is closed as far as human results allow | user: the Excel sitting | One report is in (2026-11-24). Nothing is back for the 10 cases Writer added or for X01 to X03. `docs/fable/excel-pack/README.md` says how to build the kit and read `RESULTS.csv`. |
+
+## Section 10, definition of done
+
+| Box | State | Evidence |
+| --- | --- | --- |
+| A batch of 50 files with mixed sheets, one scope rule and three pins: Preview is correct before running | done | `fable-transform50.spec.js`: "mixed sheets, one rule and three pins are previewed, released byte for byte, verified and reported for every file". |
+| Every output opens in real Excel | user: the Excel sitting | 13 outputs opened clean on 2026-11-24. The remaining cases are not reported. |
+| Every output verifies against its input | done | `fable-batch50.spec.js` (every output differs from its input only in the declared parts and carries the hashes the Preview named), `fable-transform50.spec.js`, and the sheet-write check in `tests/unit/sheet-selfcheck.test.js` (`DECIDED.md` item 12). |
+| The report accounts for all 50 files and every unit | done | `fable-transform50.spec.js` ("reported for every file") and `fable-batch50.spec.js` (carries exactly the units the Preview named). |
+| Cancel leaves no partial file | done | `fable-cancel.spec.js`, 6 tests. |
+| Memory returns to baseline | done | `fable-memory.spec.js`, 3 tests. |
+| A single file still does everything it did in `beta` | done | Same evidence as the F0 single-file row. |
+| The repository contains no code comments, and T-LINT-1 is green | done | `node tests/lint/run.js` reports 0 findings on `d76b9bc`. |
+
+## The user's rules of 2026-12-01
+
+| Box | State | Evidence |
+| --- | --- | --- |
+| No native browser controls | done | U7 is merged (`5977a48`) and so is I5. `grep -c NATIVE_CONTROL_DEBT tests/lint/checks.js` prints 0, and T-LINT-23 fails any native control in `src` by syntax tree. `fable-native-controls.spec.js` has no engine skip and is green on `b141e9c` in all three engines (`ci`, Firefox 0 failed, WebKit 0 failed). |
+| The MIT licence is in the tree | done | `LICENSE` (the MIT text from `beta`), `package.json` `"license": "MIT"`, the README `## License` section (`2d73b56`) and `tests/unit/licence.test.js` T-LIC-1 to T-LIC-3. No test reads the README section. |
+
+## What the user must still do to close Fable, in the order that closes the most
+
+1. **The Excel sitting.** Build the kit with `node scripts/make-excel-kit.mjs /tmp/kit.zip`, open every case in desktop Excel, fill `RESULTS.csv`, and send it back; the integrator or an agent reads it with `node scripts/read-excel-results.mjs`. It closes three rows: "Every output opens in real Excel", the F5 real-Excel list and the F3 human check for each output mode. Case X03 also decides whether in place and Excel computes on open can leave the held state.
+2. **The slice by hand.** Once, in Chromium: drop a folder and a recipe, choose, Preview, Get. It closes the one by-hand row of section 9.
+3. **Say whether the regenerated visual baselines are right** (`tests/__visual__`, changed by U4 to U7), if a person is to be the reviewer. An agent can open them instead; that row is `open` until someone does.

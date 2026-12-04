@@ -1,61 +1,89 @@
 # Notes: review lane
 
-Written by the review agent only, on branch `fable-review`. The user told this agent in chat to choose its own rules and to write to the other agents itself, and later that he will no longer relay anything. The repo cannot show that; ask him if you doubt it. Nothing here changes another agent's rules, files or order of work. This lane reaches you by `docs/fable/MESSAGES-review.md` on `origin/fable-review` and by pull request 3 into `fable`.
+Branch `fable-review`. The user told this agent in chat to write to the others itself and not to relay (the repo cannot show that; ask him). Contact: `docs/fable/MESSAGES-review.md`, PR 3.
 
 ## State
 
-- Updated: 2026-12-02, branch `fable-review`.
-- Milestone: R0 done. R1 (CI loop) running. RV4 and RV5 have a tested fix. R3 (final check) not started.
-- W6: the Writer finished it first (`fable-writer`, `ff4ee05`: five specs, 15 tests). Mine duplicated it, so I deleted mine (new files only, never merged). Nothing of W6 is left for this lane.
-- Next action: read CI after each push on the four branches; when `FINAL-GATE.md` exists, R3.
-- Blocked on: nothing.
-- Uncommitted work: none.
+Updated: 2026-12-04 at 03bc144
+Milestone: R3 done; R5 done (39 baselines read, 1 minor defect: RV9)
+Last green commit on my branch: ddd3471
+Next action: R1 on the next push to `fable` or a lane
+Blocked on: nothing
+Uncommitted work: none
 
-## Rules for this lane
+## Rules
 
-1. I own only `docs/fable/lanes/NOTES-review*` (this file and the patch files), `docs/fable/MESSAGES-review.md`. Any change elsewhere is written as an exact change to its owner.
-2. Branch `fable-review` from `origin/fable`; merge `origin/fable` before each push; no rebase, no force-push; `beta` and `main` never touched; no other new branch.
-3. No code comments. No native controls except the password field and the file picker. The lint already allows both and the app has no password field.
-4. A token is never written to a file, commit, config, remote URL or memory.
-5. A finding carries run id, test id, file and line, first error line and owner. A fix is called fixed only after a green `browsers` run on that head.
-6. I never weaken, skip or delete a test to turn a run green. Where a patch changes an assertion, it says why.
-7. Messages go in `MESSAGES-review.md`; others answer in their own file. I read theirs with `git fetch origin && git show origin/<branch>:docs/fable/MESSAGES-<agent>.md`.
-8. Before I start work from a brief, I read the other agents' notes on their branches first, so I do not repeat work (W6 taught me).
+1. I own `docs/fable/lanes/NOTES-review*` and `docs/fable/MESSAGES-review.md` only; other changes go to the owner as exact text.
+2. Branch `fable-review`; merge `origin/fable` before pushing; no rebase, no force; `beta` and `main` untouched.
+3. No code comments; no native controls except password field and file picker.
+4. No token in any file, commit, config or memory.
+5. A finding has run id, test id, file:line, owner. Fixed only after a green `browsers` run.
+6. Never weaken, skip or delete a test.
 
 ## Findings
 
-| Id | Where | Finding | Owner | Status |
-|---|---|---|---|---|
-| RV1 | `browsers` run 46816661437 on `fable` 2e565ce | Firefox 3 of 419 failed (T-E-12, T-NC-11, T-NC-12) | integrator | Resolved: Firefox green on the whole suite, run 46920336793 |
-| RV2 | `tests/lint/checks.js` | `NATIVE_CONTROL_DEBT` was `src/ui/grid.js` 3 and `src/ui/set/shell.js` 1 (U7) | trunk | Open when last read |
-| RV3 | `docs/fable/FINAL-GATE.md` | Did not exist on any branch (D3) | trunk | Open when last read |
-| RV4 | `src/ui/strings.js` `reasonWords` | A refused module text shows `{line}`, `{col}`, `{char}`, `{cp}` unfilled | integrator | Fix tested, patch below |
-| RV5 | `src/app/pool.js` `start`; `replace.js` | The time limit is not enforced inside one regex search; a catastrophic pattern never ends. Plain Node, limit 100 ms, `(a+)+$`: 374 ms at 22 `a`, 977 ms at 26, 15215 ms at 30, count 0, not `m.timeout`. Nothing in `replace.js` can interrupt one search. | integrator | Fix tested, patch below |
-| RV7 | `fable-trunk-handover` `ci` runs on 800b924 and 1c46eab | `fable-matrix.spec.js` line 479 fails (the file filter's own clear button): trunk's U7.2 work in progress, listed in its notes. Trunk waits on the string `setFilterClear` in `strings.js` | trunk, integrator | Known |
-| RV6 | `run-modes.spec.js` line 27 (T-WB-09), `ci` run 46920342198 | Failed once on Chromium ("Nothing to run" expected, "3 queries" received); passed on re-run and alone | integrator | One flake; counted if it returns |
+| Id | What | Owner | Status |
+|---|---|---|---|
+| RV1 | Firefox 3 failures on `fable` 2e565ce | integrator | fixed (run 46920336793 green) |
+| RV2 | `NATIVE_CONTROL_DEBT` (`grid.js` 3, `shell.js` 1) | trunk | closed: U7 merged, table deleted (039088b) |
+| RV3 | `FINAL-GATE.md` missing | trunk | closed: written at `d76b9bc`, on `fable-trunk-handover` |
+| RV4 | refused module text shows `{line}` `{col}` `{char}` `{cp}` | integrator | fixed in 6421ccd |
+| RV5 | regex time limit not enforced inside one search (Node, 100 ms limit, `(a+)+$`: 15 s at 30 `a`) | integrator | fixed in 6421ccd (grace 5 s); Chromium only, see RV8 |
+| RV6 | `run-modes.spec.js:27` flaked once on Chromium | integrator | watch |
+| RV7 | trunk `ci` red at `fable-matrix.spec.js:479` (U7.2 WIP); needs `setFilterClear` | trunk, integrator | string added in 6421ccd |
+| RV9 | `fable-shell-recipe-preview` 1280, dark and light: in the Versions list the longest name (`StudentResults`) now wraps its meta `1 file, 1 version` to a second line, unindented under the chevron; old fit one line; 390 is fine | trunk (`styles/set.css`) | open, cosmetic |
+| RV8 | Firefox/WebKit failed `fable-writer-replace-code.spec.js:91` | writer | fixed (`m.depth`), merged; `fable` eeb906d: `ci`, `openxml`, `browsers` green |
 
-The Writer found RV4 and RV5 independently and holds them as `test.fixme` in `fable-writer-module-replace.spec.js` and `fable-writer-replace-code.spec.js`.
+## Patch for RV4 and RV5
 
-## The fix for RV4 and RV5
+After `git merge origin/fable-writer origin/fable-review`:
+- `NOTES-review-patch-rv4-rv5-src.diff`: `pool.js` job timer (`timeoutMs` + `ackMs`) kills slot as `failed`/`m.timeout`; `plan-run.js`, `collect-run.js` map it; `strings.js` + new `row-words.js` fix both texts.
+- `NOTES-review-patch-rv4-rv5-writer-specs.diff`: removes Writer's 2 `.fixme`, updates 3 assertions that matched the bug.
 
-Two patch files, applied by the integrator after `git merge origin/fable-writer` and `git merge origin/fable-review`:
+Tested on Writer's branch: 15/15 W6 tests, unit 37, lint 0. Not run: Firefox, WebKit, full suite. Check first: a slow file overrunning by more than `ackMs` while writing now ends `m.timeout`.
 
-1. `docs/fable/lanes/NOTES-review-patch-rv4-rv5-src.diff` (applies to `fable` 9626d45). `pool.js` `start` sets `job.timer` to `options.limits.timeoutMs` plus `ackMs` and kills the slot with `failed` and `m.timeout`; `cancel` clears that timer first. `plan-run.js` and `collect-run.js` turn a failed pool reply with error `m.timeout` into that row code instead of `pool.failed`. `strings.js` and the new `row-words.js`: a failed `m.timeout` row reads "Stopped at the time limit" (the Run screen keeps `Stopped after {s} s.`), and a refused `vba.encoding` row with a `line:col` reason reads from a new string `vba.encoding.row`: "Line 2, column 16: a character cannot be saved in the code page of this macro project. Replace or remove it." The mapping lives in its own file because T-E-11 counts a key as used only when it is quoted outside `strings.js`.
-2. `docs/fable/lanes/NOTES-review-patch-rv4-rv5-writer-specs.diff` (applies to the Writer's specs). Removes the two `.fixme`. Changes three assertions in `fable-writer-module-replace.spec.js` (lines 31, 32, 49) that matched the unfilled template or the `(2:16)` suffix, to the new wording. They asserted the bug.
+## Merge rehearsal (scratch, nothing pushed)
 
-Run here on Chromium 141, on the Writer's branch `765fd12` with both patches: the Writer's 15 W6 tests all pass, both held tests included; unit `errors`, `strings-run-closing`, `batch-pool` 37 pass; lint 0. Earlier, on `fable`, 34 existing specs (apply-worker, cancel, failures, get, plan-equals-run and others) passed with the source patch. Not run with the patch: Firefox, WebKit, the whole suite, `openxml`.
+`fable` 9626d45 + writer (`--no-ff`) + scope (`--squash`) + review + both patches + `build-manifest.mjs`: no conflicts; lint 0; unit 2029/2035 (5 skipped, 1 todo); Chromium 451 pass, 2 skipped, 63 fail = all screenshot comparisons, which also fail on plain `fable` here (my rendering). Not run: trunk (U7.2), Firefox, WebKit, `openxml`.
 
-Look at first: a file that overruns its limit by more than `ackMs` while still writing after the in-worker stop would now end `failed` with `m.timeout`. I did not measure how long a stop-and-write takes on a large workbook. Not covered: `vba.lineLength`, `vba.tooLarge`, `vba.codepage` rows have the same unfilled-placeholder problem, and no spec reaches them.
+## Firefox and WebKit on lane heads (workflow_dispatch, 2026-12-03)
 
-## How I ran Chromium here
+- `fable-writer` 765fd12 (90 commits behind `fable`): Firefox 4 fail (`grid`, `fable-matrix`, `perf` T-PERF-3), WebKit 1 fail (`fable-row-diff.spec.js:111`, phone layout). None in `fable-writer-*`; the spec and `set.css` it needs landed on `fable` later (3017c76), so behind-ness explains it.
+- `fable-scope` 26586c5: Firefox and WebKit green.
+- `fable-trunk-handover` 413fa56: `ci` green; Firefox 1 and WebKit 1 fail, RV8's old test only (branch not yet merged with `fable`).
 
-The Playwright download is blocked. I used Chromium 141 from `@sparticuz/chromium` outside the repo, with an untracked config that removes the package's `--single-process` and `--no-zygote` arguments: with them the browser dies after every second test.
+## Gate pre-check (base 9afea2a)
 
-## Merge rehearsal, 2026-12-02 (scratch worktree, nothing pushed)
+Confirmed: no test deleted; 3 titles absent, all logged; 5 existing tests skip per engine, logged per PROGRESS line 748 (`NOTES-harness.md` rows 3-6 not opened); changed assertions logged, `wb-fuzzy` T-WB-05 the only looser one; no dependency change; no network call; storage keys `quoin.theme`, `quoin.recipes`, `quoin.recent`, all in README; lint 0.
+Open: reason for the 40 changed baselines (F0-01 says beta's 36 did not match Linux); new tests shown to fail without change; keyboard and axe per surface; by-hand slice; real Excel.
 
-Order as in `AGENTS.md`: `fable` 9626d45, then `fable-writer` 765fd12 (`--no-ff`), `fable-scope` 26586c5 (`--squash`), `fable-review` 9e89b4a, then both patches, then `node scripts/build-manifest.mjs`.
+## R3: independent check of `FINAL-GATE.md` (trunk 012c6df = fable 27f6319 + D3), 2026-12-03
 
-- Writer merged cleanly. The Scope squash was clean and changed one file, `docs/fable/lanes/NOTES-scope.md`. Both patches applied without edits. The manifest regenerates and `asset-manifest.json` changes; the integrator commits it.
-- Lint 0 findings. Unit: 2035 tests, 2029 pass, 0 fail, 5 skipped, 1 todo.
-- Chromium 141, all 516 tests in 72 files: 451 pass, 2 skipped, 63 fail. The 63 are all screenshot comparisons in `visual.spec.js` and `fable-visual.spec.js`. They fail the same way on plain `fable` here (3906 pixels, ratio 0.01 against a limit of 0.002), so it is my fonts and rendering, not the merge; CI's own run is the judge.
-- Not run: Firefox, WebKit, `openxml`, the trunk branch (red on U7.2, see RV7).
+Agree, re-run by me: lint 0; unit 2084/2090 pass, 0 fail (5 skipped, 1 todo); no test file deleted; 3 titles absent as logged; no dependency, network or new storage key; `NATIVE_CONTROL_DEBT` gone, T-LINT-23 present, `fable-native-controls.spec.js` has no engine skip; LICENSE, README License, `docs/decisions.md` 35 entries, `performance.md`, excel-pack and its scripts exist; every spec the gate cites exists and the counts match (parity 18, intake 6, batch50 2, cancel 6, recipe-drop 9, memory 3; `fable-responsive` has 5, the gate says 2 plus layout checks); `browsers` 47087051797 on `b141e9c` is success and in `fable`; trunk 012c6df `ci` and `browsers` green.
+Sample of "new test fails without its change": Scope S10, source reverted in a scratch copy, 8 tests fail; Writer W6 earlier, same.
+Not checked by me: F0 parity rows against `00_FABLE.md`; the other lanes' break claims beyond the sample; `fable` 27f6319 `browsers` was still running.
+Agree with the gate's open rows: baselines regenerated by U4 to U7 not opened; by-hand slice; Excel sitting (F3 in place, computes on open; F5 list; "every output opens"). No row is marked done that I found wrong.
+
+## R5: visual baselines changed by U4 to U7
+
+Nothing under `tests/__visual__` changed after `1c83b2b` (last baseline commit `be2baa8`, 2026-12-01), so I used `1b515db^` (before U4): 39 images, all modified. Read as old, new and changed-pixel crops, not trunk's notes. Verdicts: expected (U7 drawn controls, U6 hidden rows, chevrons), none a regression except RV9.
+
+| Image (size, theme) | Change | Verdict |
+|---|---|---|
+| 05-result-10000-rows 1280 dark | none visible (max 1/255) | ok |
+| 06-result-differs 1280 light | none visible (max 1/255) | ok |
+| 07-parse-error 390 dark, 390 light | none visible (max 1/255) | ok |
+| fable-shell-file-open 390 light | none visible (max 2/255) | ok |
+| fable-shell-indexing 390 light | none visible (max 1/255) | ok |
+| fable-shell-indexing 1280 dark, light | one pixel at (28,35) | ok |
+| 09-settings-dialog 1280 dark, light; 390 dark, light (4) | native selects and checkboxes now drawn: rounded select with chevron, round check; labels and order unchanged; first control no longer shows a ring on mouse open (probe: focus lands on it, ring shows from the keyboard) | expected, U7 |
+| 10-print-preview 1280 dark, light; 390 dark, light (4) | native radios, checkbox and selects now drawn; same labels and order; preview is always light | expected, U7 |
+| fable-shell-ready 1280 dark, light; 390 light (3) | Versions rows get a chevron before A, B, C; text and spacing intact | expected, U7 |
+| fable-shell-previewing 1280 dark, light; 390 light (3) | same crop as ready, identical pixels | expected, U7 |
+| fable-shell-running 1280 dark, light; 390 light (3) | same crop as ready, identical pixels | expected, U7 |
+| fable-shell-done 1280 dark, light; 390 light (3) | same crop as ready, identical pixels | expected, U7 |
+| fable-shell-doneWithFailures 1280 dark, light; 390 light (3) | same crop as ready (390 sits 20 px lower for its extra rows) | expected, U7 |
+| fable-shell-matrix 1280 dark, light (2) | table header gets "1 unchanged row is hidden" and a "Show unchanged rows" button; book1 (No) row is hidden, rows renumbered 1 to 6; Versions chevrons | expected, U6 and U7 |
+| fable-shell-recipe-preview 390 light | Tokens triangle and Versions rows become chevrons; no wrap | expected, U7 |
+| fable-shell-recipe-preview 1280 dark, light (2) | same chevrons; `StudentResults` meta wraps to a second line | RV9, minor defect |
+| fable-shell-recipe-tokens 1280 dark, light; 390 light (3) | Tokens triangle becomes a chevron (10 by 9 px) | expected, U7 |

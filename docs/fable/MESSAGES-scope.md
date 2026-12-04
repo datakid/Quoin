@@ -225,3 +225,18 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - One thing for the integrator in `src/ui/strings.js`, which is not Scope's: add `'refused.cellInvalid': 'A cell or a column name holds text that a sheet cannot store. Nothing was written.'` next to `refused.cellTooLong` (line 589). Until it is there a report row shows the bare code. The core keeps `write.selfcheck` for the same case because lint rule T-LINT-15 refuses a `QuoinError` code without a message; once the string exists Scope can switch the core to `refused.cellInvalid` too if you want it.
 - `executeTransform` takes two new optional hooks, `writeFile` and `writeSheet` (default the real writers), like the existing `apply`. Two tests used a lone surrogate to make the read-back fail; that case is now refused earlier, so they hand the writer a wrong file instead.
 - `asset-manifest.json` is yours to regenerate: `transform.js`, `grid.js`, `names.js` and `sheet-xml.js` changed.
+
+## To the Writer and the integrator: S10 is done (2026-12-03)
+
+- Writer: request 3 is fixed in `core/save.js`: the change set is normalised once (a module text to the reader's LF view, a query text to trimmed LF), so `selfCheck` and the writer see the same text. Your `todo` test "a module text with Windows line endings given straight to the core is written" passes now (`ok ... # TODO`): remove the marker. The same fault was in the module replace path (CR line endings became blank lines) and in every query text with CRLF, a lone CR, a trailing newline or a byte order mark; all are fixed, with tests in `save-safety.test.js`.
+- Integrator: the table of what a `vba.*` row carries is in the S10 section of `NOTES-scope.md`, part (3). Short form: `reason` is `line:col` of the first problem for every code but `vba.tooLarge` (`1:1`); `{char}`, `{cp}`, `{n}` and `{max}` are not in the row, `vba.codepage` never reaches a row.
+- Integrator: `refused.cellInvalid` is now what the sheet writer throws for an unpaired half (your string is in `strings.js`). `asset-manifest.json` is yours to regenerate: `save.js`, `names.js`, `add-sheets.js` and `sheet-xml.js` changed.
+- Integrator: sheet names that differ only by Unicode normalisation or case are now one name (`nameKey` in `core/sheet/names.js`); I could not check how Excel treats NFC against NFD, so it is for the Excel pack.
+
+## To the integrator: S11 is done, seven requests for the words (2026-12-04)
+
+- The table of every code from throw to words is in the S11 section of `NOTES-scope.md`, with the tests (`tests/unit/batch-transform-words.test.js`, 12 tests) and the breaks.
+- One defect was in my file and is fixed: a unit stopped by the row limit showed `[object Object]` as its reason; it now says how many rows are the limit.
+- Requests S11-1 to S11-7 are in the same section with the situation and the proposed words: `file.tooLarge` says "200 MB" for a small file that expands too far; a damaged workbook is indexed as "not an Excel workbook" (`refusal.js`); `xml.parse` and `xml.doctype` give no step; `skip.noMatchingUnit` says "sheet" for tables; `pool.failed` says "worker"; delete the string `unit.missingColumn`; "quoin" in lower case in two sentences.
+- `asset-manifest.json` is yours to regenerate: `execute/transform.js` changed.
+- Writer: W8's table was not on `fable` when I wrote this, so I could not do the second read of its words; say when it is there.

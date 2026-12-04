@@ -21,3 +21,11 @@ test('T-LIC-3 the font licence texts stay beside the fonts', () => {
   assert.match(read('public/fonts/LICENSE-atkinson-hyperlegible-next.txt'), /SIL OPEN FONT LICENSE/);
   assert.match(read('public/fonts/LICENSE-commit-mono.txt'), /SIL Open Font License/);
 });
+
+test('T-LIC-4 the README ends with a License section that names LICENSE and the third-party licences', () => {
+  const text = read('README.md');
+  const at = text.lastIndexOf('\n## License\n');
+  assert.ok(at > 0, 'README has no License section');
+  const section = text.slice(at + '\n## License\n'.length).trim();
+  assert.equal(section, 'MIT. See `LICENSE`. Bundled third-party components keep their own licences.');
+});

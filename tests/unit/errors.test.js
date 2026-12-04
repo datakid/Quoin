@@ -86,3 +86,30 @@ test('a failed row with m.timeout says it stopped at the time limit unless the r
   assert.equal(reasonWords({ verdict: 'failed', reason_code: 'm.timeout', reason: 'the deadline passed before the next unit' }), 'the deadline passed before the next unit');
   assert.equal(reasonWords({ verdict: 'skipped', reason_code: 'm.timeout', reason: '' }), errorMessage('m.timeout'));
 });
+
+test('every macro refusal a batch row can carry names its line and leaves no placeholder', () => {
+  const rows = {
+    'vba.encoding': ['2:6', /^Line 2, column 6: a character cannot be saved/],
+    'vba.nul': ['2:6', /^Line 2, column 6: a null character/],
+    'vba.surrogate': ['2:6', /^Line 2, column 6: this is half of a character pair/],
+    'vba.lineLength': ['2:1024', /^Line 2 is longer than VBA allows/],
+    'vba.attribute': ['3:1', /^Line 3 starts with Attribute/],
+    'vba.tooLarge': ['1:1', /^This macro is larger than a macro project can hold/]
+  };
+  for (const [code, [reason, pattern]] of Object.entries(rows)) {
+    const words = reasonWords({ verdict: 'refused', reason_code: code, reason });
+    assert.match(words, pattern, code);
+    assert.doesNotMatch(words, /[{}]/, code);
+    assert.doesNotMatch(words, new RegExp(reason.replace(':', '\\:') + '\\)'), code);
+  }
+});
+
+test('the words of the S11 requests: a damaged or oversize file, a missing scope, a stopped file, no lower case product name, no dead string', () => {
+  assert.equal(ERRORS['file.tooLarge'], 'This file is too large to open safely. It is over 200 MB, or it expands to more than Quoin can hold.');
+  assert.equal(ERRORS['xml.parse'], 'A part of the workbook is not valid XML and could not be read. Open the file in Excel, save a copy and try that copy.');
+  assert.equal(ERRORS['xml.doctype'], 'This workbook contains XML features that Quoin does not open. Open it in Excel, save a copy and try that copy.');
+  assert.equal(ERRORS['skip.noMatchingUnit'], 'No sheet or table in this file matches the scope. The file was left as it is.');
+  assert.equal(ERRORS['pool.failed'], 'Quoin stopped working on this file before it finished, so nothing was written for it. Run it again.');
+  assert.equal(ERRORS['unit.missingColumn'], undefined);
+  for (const [code, words] of Object.entries(ERRORS)) assert.doesNotMatch(String(words), /\bquoin\b/, code);
+});

@@ -6,7 +6,8 @@ const FORBIDDEN = /[:\\/?*[\]\u0000-\u001f]/g;
 const EDGE_APOSTROPHES = /^'+|'+$/g;
 const LONE_SURROGATES = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
 
-const lower = (text) => text.toLowerCase();
+export const nameKey = (text) => text.normalize('NFC').toLowerCase();
+const lower = nameKey;
 const takeCodePoints = (text, n) => [...text].slice(0, Math.max(0, n)).join('');
 const takeUnits = (text, n) => {
   let out = '';

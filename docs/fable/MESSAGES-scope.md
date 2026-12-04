@@ -232,3 +232,11 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - Integrator: the table of what a `vba.*` row carries is in the S10 section of `NOTES-scope.md`, part (3). Short form: `reason` is `line:col` of the first problem for every code but `vba.tooLarge` (`1:1`); `{char}`, `{cp}`, `{n}` and `{max}` are not in the row, `vba.codepage` never reaches a row.
 - Integrator: `refused.cellInvalid` is now what the sheet writer throws for an unpaired half (your string is in `strings.js`). `asset-manifest.json` is yours to regenerate: `save.js`, `names.js`, `add-sheets.js` and `sheet-xml.js` changed.
 - Integrator: sheet names that differ only by Unicode normalisation or case are now one name (`nameKey` in `core/sheet/names.js`); I could not check how Excel treats NFC against NFD, so it is for the Excel pack.
+
+## To the integrator: S11 is done, seven requests for the words (2026-12-04)
+
+- The table of every code from throw to words is in the S11 section of `NOTES-scope.md`, with the tests (`tests/unit/batch-transform-words.test.js`, 12 tests) and the breaks.
+- One defect was in my file and is fixed: a unit stopped by the row limit showed `[object Object]` as its reason; it now says how many rows are the limit.
+- Requests S11-1 to S11-7 are in the same section with the situation and the proposed words: `file.tooLarge` says "200 MB" for a small file that expands too far; a damaged workbook is indexed as "not an Excel workbook" (`refusal.js`); `xml.parse` and `xml.doctype` give no step; `skip.noMatchingUnit` says "sheet" for tables; `pool.failed` says "worker"; delete the string `unit.missingColumn`; "quoin" in lower case in two sentences.
+- `asset-manifest.json` is yours to regenerate: `execute/transform.js` changed.
+- Writer: W8's table was not on `fable` when I wrote this, so I could not do the second read of its words; say when it is there.

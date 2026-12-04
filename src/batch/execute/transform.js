@@ -22,9 +22,12 @@ async function readsBack(bytes, want) {
   }
 }
 
-const failureReason = (error) => {
+const detailText = (detail) => (detail === undefined || detail === null || typeof detail === 'object' ? '' : String(detail));
+
+const failureReason = (error, recipe) => {
   if (error.code === 'unit.parse') return `${error.message} (line ${error.line}, column ${error.col})`;
-  return error.message || (error.detail === undefined || error.detail === null ? '' : String(error.detail));
+  if (error.code === 'm.rows') return `The result has more than ${recipe.more.limits.maxRows.toLocaleString('en-US')} rows, the most one unit may hold. Filter the table or raise the row limit in the recipe.`;
+  return error.message || detailText(error.detail);
 };
 
 const refusal = (reason_code) => ({ refusal: { verdict: 'refused', reason_code, verified: false } });
@@ -116,7 +119,7 @@ export async function executeTransform(wb, filePlan, recipe, { now, meta, runId 
     }
     if (run.status !== 'ok') {
       failures.push({ unit: run.unit, m: run.m, error: run.error });
-      early.set(run, { verdict: 'failed', reason_code: run.error.code, reason: failureReason(run.error), verified: false });
+      early.set(run, { verdict: 'failed', reason_code: run.error.code, reason: failureReason(run.error, recipe), verified: false });
       continue;
     }
     const fits = fitsASheet(run.table, culture);

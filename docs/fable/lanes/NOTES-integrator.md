@@ -26,6 +26,7 @@ Uncommitted work: none
 - RV9 (cosmetic, from R5): `StudentResults` meta wraps in `fable-shell-recipe-preview` at 1280; with trunk as a request inside U8 (board, 2026-12-04).
 - `docs/fable/DECIDED.md` item 23 (a press outside an open list keeps the old value) is built in assignment A1 by agent beta; the unit and e2e tests for it are beta's.
 - `beta` and `main` are untouched. The `beta` branch is already merged into `main` (`main` is `beta` plus merge commits, the same tree at `bf555ca`), and the user says `main` settled the native-control point there (styled select lists, `f6eabc8`), so rule 20 is no question for that line. Beta's B3 rehearses `fable` against `main`; B4 reads `main`'s select lists against `choice.js`.
+- The Excel kit built at `29ba978` (26 cases, `node scripts/make-excel-kit.mjs`) was reviewed independently by a scripted pass the user relayed (2026-12-04): 21 of 21 checks pass, no kit defect. I re-checked the fingerprints: every SHA-256 in `CHECKLIST.md` matches a shipped file. Expect notes, not ticks, for cases 21 and 22 (observation cases); case 16 has no output by design (Quoin must refuse the protected file); `RESULTS.csv` has a `note` column and `read-excel-results.mjs` prints it with each failure.
 - Tokens: the user keeps his in place until the work is finished and rotates and updates it himself, directly. It is in no file, commit, message or memory, and I note none. The repo is attached to the session with push access, so none is needed.
 
 ## Merge log

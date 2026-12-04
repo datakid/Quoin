@@ -5,10 +5,10 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-03 at 50e64f4
-Milestone: the whole trunk queue is done. ui lane: U1 to U7 and the four-core section of `performance.md`, merged by the integrator through 413fa56. docs lane: D1 (README License section), D2 (`docs/decisions.md` entries 27 to 35 and DECIDED items 23 and 24), D3 (`docs/fable/FINAL-GATE.md`) and D4 (prepared Excel text in `NOTES-docs.md`), pushed on this branch and not yet merged by the integrator.
-Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The commits since 413fa56 change documentation and merge `origin/fable`. Lint is 0 findings and unit tests are 2090 tests, 2084 pass, 0 fail, 5 skipped on 012c6df.
-Next action: none in my lanes. The integrator merges this branch. What is left needs a person: the Excel sitting, the slice by hand and the visual baselines (the last rows of `docs/fable/FINAL-GATE.md`).
+Updated: 2026-12-03 at 430c53b
+Milestone: U8 is done on this branch: the final-walk spec, the narrow-layout fix (`bd22c89`) and the review of the 39 changed baselines (see "U8 final walk and baseline review"). D1 to D4 and U1 to U7 are done as before.
+Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The U8 commits are not yet read by a browsers run. Lint is 0 findings and unit tests are 2104 tests, 2096 pass, 0 fail, 7 skipped on 430c53b; the affected Chromium specs (walk, matrix, grid, native controls, responsive, a11y) are 121 passed.
+Next action: read the browsers run on this head. Then take whatever the integrator hands over next.
 Blocked on: nothing
 Uncommitted work: none
 
@@ -119,4 +119,4 @@ Findings, in order of weight:
 - integrator, `src/ui/strings.js`: `settingsNote` reads "Only the theme is remembered." and should say what the home footer says, that the theme and the recipes you choose to save are remembered (finding 3 under U8). `tests/` has no check for the note.
 - integrator, `tests/__visual__`: `fable-shell-previewing-390x844-light` and `fable-shell-running-390x844-light` show the run bar below the fold. The bar is now sticky, the render differs by less than the tolerance, and the CI job can regenerate them.
 
-HAND BACK 50e64f4
+HAND BACK 430c53b

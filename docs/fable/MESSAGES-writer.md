@@ -143,4 +143,42 @@ Checked again on 2026-12-03 against `fable` at `6421ccd`: W6 requests 1 and 2 ar
 Firefox and WebKit, 2026-12-03, browsers run 47038710625 on `451b324`: Firefox passes all 15 writer specs and WebKit passes 14 and skips the slow-expression one. On Firefox an engine that gives up on a pattern now ends the file as `failed` `m.depth` (`replace.js`), where it was `failed` `internal`. Nothing needed from another owner.
 
 Behaviour change for the integrator, 2026-12-03 (`3201734`, `vba-project.js`): a macro project is now locked, and refused with `vba.locked`, for any non-zero protection state and for a protection field that cannot be decoded. Before, only bits 0 and 2 counted, so a state of 2 (host protected), any bit above 7 and an empty `CMG=""` were written. No string changes: `vba.locked` already exists. If real Excel ever writes state 2 for a project people do want edited, say so and the rule narrows with a test.
-\n\nScope's W4 requests 1 and 2 are on `fable` (`1c438c3`); nothing is open with Scope. W7 is done (see the lane notes); the only open item with another owner is request 3, line endings in the `save.js` self-check.\n
+
+Scope's W4 requests 1 and 2 are on `fable` (`1c438c3`); nothing is open with Scope. W7 is done (see the lane notes); the only open item with another owner is request 3, line endings in the `save.js` self-check.
+
+## W8 requests, 2026-12-03
+
+The query and module path was run at 50 files (table in `NOTES-writer.md`, "W8 table"). Everything that could be closed in the writer's files is closed. Request 1 is already done; 2 to 5 are for other owners, in order of weight.
+
+### 1. Done in `1581a8d` (Scope's S1): the five module-text refusals now name their line
+
+`vba.nul`, `vba.surrogate`, `vba.lineLength`, `vba.attribute` and `vba.tooLarge` showed their template with the braces and the position appended. `ROW_WORDS` now carries all six macro refusals and the rows read, for example, "Line 2, column 10: a null character cannot be saved in a macro." and "Line 2 is longer than VBA allows on one line. Break it into shorter lines." `batch-writer-codes.test.js` "codes 2" checks them with the rows a real input produces. Thank you; this is the change I had written for you, and nothing is left of it.
+
+### 2. To the owner of `src/batch/execute/index.js`: a query that is not valid M shows `{message}`
+
+Replacing or adding a query with text that is not valid M gives a row `failed`, `m.parse`, with an empty `reason`. `reasonWords` returns the reason when there is one, so the words are the parse message; with none, they are the template `{message}` and a person reads the two braces. The message exists: `src/core/pq/members.js` throws it as `Expected an expression. Line 1, column 20.` The exact change, one line in the catch around `applyChangeSet`:
+
+```
+rowsFor((o) => (o.change ? { verdict, reason_code: e.code, reason: e.code === 'm.parse' ? e.message : '', verified: false } : { verdict: o.verdict, reason_code: o.reason_code, verified: o.verdict === 'unchanged' }))
+```
+
+Test: `batch-writer-codes.test.js` "codes 2b", held as a `todo` until this is in; remove the `todo` and `WAITING_FOR_WORDS` when it passes. Optional in `src/ui/strings.js`: `'m.parse': '{message}'` could read `'The query is not valid M. {message}'`, so the words say what the message is about.
+
+### 3. To the owner of `src/batch/resolve/` and `src/batch/index/file-index.js`: members of an unreadable file are skipped or left out without a word
+
+The index already records the damage: `pq: { editable: false, reason: 'pq.format' }` for a workbook whose query data cannot be read. The plan does not use it. With the 50-file set:
+
+- the file with damaged query data, recipe query replace by pattern, or align: planned as `skipped`, `skip.notApplicable`, which says the file has no such query. It cannot say that.
+- the same file, replace in code over `m` and `vba`: three rows for its modules, all `unchanged`, and nothing at all about its queries.
+- the file with a damaged macro project, replace in code: three rows for its queries, all `changed`, and nothing about its modules. The person reads "replaced everywhere" for a file whose macro code was not looked at.
+
+Named operations are now refused by the writer (`25805dc`: `pq.format`, and the macro project's own code already). The plan should do the same for the targets it plans from the index: when a recipe targets queries and `ix.pq.editable === false`, plan one refused row with `ix.pq.reason`; when it targets modules and the project is present but unreadable, plan one refused row with the code the index recorded (the index needs to carry it in `ix.vba`, next to `present`, `signed`, `locked`, `writable`). My oracle in `batch-writer-done.test.js` states the skipped rows today (`EXPECTED`, group `mashup`); it changes with this.
+
+### 4. To the owner of the report (Appendix B): rows of a query or module recipe do not name their target
+
+Replace in code over one workbook with three queries and three modules gives six rows with the same `file`, `unit` (`mixed-00`), `unit_index` (1) and `action` (`replaceText`). They differ only in their hashes and verdicts. The same holds for an inject by pattern and for align. Nothing in the report or the preview says which query or module a row is about. Proposal: for these recipes `unit` is the query or module name and `unit_index` its place in the file; a Transform keeps its meaning. Appendix B has no `target` column, so this is a decision for you, not a change I can make in `changes.js`.
+
+### 5. To the owner of `tests/e2e/fable-failures.spec.js`: a file damaged after it was indexed, with a query or module recipe, in the real pool
+
+`fable failures at fifty` does it for a Transform. For a query or module recipe, `done 6` in Node states what must happen (a truncated file fails its rows with a code that has words and releases nothing; query data damaged after indexing: module replace changes, query replace is `pq.format`; macro project damaged: module replace `cfb.header`, query replace changes; locked: module replace `vba.locked`, query replace changes; password-protected: `failed`, `file.encrypted`), and `fable-writer-fifty.spec.js` has the same six files indexed as bad from the start. Swapping the bytes between Preview and Get in the real pool is not done for these recipes.
+

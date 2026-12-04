@@ -37,7 +37,9 @@
         "tests/unit/plan-run.test.js",
         "tests/e2e/fable-perf.spec.js",
         "docs/fable/performance.md",
-        "docs/fable/lanes/NOTES-ui.md"
+        "docs/fable/lanes/NOTES-ui.md",
+        "src/ui/strings.js",
+        "src/ui/row-words.js"
       ],
       "agent": "trunk agent, branch fable-trunk-handover",
       "branch": "fable-trunk-handover"

@@ -7,7 +7,7 @@ test('T-E-04b: a character outside the code page blocks the save with a specific
   await item(page, 'Sheet1').click();
   const original = await editor(page).inputValue();
   await editor(page).fill(original.replace('Option Explicit', "Option Explicit\n' arrow \u2192 here"));
-  await expect(page.locator('.info-strip.problem')).toContainText('Line 2, column 9: \u2192 cannot be saved in code page 1252.');
+  await expect(page.locator('.info-strip.problem')).toContainText('Line 2, column 9: \u2192 is not in the character set (code page 1252) the macros are stored in, so it cannot be saved.');
   await expect(page.locator('.gutter .gutter-err')).toHaveText('● 2');
   await downloadButton(page).click();
   await expect(page.locator('.popover .warn:not([hidden])')).toContainText('Sheet1 cannot be saved.');

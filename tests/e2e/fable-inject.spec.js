@@ -80,7 +80,7 @@ test('fable inject: removing or renaming a query that loads to the workbook is r
   await previewed(page, books, inject({ target: 'query', op: 'remove', name: 'StudentResults' }));
   let plan = await previewState(page);
   expect(plan.rows.map((r) => [r.file, r.verdict, r.code])).toEqual([['mixed.xlsm', 'skipped', 'skip.notApplicable'], ['pq_simple.xlsx', 'refused', 'refused.loaded'], ['pq_vba_complex.xlsm', 'skipped', 'skip.notApplicable']]);
-  expect(reasonOf(plan, 'pq_simple.xlsx')).toBe('This query loads to the workbook, so it cannot be removed. Nothing was changed. (StudentResults!StudentResults)');
+  expect(reasonOf(plan, 'pq_simple.xlsx')).toBe("This query's results are in the workbook (in a table or a connection), so it cannot be removed. Nothing was changed. (StudentResults!StudentResults)");
   expect(await shownReason(page, 1)).toBe(reasonOf(plan, 'pq_simple.xlsx'));
   await expect(getButton(page)).toBeHidden();
   await give(page, inject({ target: 'query', op: 'rename', name: 'RawInput', newName: 'RawInput2' }));
@@ -88,7 +88,7 @@ test('fable inject: removing or renaming a query that loads to the workbook is r
   await expect(matrix(page)).toBeVisible();
   plan = await previewState(page);
   expect(plan.rows.map((r) => [r.file, r.verdict, r.code])).toEqual([['mixed.xlsm', 'refused', 'refused.renameLoaded'], ['pq_simple.xlsx', 'skipped', 'skip.notApplicable'], ['pq_vba_complex.xlsm', 'refused', 'refused.renameLoaded']]);
-  expect(await shownReason(page, 0)).toContain('This query loads to the workbook, so it cannot be renamed. Nothing was changed.');
+  expect(await shownReason(page, 0)).toContain("This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed.");
   await expect(getButton(page)).toBeHidden();
 });
 

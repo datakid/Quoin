@@ -38,7 +38,7 @@ export async function executeFile(wb, filePlan, { now, recipe, meta, runId = '',
   } catch (e) {
     if (!(e instanceof QuoinError)) throw e;
     const verdict = e.code === 'write.selfcheck' ? 'not-released' : 'failed';
-    return { ...none, rows: rowsFor((o) => (o.change ? { verdict, reason_code: e.code, verified: false } : { verdict: o.verdict, reason_code: o.reason_code, verified: o.verdict === 'unchanged' })) };
+    return { ...none, rows: rowsFor((o) => (o.change ? { verdict, reason_code: e.code, reason: e.code === 'm.parse' ? `The query is not valid M. ${e.message}` : '', verified: false } : { verdict: o.verdict, reason_code: o.reason_code, verified: o.verdict === 'unchanged' })) };
   }
   const sha256 = await sha256Bytes(written.bytes);
   const notApplied = outcomes.filter((o) => o.warning).map((o) => o.warning);

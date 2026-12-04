@@ -136,9 +136,9 @@ test('S11: a unit that cannot run is a row that says why, in the words of the qu
   assert.deepEqual([error.verdict, error.reason_code, error.reason], ['failed', 'unit.error', 'boom']);
   const missing = await run(`Table.SelectColumns(${CURRENT}, {"Nope"})`);
   assert.deepEqual([missing.verdict, missing.reason_code, missing.reason], ['skipped', 'skip.missingColumn', "The column 'Nope' of the table wasn't found."]);
-  assert.equal((await run('1')).reason, 'The query returned a value of kind number, not a table, so there is nothing to write for this unit.');
-  assert.equal((await run('List.Numbers(1, 5)')).reason, 'The query returned a value of kind list, not a table, so there is nothing to write for this unit.');
-  assert.equal((await run('Web.Contents("http://example.com")')).reason, 'The query needs the source http://example.com, which cannot be read in a batch. Nothing was written.');
+  assert.equal((await run('1')).reason, 'The query returned a value of type number, not a table, so there is nothing to write for this sheet or table.');
+  assert.equal((await run('List.Numbers(1, 5)')).reason, 'The query returned a value of type list, not a table, so there is nothing to write for this sheet or table.');
+  assert.equal((await run('Web.Contents("http://example.com")')).reason, 'The query needs the source http://example.com, which Quoin cannot open itself in a batch. Choose a copy of that file for it, or skip it. Nothing was written.');
 });
 
 test('S11: a unit stopped by the row limit or the recursion limit says so', async () => {

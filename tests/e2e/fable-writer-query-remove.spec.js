@@ -42,7 +42,7 @@ test('fable writer: removing a query that loads to the workbook is refused in Pr
   const files = [['pq_simple.xlsx', ext('pq_simple.xlsx')], ['spare.xlsx', null, await spare()]];
   const plan = await run(page, files, inject({ target: 'query', op: 'remove', name: 'StudentResults' }));
   expect(plan.rows.map((r) => [r.file, r.action, r.verdict, r.code])).toEqual([['pq_simple.xlsx', 'remove', 'refused', 'refused.loaded'], ['spare.xlsx', 'remove', 'refused', 'refused.loaded']]);
-  for (const at of [0, 1]) expect(await shownReason(page, at)).toBe('This query loads to the workbook, so it cannot be removed. Nothing was changed. (StudentResults!StudentResults)');
+  for (const at of [0, 1]) expect(await shownReason(page, at)).toBe("This query's results are in the workbook (in a table or a connection), so it cannot be removed. Nothing was changed. (StudentResults!StudentResults)");
   await expect(getButton(page)).toHaveCount(0);
   expect(page.__problems).toEqual([]);
 });
@@ -55,7 +55,7 @@ test('fable writer: in one run a query with a connection is refused and recorded
   const files = [['pq_simple.xlsx', ext('pq_simple.xlsx')], ['spare.xlsx', null, await spare()], ['connected.xlsx', null, connected]];
   const plan = await run(page, files, inject({ target: 'query', op: 'remove', name: 'Spare' }));
   expect(plan.rows.map((r) => [r.file, r.verdict, r.code])).toEqual([['connected.xlsx', 'refused', 'refused.loaded'], ['pq_simple.xlsx', 'skipped', 'skip.notApplicable'], ['spare.xlsx', 'changed', '']]);
-  expect(await shownReason(page, 0)).toBe('This query loads to the workbook, so it cannot be removed. Nothing was changed. (connection Query - Spare)');
+  expect(await shownReason(page, 0)).toBe("This query's results are in the workbook (in a table or a connection), so it cannot be removed. Nothing was changed. (connection Query - Spare)");
   const before = (await indexOf(page)).find((i) => i.relPath === 'books/connected.xlsx');
   const entries = await download(page);
   expect([...entries.keys()].sort()).toEqual(['books/spare.xlsx', 'report.csv']);

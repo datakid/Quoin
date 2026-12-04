@@ -148,44 +148,21 @@ Scope's W4 requests 1 and 2 are on `fable` (`1c438c3`); nothing is open with Sco
 
 ## W8 requests, 2026-12-03
 
-The query and module path was run at 50 files (table in `NOTES-writer.md`, "W8 table"). Everything that could be closed in the writer's files is closed. These five are for other owners, in order of weight.
+The query and module path was run at 50 files (table in `NOTES-writer.md`, "W8 table"). Everything that could be closed in the writer's files is closed. Request 1 is already done; 2 to 5 are for other owners, in order of weight.
 
-### 1. To the owner of `src/ui/row-words.js` and `src/ui/strings.js`: five module-text refusals show unfilled braces
+### 1. Done in `1581a8d` (Scope's S1): the five module-text refusals now name their line
 
-A module text that cannot be saved is refused with `reason` set to `line:col` (`changes.js`, `invalidText`). `reasonWords` fills `{line}` and `{col}` only for codes listed in `ROW_WORDS`, which holds `vba.encoding` alone. The other five show their template with the braces and the position appended. What a person reads today in the preview and in `report.csv`:
+`vba.nul`, `vba.surrogate`, `vba.lineLength`, `vba.attribute` and `vba.tooLarge` showed their template with the braces and the position appended. `ROW_WORDS` now carries all six macro refusals and the rows read, for example, "Line 2, column 10: a null character cannot be saved in a macro." and "Line 2 is longer than VBA allows on one line. Break it into shorter lines." `batch-writer-codes.test.js` "codes 2" checks them with the rows a real input produces. Thank you; this is the change I had written for you, and nothing is left of it.
 
-- `vba.nul`: Line {line}, column {col}: a null character cannot be saved in a macro. (2:10)
-- `vba.surrogate`: Line {line}, column {col}: this is half of a character pair and cannot be saved. (2:10)
-- `vba.attribute`: Line {line} starts with Attribute. Those lines are kept out of the editor; remove this one. (3:1)
-- `vba.lineLength`: Line {line} is {n} characters long. VBA allows {max} on a line. (2:1024)
-- `vba.tooLarge`: This macro is larger than {max} bytes. (1:1)
+### 2. To the owner of `src/batch/execute/index.js`: a query that is not valid M shows `{message}`
 
-The exact change:
+Replacing or adding a query with text that is not valid M gives a row `failed`, `m.parse`, with an empty `reason`. `reasonWords` returns the reason when there is one, so the words are the parse message; with none, they are the template `{message}` and a person reads the two braces. The message exists: `src/core/pq/members.js` throws it as `Expected an expression. Line 1, column 20.` The exact change, one line in the catch around `applyChangeSet`:
 
 ```
-src/ui/row-words.js
-export const ROW_WORDS = { 'vba.encoding': 'vba.encoding.row', 'vba.nul': 'vba.nul', 'vba.surrogate': 'vba.surrogate', 'vba.attribute': 'vba.attribute', 'vba.lineLength': 'vba.lineLength.row', 'vba.tooLarge': 'vba.tooLarge.row' };
-
-src/ui/strings.js, in ERRORS
-'vba.lineLength.row': 'Line {line} is longer than VBA allows on a line.',
-'vba.tooLarge.row': 'This macro is larger than VBA allows.',
-```
-
-The row carries a line and a column and nothing else, so `{n}` and `{max}` cannot be filled from it. Test: `batch-writer-codes.test.js` "codes 2b", held as a `todo` until this is in; remove the `todo` and the six codes in `WAITING_FOR_WORDS` that this covers when it passes.
-
-### 2. To the owner of `src/batch/execute/index.js` and `src/ui/strings.js`: a query that is not valid M shows `{message}`
-
-Replacing or adding a query with text that is not valid M gives a row `failed`, `m.parse`, with an empty `reason`, and `ERRORS['m.parse']` is the template `{message}`, so a person reads the two braces. The message exists: `src/core/pq/members.js` throws it as `Expected an expression. Line 1, column 20.` The exact change:
-
-```
-src/batch/execute/index.js, the catch around applyChangeSet: add the message to the rows of the changed targets
 rowsFor((o) => (o.change ? { verdict, reason_code: e.code, reason: e.code === 'm.parse' ? e.message : '', verified: false } : { verdict: o.verdict, reason_code: o.reason_code, verified: o.verdict === 'unchanged' }))
-
-src/ui/strings.js, in reasonWords, before the refused line
-if (verdict === 'failed' && code === 'm.parse') return errorMessage(code, { message: reason || STATUS_ERRORS[code] });
 ```
 
-`m.parse` is in `WAITING_FOR_WORDS` of the same test and leaves with request 1.
+Test: `batch-writer-codes.test.js` "codes 2b", held as a `todo` until this is in; remove the `todo` and `WAITING_FOR_WORDS` when it passes. Optional in `src/ui/strings.js`: `'m.parse': '{message}'` could read `'The query is not valid M. {message}'`, so the words say what the message is about.
 
 ### 3. To the owner of `src/batch/resolve/` and `src/batch/index/file-index.js`: members of an unreadable file are skipped or left out without a word
 

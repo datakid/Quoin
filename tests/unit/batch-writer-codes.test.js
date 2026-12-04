@@ -186,7 +186,7 @@ test('codes 1: every reason code the writer can put in a report row is reached b
   }
 });
 
-const WAITING_FOR_WORDS = ['vba.nul', 'vba.surrogate', 'vba.lineLength', 'vba.attribute', 'vba.tooLarge', 'm.parse'];
+const WAITING_FOR_WORDS = ['m.parse'];
 
 const wordsOf = (code, got) => {
   const row = got.res.rows.find((r) => r.reason_code === code);
@@ -204,7 +204,7 @@ test('codes 2: the words shown for each of those rows are not the code and have 
   assert.deepEqual(bad, []);
 });
 
-test('codes 2b: the words for a macro text that cannot be saved and for a query that is not valid M are filled in', { todo: 'src/ui/row-words.js, src/ui/strings.js and src/batch/execute/index.js: the exact change is in MESSAGES-writer.md, W8 requests 1 and 2' }, async () => {
+test('codes 2b: the words for a query that is not valid M carry the parse message', { todo: 'src/batch/execute/index.js: the exact change is in MESSAGES-writer.md, W8 request 2' }, async () => {
   const all = await reachedAll();
   const bad = [];
   for (const code of WAITING_FOR_WORDS) {

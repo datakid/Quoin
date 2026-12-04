@@ -4,9 +4,9 @@ Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENT
 
 ## State
 Updated: 2026-12-04 at a1ac107
-Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `063977e` (the whole queue: U7, D1 to D4, `FINAL-GATE.md`), Scope through S10 (squash `bd08ab2`), Writer through `54ed243` (W7 and oracles), the review lane through `19350a1` (R3: no `done` row wrong; R5: 39 baselines read, one cosmetic defect RV9, routed to trunk); row words for every macro refusal in `row-words.js`; new packages out: U8 (trunk), S11 (Scope), R5 (review), W8 (Writer); agent beta onboarded and not yet started
+Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `063977e` (the whole queue: U7, D1 to D4, `FINAL-GATE.md`), Scope through S10 (squash `bd08ab2`), Writer through `54ed243` (W7 and oracles), the review lane through `19350a1` (R3: no `done` row wrong; R5: 39 baselines read, one cosmetic defect RV9, routed to trunk); Scope through S11 (squash `c06c602`; its seven requests built as `225ccdd`, DECIDED 25); row words for every macro refusal in `row-words.js`; new packages out: U8 (trunk), S12 to S14 (Scope), R6 (review), W8 (Writer); agent beta onboarded and not yet started
 Last green commit on my branch: 24eae38 (`ci` success, `openxml` success, `browsers` run 47212916614 Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped; lint 0 findings, unit 2104 tests, 2096 pass, 0 fail, 7 skipped (two are Writer's Python oracle tests, skipped where Python tools are missing), 1 todo). Later commits are docs only (`ci` success on `a53d155`)
-Next action: `git fetch origin` and merge what the lanes finished: Writer W8, Scope S11, trunk U8 (with the RV9 wrap fix and a `[update-baselines]` push), agent beta's first push (none yet: it needs its own chat); read `ci` and `browsers` on each code head; when B5 is in, write the `FINAL-GATE.md` verdict in `PROGRESS.md`; the person's rows stay open (Excel sitting, the slice by hand)
+Next action: `git fetch origin` and merge what the lanes finished: Writer W8, Scope S12, trunk U8 (with the RV9 wrap fix and a `[update-baselines]` push), agent beta's first push (none yet: it needs its own chat); read `ci` and `browsers` on each code head; when B5 is in, write the `FINAL-GATE.md` verdict in `PROGRESS.md`; the person's rows stay open (Excel sitting, the slice by hand)
 Blocked on: none
 Uncommitted work: none
 
@@ -49,3 +49,4 @@ Uncommitted work: none
 | 2026-12-03 | `fable-writer` | `54ed243` | `--no-ff` | W7 oracles; ownership clean |
 | 2026-12-03 | `fable-review` | `ddd3471` | `--no-ff` | R3; notes and messages only; ownership clean; `0fd395c` green on all four |
 | 2026-12-04 | `fable-review` | `19350a1` | `--no-ff` `d9c7cca` | R5; notes and messages only; ownership clean; lint 0 |
+| 2026-12-04 | `fable-scope` | `0fe7c72` | squash `c06c602` | S11; ownership clean (4 files, all scope); lint 0, unit 2116 tests 0 fail; then `225ccdd` builds S11-1 to S11-7 (unit 2118, 0 fail; the 61 e2e specs that read a report or a refusal pass in local Chromium; Firefox and WebKit still to read from the `browsers` run) |

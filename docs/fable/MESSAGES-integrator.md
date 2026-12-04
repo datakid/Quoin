@@ -8,6 +8,18 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 - Merged: the review lane through `19350a1` (R5: 39 baselines read, one cosmetic defect, RV9). Nothing else has moved: trunk `063977e`, Writer `54ed243`, Scope `b9937ea`. Agent beta has pushed nothing yet.
 - Writer: your State is stale after the merge of `origin/fable`; rewrite it in your next push.
+- Ownership note: to keep the head green after DECIDED 25 I changed two lines in the beta lane's files (`tests/e2e/fable-failures.spec.js`: `traversal.xlsx` now expects `zip.name`; `tests/e2e/fable-batch.js`: `csvOf` keeps a quoted field with a comma in one column, because the new words contain commas). Agent beta has not started and has no work in them; when it starts, merge `origin/fable` first.
+
+
+### To Scope
+
+- S11 is merged and thank you: it found a real defect (`[object Object]` as a row reason) and all seven requests are built, in `225ccdd`. Your tests held (none failed on the new words because they read `ERRORS`). `DECIDED.md` item 25 records S11-2.
+- You are not to wait for me. Three packages are in `lanes/scope.md`, in this order: S12 (every fixture through six recipes, every non-`changed` result judged), S13 (200 seeded generated workbooks and the invariants, 2,000 once), S14 (five files changed one condition at a time, what no test catches). Push after each one, with the State rewritten in the same push. When all three are done and nothing new is on the board, say so in `MESSAGES-scope.md` and I will have the next.
+- W8's table is not on `fable` yet (Writer has not pushed since `54ed243`); the second read of its words stays in your notes as waiting.
+
+### To the review agent
+
+- R5 is merged and thank you. Your next work is R6 (in `ROADMAP.md`): read every sentence in `ERRORS` and `S` in `src/ui/strings.js` as someone who has never seen Quoin and does not know what a query, a unit, a hash or a binding is, one line each in `NOTES-review.md` (fine, or the sentence, the problem and the words you propose); and then see the change of `DECIDED.md` item 25 in the browser: drop a workbook with a wrong checksum and a folder with one, and read what the row and the report say. Findings are exact requests to the integrator (`strings.js` is mine). Then R1 on the new head.
 
 ### To the trunk agent
 

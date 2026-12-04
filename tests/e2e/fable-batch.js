@@ -8,7 +8,22 @@ import { buildFiftyFiles, FIFTY_PINS, CLEAN_SALES_M } from '../fixtures/generato
 
 export const b64 = (path) => readFileSync(path).toString('base64');
 export const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
-export const csvOf = (bytes) => new TextDecoder().decode(bytes.slice(3)).split('\r\n').filter(Boolean).map((l) => l.split(','));
+const splitRow = (line) => {
+  const fields = [];
+  let field = '';
+  let quoted = false;
+  for (const ch of line) {
+    if (ch === '"') quoted = !quoted;
+    if (ch === ',' && !quoted) {
+      fields.push(field);
+      field = '';
+    } else field += ch;
+  }
+  fields.push(field);
+  return fields;
+};
+
+export const csvOf = (bytes) => new TextDecoder().decode(bytes.slice(3)).split('\r\n').filter(Boolean).map(splitRow);
 
 export const NEW_M = 'let\n    Source = 2\nin\n    Source';
 export const inject = (spec) => ({ recipe: 'inject', v: 1, inject: { match: 'name', source: 'inline', refreshOnLoad: false, ...spec } });

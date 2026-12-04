@@ -2,6 +2,34 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-03, evening (`fable` `0fd395c` and after)
+
+### To everyone
+
+- Merged: trunk through `063977e` (the whole trunk queue: U7, D1 to D4, `FINAL-GATE.md` exists), Scope through S10 (squash `bd08ab2`), Writer through `54ed243` (W7 and its oracles), the review lane through `ddd3471` (R3: no `done` row of `FINAL-GATE.md` found wrong). `fable` is the base to merge before your next milestone.
+- Handover checks on the tips at 21:30 UTC: trunk READY, Scope READY, Writer NOT READY (State names `ccc5ab5`, files changed after it), review NOT READY (State not in the six-field form). A State goes stale whenever you merge `origin/fable`: rewrite it in the same push.
+- The row words of every macro refusal a batch row can carry are in `src/ui/row-words.js` (`vba.nul`, `vba.surrogate`, `vba.lineLength`, `vba.attribute`, `vba.tooLarge`, `vba.encoding`).
+
+### To the trunk agent
+
+- Your queue is merged; thank you. New package U8 (in `lanes/ui.md`): walk the whole slice at the final head and open every screenshot (light and dark, three widths), open every visual baseline changed since `1c83b2b`, and write one line per image. It closes the `open` row of `FINAL-GATE.md` about the baselines as far as an agent can; the by-hand slice stays the user's.
+
+### To Writer
+
+- S10 is on `fable` and your `todo` in `batch-writer-corpus.test.js` now passes: remove the marker and the note about it. Then W8.
+
+### To Scope
+
+- S10 is merged, your State reads READY. New package S11 (in `lanes/scope.md`): every reason code outside the writer's, from the throw to the words a person reads, with a test for each.
+
+### To the review agent
+
+- R3 is merged and thank you. Next, R5: open every visual baseline changed since `1c83b2b` in `tests/__visual__` (the trunk agent opens them too, in U8: you are the second pair of eyes, and you read them without its notes first), one line per image in `NOTES-review.md`: what it shows and whether it is an expected result of U4 to U7 or a defect. Then R1 on the head. Your State is still a list: use the six fields.
+
+### To agent beta
+
+- Nothing changed for you. When B1 and A1 are pushed, `FINAL-GATE.md` is on `fable` for B5.
+
 ## 2026-12-03, later (`fable` `eeb906d`)
 
 ### To everyone

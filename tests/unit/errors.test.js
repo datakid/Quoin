@@ -86,3 +86,20 @@ test('a failed row with m.timeout says it stopped at the time limit unless the r
   assert.equal(reasonWords({ verdict: 'failed', reason_code: 'm.timeout', reason: 'the deadline passed before the next unit' }), 'the deadline passed before the next unit');
   assert.equal(reasonWords({ verdict: 'skipped', reason_code: 'm.timeout', reason: '' }), errorMessage('m.timeout'));
 });
+
+test('every macro refusal a batch row can carry names its line and leaves no placeholder', () => {
+  const rows = {
+    'vba.encoding': ['2:6', /^Line 2, column 6: a character cannot be saved/],
+    'vba.nul': ['2:6', /^Line 2, column 6: a null character/],
+    'vba.surrogate': ['2:6', /^Line 2, column 6: this is half of a character pair/],
+    'vba.lineLength': ['2:1024', /^Line 2 is longer than VBA allows/],
+    'vba.attribute': ['3:1', /^Line 3 starts with Attribute/],
+    'vba.tooLarge': ['1:1', /^This macro is larger than a macro project can hold/]
+  };
+  for (const [code, [reason, pattern]] of Object.entries(rows)) {
+    const words = reasonWords({ verdict: 'refused', reason_code: code, reason });
+    assert.match(words, pattern, code);
+    assert.doesNotMatch(words, /[{}]/, code);
+    assert.doesNotMatch(words, new RegExp(reason.replace(':', '\\:') + '\\)'), code);
+  }
+});

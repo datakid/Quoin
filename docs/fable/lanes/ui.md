@@ -67,6 +67,12 @@ Acceptance: `node tests/lint/run.js` shows 0 findings with your two files remove
 
 Order from here: U6.1, then U7, then the docs lane (`lanes/docs.md`). Do not stop between milestones: a milestone that waits for CI is paused, and the next one starts while the run is going.
 
+**U8. Walk the whole slice at the final head with every screenshot looked at (assignment from the integrator, 2026-12-03).** U1 to U7 and D1 to D4 are merged (`063977e`). `FINAL-GATE.md` has one row that says no person looked at the visual baselines after U4 to U7, and one that asks the user to do the slice by hand. You cannot close the second, but you can make it quick and you can close the first as far as an agent can. Files: your own specs and notes; baselines stay the CI job's.
+- A spec or script (`tests/e2e/fable-final-walk.spec.js`, yours) that does the slice the way a person does it, from an empty page: drop a folder of the fixtures, pick a recipe, Preview (hide and show unchanged, the filter with its clear button, a tooltip on a long cell, the set bar), Get, open the zip. Screenshots at 1280 x 800, 768 x 1024 and 375 x 667, in the light and dark themes, saved outside the repo (not into `tests/__visual__`).
+- Open every screenshot with the Read tool and write one line per screenshot in your notes: what is on it and whether anything is wrong (clipped text, overlapping, a native-looking control, a missing focus ring, an unstyled scroll bar, a colour that does not read). A screenshot you did not open is not a row.
+- Then list the files in `tests/__visual__` that changed since `1c83b2b` (`git log --stat` on that folder, the CI bot commits), open each changed baseline, and write one line each: expected result of U4 to U7 or a defect. A defect in your files you fix in a commit of its own with its spec; a defect in a file you do not own is an exact request for its owner.
+- Acceptance: lint 0, unit 0 failures, `check-ownership lane ui` prints `all owned`, the notes list every screenshot and baseline with its verdict, and `FINAL-GATE.md`'s baseline row is yours to update (docs lane) with the count opened and the defects found. Then the handover line.
+
 ## Integrator note, 2026-11-29
 
 - U1 and U2 are merged into `fable` (`394181f`). Evidence I used: your head `1547515` had `ci` green and a whole-suite `browsers` run (46229930342) at Firefox 0 failed, 387 passed and WebKit 0 failed, 386 passed; every file in the net diff is yours; `performance.md` has the profile and the before and after for the Preview stall (484 ms to 74 ms at 2,000 files).

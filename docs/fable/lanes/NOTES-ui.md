@@ -5,14 +5,12 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-01 at 96bf230
-Milestone: U7.2 (the file filter's own clear button) is in progress: its WIP commit 96bf230 is on the branch and two checks fail. U6.1 and U7.1 are done on Chromium.
-Last green commit on my branch: 837d089 (browsers run 46310979089: Firefox 0 failed, WebKit 0 failed). The U6 head, run 46353250134, had one failure, `fable-scale.spec.js:108`, which the integrator has since fixed. U6.1, U7.1 and U7.2 have had no browsers run yet.
-Next action: finish U7.2, then U7.3 (tooltips), U7.4 (scrollbars) and the four-core section of `performance.md`, then add a row here for U6.1 and U7. After U7, return to the docs lane: add the License section to the README, then D2, D3, D4.
-Blocked on: a string. U7.2 needs an accessible name such as `setFilterClear`: "Clear filter" in `src/ui/strings.js`, which is not mine. It uses `S.clearSource` ("Clear") for now.
+Updated: 2026-12-03 at 50e64f4
+Milestone: the whole trunk queue is done. ui lane: U1 to U7 and the four-core section of `performance.md`, merged by the integrator through 413fa56. docs lane: D1 (README License section), D2 (`docs/decisions.md` entries 27 to 35 and DECIDED items 23 and 24), D3 (`docs/fable/FINAL-GATE.md`) and D4 (prepared Excel text in `NOTES-docs.md`), pushed on this branch and not yet merged by the integrator.
+Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The commits since 413fa56 change documentation and merge `origin/fable`. Lint is 0 findings and unit tests are 2090 tests, 2084 pass, 0 fail, 5 skipped on 012c6df.
+Next action: none in my lanes. The integrator merges this branch. What is left needs a person: the Excel sitting, the slice by hand and the visual baselines (the last rows of `docs/fable/FINAL-GATE.md`).
+Blocked on: nothing
 Uncommitted work: none
-
-What U7.2 still needs. (1) My new test asserts that the engine's clear button computes to `display: none`, and that fails on Chromium: check whether the pseudo-element rule is applied, or drop that assertion and check it by a screenshot instead. (2) `fable-visual` `fable-shell-file-open-390x844-light` now differs, so the filter's layout changed where it should not have. Compare the actual and expected images before changing anything.
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
 
@@ -34,22 +32,26 @@ Local command for every Chromium result below: `npx playwright test -c <config> 
 | U6 hidden unchanged rows | `src/ui/set/result-matrix.js`, `src/ui/set/shell.js`, `styles/set.css`, `tests/e2e/fable-matrix.spec.js`, `tests/e2e/fable-row-diff.spec.js` | 851370b, 3017c76 | Six new tests pass on Chromium, the matrix and row-diff specs pass (25 together). Firefox and WebKit: unverified until browsers run 46353250134. | The six fail without the feature. The mapping test also fails if the visible index is passed instead of the source index |
 | U6.1 no aria-pressed | `src/ui/set/result-matrix.js`, `tests/e2e/fable-matrix.spec.js` | f42654c | The button keeps its changing words and loses `aria-pressed`. The matrix spec passes on Chromium. Not yet run on Firefox or WebKit. | Two of the four updated expectations fail with the attribute back |
 | U7.1 run bar | `src/ui/set/shell.js`, `styles/set.css`, `tests/e2e/fable-matrix.spec.js`, `tests/lint/checks.js` | a7f7da2 | The run bar is a div with `role="progressbar"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and a fill. The `shell.js` entry is removed from `NATIVE_CONTROL_DEBT`. Lint 0 findings and the matrix and shell specs pass on Chromium. Not yet run on Firefox or WebKit. | Three of the four new tests fail without the change |
-| U7.2 filter clear button | `src/ui/set/shell.js`, `styles/set.css`, `tests/e2e/fable-matrix.spec.js` | 96bf230 (WIP) | Unfinished, see State. | |
+| U7.2 filter clear button | `src/ui/set/shell.js`, `styles/set.css`, `tests/e2e/fable-matrix.spec.js` | 96bf230, c38fdbc, 99de668 | Two causes of the two failing checks. The engine's clear pseudo-element cannot be read with `getComputedStyle` on Chromium, so a second test takes a screenshot of the filter, forces the native button on with an adopted stylesheet and expects the two images to differ. The visual diff came from the wrapper: the old bare input shrank to 19 px in the short phone files pane, and the wrapper's own floor was 20.31 px, so the list moved 1.31 px and every text line on the page lost its sub-pixel rendering. `.set-filter-box` has `min-height: 19px`, and `fable-shell-file-open-390x844-light` passes with the baseline unchanged. The button is named by `S.setFilterClear`. Full Chromium run before the last two commits: 504 passed, 2 skipped, 1 failed (see Needed). Browsers run 47038985544 on 99de668: no ui spec failed. | The pseudo-element rule removed: the screenshot test fails. `shell.js` and `set.css` back at 96bf230^: both new tests fail. |
+| U7.3 tooltips | `src/ui/grid.js`, `tests/e2e/grid.spec.js`, `tests/lint/checks.js` | f973e6f | The three `title` attributes in `grid.js` (column header, cut cell, differing cell) are `data-tip`. An error cell and a differing cell also carry `aria-description`, because grid cells cannot take focus. `NATIVE_CONTROL_DEBT` is `{}`. Two new grid tests, grid, a11y, native-controls, row-diff, grid-limits and matrix specs: 105 passed on Chromium. Browsers run 47087030306 on 413fa56: no ui spec failed. | `grid.js` at the old commit: both new tests fail and lint reports 3 findings (grid.js lines 295, 341, 342). |
+| U7.4 scroll bars | `tests/e2e/fable-matrix.spec.js`, `tests/e2e/grid.spec.js` | 1521f5a | `* { scrollbar-width: thin; scrollbar-color }` in `styles/app.css` already reaches the grid, the file list and the two panes, so no source changed. Two Chromium tests guard it. Firefox reports the property as none, so T-NC-11 covers it by the rules. | `scrollbar-width: auto` added for those four selectors: both tests fail. |
+| U7 performance | `docs/fable/performance.md` | 413fa56 | Section "Four-core CI runner" with the figures of perf.yml run 46464551687 on 53b9fae, unrounded, and the two-core numbers kept and labelled. | |
 
 Existing tests changed by U6, because the user decided unchanged rows are hidden: in `fable-matrix.spec.js`, the row count test (now visible plus unchanged equals all), the neutral status test and the verdict words test (both press Show unchanged rows first) and the five thousand rows test (the first visible row is book0001, book0000 is hidden); in `fable-row-diff.spec.js`, the arrow keys test and the unchanged row test (both press Show unchanged rows first).
 
 ## Open
 
-- U6 on Firefox and WebKit is unverified until run 46353250134.
-- U6 behaviour to know: the index column counts the visible rows, not the source rows. The selection clears when the toggle changes the rows. The button changes both its label and `aria-pressed`, so a screen reader says "Hide unchanged rows, toggle button, pressed". A constant label with `aria-pressed` only is a small change in `result-matrix.js` and `strings.js`.
+- U6 behaviour to know: the index column counts the visible rows, not the source rows. The selection clears when the toggle changes the rows.
 - Ctrl+A then Ctrl+C on a selection larger than the loaded pages copies empty text for the rows that are not loaded. This is how selection copy already worked; I did not change it.
 - The 5,000 file Preview stall is 153 ms, at the 150 ms line.
+- The variants list's summary arrow sits about 16 px before the name (its margin plus the row's gap). I left it, because changing it moves visual baselines.
+- Engine skips on tests I added: `fable-matrix.spec.js` twice and `grid.spec.js` once skip off Chromium with the reason on the skip line (the clear pseudo-element screenshot and the scroll bar width, which Playwright reports as none on Firefox).
 - Scaled scroll: a grid taller than 10 million px maps scroll to row by a ratio of 3 at 1,000,000 rows, so one pixel of scroll is three rows.
 
 ## Needed from another owner
 
-- integrator, visual baselines (`tests/__visual__`): `fable-shell-matrix-1280x800-light` and `-dark` change on purpose. A line above the grid now reads "1 unchanged row is hidden" with a Show unchanged rows button. I did not touch baselines.
-- integrator, `tests/e2e/fable-scale.spec.js` line 131: it expects `grid.rowCount` to be `COUNT * 6`, and unchanged rows are no longer drawn. Replace that line with `const counts = await page.evaluate(() => ({ visible: window.__quoin.shell.matrix.grid.rowCount, hidden: window.__quoin.shell.matrix.verdicts.filter((v) => v === 'unchanged').length })); expect(counts.visible + counts.hidden).toBe(COUNT * 6);`. The CSV assertion above it still holds.
-- integrator, strings: none needed beyond `matrixHiddenCount`, `matrixShowUnchanged` and `matrixHideUnchanged`.
+- integrator, visual baselines (`tests/__visual__`): `fable-shell-matrix-1280x800-light` and `-dark` change on purpose. A line above the grid reads "1 unchanged row is hidden" with a Show unchanged rows button. I did not touch baselines. U7.2 changes none: the filter keeps the 19 px floor.
+- integrator, `tests/e2e/visual.spec.js` `T-I-04: 08-vba-module at 390x844 in the light theme`: on my local Chromium 141 it differs by 743 pixels, and it differs by the same 743 at 96bf230^, before any U7 work. I do not know whether CI sees it. If CI is green on Chromium it is my environment's fonts.
+- integrator, `tests/lint/checks.js`: I set `NATIVE_CONTROL_DEBT` to `{}` in U7.3, as U7 allows.
 
-HAND BACK 96bf230
+HAND BACK 50e64f4

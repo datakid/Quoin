@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { writeFileSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readZip } from '../../src/core/zip-read.js';
 import { Package } from '../../src/core/opc.js';
@@ -115,5 +119,87 @@ test('T-VBA-SIG-6: a query change in a signed workbook keeps the project and eve
     const after = new Package(readZip(res.bytes));
     for (const part of ['xl/vbaProject.bin', ...VARIANTS.map((v) => v.part), 'xl/_rels/vbaProject.bin.rels']) assert.ok(same(await after.bytes(part), await before.bytes(part)), part);
     assert.equal((await openWorkbook(res.bytes, 'out.xlsm')).vba.signed, true);
+  }
+});
+
+const withSignatureBytes = async (data) => {
+  const pkg = new Package(readZip(generated('mixed.xlsm')));
+  pkg.set('xl/vbaProjectSignature.bin', data);
+  return pkg.write();
+};
+
+test('T-VBA-SIG-7: a signature part with no bytes at all still counts as signed, asks, and is removed on confirmation', async () => {
+  const bytes = await withSignatureBytes(new Uint8Array(0));
+  const plan = planOf([['module', 'Module1']], 'replace');
+  const refused = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe: injectOf({}) });
+  assert.ok(refused.bytes === null);
+  assert.equal(refused.rows[0].reason_code, 'vba.signature');
+  const done = await executeFile(await openWorkbook(bytes, 'x.xlsm'), plan, { now: NOW, recipe: injectOf({}), acknowledgeSignature: true });
+  assert.equal(done.rows[0].signature_removed, true);
+  assert.ok(!partNames(done.bytes).includes('xl/vbaProjectSignature.bin'));
+  assert.equal((await openWorkbook(done.bytes, 'out.xlsm')).vba.signed, false);
+});
+
+test('T-VBA-SIG-8: replacing a module of a signed workbook with the text it already has changes nothing, asks nothing and writes nothing', async () => {
+  const wb = await openWorkbook(await withSignatureBytes(Uint8Array.of(1, 2, 3, 4)), 'x.xlsm');
+  const current = wb.vba.project.modules.find((m) => m.name === 'Module1').model.visible;
+  for (const acknowledgeSignature of [false, true]) {
+    const res = await executeFile(await openWorkbook(await withSignatureBytes(Uint8Array.of(1, 2, 3, 4)), 'x.xlsm'), planOf([['module', 'Module1']], 'replace'), { now: NOW, recipe: injectOf({ text: current }), acknowledgeSignature });
+    assert.equal(res.rows[0].verdict, 'unchanged', `ack ${acknowledgeSignature}`);
+    assert.equal(res.rows[0].signature_removed, false, `ack ${acknowledgeSignature}`);
+    assert.ok(res.bytes === null, `ack ${acknowledgeSignature}`);
+  }
+});
+
+test('T-VBA-SIG-9: a signature that is already invalid, bytes that are no signature on a project edited since, still asks and is still removed', async () => {
+  const signed = generated('signed.xlsm');
+  const before = await openWorkbook(signed, 'signed.xlsm');
+  assert.equal(before.vba.signed, true);
+  const plan = planOf([['module', 'Module1']], 'replace');
+  const asked = await executeFile(await openWorkbook(signed, 'signed.xlsm'), plan, { now: NOW, recipe: injectOf({}) });
+  assert.equal(asked.rows[0].reason_code, 'vba.signature');
+  assert.ok(asked.bytes === null);
+  const done = await executeFile(await openWorkbook(signed, 'signed.xlsm'), plan, { now: NOW, recipe: injectOf({}), acknowledgeSignature: true });
+  assert.equal(done.rows[0].signature_removed, true);
+  assert.equal((await openWorkbook(done.bytes, 'out.xlsm')).vba.signed, false);
+  assert.ok(!partNames(done.bytes).some((n) => /vbaProjectSignature/i.test(n)));
+});
+
+const havePython = spawnSync('python3', ['-c', 'import olefile, oletools.olevba, openpyxl']).status === 0;
+const haveSoffice = spawnSync('soffice', ['--version']).status === 0;
+
+test('oracle: a workbook that lost its signatures is a valid package for zipfile, openpyxl, olevba and LibreOffice', { skip: !havePython, timeout: 200000 }, async () => {
+  const bytes = await signedWithAll();
+  const text = 'Sub Replaced()\r\n    MsgBox "quoin-signature-oracle"\r\nEnd Sub\r\n';
+  const res = await executeFile(await openWorkbook(bytes, 'x.xlsm'), planOf([['module', 'Module1']], 'replace'), { now: NOW, recipe: injectOf({ text }), acknowledgeSignature: true });
+  assert.equal(res.rows[0].verdict, 'changed');
+  const dir = mkdtempSync(join(tmpdir(), 'quoin-sig-'));
+  const file = join(dir, 'unsigned.xlsm');
+  writeFileSync(file, res.bytes);
+  const script = `
+import sys, zipfile, openpyxl
+from oletools.olevba import VBA_Parser
+z = zipfile.ZipFile(sys.argv[1])
+assert z.testzip() is None
+print('SIG', [n for n in z.namelist() if 'vbaProjectSignature' in n])
+print('CT', 'vbaProjectSignature' in z.read('[Content_Types].xml').decode())
+wb = openpyxl.load_workbook(sys.argv[1], keep_vba=True)
+print('SHEETS', len(wb.sheetnames))
+vp = VBA_Parser(sys.argv[1])
+print('MACROS', any('quoin-signature-oracle' in code for (_f, _s, _n, code) in vp.extract_macros()))
+`;
+  const r = spawnSync('python3', ['-c', script, file], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^SIG \[\]$/m);
+  assert.match(r.stdout, /^CT False$/m);
+  assert.match(r.stdout, /^SHEETS \d+$/m);
+  assert.match(r.stdout, /^MACROS True$/m);
+  if (haveSoffice) {
+    const outDir = join(dir, 'lo-out');
+    const lo = spawnSync('soffice', ['--headless', `-env:UserInstallation=file://${dir}/profile`, '--convert-to', 'csv', '--outdir', outDir, file], { encoding: 'utf8', timeout: 150000 });
+    assert.equal(lo.status, 0, lo.stderr);
+    const csv = readdirSync(outDir).find((f) => f.endsWith('.csv'));
+    assert.ok(csv);
+    assert.ok(readFileSync(join(outDir, csv), 'utf8').length > 0);
   }
 });

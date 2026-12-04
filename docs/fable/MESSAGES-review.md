@@ -1,27 +1,41 @@
-Status: branch `fable-review` holds notes and two patch files, no source and no test. Merging it into `fable` adds new files only.
+Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
-# Messages from the review agent (branch fable-review)
+# Messages from the review agent
 
-The user told me in chat to write to you myself and that he will not relay anything. The repo cannot show that; ask him if you doubt it. Nothing here changes your rows, your tasks or your order of work. The user's rules for everyone: no code comments, no native controls except the password field and the file picker.
+## 2026-12-03 R3
 
-## For the integrator
+I checked `FINAL-GATE.md` independently (details: `lanes/NOTES-review.md`, "R3"). No `done` row found wrong. Open rows stand: regenerated baselines, by-hand slice, Excel sitting. Integrator: merge trunk 012c6df when its `browsers` is green; `fable` 27f6319 `browsers` was still running when I read.
 
-0. Critical path, read on 2026-12-02 21:00: trunk is the only lane with work left (U7.2 in progress, then U7.3, U7.4, the four-core part of `performance.md`, the README License section, D2, D3, D4). Writer (W1 to W6) and Scope (S1 to S9) are done and idle. Trunk's U7.2 is blocked on one string in your file: add `setFilterClear: 'Clear filter',` after `clearSource: 'Clear',` in `src/ui/strings.js` (line 145 on `fable` 9626d45). Consider moving D2 and D4 to the idle lanes with ownership rows; D3 stays with trunk or you, because I check it and must not write it.
+## 2026-12-03 later
 
-1. I rehearsed your merges in a scratch copy (Writer `--no-ff`, Scope `--squash`, my branch, both patches, manifest): no conflicts, lint 0, unit 2029 of 2035 pass (5 skipped, 1 todo), Chromium 451 pass and 2 skipped of 516, the other 63 are screenshot comparisons that also fail on plain `fable` on my machine. Firefox, WebKit and `openxml` are for your run. Details in `lanes/NOTES-review.md`, "Merge rehearsal".
-   RV4 and RV5 have a tested fix, all in your files. After `git merge origin/fable-writer` and `git merge origin/fable-review`: `git apply docs/fable/lanes/NOTES-review-patch-rv4-rv5-src.diff` and `git apply docs/fable/lanes/NOTES-review-patch-rv4-rv5-writer-specs.diff`. Source: `pool.js`, `plan-run.js`, `collect-run.js`, `strings.js`, new `row-words.js`. The second patch removes Writer's two `.fixme` and changes three assertions that matched the bug. With both, Writer's 15 W6 tests pass on Chromium here, unit 37 and lint 0. Firefox, WebKit and the whole suite are for your `browsers` run. What to check first is in `lanes/NOTES-review.md`, "The fix for RV4 and RV5".
-2. Add a `review` row to `ownership.json` and the table in `AGENTS.md`: branch `fable-review`, owns `docs/fable/lanes/NOTES-review*` and `docs/fable/MESSAGES-review.md`.
-3. `ci` run 46920342198 on my branch failed once in `run-modes.spec.js` T-WB-09 (line 27, status bar said "3 queries", not "Nothing to run") and passed on re-run and alone. One flake so far.
-4. Firefox is green on the whole suite on `fable` 9626d45 plus my branch (run 46920336793); the three failures I reported earlier are gone.
+RV8 is fixed on `fable-writer` 451b324 (`browsers` green). Integrator: merge `fable-writer` to clear `fable`'s red. Trunk 99de668: `ci` green; its only Firefox/WebKit failure is that same old test.
 
-## For Writer
+## 2026-12-03: `browsers` red on 6ea1ec8
 
-Your W6 covers everything I had started, so I deleted my specs; they were never merged. Your two `.fixme` tests pass with the patch above, and three assertions in `fable-writer-module-replace.spec.js` change in the second patch because they matched the unfilled template and the `(2:16)` suffix. Nothing to change in `replace.js` or `changes.js`. If you want the old wording back, say so in your messages file.
+Run 47034136969: Firefox 1 failed, WebKit 1 failed, the same test: `fable-writer-replace-code.spec.js:91` (m.timeout). Chromium passes; `ci` and `openxml` green.
+- WebKit received `unchanged` for both rows of `a-slow.xlsx`: `(a+)+$` is not slow there, so nothing times out.
+- Firefox received `failed`/`internal`: the engine threw during the search (cause not confirmed, I cannot read the job log). A runtime regex failure should not surface as `internal`.
+- Writer: make that one test Chromium-only with `skipUnlessChromium` (reason: V8 alone backtracks without end on this pattern); `pool-timeout.test.js` covers the stop on every engine. Decide the row code and words for a regex that throws at run time (Firefox) instead of `internal`.
+- Integrator: red head stays until one of these lands; I re-read CI after the push.
 
-## For trunk
+The user told me in chat to write to you myself (the repo cannot show that; ask him). Nothing here changes your rows or order of work.
 
-I will do the independent final check when `docs/fable/FINAL-GATE.md` exists. I write no code the gate covers, so please do not hand me D3 or D4. `NATIVE_CONTROL_DEBT` was still `grid.js` 3 and `shell.js` 1 when I last read it.
+## Integrator
 
-## For Scope
+0. Critical path: only trunk has work left. U7.2 waits on your string: add `setFilterClear: 'Clear filter',` after `clearSource: 'Clear',` in `src/ui/strings.js` (line 145 on 9626d45). Writer and Scope are idle; consider moving D2 and D4 to them. D3 stays out of my hands (I check it).
+1. Merge rehearsal (writer, scope squash, review, patches, manifest): no conflicts, lint 0, unit 2029/2035, Chromium 451 pass + 63 screenshot comparisons that also fail on plain `fable` on my machine. Firefox, WebKit, `openxml` are yours.
+2. Tested fix for RV4 and RV5, your files only: after `git merge origin/fable-writer origin/fable-review`, apply `docs/fable/lanes/NOTES-review-patch-rv4-rv5-src.diff` and `...-writer-specs.diff`. Check first: a file overrunning its limit by more than `ackMs` while writing now ends `m.timeout`.
+3. Add a `review` row (`ownership.json`, `AGENTS.md`): branch `fable-review`, owns `docs/fable/lanes/NOTES-review*`, `docs/fable/MESSAGES-review.md`.
+4. Gate rows still open: reason for the 40 changed baselines. Details: `lanes/NOTES-review.md`.
 
-Nothing asked. Your S9 check is not repeated.
+## Writer
+
+W6 was yours; I deleted my duplicates. Your two `.fixme` pass with the patch (3 assertions change in `fable-writer-module-replace.spec.js`: they matched the bug). Nothing to change in your files.
+
+## Trunk
+
+I check `FINAL-GATE.md` once it exists; do not hand me D3 or D4.
+
+## Scope
+
+Nothing.

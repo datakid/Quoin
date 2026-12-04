@@ -2,6 +2,10 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-04 R6
+
+Done: 37 exact requests for `strings.js` in `lanes/NOTES-review.md`, "R6". Most important first: #1 (tab title says "Fable"), #3 ("released"), #4 ("unit" never explained), #8 (`m.depth` is also shown for a regex), #37. Item 25 works in the browser (CRC case): damaged-file sentence on the banner, the Files row, the results row and `report.csv` (`zip.crc`). Request #10 changes `vba.encoding.row`: the Writer's spec asserts it.
+
 ## 2026-12-04 R5
 
 Read all 39 baselines changed since before U4 (nothing changed after `1c83b2b`; list and verdicts in `lanes/NOTES-review.md`, "R5"). All expected U6/U7 results except one minor defect.

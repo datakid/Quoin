@@ -1,0 +1,101 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { test, expect } from '@playwright/test';
+import { ext, fx, openApp } from './helpers.js';
+import { setUpSetState } from './states.js';
+import { give, openSet, previewButton, getButton, matrix, zipOf } from './fable-batch.js';
+
+const SIZES = [
+  { name: '1280x800', width: 1280, height: 800 },
+  { name: '768x1024', width: 768, height: 1024 },
+  { name: '375x667', width: 375, height: 667 }
+];
+const THEMES = ['light', 'dark'];
+const BOOKS = [
+  ['mixed.xlsm', fx('mixed.xlsm')],
+  ['pq_simple.xlsx', ext('pq_simple.xlsx')],
+  ['pq_vba_complex.xlsm', ext('pq_vba_complex.xlsm')],
+  ['plain_table.xlsx', ext('plain_table.xlsx')],
+  ['ms_template_query.xlsx', ext('ms_template_query.xlsx')],
+  ['xw_macro01.xlsm', ext('xw_macro01.xlsm')],
+  ['xw_macro02.xlsm', ext('xw_macro02.xlsm')],
+  ['xw_button07.xlsm', ext('xw_button07.xlsm')]
+];
+const RECIPE = { recipe: 'replace', v: 1, replace: { in: ['m', 'vba'], find: 'DateTime', with: 'MyDateTime', kind: 'text', matchCase: true } };
+
+const keepDir = process.env.QUOIN_WALK_DIR;
+
+const shoot = async (page, size, theme, step) => {
+  if (!keepDir) return;
+  mkdirSync(keepDir, { recursive: true });
+  await page.screenshot({ path: join(keepDir, `${size}-${theme}-${step}.png`), animations: 'disabled', caret: 'hide' });
+};
+
+const filterBox = (page) => page.getByRole('searchbox', { name: 'Filter files' });
+const filterClear = (page) => page.locator('.set-files').getByRole('button', { name: 'Clear filter', exact: true });
+const matrixBar = (page) => page.locator('.matrix-filter');
+
+for (const size of SIZES) {
+  for (const theme of THEMES) {
+    test.describe(`final walk at ${size.name} in the ${theme} theme`, () => {
+      test.use({ viewport: { width: size.width, height: size.height }, colorScheme: theme, reducedMotion: 'reduce' });
+
+      test('a folder and a recipe go from an empty page through Preview and Get to a zip', async ({ page }) => {
+        const problems = await openApp(page);
+        await expect(page.locator('.empty')).toBeVisible();
+        await shoot(page, size.name, theme, '1-home');
+
+        await openSet(page, BOOKS);
+        await expect(page.locator('.set-file')).toHaveCount(BOOKS.length);
+        await shoot(page, size.name, theme, '2-indexed');
+
+        await give(page, RECIPE);
+        await previewButton(page).click();
+        await expect(matrix(page)).toBeVisible();
+        const hidden = matrixBar(page).getByRole('status');
+        await expect(hidden).toHaveText(/^\d+ unchanged rows? (is|are) hidden$/);
+        await expect(matrixBar(page).getByRole('button', { name: 'Show unchanged rows' })).toBeVisible();
+        await shoot(page, size.name, theme, '3-preview');
+
+        const hiddenRows = await page.evaluate(() => window.__quoin.shell.matrix.grid.rowCount);
+        await matrixBar(page).getByRole('button', { name: 'Show unchanged rows' }).click();
+        await expect(matrixBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toBeVisible();
+        const shownRows = await page.evaluate(() => window.__quoin.shell.matrix.grid.rowCount);
+        expect(shownRows).toBeGreaterThan(hiddenRows);
+        await shoot(page, size.name, theme, '4-unchanged-shown');
+
+        await filterBox(page).fill('xw_');
+        await expect(page.locator('.set-file')).toHaveCount(3);
+        await expect(filterClear(page)).toBeVisible();
+        await shoot(page, size.name, theme, '5-filter');
+        await filterClear(page).click();
+        await expect(filterBox(page)).toHaveValue('');
+        await expect(page.locator('.set-file')).toHaveCount(BOOKS.length);
+
+        const head = matrix(page).locator('.grid-hcell').nth(1);
+        await head.scrollIntoViewIfNeeded();
+        await page.mouse.move(1, 1);
+        await head.hover();
+        await expect(page.locator('.tooltip.tip')).toBeVisible();
+        await shoot(page, size.name, theme, '6-tooltip');
+        await page.mouse.move(1, 1);
+        await expect(page.locator('.tooltip.tip')).toHaveCount(0);
+
+        const download = page.waitForEvent('download');
+        await getButton(page).click();
+        const entries = await zipOf(await download);
+        expect([...entries.keys()].length).toBeGreaterThan(0);
+        await expect(page.locator('.recipe-panel')).toBeVisible();
+        await shoot(page, size.name, theme, '7-after-get');
+
+        await page.reload();
+        await openApp(page);
+        await setUpSetState(page, 'running');
+        await expect(page.locator('.set-bar')).toBeVisible();
+        await shoot(page, size.name, theme, '8-run-bar');
+
+        expect(problems).toEqual([]);
+      });
+    });
+  }
+}

@@ -190,6 +190,13 @@ const byFile = (rows) => {
 
 const PER_OP = Object.keys(OPS);
 
+export function placeIn(index, action) {
+  const list = (action.target.type === 'query' ? index.queries : index.modules).map((m) => m.name);
+  const at = list.indexOf(action.target.name);
+  if (at >= 0) return at + 1;
+  return action.op === 'add' ? list.length + 1 : 0;
+}
+
 test('done 1: a batch of 50 files with mixed queries and modules, one rule and three pins is planned before it runs as the set was built', async () => {
   const set = await prepare();
   assert.equal(set.files.length, 50);
@@ -226,7 +233,8 @@ test('done 2: the run releases what the plan named, row for row, and a second pl
     for (const fp of first.plan.files) {
       const res = first.results.get(fp.fileId);
       if (!res) continue;
-      assert.deepEqual(res.rows.map((r) => [r.action, r.unit, r.unit_index]), fp.actions.map((a) => [a.op, a.unit.name, a.unit.index]), `${op} ${fp.fileId}`);
+      const index = first.set.indexes.find((i) => i.id === fp.fileId);
+      assert.deepEqual(res.rows.map((r) => [r.action, r.unit, r.unit_index]), fp.actions.map((a) => [a.op, a.target.name, placeIn(index, a)]), `${op} ${fp.fileId}`);
     }
     assert.deepEqual([...first.results].map(([id, r]) => [id, r.sha256, r.rows.map((x) => [x.verdict, x.reason_code, x.old_hash, x.new_hash, x.output])]), [...again.results].map(([id, r]) => [id, r.sha256, r.rows.map((x) => [x.verdict, x.reason_code, x.old_hash, x.new_hash, x.output])]), op);
   }
@@ -492,4 +500,34 @@ test('done 6: a query operation on a workbook whose query data cannot be read is
     assert.deepEqual(res.rows.map((r) => [r.verdict, r.reason_code]), [['refused', 'pq.format']], label);
     assert.ok(res.bytes === null, label);
   }
+});
+
+test('done 9: every row of a query or module recipe names its query or module and its place among those of the file, in the Preview rows and in report.csv', async () => {
+  const set = await prepare();
+  for (const op of PER_OP) {
+    const run = await runSet(op);
+    const csv = new TextDecoder().decode(reportCsvBytes(run.rows)).replace(/^\ufeff/, '').split('\r\n').filter(Boolean);
+    const header = csv[0].split(',');
+    assert.deepEqual([header[3], header[4]], ['unit', 'unit_index'], op);
+    for (const fp of run.plan.files) {
+      const index = set.indexes.find((i) => i.id === fp.fileId);
+      const rows = run.rows.filter((r) => r.file === index.name);
+      if (!fp.actions.length) {
+        assert.ok(rows.every((r) => r.unit === '' && r.unit_index === 0), `${op} ${index.name}: a file with nothing planned has no unit`);
+        continue;
+      }
+      assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), fp.actions.map((a) => [a.target.name, placeIn(index, a)]), `${op} ${index.name}`);
+    }
+  }
+  const run = await runSet('replace code');
+  const at = run.set.indexes.findIndex((i) => i.name === 'mixed-00.xlsm');
+  const rows = run.rows.filter((r) => r.file === 'mixed-00.xlsm');
+  assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), [['fGetNamedRange', 1], ['RawInput', 2], ['FinalTable', 3], ['Module1', 1], ['ThisWorkbook', 2], ['Sheet1', 3]], `${run.set.indexes[at].name}: queries then modules, each counted from 1 in the order the file lists them`);
+});
+
+test('done 9: a Transform keeps its meaning, the sheet or table and its place', async () => {
+  const unit = { fileId: 'f1', kind: 'sheet', name: 'Data', index: 2 };
+  const { reportRow } = await import('../../src/batch/execute/changes.js');
+  const row = reportRow({ name: 'a.xlsx', relPath: 'a.xlsx' }, { unit, op: 'compute', target: { type: 'sheet', name: 'Data' }, compute: null }, { recipe: 'transform' }, {});
+  assert.deepEqual([row.unit, row.unit_index], ['Data', 2]);
 });

@@ -186,8 +186,6 @@ test('codes 1: every reason code the writer can put in a report row is reached b
   }
 });
 
-const WAITING_FOR_WORDS = ['m.parse'];
-
 const wordsOf = (code, got) => {
   const row = got.res.rows.find((r) => r.reason_code === code);
   return reasonWords({ verdict: row.verdict, reason_code: row.reason_code, reason: row.reason });
@@ -197,21 +195,15 @@ test('codes 2: the words shown for each of those rows are not the code and have 
   const all = await reachedAll();
   const bad = [];
   for (const [code, got] of Object.entries(all)) {
-    if (WAITING_FOR_WORDS.includes(code)) continue;
     const words = wordsOf(code, got);
     if (!(words.length > 12 && words !== code && !/[{}]/.test(words))) bad.push(`${code}: ${JSON.stringify(words)}`);
   }
   assert.deepEqual(bad, []);
 });
 
-test('codes 2b: the words for a query that is not valid M carry the parse message', { todo: 'src/batch/execute/index.js: the exact change is in MESSAGES-writer.md, W8 request 2' }, async () => {
-  const all = await reachedAll();
-  const bad = [];
-  for (const code of WAITING_FOR_WORDS) {
-    const words = wordsOf(code, all[code]);
-    if (!(words.length > 12 && words !== code && !/[{}]/.test(words))) bad.push(`${code}: ${JSON.stringify(words)}`);
-  }
-  assert.deepEqual(bad, []);
+test('codes 2: a query that is not valid M says so and carries the parse message', async () => {
+  const got = (await reachedAll())['m.parse'];
+  assert.match(wordsOf('m.parse', got), /^The query is not valid M\. .*\d/);
 });
 
 const CODE_SOURCES = ['src/batch/execute/changes.js', 'src/batch/execute/replace.js', 'src/batch/execute/index.js', 'src/batch/execute/run-file.js', 'src/core/save.js', 'src/core/pq/members.js', 'src/core/pq/writeback.js', 'src/core/pq/datamashup.js', 'src/core/vba/cfb-read.js', 'src/core/vba/cfb-write.js', 'src/core/vba/vba-project.js', 'src/core/vba/validate.js', 'src/core/vba/writeback.js', 'src/core/vba/ovba-decompress.js', 'src/core/vba/codepages.js'];

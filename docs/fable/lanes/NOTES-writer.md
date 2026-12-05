@@ -2,10 +2,10 @@
 
 ## State
 
-Updated: 2026-12-03 at ccc5ab5
-Milestone: W1 to W7 done and pushed; all 18 writer browser specs pass on Chromium and Firefox and 17 pass with 1 skipped on WebKit (browsers run 47140510147 on 35188c8); one todo test waits on the safety lane (line endings in `save.js`), the pack case for `connect` waits on the integrator; nothing in progress
-Last green commit on my branch: ccc5ab5
-Next action: git fetch and merge origin/fable; check whether `save.js` line 171 now normalises line endings, and if so remove the `todo` of `batch-writer-corpus.test.js`; read the person's RESULTS.csv with `node scripts/read-excel-results.mjs` if one has been sent
+Updated: 2026-12-03 at cf1242c
+Milestone: W1 to W8 done and pushed; all 21 writer browser specs pass on Chromium and Firefox and 20 pass with 1 skipped on WebKit (browsers run 47428481858 on f33d707); two todo tests wait on other owners (`m.parse` row message in `index.js`, line endings in `save.js`), the pack case for `connect` waits on the integrator, and W8 requests 3 to 5 are open; nothing in progress
+Last green commit on my branch: cf1242c
+Next action: git fetch and merge origin/fable; read what the integrator answered to the W8 requests in `MESSAGES-writer.md`; for each one that is on fable, remove its todo or change its oracle (the damaged-query-data file in `batch-writer-done.test.js` and `fable-writer-fifty.spec.js` change with request 3) and run the specs; read the person's RESULTS.csv with `node scripts/read-excel-results.mjs` if one has been sent
 Blocked on: none
 Uncommitted work: none
 
@@ -463,4 +463,4 @@ index 2833207..1dbae4b 100644
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 
-HAND BACK ccc5ab5
+HAND BACK cf1242c

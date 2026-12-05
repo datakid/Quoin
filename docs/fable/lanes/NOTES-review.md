@@ -4,8 +4,8 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 
 ## State
 
-Updated: 2026-12-04 at 03bc144
-Milestone: R3 done; R5 done (39 baselines read, 1 minor defect: RV9)
+Updated: 2026-12-04 at dad4787
+Milestone: R6 done (ERRORS 127 and S 386 read, 37 requests, item 25 seen in the browser)
 Last green commit on my branch: ddd3471
 Next action: R1 on the next push to `fable` or a lane
 Blocked on: nothing
@@ -87,3 +87,53 @@ Nothing under `tests/__visual__` changed after `1c83b2b` (last baseline commit `
 | fable-shell-recipe-preview 390 light | Tokens triangle and Versions rows become chevrons; no wrap | expected, U7 |
 | fable-shell-recipe-preview 1280 dark, light (2) | same chevrons; `StudentResults` meta wraps to a second line | RV9, minor defect |
 | fable-shell-recipe-tokens 1280 dark, light; 390 light (3) | Tokens triangle becomes a chevron (10 by 9 px) | expected, U7 |
+
+## R6: every sentence of `ERRORS` (127) and `S` (386, plus its 125 nested strings) read as a newcomer
+
+Every key not in the table is fine. Quoted fragments are exact; "to" is the proposed replacement. Requests to the integrator (`strings.js`). Changing `vba.encoding.row` needs the 3 assertions in `fable-writer-module-replace.spec.js` (lines 31, 32, 49) updated.
+
+| # | Key | Problem | Words |
+|---|---|---|---|
+| 1 | `setTitle`, `titleWithApp` | tab title shows the internal name "Fable" and a lowercase brand | "N files — Quoin" |
+| 2 | `printNoteDialog`, `printNotePages`, `printNoteBrowser`, `differencesIntro`, `differenceColumns`, `dropType` | "quoin" in running text, "Quoin" in `ERRORS` | "Quoin" (wordmark `appName` stays) |
+| 3 | `matrixNotReleased`, `verify.readBack`, `verify.planDrift`, `runDefect`, `refused.inPlaceHeld`, `refused.excelComputeHeld` | "released" is shipping jargon | "Not saved"; "was not saved"; "is not available yet" |
+| 4 | `matrixUnit`, `unit.*`, `plan.*`, 15 sentences | "unit" is never explained | "sheet or table"; header "Sheet or table" |
+| 5 | `setBadgePending`, `setRunIndexing` | "Indexing" | "Reading"; "Reading 3 of 10" |
+| 6 | `matrixOldHash`, `matrixNewHash` | "hash" | "Old version ID", "New version ID" |
+| 7 | `matrixCompute` | "Compute" says nothing | "Calculated by" |
+| 8 | `m.depth` | "recursion is too deep"; also shown for a regex the engine gave up on | "Stopped: the query calls itself too many times."; regex: its own code (Writer) "Stopped: the search pattern needs too much work on this file. Make it simpler." |
+| 9 | `m.timeout` | "Stopped after {s} s." | "Stopped after {s} seconds, the time limit." |
+| 10 | `vba.encoding`, `vba.codepage`, `vba.encoding.row` | "code page" | "{char} is not in the character set (code page {cp}) the macros are stored in, so it cannot be saved. Replace or remove it."; row: "a character is not in the character set of this macro project, so it cannot be saved." |
+| 11 | `vba.surrogate` | "half of a character pair" | "half of a symbol (such as an emoji), which cannot be saved" |
+| 12 | `vba.unreadable`, `noMacros`, `vbaInfo` | "VBA" alone | "the macros (VBA project)"; "No macros (VBA) in this workbook." |
+| 13 | `pq.none` | "no queries" | "no Power Query queries" |
+| 14 | `pq.format` | "a format Quoin does not write" | "stored in a form Quoin cannot change. Nothing was changed." |
+| 15 | `file.tooLarge` | "expands to more than Quoin can hold" | "holds more data than Quoin can handle once opened" |
+| 16 | `file.xlsb` | no next step | add "Save a copy as .xlsx or .xlsm in Excel." |
+| 17 | `file.lockFile` | "an Excel lock file" | "the temporary file Excel keeps while a workbook is open" |
+| 18 | `recipe.token` | no help | add "Pick one from the Tokens list." |
+| 19 | `refused.loaded` | "loads to the workbook" | "its results are in the workbook (in a table or a connection)" |
+| 20 | `refused.moduleKind` | does not say which kinds | name the kinds that can be edited |
+| 21 | `unit.binding`, `bindingWants` | "binding", "source", "calls F on K" | "reads {fn} from {key}, which Quoin cannot open itself. Choose a copy of that file, or skip it." |
+| 22 | `unit.nameCollision` | "cannot be read as a source" | "has the same name as a table or query, so Quoin cannot read it" |
+| 23 | `scope.headerOnSheets` | self-contradicting | "'Only sheets with a header row' works on tables, not sheets. Turn it off or scope to tables." |
+| 24 | `scope.needsInspect` | "inspected" | "Quoin is still reading some files to find their data sheets. Wait, then preview again." |
+| 25 | `check.*` | "Copy the details" does not say where | name the button |
+| 26 | `output.range` | "text such as A1" | "a cell address such as A1" |
+| 27 | `upstreamLabel` | "upstream" | "Use the results of the queries this one depends on, not the saved values" |
+| 28 | `timeoutLabel`, `cultureLabel`, `csvGuardLabel` | "M", "Culture", "formula injection" | "Query time limit (seconds)"; "Language and number format (culture)"; "Protect CSV from formulas" |
+| 29 | `printSticky`, `printHeadFoot`, `printNoteOverflow` | "column band", "Running head and foot", "prints on its own" | "Columns repeated on every page of a wide table"; "Header and footer text"; "prints on its own page" |
+| 30 | `recipeKind.inject`, `.collect`, `.align`, `rowDiffOps.align`, `align.*` | feature names unclear | "Add or replace code", "Export", "Make match"; "makes every file match" |
+| 31 | `stepsPanel.rewireConfirm` | "rewire" | "Move and update references" |
+| 32 | `batch.state.skipped` | label "Function" | "Not run (function)" |
+| 33 | `batch.nothing` | "Nothing to run." | "No queries to run." |
+| 34 | `dropRecipe*` | "Go back to the set" | "Open a set of workbooks before dropping a recipe." |
+| 35 | `resizeRail` | "rail" | "Resize side panel" |
+| 36 | `bindingTitleWeb`, `unit.notTable` | "saved response", "value of kind" | "Choose a saved copy of the web page"; "returned {detail}, not a table" |
+| 37 | file list vs results | the same damaged file is "Skipped" in Files and "Refused" in the results and `report.csv` | one word in both |
+
+### Item 25 seen in Chromium (bad checksum made by changing the stored CRC of `xl/workbook.xml` in a copy of `pq_simple.xlsx`)
+
+- Dropped alone: banner "The file is damaged and could not be read. Open it in Excel, save a copy and try that copy." (was "not an Excel workbook").
+- In a set with a good file: Files row `Skipped` + that sentence; good file `Ready`; results row `Refused` + that sentence; header "1 ready · 1 skipped".
+- `report.csv`, from Export everything and from Get: bad file `verdict refused`, `reason_code zip.crc`, reason = that sentence; good file unaffected. Item 25 works. Only the CRC case; `xml.*` not tried.

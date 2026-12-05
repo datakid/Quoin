@@ -29,6 +29,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S9 | independent check of R1 to R4 with six requests (S9-1 to S9-5 went to agent beta as A1, S9-6 is `DECIDED.md` item 23): done (squash `f675099`) | done |
 | scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal: done (squash `bd08ab2`, merged in `0fd395c`; the words are in `row-words.js`) | done |
 | scope | S11 | every reason code outside the writer's, from throw to words, a test for each, dead codes named: done (squash `c06c602`; the `[object Object]` reason fixed; requests S11-1 to S11-7 built in `225ccdd`, `DECIDED.md` item 25) | done |
+| scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind | W8 merged |
 | scope | S12 | every fixture through six kinds of recipe, each non-`changed` result judged, defects fixed or sent | nothing |
 | scope | S13 | 200 seeded generated workbooks: one verdict per unit, determinism, plan equals run, no throw, no placeholder in any words; 2,000 once | nothing |
 | scope | S14 | five files changed one condition at a time, the changes no test catches pinned by a new test | nothing |
@@ -39,7 +40,9 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W5 | table of checks and tests, requests to other owners | W1 to W4 |
 | writer | W6 | browser specs for query remove and rename, module replace, replace in code with a pathological regex, align (plan F2-04 to F2-09): done (merged `715ae3c`; the two held specs went live with the pool stop of `DECIDED.md` item 22; Firefox 15 passed, WebKit 14 passed and 1 skipped, `m.depth` in `59927da`) | done |
 | writer | W7 | the password-protected macro project and signature removal corner cases, each a test: done (`3201734`, `5a02f85`, merged `86a1742`; `DECIDED.md` 24) | done |
-| writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo` |
+| writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo`: done (merged `39f55d6`) |
+| writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed | W8 done |
+| writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes | S15 |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
 | trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |
 | trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md`: done (484 ms to 74 ms, merged `1547515`) | done |
@@ -55,8 +58,10 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | D3 | `FINAL-GATE.md`: done (`c474e11`, merged `0fd395c`); the review agent's R3 found no `done` row wrong |  done |
 | trunk agent | D4 | prepared replacement text for the Excel sitting outcomes: done (`50e64f4`, in `NOTES-docs.md`) | done |
 | trunk agent | U8 | the whole slice walked at the final head with every screenshot opened, every changed visual baseline opened, one line each, defects fixed or sent to their owner | nothing |
+| trunk agent | U9 | the screen words of R6 (tab title, matrix headers, Reading, option labels, the Files list word of `DECIDED.md` 26), specs and baselines in the same push | U8; `strings.js` on loan |
 | review agent | R5 | every visual baseline changed since `1c83b2b` opened by the second pair of eyes, one line each: done (39 images, one cosmetic defect RV9) | done |
-| review agent | R6 | every sentence in `ERRORS` and `S` read as someone who has never seen Quoin, and the damaged-file change of `DECIDED.md` item 25 seen in the browser | nothing |
+| review agent | R6 | every sentence in `ERRORS` and `S` read as someone who has never seen Quoin, and the damaged-file change of `DECIDED.md` item 25 seen in the browser: done (37 requests; error sentences built `e3928ca`; screen words are U9) | done |
+| review agent | R7 | the sentences changed by `e3928ca` read again as a newcomer, the 13 macro and query codes of W8 row 10 in words in the real screens, then R1 on the head | R6 done |
 | integrator | I1 | strings for Scope's codes, the closing run message, strings for D2: done (`9c964a3` and after); the D2 grid work moved to the trunk agent as U6 | done |
 | integrator | I3 | CI loop: push, read the `browsers` run, send each failure to its owner | lanes pushing |
 | integrator | I2 | merge each push, regenerate the manifest, strings for new codes from the notes | lanes pushing |

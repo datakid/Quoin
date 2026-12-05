@@ -28,7 +28,7 @@ test('fable writer: a module text that cannot be written for one file blocks tha
     ['żółć.xlsm', 'replace', 'refused', 'vba.encoding']
   ]);
   const reason = await shownReason(page, 3);
-  expect(reason).toContain('cannot be saved in the code page of this macro project');
+  expect(reason).toContain('is not in the character set of this macro project, so it cannot be saved');
   expect(reason).toMatch(/^Line 2, column 16: /);
   const entries = await download(page);
   expect([...entries.keys()].sort()).toEqual(['books/mixed.xlsm', 'books/xw_macro01.xlsm', 'report.csv']);
@@ -46,7 +46,7 @@ test('fable writer: a module text that cannot be written for one file blocks tha
   const refused = rows.find((r) => r[header.indexOf('file')] === 'żółć.xlsm');
   expect(refused[header.indexOf('verdict')]).toBe('refused');
   expect(refused[header.indexOf('reason_code')]).toBe('vba.encoding');
-  expect(refused[header.indexOf('reason')]).toMatch(/^Line 2, column 16: a character cannot be saved in the code page of this macro project\./);
+  expect(refused[header.indexOf('reason')]).toMatch(/^Line 2, column 16: a character is not in the character set of this macro project, so it cannot be saved\./);
   expect(refused[header.indexOf('output')]).toBe('');
   expect(page.__problems).toEqual([]);
 });

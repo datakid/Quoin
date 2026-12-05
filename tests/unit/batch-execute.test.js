@@ -157,6 +157,8 @@ test('F2-02: text that does not parse fails the file with m.parse and writes not
   assert.deepEqual(res.changes, []);
   assert.equal(res.rows[0].verdict, 'failed');
   assert.equal(res.rows[0].reason_code, 'm.parse');
+  assert.match(res.rows[0].reason, /^The query is not valid M\. .+/);
+  assert.doesNotMatch(res.rows[0].reason, /[{}]/);
   assert.equal(res.rows[0].verified, false);
 });
 

@@ -83,7 +83,7 @@ export async function indexWorkbook(bytes, meta, { limits = DEFAULT_LIMITS } = {
   ix.pq = pqState(wb);
   const v = wb.vba;
   const p = v && v.project;
-  ix.vba = { present: !!v, signed: !!(v && v.signed), locked: !!(p && p.locked), writable: !!(p && p.writable) };
+  ix.vba = { present: !!v, signed: !!(v && v.signed), locked: !!(p && p.locked), writable: !!(p && p.writable), ...(v && v.error ? { error: v.error } : {}) };
   ix.warnings = wb.warnings.map((w) => (w.part ? { code: w.code, part: w.part } : { code: w.code }));
   return ix;
 }

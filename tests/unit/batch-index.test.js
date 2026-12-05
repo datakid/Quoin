@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readZip } from '../../src/core/zip-read.js';
+import { Package } from '../../src/core/opc.js';
 import { QuoinError } from '../../src/core/errors.js';
 import { normalizeQueryText } from '../../src/core/pq/section.js';
 import { indexWorkbook } from '../../src/batch/index/file-index.js';
@@ -201,4 +202,22 @@ test('a workbook with a wrong checksum is refused at indexing with the words of 
   assert.equal(ix.refused.code, 'zip.crc');
   assert.match(errorMessage(ix.refused.code), /damaged/);
   assert.doesNotMatch(errorMessage(ix.refused.code), /not an Excel workbook/);
+});
+
+test('a macro project that cannot be read is indexed as present, not writable, with the code that says why; a good one carries no error', async () => {
+  const good = load(WB, 'signed.xlsm');
+  const okIx = await indexWorkbook(good, meta('good.xlsm', good));
+  assert.equal(okIx.vba.error, undefined);
+  assert.equal('error' in okIx.vba, false);
+  const pkg = new Package(readZip(good));
+  const part = new Uint8Array(await pkg.bytes('xl/vbaProject.bin')).slice();
+  part[0] ^= 0xff;
+  pkg.set('xl/vbaProject.bin', part);
+  const bytes = await pkg.write();
+  const ix = await indexWorkbook(bytes, meta('bad.xlsm', bytes));
+  assert.equal(ix.status, 'ready');
+  assert.equal(ix.vba.present, true);
+  assert.equal(ix.vba.writable, false);
+  assert.equal(ix.vba.locked, false);
+  assert.equal(ix.vba.error, 'cfb.header');
 });

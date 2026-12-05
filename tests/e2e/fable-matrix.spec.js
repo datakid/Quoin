@@ -539,3 +539,21 @@ test('fable matrix: the file list and the panes keep the thin token scroll bar o
     expect(look.color, look.sel).toBe(look.expected);
   }
 });
+
+test('fable matrix: a Versions row that wraps keeps its second line under the name, not under the arrow', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openApp(page);
+  await dropTree(page, [{ name: 'books', children: [{ name: 'pq_simple.xlsx', data: b64(ext('pq_simple.xlsx')) }, { name: 'pq_vba_complex.xlsm', data: b64(ext('pq_vba_complex.xlsm')) }] }]);
+  await waitForSet(page);
+  const recipe = { recipe: 'inject', v: 1, inject: { target: 'query', op: 'replace', match: 'name', name: 'StudentResults', source: 'inline', text: 'let\n    Source = 2\nin\n    Source', refreshOnLoad: false } };
+  await page.locator('input[aria-label="Recipe file"]').setInputFiles({ name: 'students.quoin-recipe.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(recipe)) });
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await page.waitForSelector('[role=grid]');
+  const rows = await page.evaluate(() => [...document.querySelectorAll('.variant-head')].map((head) => {
+    const name = head.querySelector('.variant-name').getBoundingClientRect();
+    const meta = head.querySelector('.variant-summary').getBoundingClientRect();
+    return { text: head.querySelector('.variant-name').textContent, nameLeft: name.left, metaLeft: meta.left, metaTop: meta.top, nameTop: name.top };
+  }));
+  expect(rows.length).toBeGreaterThan(3);
+  for (const row of rows) expect(row.metaLeft, row.text).toBeGreaterThanOrEqual(row.nameLeft - 0.5);
+});

@@ -394,11 +394,24 @@
 
 .variant-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--s-2);
   padding: var(--s-2) 0;
   cursor: pointer;
+}
+
+.variant-head::before {
+  align-self: flex-start;
+  margin-top: calc((var(--t-md-lh) - var(--s-2)) / 2);
+}
+
+.variant-line {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
 }
 
 .variant-name {

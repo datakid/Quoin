@@ -74,7 +74,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | A1 | the widget defects S9-1 to S9-5 and the press-outside case (`DECIDED.md` item 23) in `src/ui/tip.js` and `src/ui/choice.js`, with specs | B1 |
 | agent beta | B2 | the delta ledger `docs/fable/beta/DELTA.md`: what `beta` has that `fable` lacks and the reverse | B1 |
 | agent beta | B3 | a merge rehearsal of `fable` against `main` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28); nobody starts it |
-| agent beta | B4 | `main`'s styled select lists read against `fable`'s `choice` widget | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
+| agent beta | B4 | `main`'s styled select lists and tooltip read behaviour by behaviour against `fable`'s `choice` and `tip` widgets, in `DELTA.md` "Select lists"; what `fable`'s version lacks is built into `src/ui/choice.js` or `src/ui/tip.js` with a test that fails without it; nothing on `beta` or `main` changes | B5 |
 | agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists | D3 |
 | agent beta | B6 | the merge plan `MERGE-PLAN.md` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
 | agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained | B5 |

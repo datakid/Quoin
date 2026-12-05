@@ -35,9 +35,10 @@ export class VariantsPanel {
     });
     const details = h('details', { class: 'variant-item', 'data-key': key, open: this.open.has(key) ? true : null },
       h('summary', { class: 'variant-head' },
-        h('span', { class: 'variant-name', text: item.name }),
-        h('span', { class: 'variant-kind item-meta', text: item.kind === 'query' ? S.variantKindQuery : S.variantKindModule }),
-        h('span', { class: 'variant-summary item-meta', text: S.variantSummary(item.files, item.versions.length) })),
+        h('span', { class: 'variant-line' },
+          h('span', { class: 'variant-name', text: item.name }),
+          h('span', { class: 'variant-kind item-meta', text: item.kind === 'query' ? S.variantKindQuery : S.variantKindModule }),
+          h('span', { class: 'variant-summary item-meta', text: S.variantSummary(item.files, item.versions.length) }))),
       h('div', { class: 'variant-body' }, h('div', { class: 'variant-buttons' }, ...buttons), diff));
     details.addEventListener('toggle', () => {
       if (details.open) this.open.add(key);

@@ -5,11 +5,11 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-03 at 50e64f4
-Milestone: the whole trunk queue is done. ui lane: U1 to U7 and the four-core section of `performance.md`, merged by the integrator through 413fa56. docs lane: D1 (README License section), D2 (`docs/decisions.md` entries 27 to 35 and DECIDED items 23 and 24), D3 (`docs/fable/FINAL-GATE.md`) and D4 (prepared Excel text in `NOTES-docs.md`), pushed on this branch and not yet merged by the integrator.
-Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The commits since 413fa56 change documentation and merge `origin/fable`. Lint is 0 findings and unit tests are 2090 tests, 2084 pass, 0 fail, 5 skipped on 012c6df.
-Next action: none in my lanes. The integrator merges this branch. What is left needs a person: the Excel sitting, the slice by hand and the visual baselines (the last rows of `docs/fable/FINAL-GATE.md`).
-Blocked on: nothing
+Updated: 2026-12-03 at a7c5237
+Milestone: U8 is done on this branch except the regenerated baselines: the final-walk spec, the narrow-layout fix (`bd22c89`), the review of the 39 changed baselines (see "U8 final walk and baseline review") and RV9 (`934af67`, carries `[update-baselines]`). D1 to D4 and U1 to U7 are done as before.
+Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The U8 commits are not yet read by a browsers run. Lint is 0 findings and unit tests were 2104 tests, 2096 pass, 0 fail, 7 skipped before the merge of `origin/fable` at `bc48cf9`; the affected Chromium specs (walk, matrix, grid, native controls, responsive, a11y, variants, visual) pass.
+Next action: read `ci` run 47482633951 and `browsers` run 47482682130 on 8cc7fcf and write the result here. The baselines regenerate only when the integrator merges into `fable` with `[update-baselines]` in the merge commit message; after that, open the new `fable-shell-recipe-preview` images and write the verdict.
+Blocked on: nothing for my own work. `handover-check` reads READY once the integrator adds `tests/e2e/fable-final-walk.spec.js` to the ui lane in `ownership.json`.
 Uncommitted work: none
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
@@ -39,6 +39,69 @@ Local command for every Chromium result below: `npx playwright test -c <config> 
 
 Existing tests changed by U6, because the user decided unchanged rows are hidden: in `fable-matrix.spec.js`, the row count test (now visible plus unchanged equals all), the neutral status test and the verdict words test (both press Show unchanged rows first) and the five thousand rows test (the first visible row is book0001, book0000 is hidden); in `fable-row-diff.spec.js`, the arrow keys test and the unchanged row test (both press Show unchanged rows first).
 
+## U8 final walk and baseline review
+
+Walk: `tests/e2e/fable-final-walk.spec.js` does the whole slice from an empty page at 1280x800, 768x1024 and 375x667 in light and dark (6 tests): drop a folder of 8 workbooks, load a replace recipe, Preview, show and hide the 19 unchanged rows, type in the file filter and clear it, hover a column header, Get and open the zip, then a running set. With `QUOIN_WALK_DIR` set it keeps a screenshot of each of the 8 steps. I opened all 48. 1280x800 was opened one image at a time; 768x1024 and 375x667 were opened as light|dark pairs in one image. Break: with the label of the Show unchanged rows button changed the 1280x800 light test fails.
+
+What the 48 showed, with the commit that fixes it where it is mine:
+
+- At 899 px and under the file filter scrolled flush to the top of the scroller and its focus ring was cut off (`768x1024-*-5-filter`, `375x667-*-5-filter`). `.set-shell` takes `scroll-padding-block`.
+- At 375x667 the run bar with the progress and Cancel was below the fold during a run (`375x667-*-8-run-bar`). While the set is indexing, previewing or running the bar is sticky at the bottom.
+- RV9 (review agent, `fable-shell-recipe-preview` at 1280): confirmed in the baseline sheet I opened. In the 252 px recipe pane `StudentResults` pushed `1 file, 1 version` to a second line under the arrow. The row is now an arrow plus one wrapping line in `src/ui/set/variants.js` and `styles/set.css`, so the second line starts under the name; one-line rows do not move (the 390 baselines and the other 1280 baselines still pass). The check in `fable-matrix.spec.js` measures every row's meta against its name and fails without the change (300 against 321.5). The commit carries `[update-baselines]`, but the CI job that regenerates baselines runs only for pushes to `fable` (`.github/workflows/ci.yml` line 55) and reads the head commit's message, so the marker has to be in the merge commit message for the images to be regenerated. I rendered the Versions list at 1280 in light and dark here and opened both: the wrapped line sits under the name. The recipe-preview baselines still pass unregenerated because the difference is under the tolerance.
+- Both are one commit with two tests (`narrow layout at 768x1024` and `at 375x667` in the walk spec). Without the change the focus ring test fails at both widths and the run bar test fails at 375x667. The 390x844 baselines of `ready`, `done` and `doneWithFailures` moved when I first made the bar sticky in every state, so it is sticky only while busy.
+
+Baseline review: the net changed baselines since `da32272` (the U3 to U5 merge) are 39 files. Nothing in `tests/__visual__` changed since `1c83b2b`, the commit the brief names, which is after the last CI regeneration (`be2baa8`). I opened each one: 1280x800 as light|dark pairs and 390x844 three to a sheet, labelled by file.
+
+Findings, in order of weight:
+
+1. Topbar at 390 wide with a file open: `.file-name` is a 16 px wide `inline-flex` button with `overflow: visible` (`styles/app.css` line 209, integrator), so the name runs over the Search button. It is in the `file-open`, `07-parse-error` and `09-settings-dialog` 390x844 baselines. It does not come from U4 to U7.
+2. The 390x844 `previewing` and `running` baselines show the run bar below the fold. The sticky bar is on screen now. The new render differs from them by less than the 0.002 tolerance, so they still pass and can be regenerated.
+3. Settings says "Only the theme is remembered." (`settingsNote` in `strings.js`) although recipes can be saved to local storage. The home footer says "except your theme and the recipes you choose to save".
+4. A disabled primary button (Preview with no recipe) in the dark theme is a filled mid green with dark text and reads as nearly as strong as an enabled one.
+5. From the walk, not the baselines: at 375 wide only File and Unit are on screen in the result grid, the verdict column is off screen to the right; the grid column widths change when the unchanged rows are shown; the home hint says "Drop an .xlsx or .xlsm file, or choose one." and does not mention a folder or a recipe; the dark tooltip has little edge against the dark grid; the dark run bar track is faint.
+
+| Baseline | What I saw |
+| --- | --- |
+| `05-result-10000-rows-1280x800-dark.png` | Reads right; the banner Showing the first 200 rows and the grid are legible. The status bar is masked by the spec. |
+| `06-result-differs-1280x800-light.png` | Reads right; the bypassed step is struck through and tagged. The status bar is masked by the spec. |
+| `07-parse-error-390x844-dark.png` | Reads right; error tint is legible on dark. Topbar overlap as finding 1. Status bar masked by the spec. |
+| `07-parse-error-390x844-light.png` | Reads right; the parse error and Go to the error are legible. Topbar overlap as finding 1. The status bar is masked (magenta) by the spec. |
+| `09-settings-dialog-1280x800-dark.png` | Reads right. Note as finding 3. |
+| `09-settings-dialog-1280x800-light.png` | Reads right; the note says "Only the theme is remembered." (finding 3). |
+| `09-settings-dialog-390x844-dark.png` | Reads right. Note as finding 3. Topbar overlap as finding 1. |
+| `09-settings-dialog-390x844-light.png` | Reads right; selects and checkboxes are our own widgets. The note says "Only the theme is remembered." (finding 3). Topbar overlap as finding 1. |
+| `10-print-preview-1280x800-dark.png` | Reads right; paper stays white, the options column is dark. |
+| `10-print-preview-1280x800-light.png` | Reads right; the paper is white by design, the options column uses our widgets. |
+| `10-print-preview-390x844-dark.png` | Reads right. |
+| `10-print-preview-390x844-light.png` | Reads right; the options sheet scrolls under a fixed footer with Close and Print. |
+| `fable-shell-done-1280x800-dark.png` | Reads right; pills, status and buttons are legible on dark. The disabled Preview reads as a filled button, which is only a little dimmer than an enabled one (finding 4). |
+| `fable-shell-done-1280x800-light.png` | Reads right. |
+| `fable-shell-done-390x844-light.png` | Reads right. |
+| `fable-shell-doneWithFailures-1280x800-dark.png` | Reads right; pills, status and buttons are legible on dark. The disabled Preview reads as a filled button, which is only a little dimmer than an enabled one (finding 4). |
+| `fable-shell-doneWithFailures-1280x800-light.png` | Reads right. |
+| `fable-shell-doneWithFailures-390x844-light.png` | Reads right. |
+| `fable-shell-file-open-390x844-light.png` | Reads right except the topbar: the file name `.file-name` is 16 px wide with `overflow: visible`, so its text runs over the Search button (finding 1). |
+| `fable-shell-indexing-1280x800-dark.png` | Reads right; pills, status and buttons are legible on dark. The disabled Preview reads as a filled button, which is only a little dimmer than an enabled one (finding 4). |
+| `fable-shell-indexing-1280x800-light.png` | Reads right. |
+| `fable-shell-indexing-390x844-light.png` | Reads right; the progress bar and Indexing 1 of 4 are on screen. |
+| `fable-shell-matrix-1280x800-dark.png` | Reads right. |
+| `fable-shell-matrix-1280x800-light.png` | Reads right; 1 unchanged row is hidden with its button, and each verdict word is distinct. Header says Changed in this report view. |
+| `fable-shell-previewing-1280x800-dark.png` | Reads right; pills, status and buttons are legible on dark. The disabled Preview reads as a filled button, which is only a little dimmer than an enabled one (finding 4). |
+| `fable-shell-previewing-1280x800-light.png` | Reads right. |
+| `fable-shell-previewing-390x844-light.png` | Reads right except that the Previewing line and Cancel are below the fold (finding 2, fixed by the sticky run bar; the new render differs by less than the tolerance, so the baseline still passes and can be regenerated). |
+| `fable-shell-ready-1280x800-dark.png` | Reads right; pills, status and buttons are legible on dark. The disabled Preview reads as a filled button, which is only a little dimmer than an enabled one (finding 4). |
+| `fable-shell-ready-1280x800-light.png` | Reads right. |
+| `fable-shell-ready-390x844-light.png` | Reads right. |
+| `fable-shell-recipe-preview-1280x800-dark.png` | Reads right. |
+| `fable-shell-recipe-preview-1280x800-light.png` | Reads right; Would change, Yes and Skipped, the ignored-field note and the three recipe rows are legible. |
+| `fable-shell-recipe-preview-390x844-light.png` | Reads right; the buttons wrap to three rows and the Versions list scrolls inside its pane. |
+| `fable-shell-recipe-tokens-1280x800-dark.png` | Reads right. |
+| `fable-shell-recipe-tokens-1280x800-light.png` | Reads right; four tokens, in-use marks, Copy and Saved recipes. |
+| `fable-shell-recipe-tokens-390x844-light.png` | Reads right; the Tokens list is complete and Use and Delete are reachable. |
+| `fable-shell-running-1280x800-dark.png` | Reads right; pills, status and buttons are legible on dark. The disabled Preview reads as a filled button, which is only a little dimmer than an enabled one (finding 4). |
+| `fable-shell-running-1280x800-light.png` | Reads right. |
+| `fable-shell-running-390x844-light.png` | Reads right except that Running and Cancel are below the fold (finding 2, same fix and note). |
+
 ## Open
 
 - U6 behaviour to know: the index column counts the visible rows, not the source rows. The selection clears when the toggle changes the rows.
@@ -53,5 +116,10 @@ Existing tests changed by U6, because the user decided unchanged rows are hidden
 - integrator, visual baselines (`tests/__visual__`): `fable-shell-matrix-1280x800-light` and `-dark` change on purpose. A line above the grid reads "1 unchanged row is hidden" with a Show unchanged rows button. I did not touch baselines. U7.2 changes none: the filter keeps the 19 px floor.
 - integrator, `tests/e2e/visual.spec.js` `T-I-04: 08-vba-module at 390x844 in the light theme`: on my local Chromium 141 it differs by 743 pixels, and it differs by the same 743 at 96bf230^, before any U7 work. I do not know whether CI sees it. If CI is green on Chromium it is my environment's fonts.
 - integrator, `tests/lint/checks.js`: I set `NATIVE_CONTROL_DEBT` to `{}` in U7.3, as U7 allows.
+- integrator, `styles/app.css` line 209: at 390 wide with a file open `.file-name` spills over the Search button (finding 1 under U8). A rule that clips it (an inner element with `overflow: hidden; text-overflow: ellipsis`) or hides the name at that width is yours to choose.
+- integrator, `src/ui/strings.js`: `settingsNote` reads "Only the theme is remembered." and should say what the home footer says, that the theme and the recipes you choose to save are remembered (finding 3 under U8). `tests/` has no check for the note.
+- integrator, `tests/__visual__`: `fable-shell-previewing-390x844-light` and `fable-shell-running-390x844-light` show the run bar below the fold. The bar is now sticky, the render differs by less than the tolerance, and the CI job can regenerate them.
+- integrator, `docs/fable/ownership.json`: `tests/e2e/fable-final-walk.spec.js` is named as mine in U8 but is not in the ui lane's `owns`, so `check-ownership lane ui` and `handover-check` report it as `integrator`. Add the path to the ui lane.
+- integrator, merge commit: put `[update-baselines]` in the message when you merge this branch into `fable`; the job reads the head commit of the push to `fable`, and my commit's own marker is not seen there.
 
-HAND BACK 50e64f4
+HAND BACK a7c5237

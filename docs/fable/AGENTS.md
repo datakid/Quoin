@@ -88,7 +88,7 @@ Agent beta built the `beta` branch alone and knows what a finished Quoin looks l
 
 ## Status of each agent
 
-Updated by the integrator at each merge. As of `fable` `638bd49` (2026-12-05). Last whole-suite run read, on `638bd49`: `ci` and `openxml` success (Chromium 543 passed), `browsers` Firefox 0 failed, 460 passed, 8 skipped, WebKit 0 failed, 457 passed, 11 skipped. "Handover" is the check of `scripts/handover-check.mjs` on each branch tip at the last merge; a State goes stale when its agent merges `origin/fable`, so rewrite it in the same push.
+Updated by the integrator at each merge. As of `fable` `f698662` (2026-12-05). Last whole-suite run read, on `f698662`: `ci` success (Chromium 544 passed), `browsers` Firefox 0 failed, 461 passed, 8 skipped, WebKit 0 failed, 458 passed, 11 skipped; `openxml` last read on `638bd49`, success (it does not run on a push that changes no workbook code). "Handover" is the check of `scripts/handover-check.mjs` on each branch tip at the last merge; a State goes stale when its agent merges `origin/fable`, so rewrite it in the same push.
 
 | Agent | Done and merged | In progress or next | Handover |
 |---|---|---|---|

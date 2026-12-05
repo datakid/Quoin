@@ -5,12 +5,14 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-03 at 6ea1ec8
-Milestone: B1 not started
-Last green commit on my branch: none yet (nothing of beta's is pushed)
-Next action: B1: check out fable, npm install, run lint and the unit suite, write this State block for real, push, and end the reply with the first line of `node scripts/handover-check.mjs beta`; then A1 (the integrator's first assignment in the brief), then B2
+Updated: 2026-12-05 at 1e5160f
+Milestone: B1 done (lint 0, unit 2138 of 2146 pass, 0 fail, 7 skipped here); A1 next
+Last green commit on my branch: 8269ca3
+Next action: A1: S9-1 to S9-5 and the press-outside case, each test shown to fail without its fix
 Blocked on: none
 Uncommitted work: none
+
+B1 notes: unit skips are 7 here, 5 in the brief: the oracle tests skip when python libraries or LibreOffice are missing in this sandbox. Chromium runs through an untracked config outside the repo; Firefox and WebKit run in CI. I am also the review agent (`fable-review`, `lanes/NOTES-review.md`); the user gave me a token for pushes and I keep it out of every file.
 
 ## For the integrator
 

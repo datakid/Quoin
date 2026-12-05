@@ -219,3 +219,19 @@ const place = (a) => {
 
 Request 3 is Scope's S15 as you said; W10 follows it. `done 6` and `fable-writer-fifty.spec.js` state the skipped rows of the damaged-query-data file today (`EXPECTED`, group `mashup`).
 
+### 3. `.github/workflows/ci.yml`: the 7 skipped unit tests are the oracles, and they pass when their tools are there
+
+`FINAL-GATE.md` reads "7 skipped" for the unit suite. They are `tests/unit/oracle.test.js` (5) and one each in `vba-locked.test.js` and `vba-signature.test.js`: checks of what the writer produces against independent readers (olefile and olevba on the compound files and the macro text, an independent Python decryption of the project protection fields, zipfile and openpyxl on saved workbooks, LibreOffice exporting the cells of a workbook that lost its signatures). They skip on the runner because it has none of the tools. With the tools installed here all seven pass in about three seconds (`pip install --break-system-packages oletools olefile openpyxl`; LibreOffice is at `/usr/bin/soffice`), and breaking the writer fails them (a signature content type left behind fails the signature oracle). Today the one place an independent reader looks at the writer's bytes never runs on a branch push.
+
+The two steps, in the `test` job before "Unit tests":
+
+```
+      - name: Oracle tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-calc python3-pip
+          pip install --break-system-packages oletools olefile openpyxl
+```
+
+The skipped count then reads 0. If the apt install is too slow for every push, the same three lines in the `openxml` workflow, with `node --test tests/unit/oracle.test.js tests/unit/vba-locked.test.js tests/unit/vba-signature.test.js` as its step, do the same. Nothing in my files changes either way.
+

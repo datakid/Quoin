@@ -105,6 +105,7 @@ If this is applied, the workbook-level test in `pq-hostile.test.js` should requi
 |---|---|---|
 | `batch-writer-corpus.test.js` `todo`: CRLF text straight to the core | safety lane, `save.js` line 171 | W6 request 3; the todo passes by itself |
 | pack case for the `connect` element (would now be case 24) | integrator's word | "One more pack case" below |
+| the 7 oracle tests skip on the runner (no Python tools, no LibreOffice), so no independent reader looks at the writer's bytes on a push | integrator, `.github/workflows/ci.yml` | W9 note 3: two steps, written out; the skipped count then reads 0 |
 | the plan reports members of a file with unreadable query data or macro project | Scope, S15 (W8 request 3), then my W10 | W10: `EXPECTED` for the damaged-query-data file in `batch-writer-done.test.js` and `fable-writer-fifty.spec.js` |
 
 ## How to run the browser specs here

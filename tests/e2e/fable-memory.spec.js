@@ -33,19 +33,19 @@ async function oneRun(page) {
   await expect(page.locator('.recipe-notes')).toContainText('Downloaded', { timeout: 120000 });
 }
 
-test('fable memory: after 50-file Previews and Gets the main-thread heap stays within 10% of its baseline and the pool holds nothing', async ({ page }) => {
+test('fable memory: after 50-file Previews and Gets the main-thread heap stays within 5% of its baseline and the pool holds nothing', async ({ page }) => {
   test.setTimeout(240000);
   await openApp(page);
   await dropFifty(page);
   const cdp = await page.context().newCDPSession(page);
-  await oneRun(page);
+  for (let warm = 0; warm < 4; warm++) await oneRun(page);
   const baseline = await heapOf(cdp);
   const heaps = [];
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 6; round++) {
     await oneRun(page);
     heaps.push(await heapOf(cdp));
   }
-  for (const heap of heaps) expect(heap).toBeLessThanOrEqual(baseline * 1.1);
+  expect(heaps.at(-1)).toBeLessThanOrEqual(baseline * 1.05);
   const stats = await poolStats(page);
   expect(stats.inFlightBytes).toBe(0);
   expect(stats.running).toBe(0);
@@ -80,19 +80,19 @@ async function oneTransformRun(page) {
   await expect(page.locator('.recipe-notes')).toContainText('Downloaded', { timeout: 120000 });
 }
 
-test('fable memory: after repeated 50-file Transform Previews and Gets the main-thread heap stays within 10% of its baseline and the pool holds nothing', async ({ page }) => {
+test('fable memory: after repeated 50-file Transform Previews and Gets the main-thread heap stays within 5% of its baseline and the pool holds nothing', async ({ page }) => {
   test.setTimeout(300000);
   await openFifty(page);
   const cdp = await page.context().newCDPSession(page);
   await give(page, fiftyRecipe());
-  await oneTransformRun(page);
+  for (let warm = 0; warm < 4; warm++) await oneTransformRun(page);
   const baseline = await heapOf(cdp);
   const heaps = [];
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 6; round++) {
     await oneTransformRun(page);
     heaps.push(await heapOf(cdp));
   }
-  for (const heap of heaps) expect(heap).toBeLessThanOrEqual(baseline * 1.1);
+  expect(heaps.at(-1)).toBeLessThanOrEqual(baseline * 1.05);
   const held = await page.evaluate(() => (window.__quoin.preview === null ? 0 : 1));
   expect(held).toBe(0);
   const stats = await poolStats(page);

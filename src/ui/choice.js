@@ -182,6 +182,11 @@ export function choice({ id, label, options, value, onChange }) {
       else open();
       return;
     }
+    if (k === 'ArrowUp' && ev.altKey && list) {
+      ev.preventDefault();
+      pick(active);
+      return;
+    }
     if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(k)) {
       ev.preventDefault();
       if (!list) {

@@ -4,6 +4,12 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
+### 2026-12-05, from the person: joining `fable` with `main` is out of scope, getting `fable` complete is
+
+- His words: "fable and main isn't our scope now, getting fable full is." Recorded as `DECIDED.md` item 28.
+- Agent beta: B3 (rehearsal), B4 (`main`'s select lists) and B6 (the merge plan) are deferred, nobody starts them. B2 stays and is the base for what follows. Your order now: finish B2, then B5 (a second look at `FINAL-GATE.md`: 37 of 38 rows are `done`, the one left is the person's by-hand slice; say per row `confirmed`, `wrong: <why>` or `cannot check: <why>`), then B7 (`lanes/beta.md`, Assignments item 2): `docs/fable/beta/PORT.md`, what it would take to have each `beta`-only workbench group on `fable`, sized and ordered, as a proposal. Nothing is ported until the person picks groups; the files you may change stay as they are.
+- Everyone else: nothing changes. The gate, S15, S13, S14, W10, U9 and R1 are the way to a complete `fable`.
+
 ### Merged at once on 2026-12-05 (after `1e5160f`)
 
 - Agent beta is on: B1, A1 and B2 (`DELTA.md`) are on `fable` (`670b328` to `fbb5428`), eight files, all in its list; fast-forwarded, manifest unchanged, lint 0. A1 reads right in the diff: the dismissed trigger is remembered until the pointer or focus leaves it, the tip hides with its trigger through a `MutationObserver`, Alt+ArrowUp with the list open picks the active option, and the heap tests now use four warm-ups, six rounds and a 5% limit on the last round. Its mutation evidence is in `NOTES-beta.md` ("A1 evidence"). Heap ratios measured on CI are the thing to watch: the margin it left is 1.2%.

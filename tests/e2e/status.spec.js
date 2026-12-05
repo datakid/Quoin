@@ -40,6 +40,33 @@ test('T-B-15: a run produces no duplicate consecutive announcements and at most 
   }
 });
 
+test('T-B-15: a timer left pending does not announce a second update right after an update that went out at once', async ({ page }) => {
+  await openApp(page);
+  await loadFile(page, ext('pq_simple.xlsx'));
+  await watch(page, '#status');
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    const real = performance.now.bind(performance);
+    window.__skew = 0;
+    performance.now = () => real() + window.__skew;
+    window.__quoin.status.set({ note: 'Alpha' });
+  });
+  await page.waitForTimeout(450);
+  await page.evaluate(() => {
+    window.__quoin.status.set({ note: 'Bravo' });
+    window.__skew = 600;
+    window.__quoin.status.set({ note: 'Charlie' });
+    window.__quoin.status.set({ note: 'Delta' });
+  });
+  await page.waitForTimeout(1300);
+  const seen = await page.evaluate(() => window.__seen);
+  const charlie = seen.find((s) => s.text.includes('Charlie'));
+  const delta = seen.find((s) => s.text.includes('Delta'));
+  expect(charlie).toBeTruthy();
+  expect(delta).toBeTruthy();
+  expect(delta.t - charlie.t).toBeGreaterThanOrEqual(450);
+});
+
 test('T-B-15: an identical message sent twice is announced twice', async ({ page }) => {
   await openApp(page);
   await loadFile(page, ext('pq_simple.xlsx'));

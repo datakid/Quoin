@@ -67,8 +67,8 @@ test('fable writer: a locked macro project is refused in words and written nowhe
     ['c-signed.xlsm', 'changed', ''],
     ['d-plain.xlsm', 'changed', '']
   ]);
-  expect(await shownReason(page, 0)).toBe('This VBA project is locked in Excel. Shown read-only.');
-  expect(await shownReason(page, 1)).toBe('This VBA project is locked in Excel. Shown read-only.');
+  expect(await shownReason(page, 0)).toBe('The macros in this workbook are locked in Excel, so Quoin cannot change them. Nothing was changed.');
+  expect(await shownReason(page, 1)).toBe('The macros in this workbook are locked in Excel, so Quoin cannot change them. Nothing was changed.');
   await expect(panel(page).locator('.recipe-notes')).toContainText('1 file has a signed macro project. Running removes the signature.');
   await getButton(page).click();
   const dialog = page.getByRole('dialog');

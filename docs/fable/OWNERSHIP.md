@@ -22,7 +22,8 @@ Shared files and who changes them:
 | File | Changed by | How a lane asks for a change |
 |---|---|---|
 | `asset-manifest.json`, `dist/` | integrator, after the merge | never commit them; run `node scripts/build-manifest.mjs` to test, then `git checkout -- asset-manifest.json` before committing |
-| `src/ui/strings.js`, `src/ui/row-words.js` | integrator; on loan to the ui lane from 2026-12-04 until U9 is merged (then back) | write the keys and text into the notes file; while the loan stands the ui lane edits them and the integrator does not |
+| `src/ui/strings.js` | integrator; the `S` object is on loan to the ui lane from 2026-12-04 until U9 is merged (then back); `ERRORS`, `reasonWords` and everything else in the file stay the integrator's | write the keys and text into the notes file; for the `S` object while the loan stands the ui lane edits it |
+| `src/ui/row-words.js` | integrator | write the keys and text into the notes file |
 | `src/app/main.js`, `src/app/**` | integrator | write the call or field the lane needs into the notes file |
 | `tests/__visual__/**` | CI only | never regenerate by hand |
 | `PROGRESS.md`, `MANAGER.md`, `docs/observations.md` | integrator | send the summary in the notes file |

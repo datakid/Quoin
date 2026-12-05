@@ -340,6 +340,14 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: max-content max-content max-content max-content;
     overflow: auto;
+    scroll-padding-block: var(--s-3);
+  }
+
+  .set-shell:is([data-state="indexing"], [data-state="previewing"], [data-state="running"]) .set-runbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--ground);
   }
 
   .set-result[data-matrix] {
@@ -386,11 +394,24 @@
 
 .variant-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--s-2);
   padding: var(--s-2) 0;
   cursor: pointer;
+}
+
+.variant-head::before {
+  align-self: flex-start;
+  margin-top: calc((var(--t-md-lh) - var(--s-2)) / 2);
+}
+
+.variant-line {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
 }
 
 .variant-name {

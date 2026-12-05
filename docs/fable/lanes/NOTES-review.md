@@ -4,11 +4,11 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 
 ## State
 
-Updated: 2026-12-04 at dad4787
-Milestone: R6 done (ERRORS 127 and S 386 read, 37 requests, item 25 seen in the browser)
+Updated: 2026-12-05 at da8cdb3
+Milestone: R7 done; `fable` cf1242c is red on one test that my R6 request #19 caused (see R7)
 Last green commit on my branch: ddd3471
-Next action: R1 on the next push to `fable` or a lane
-Blocked on: nothing
+Next action: R1 on the head after the rename spec is fixed
+Blocked on: the Writer or integrator fixing `fable-writer-query-rename.spec.js:51`
 Uncommitted work: none
 
 ## Rules
@@ -137,3 +137,31 @@ Every key not in the table is fine. Quoted fragments are exact; "to" is the prop
 - Dropped alone: banner "The file is damaged and could not be read. Open it in Excel, save a copy and try that copy." (was "not an Excel workbook").
 - In a set with a good file: Files row `Skipped` + that sentence; good file `Ready`; results row `Refused` + that sentence; header "1 ready · 1 skipped".
 - `report.csv`, from Export everything and from Get: bad file `verdict refused`, `reason_code zip.crc`, reason = that sentence; good file unaffected. Item 25 works. Only the CRC case; `xml.*` not tried.
+
+## R7: the changed sentences, and the 13 codes in the real screens
+
+`git diff dad4787 -- src/ui/strings.js`: 34 lines changed. 
+
+Two mistakes of mine:
+- `refused.renameLoaded` (my #19) is asserted by `tests/e2e/fable-writer-query-rename.spec.js` line 51; I flagged only #10's tests. `fable` cf1242c is red for it on `ci` (Chromium) and `browsers` (Firefox, WebKit), 1 failure each. Fix, Writer's file: line 51 expected string to "This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed. (StudentResults!StudentResults)". No other test asserts a changed sentence (swept all 34 old lines against `tests`).
+- `unit.binding` (my #21) now says "Choose a copy of that file for it, or skip it", which is false in the set screens: `units.js:38` fails the unit and nothing in `src/ui/set` reads a binding, so there is nothing to choose. To: "The query needs the source {detail}, which Quoin cannot open itself when it runs on many files. Nothing was written."
+
+The other changed sentences are better and true. Checked: `refused.moduleKind` is made only by `removeModule`, and only `standard` and `class` pass (`writeback.js:47`), so "cannot be removed here" is true; `m.depth` (long form) is used in ERRORS, the status chip keeps "Stopped: too deep".
+
+13 codes read in the real screens (fifty-file set with the six bad files, nine operations, Chromium; the reason as the matrix shows it):
+
+| Code | Words shown | Verdict |
+|---|---|---|
+| `file.notWorkbook` | This is not an Excel workbook. | fine |
+| `file.encrypted` | This workbook is encrypted. Remove the password in Excel first. | fine |
+| `cfb.header` | The macro project is damaged and could not be read. The rest of the workbook is not affected. | fine |
+| `skip.notApplicable` | Nothing in this file matches the recipe. The file was left as it is. | fine |
+| `refused.unsupported` | Renaming a module is not supported. Nothing was changed. | fine |
+| `pq.none` (query add) | This workbook has no Power Query queries. | reads as the reason an add failed: "This workbook has no Power Query data yet, and Quoin cannot create it, so a query cannot be added. Nothing was changed." |
+| `pq.format` (damaged query data) | ...stored in a form Quoin cannot change. | vague for a damaged file: "The query data in this workbook is damaged or in a form Quoin cannot change. Nothing was changed." |
+| `refused.noMacros` (module add) | This file has no macro project. Nothing was changed. | add "and Quoin cannot create one" |
+| `vba.locked` (module add) | This VBA project is locked in Excel. Shown read-only. | does not say the add was refused: "The macros in this workbook are locked in Excel, so Quoin cannot change them. Nothing was changed." |
+| `vba.surrogate` | Line 1, column 9: this is half of a symbol (such as an emoji), which cannot be saved. | no next step: add "Remove it or use the whole symbol." |
+| `refused.loaded` | ...cannot be removed. Nothing was changed. (Input!RawInput) | suffix unexplained: "(loaded to Input!RawInput)" |
+| `refused.renameLoaded` | same, "renamed" | same |
+| `refused.moduleKind` | ...Nothing was changed. (document) | suffix "(document)" unexplained: drop it, or "(sheet or workbook code)" |

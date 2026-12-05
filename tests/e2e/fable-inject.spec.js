@@ -54,7 +54,7 @@ test('fable inject: adding a module goes only into workbooks that have a macro p
   await previewed(page, books, inject({ target: 'module', op: 'add', name: 'ModNew', text: 'Sub A()\r\nEnd Sub\r\n' }));
   const plan = await previewState(page);
   expect(plan.rows.map((r) => [r.file, r.verdict, r.code])).toEqual([['mixed.xlsm', 'changed', ''], ['pq_simple.xlsx', 'refused', 'refused.noMacros'], ['pq_vba_complex.xlsm', 'changed', '']]);
-  expect(await shownReason(page, 1)).toBe('This file has no macro project. Nothing was changed.');
+  expect(await shownReason(page, 1)).toBe('This file has no macro project, and Quoin cannot create one. Nothing was changed.');
   const before = await indexOf(page);
   const entries = await download(page);
   expect([...entries.keys()].sort()).toEqual(['books/mixed.xlsm', 'books/pq_vba_complex.xlsm', 'report.csv']);
@@ -80,7 +80,7 @@ test('fable inject: removing or renaming a query that loads to the workbook is r
   await previewed(page, books, inject({ target: 'query', op: 'remove', name: 'StudentResults' }));
   let plan = await previewState(page);
   expect(plan.rows.map((r) => [r.file, r.verdict, r.code])).toEqual([['mixed.xlsm', 'skipped', 'skip.notApplicable'], ['pq_simple.xlsx', 'refused', 'refused.loaded'], ['pq_vba_complex.xlsm', 'skipped', 'skip.notApplicable']]);
-  expect(reasonOf(plan, 'pq_simple.xlsx')).toBe("This query's results are in the workbook (in a table or a connection), so it cannot be removed. Nothing was changed. (StudentResults!StudentResults)");
+  expect(reasonOf(plan, 'pq_simple.xlsx')).toBe("This query's results are in the workbook (in a table or a connection), so it cannot be removed. Nothing was changed. (loaded to StudentResults!StudentResults)");
   expect(await shownReason(page, 1)).toBe(reasonOf(plan, 'pq_simple.xlsx'));
   await expect(getButton(page)).toBeHidden();
   await give(page, inject({ target: 'query', op: 'rename', name: 'RawInput', newName: 'RawInput2' }));

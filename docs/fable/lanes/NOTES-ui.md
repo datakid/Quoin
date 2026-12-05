@@ -5,7 +5,7 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-03 at a7c5237
+Updated: 2026-12-03 at a6a9505
 Milestone: U8 is done on this branch except the regenerated baselines: the final-walk spec, the narrow-layout fix (`bd22c89`), the review of the 39 changed baselines (see "U8 final walk and baseline review") and RV9 (`934af67`, carries `[update-baselines]`). D1 to D4 and U1 to U7 are done as before.
 Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success; browsers run 47482682130: Firefox 0 failed, 458 passed, 8 skipped; WebKit 0 failed, 455 passed, 11 skipped). It contains all the U8 commits including RV9. Lint is 0 findings on it, and the affected Chromium specs pass.
 Next action: none in my lanes until the integrator hands something over. The baselines regenerate only when the integrator merges into `fable` with `[update-baselines]` in the merge commit message; after that, open the new `fable-shell-recipe-preview` images and write the verdict.
@@ -122,4 +122,4 @@ Findings, in order of weight:
 - integrator, `docs/fable/ownership.json`: `tests/e2e/fable-final-walk.spec.js` is named as mine in U8 but is not in the ui lane's `owns`, so `check-ownership lane ui` and `handover-check` report it as `integrator`. Add the path to the ui lane.
 - integrator, merge commit: put `[update-baselines]` in the message when you merge this branch into `fable`; the job reads the head commit of the push to `fable`, and my commit's own marker is not seen there.
 
-HAND BACK a7c5237
+HAND BACK a6a9505

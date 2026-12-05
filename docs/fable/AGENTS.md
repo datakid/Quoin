@@ -99,7 +99,7 @@ Updated by the integrator at each merge. As of `fable` `561d956` (2026-12-05). L
 | Review agent | R1 to R5 (RV1 to RV9; R5: 39 baselines read, RV9 open). Merged through `19350a1` | R6 (read every sentence in `ERRORS` and `S` as a stranger; see DECIDED 25 in the browser), R1 on the head | READY at `19350a1` |
 | Agent beta | brief, notes and messages seeded (`1c83b2b`) | B1 pick up, A1 widget defects S9-1 to S9-5 and the press-outside case, B2 to B6 | not started |
 
-Needs a person, and blocks no agent: the Excel sitting with Writer's kit (`DECIDED.md` item 5). Everything else the user used to be asked is decided in `DECIDED.md`.
+Needs a person, and blocks no agent: case X03 of Writer's kit, only if in place is ever to be released (`DECIDED.md` items 5 and 6); the rest of the Excel sitting is closed on the finding of 2026-12-05. Everything else the user used to be asked is decided in `DECIDED.md`.
 
 ## The quality bar for every agent
 
@@ -129,7 +129,7 @@ Next, in order:
 6. Apply what the notes ask of the integrator: `src/app/**` calls, `src/batch/execute/index.js` lines, strings (`src/ui/strings.js`, `src/ui/row-words.js`). Open: the reason text of each `vba.*` code from Scope's S10 table goes into `row-words.js`.
 7. CI loop: `gh run list --branch fable`; read the `browsers` summary (`##[notice]## firefox: ...`), route each failing test to the lane that owns its file (`check-ownership who`). A browsers run can be started on any branch with `workflow_dispatch` and the `spec` input; a push to `fable` that changes `src/**`, `styles/**`, `index.html` or `tests/**` starts the whole suite by itself, so do not dispatch a second one.
 8. Read agent beta's `Second look log` and the review agent's findings, fix or route each, answer in `MESSAGES-integrator.md`. When D3 (`FINAL-GATE.md`) is on `fable`: R3 (review) and B5 (beta) check every row against the repo, then I write the verdict in `PROGRESS.md`.
-9. The only item that needs a person: the Excel sitting with Writer's kit. When `RESULTS.csv` comes back, run `node scripts/read-excel-results.mjs <file>` and apply the text it prints to `docs/observations.md`, the README line and `FINAL-GATE.md`.
+9. The Excel sitting with Writer's kit is closed on the person's finding of 2026-12-05 (`PROGRESS.md`); only case X03 stays open. If a `RESULTS.csv` comes back, run `node scripts/read-excel-results.mjs <file>` and apply the text it prints to `docs/observations.md`, the README line and `FINAL-GATE.md`.
 
 Persistent rules for the integrator:
 

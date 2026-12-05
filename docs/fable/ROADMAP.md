@@ -83,7 +83,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 
 All four questions that were listed here as waiting on the user are decided in `DECIDED.md` from the plan and the user's earlier answers: the 15-line report is right, the three F3-10 differences are closed, there is no recipe editor in Fable, and F3-08 and F3-09 stay held until the in-place Excel case passes.
 
-Needs a person and blocks no agent: the Excel sitting with the kit from W1. Its rows in `FINAL-GATE.md` are marked `user` until `RESULTS.csv` comes back.
+Needs a person and blocks no agent: case X03 of the kit from W1, only if in place is ever to be released. The rest of the Excel sitting is closed on the finding of 2026-12-05 (`PROGRESS.md`); its rows in `FINAL-GATE.md` are done.
 
 ## Next packages, ready when a lane finishes
 

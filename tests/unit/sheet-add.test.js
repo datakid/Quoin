@@ -169,6 +169,27 @@ test('adding a sheet to a copy that already got one reuses the number formats in
   assert.deepEqual(back.sheets.map((s) => s.name).slice(-2), ['A', 'B']);
 });
 
+const restyled = (book, change) => {
+  const pkg = Object.create(book.pkg);
+  pkg.text = async (part) => {
+    const read = await book.pkg.text(part);
+    return part === book.pkg.resolve('xl/styles.xml') ? { ...read, text: change(read.text) } : read;
+  };
+  return Object.assign(Object.create(book), { pkg });
+};
+
+test('the check after a write refuses styles in which a format that was already there moved, was changed or was dropped', async () => {
+  const { wb, back } = await saved('pq_simple.xlsx', withSheets(entry('Clean')));
+  await verifyAddedSheets(back, wb, [entry('Clean')]);
+  for (const [label, change] of [
+    ['a format put in front of the others', (x) => x.replace(/<cellXfs([^>]*)>/, '<cellXfs$1><xf numFmtId="14"/>')],
+    ['a font put in front of the others', (x) => x.replace(/<fonts([^>]*)>/, '<fonts$1><font><i/></font>')],
+    ['the first format changed', (x) => x.replace(/(<cellXfs[^>]*>\s*<xf )/, '$1applyFont="1" ')]
+  ]) {
+    await assert.rejects(() => verifyAddedSheets(restyled(back, change), wb, [entry('Clean')]), (e) => e instanceof QuoinError && e.code === 'check.part', label);
+  }
+});
+
 test('the check after a write refuses a sheet whose cells differ from the table, and a sheet list that is not the expected one', async () => {
   const { wb, back } = await saved('pq_simple.xlsx', withSheets(entry('Clean')));
   await verifyAddedSheets(back, wb, [entry('Clean')]);

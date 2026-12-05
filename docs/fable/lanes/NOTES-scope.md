@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-04 at 6013905
-Milestone: S1 to S11, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S11 is handed back (every reason code from throw to words, requests S11-1 to S11-7)
-Last green commit on my branch: b9937ea (CI green); f472b6d is S11 and 6013905 merges origin/fable cde53b5 on top: lint 0 findings, unit 2116 tests, 2108 pass, 0 fail, 7 skipped, 1 todo that is Writer's, `check-ownership lane scope` all owned
+Updated: 2026-12-04 at 6e1eb35
+Milestone: S1 to S12, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S12 is handed back (the fixture sweep); S13 and S14 are next
+Last green commit on my branch: 0fe7c72 (CI green); the S12 commit is on top: lint 0 findings, unit 2123 tests, 2115 pass, 0 fail, 7 skipped, 1 todo that is Writer's, `check-ownership lane scope` all owned
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none
@@ -301,6 +301,73 @@ S11-6 (`strings.js`). Delete the entry `unit.missingColumn`; no row carries it.
 
 S11-7 (`strings.js`, spelling of the name). `zip.method` and `zip.zip64` write "quoin" in lower case inside a sentence where the others write "Quoin". Proposed: "This file uses a compression method Quoin does not read. Open it in Excel and save a copy." and "This file uses ZIP64 storage, which Quoin does not read. Open it in Excel and save a copy."
 
+## S12: every fixture through every kind of recipe (2026-12-04)
+
+The test file is `tests/unit/batch-transform-sweep.test.js`, not `batch-fixture-sweep.test.js` as the brief names it: `docs/fable/ownership.json` has no row for that name or for `batch-generated.test.js` in Scope's list, and `check-ownership lane scope` refuses a file nobody owns. `batch-transform-sweep` matches the pattern `batch-transform*.test.js` that Scope already owns. If the integrator adds the two briefed names to the scope row I will rename; until then S13 is `batch-transform-generated.test.js`.
+
+What it does: the 17 workbook files of `tests/fixtures/workbooks` and `tests/fixtures/external` (found by extension, so a new fixture is swept too), each through six Transform recipes (identity, `Table.FirstN` filter, column rename, added column, scope of tables only, scope of the file's first sheet by name), in three output modes: one new file per unit, new sheets in an edited copy, and all files combined into one workbook per recipe. `indexWorkbook`, `resolvePlan`, `executeFile` (and `combineOutputs` for the combined mode) are run as the app runs them, and `reportRows` turns the results into the rows a person reads. Asserted for every run: the plan names the units the index shows (sheets that are visible worksheets, or tables on them, or the one named sheet), there is exactly one verdict row per planned unit, every `changed` row is `verified` with a `new_hash` that equals the SHA-256 of the output bytes, and the output reopens with the declared sheets (`Result`, or the source's sheets followed by the new ones, or the names `combineOutputs` returns, unique ignoring case). In the two modes that write one workbook per file (new files and the edited copy) the grid of every changed unit is compared with the source read by the independent reader (`readUsedGrid`): header, row count and each cell, for each of the six recipes. For the edited copy every part of the source that is not one of `[Content_Types].xml`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels` or `xl/styles.xml` is byte for byte the same (the VBA project and its signature among them), the new parts are worksheets only, and in those four parts everything that was there is still there in the same place (the lists of formats, fonts, fills, borders, sheets, relationships and content types only grow at the end, and `workbook.xml` is the same outside `<sheets>`). For every `refused`, `skipped` or `failed` row the words contain no brace, no `[object`, no `undefined` or `NaN`, are not the generic read-failed sentence and do not contain the code name, and each of the five kinds seen has a check that the words blame the right thing against the index or the bytes.
+
+Command: `node --test tests/unit/batch-transform-sweep.test.js`. Result: 4 pass, 0 fail. Run time on this container: 4.0 to 4.3 s (three runs). 102 runs per output mode (17 fixtures by 6 recipes) and 92 changed units compared with the independent reader per mode. Lint 0 findings, unit 2123 tests with 0 failures, `check-ownership lane scope` all owned.
+
+### Fixture by recipe (new file per unit; the other two modes give the same verdicts)
+
+| Fixture | identity | filter | rename | added column | tables only | one named sheet |
+|---|---|---|---|---|---|---|
+| `big-grid.xlsx` | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 2 changed | 1 changed |
+| `binary.xlsb` | 1 refused unsupportedExtension | 1 refused unsupportedExtension | 1 refused unsupportedExtension | 1 refused unsupportedExtension | 1 refused unsupportedExtension | 1 refused unsupportedExtension |
+| `csv-query.xlsx` | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 2 changed | 1 changed |
+| `encrypted.xlsx` | 1 refused encrypted | 1 refused encrypted | 1 refused encrypted | 1 refused encrypted | 1 refused encrypted | 1 refused encrypted |
+| `long-run.xlsx` | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 2 changed | 1 changed |
+| `mixed.xlsm` | 1 changed | 1 changed | 1 changed | 1 changed | 2 changed | 1 changed |
+| `ms_template_query.xlsx` | 1 changed | 1 changed | 1 changed | 1 changed | 1 changed | 1 changed |
+| `plain_table.xlsx` | 1 changed | 1 changed | 1 changed | 1 changed | 1 changed | 1 changed |
+| `pq_simple.xlsx` | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 2 changed | 1 changed |
+| `pq_vba_complex.xlsm` | 1 changed | 1 changed | 1 changed | 1 changed | 2 changed | 1 changed |
+| `signed.xlsm` | 1 changed | 1 changed | 1 changed | 1 changed | 2 changed | 1 changed |
+| `unsupported.xlsx` | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 1 changed, 1 failed nameCollision | 2 changed | 1 changed |
+| `xw_button07.xlsm` | 1 changed | 1 changed | 1 failed unit.error | 1 changed | 1 skipped noMatchingUnit | 1 changed |
+| `xw_macro01.xlsm` | 1 changed | 1 changed | 1 changed | 1 changed | 1 skipped noMatchingUnit | 1 changed |
+| `xw_macro02.xlsm` | 1 changed | 1 changed | 1 changed | 1 changed | 1 skipped noMatchingUnit | 1 changed |
+| `xw_macro03.xlsm` | 1 changed | 1 changed | 1 changed | 1 changed | 1 skipped noMatchingUnit | 1 changed |
+| `xw_macro04.xlsm` | 1 changed | 1 changed | 1 changed | 1 changed | 1 skipped noMatchingUnit | 1 changed |
+
+### Every result that is not `changed`, and whether it is right
+
+| Result | Where | Right? | Evidence |
+|---|---|---|---|
+| `refused file.encrypted` | `encrypted.xlsx`, all six recipes | right | the bytes start with the compound-file signature, and the words say "This workbook is encrypted. Remove the password in Excel first." |
+| `refused file.unsupportedExtension` | `binary.xlsb`, all six | right | it is a `.xlsb`; the words name the four extensions Quoin opens |
+| `failed unit.nameCollision` | the sheet `StudentResults` of `big-grid`, `csv-query`, `long-run`, `pq_simple` and `unsupported`, in identity, filter, rename and added column | right | a table or query of that name exists (checked against the index), so reading the sheet by name would silently read the table; the words name the sheet and the cause; the tables and named-sheet recipes avoid it and are `changed` |
+| `skipped skip.noMatchingUnit` | tables only, on `xw_button07` and `xw_macro01` to `04` | right | those five have no tables (checked against the index); the words say no sheet or table matches the scope and that the file was left as it is |
+| `failed unit.error` | rename, on the empty `Sheet1` of `xw_button07` | right, the words could say more | the sheet has no columns, so `Table.ColumnNames(t){0}` has nothing to take, as in Power Query; the row shows the query engine's own sentence "There weren't enough elements in the enumeration to complete the operation." and does not say the sheet is empty |
+
+No result was wrong. One gap was found by a break and is fixed (below).
+
+### What the `changed` results are, so nobody reads them as defects
+
+- A sheet unit reads as a table without a promoted header: columns `Column1` to `ColumnN`, and the sheet's first row is data. The identity output is a `Column1..` header row followed by the sheet's rows (design from S1).
+- An empty sheet gives an empty result under identity, filter and the named sheet, and a one-cell header under added column. Blank rows at the end of a result are not written, since the used range ends at the last cell.
+- A macro workbook under "new file" gives a plain `.xlsx` of the results; under "new sheets" the edited copy is `name (edited).xlsm`, `xl/vbaProject.bin` is byte for byte the source's, and `signature_removed` is false for `signed.xlsm`. Whether Excel still takes that signature as valid after a sheet was added is for the Excel pack.
+
+### The breaks
+
+Each in a scratch edit of the file named, restored after; the first test that failed is given.
+
+| Break | File | Result |
+|---|---|---|
+| a report row dropped | `app/outputs.js` | all four tests fail; first "a verdict row for every unit" |
+| the result sheet named `Sheet1`, in the writer and in the check together | `execute/transform.js`, `export/xlsx.js` | fails on the declared sheets |
+| sheet columns named from `Column2` | `core/snapshot.js` | fails on the header of the identity result |
+| new sheets put before the old ones | `sheet/add-sheets.js` | the engine refuses every edited copy (`check.part`), the sweep sees no changed result and fails on its floor of 90 |
+| new cell formats put before the old ones in `styles.xml` | `sheet/add-sheets.js` | before the fix below only the sweep failed ("cellXfs is not appended to"); the engine's own check let the output through with every existing cell's format shifted |
+| the words of `skip.noMatchingUnit` removed | `ui/strings.js` | fails on generic words |
+| combined sheet names not made unique | `execute/combine.js` | fails on the combined workbook |
+| the plan loses its last unit | `resolve/resolve.js` | fails on "the plan names the units the index shows" |
+
+### The gap the fifth break showed, fixed in my file
+
+`verifyAddedSheets` (the check `selfCheck` runs after sheets were added) compared the sheet list and the new sheets' cells but not the styles: a writer that put its new formats before the existing ones would have shifted the format of every existing cell and still passed. It now requires that each of `numFmts`, `fonts`, `fills`, `borders`, `cellStyleXfs` and `cellXfs` in the output begins with what the source had (`check.part`, "in the styles is not what it was before the write"). The test in `sheet-add.test.js` ("the check after a write refuses styles in which a format that was already there moved, was changed or was dropped", three cases) failed before the guard and passes after; with the break in place the engine now refuses.
+
 ## Requests for other owners (exact)
 
 Done and no longer open: the two name-length fixes (`96eae75`), the `.xlsx` rule (`25993ea`), one `cancelled` row per unit, the stop inside a transform file (`DECIDED.md` item 15, built in S6), `batch-scale.test.js` in the Scope row, the strings for every code below, the two lines of `execute/index.js` and the four e2e lines.
@@ -480,4 +547,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK S11
+HAND BACK S12

@@ -43,20 +43,20 @@ Whole-suite evidence used by many rows:
 | F2: the queue survives bad files | done | `fable-failures.spec.js`. |
 | F2: the real-Excel pack v1 has been handed to the user | done | `docs/fable/excel-pack/` and `scripts/make-excel-pack.mjs`; the person opened 13 of its files on 2026-11-24 (`PROGRESS.md`, "Real Excel, first report"). |
 | F3: the worked example passes | done | `fable-worked-example.spec.js` and `tests/unit/batch-worked-example.test.js`: twelve workbooks in, ten in the zip, a 15 line report (`docs/decisions.md` entry 28, item 2). |
-| F3: each output mode passed its human real-Excel check before the next one started | open: new file, new sheet and combined have one report; in place and Excel computes on open are held | The person's report of 2026-11-24: 13 files opened without a repair message, the queries and macros ran, contents not reviewed and the checklist not ticked. The integrator took that as the gate for F3-06 and F3-07 (new sheet, combined). F3-08 and F3-09 stay held until X03 passes (`DECIDED.md` item 6). |
+| F3: each output mode passed its human real-Excel check before the next one started | done for new file, new sheet and combined; in place and Excel computes on open are held | The person's reports: 2026-11-24, 13 files opened without a repair message, the queries and macros ran, the checklist not ticked; 2026-12-05, every file of the kit and of a second set opened in desktop Excel on a Windows machine with no repair message and the outputs looked right, little time, not everything tried by hand, no `RESULTS.csv` (`PROGRESS.md`, "Real Excel, second report"). F3-08 and F3-09 stay held until X03 passes (`DECIDED.md` item 6); X03 was not exercised by hand. |
 | F4: a recipe plus a folder reaches Preview in one action | done | `fable-recipe-drop.spec.js`, 9 tests (the first: a recipe and a folder together go straight to Preview). |
 | F4: the storage allowlist is updated with the README | done | `STORAGE_KEYS` as above; the README says Quoin stores two small things in local storage (`README.md` line 282) and the F4-05 gate records that `quoin.recent` is allowed and not written. |
 | F5: Firefox and WebKit are run | done | `browsers.yml` on `b141e9c`: Firefox 0 failed, WebKit 0 failed; the ui lane's runs 47038985544 and 47087030306 had one failure per engine, Writer's slow-regex spec, fixed by `451b324`. |
 | F5: performance is published | done | `docs/fable/performance.md`: the two-core sandbox numbers and the four-core CI runner numbers. |
 | F5: the memory test passes | done | `fable-memory.spec.js`, 3 tests (heap within 10% of baseline after 50-file Previews and Gets, for inject and for Transform). |
-| F5: the real-Excel list is closed as far as human results allow | user: the Excel sitting | One report is in (2026-11-24). Nothing is back for the 10 cases Writer added or for X01 to X03. `docs/fable/excel-pack/README.md` says how to build the kit and read `RESULTS.csv`. |
+| F5: the real-Excel list is closed as far as human results allow | done on the person's finding, not case by case | Two reports are in (2026-11-24 and 2026-12-05): no repair message on any file opened, outputs looked right. No `RESULTS.csv` came back, so the per-case rows of the kit are not recorded and the checklist is not ticked; a refresh, a macro run and X03 were not exercised by hand. |
 
 ## Section 10, definition of done
 
 | Box | State | Evidence |
 | --- | --- | --- |
 | A batch of 50 files with mixed sheets, one scope rule and three pins: Preview is correct before running | done | `fable-transform50.spec.js`: "mixed sheets, one rule and three pins are previewed, released byte for byte, verified and reported for every file". |
-| Every output opens in real Excel | user: the Excel sitting | 13 outputs opened clean on 2026-11-24. The remaining cases are not reported. |
+| Every output opens in real Excel | done | 13 outputs opened clean on 2026-11-24; on 2026-12-05 every file of the kit and of a second set opened in desktop Excel with no repair message and looked right to the person. The count of files opened was not given. |
 | Every output verifies against its input | done | `fable-batch50.spec.js` (every output differs from its input only in the declared parts and carries the hashes the Preview named), `fable-transform50.spec.js`, and the sheet-write check in `tests/unit/sheet-selfcheck.test.js` (`DECIDED.md` item 12). |
 | The report accounts for all 50 files and every unit | done | `fable-transform50.spec.js` ("reported for every file") and `fable-batch50.spec.js` (carries exactly the units the Preview named). |
 | Cancel leaves no partial file | done | `fable-cancel.spec.js`, 6 tests. |
@@ -73,5 +73,5 @@ Whole-suite evidence used by many rows:
 
 ## What the user must still do to close Fable, in the order that closes the most
 
-1. **The Excel sitting.** Build the kit with `node scripts/make-excel-kit.mjs /tmp/kit.zip`, open every case in desktop Excel, fill `RESULTS.csv`, and send it back; the integrator or an agent reads it with `node scripts/read-excel-results.mjs`. It closes three rows: "Every output opens in real Excel", the F5 real-Excel list and the F3 human check for each output mode. Case X03 also decides whether in place and Excel computes on open can leave the held state.
+1. **The Excel sitting: closed on 2026-12-05** as the finding recorded in `PROGRESS.md` (no repair message on any file opened, outputs looked right, not every case tried by hand). Only case X03 is still open, and only if in place and Excel computes on open are ever to leave the held state: build the kit with `node scripts/make-excel-kit.mjs /tmp/kit.zip`, run X03 in desktop Excel, and read `RESULTS.csv` with `node scripts/read-excel-results.mjs`.
 2. **The slice by hand.** Once, in Chromium: drop a folder and a recipe, choose, Preview, Get. It closes the one by-hand row of section 9.

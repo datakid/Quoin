@@ -532,6 +532,12 @@ What it settles: the pack's outputs open in real Excel with no repair or recover
 What it does not settle: that the new sheets and files hold the right values in Excel (the LibreOffice and openpyxl reads say they do), the per-row lines of `CHECKLIST.md`, and anything about in place or Excel-computes-on-open, which the pack has no case for.
 Taken as the gate for F3-06 and F3-07 by the integrator, because case 12 (new sheet) and case 13 (combined) are among the files that opened clean. F3-08 and F3-09 stay held. Not ticked in the checklist: nothing is marked verified there.
 
+### Real Excel, second report (from the person, 2026-12-05)
+What the person said: on a Windows machine with desktop Excel, no file of the Excel kit or of the other test opened with a repair message, and the output files looked right. Little time: not everything was tried by hand. No `RESULTS.csv` came back.
+What it settles: every file the person opened (the kit and the second set) opens in real Excel with no repair or recovery message, and the outputs looked right to them. It is recorded as the finding, in those words, and not as a review of each case.
+What it does not settle: the per-case lines of the kit's checklist (nothing is ticked), how many files were opened (not said), a refresh or a macro run in each, the signature dialog on the signed copy, and case X03. In place and Excel computes on open stay held (`DECIDED.md` item 6); nothing in this report asks for them to be built.
+Applied: `FINAL-GATE.md` rows "Every output opens in real Excel", "F3: each output mode ..." (new file, new sheet, combined) and "F5: the real-Excel list" are closed on this finding; the README bullet and `docs/observations.md` say the same. The by-hand slice in Chromium is not closed by it.
+
 ### F3-06 Transform wired in the app: a new sheet in a copy (done, opened clean in Excel by the person, contents not reviewed)
 Do: a Transform recipe whose output mode is `newSheet` can be previewed and got. Each source workbook gives one copy beside it, `{file} (edited).{ext}`, with every original sheet kept and one new sheet per unit (`Result`, `Result-2`), made by the same change writer the replace path uses. The engine was Scope's; this is the wiring.
 - `previewSupport` accepts `newSheet`. The note for combined and in place now reads "Only a new file for each unit, or a new sheet in a copy, can."

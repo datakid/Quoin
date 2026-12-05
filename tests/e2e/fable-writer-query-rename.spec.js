@@ -48,7 +48,7 @@ test('fable writer: renaming a query that other queries refer to, or one that lo
   await expect(matrix(page)).toBeVisible();
   const loaded = await previewState(page);
   expect(loaded.rows.map((r) => [r.file, r.verdict, r.code])).toEqual([['chain.xlsx', 'refused', 'refused.renameLoaded']]);
-  expect(await shownReason(page, 0)).toBe("This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed. (StudentResults!StudentResults)");
+  expect(await shownReason(page, 0)).toBe("This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed. (loaded to StudentResults!StudentResults)");
   await expect(getButton(page)).toHaveCount(0);
   expect(page.__problems).toEqual([]);
 });

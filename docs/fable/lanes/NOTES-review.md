@@ -4,10 +4,10 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 
 ## State
 
-Updated: 2026-12-04 at dad4787
-Milestone: R6 done (ERRORS 127 and S 386 read, 37 requests, item 25 seen in the browser)
+Updated: 2026-12-05 at 1a19530
+Milestone: R7 done; rename spec fixed on `fable`; 26 regenerated baselines read (R5b); `fable` 561d956 `ci` green, `browsers` running
 Last green commit on my branch: ddd3471
-Next action: R1 on the next push to `fable` or a lane
+Next action: R1: read `browsers` on 561d956 and the CI on the baseline commit 1a19530
 Blocked on: nothing
 Uncommitted work: none
 
@@ -31,7 +31,8 @@ Uncommitted work: none
 | RV5 | regex time limit not enforced inside one search (Node, 100 ms limit, `(a+)+$`: 15 s at 30 `a`) | integrator | fixed in 6421ccd (grace 5 s); Chromium only, see RV8 |
 | RV6 | `run-modes.spec.js:27` flaked once on Chromium | integrator | watch |
 | RV7 | trunk `ci` red at `fable-matrix.spec.js:479` (U7.2 WIP); needs `setFilterClear` | trunk, integrator | string added in 6421ccd |
-| RV9 | `fable-shell-recipe-preview` 1280, dark and light: in the Versions list the longest name (`StudentResults`) now wraps its meta `1 file, 1 version` to a second line, unindented under the chevron; old fit one line; 390 is fine | trunk (`styles/set.css`) | open, cosmetic |
+| RV10 | `fable-shell-previewing` 390 light: the regenerated baseline now holds a "Previewing" bar with Cancel under Versions that the old one lacked; progress-bar fill length differs in `running` and `indexing` baselines. Both are timing-dependent states with `maxDiffPixelRatio` 0.002 and no mask | trunk | watch: flake risk |
+| RV9 | recipe-preview 1280: `StudentResults` meta wrapped unindented | trunk | fixed in 1a19530: still wraps, now indented under the name |
 | RV8 | Firefox/WebKit failed `fable-writer-replace-code.spec.js:91` | writer | fixed (`m.depth`), merged; `fable` eeb906d: `ci`, `openxml`, `browsers` green |
 
 ## Patch for RV4 and RV5
@@ -137,3 +138,39 @@ Every key not in the table is fine. Quoted fragments are exact; "to" is the prop
 - Dropped alone: banner "The file is damaged and could not be read. Open it in Excel, save a copy and try that copy." (was "not an Excel workbook").
 - In a set with a good file: Files row `Skipped` + that sentence; good file `Ready`; results row `Refused` + that sentence; header "1 ready · 1 skipped".
 - `report.csv`, from Export everything and from Get: bad file `verdict refused`, `reason_code zip.crc`, reason = that sentence; good file unaffected. Item 25 works. Only the CRC case; `xml.*` not tried.
+
+## R7: the changed sentences, and the 13 codes in the real screens
+
+`git diff dad4787 -- src/ui/strings.js`: 34 lines changed. 
+
+Two mistakes of mine:
+- `refused.renameLoaded` (my #19) is asserted by `tests/e2e/fable-writer-query-rename.spec.js` line 51; I flagged only #10's tests. `fable` cf1242c is red for it on `ci` (Chromium) and `browsers` (Firefox, WebKit), 1 failure each. Fix, Writer's file: line 51 expected string to "This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed. (StudentResults!StudentResults)". No other test asserts a changed sentence (swept all 34 old lines against `tests`).
+- `unit.binding` (my #21) now says "Choose a copy of that file for it, or skip it", which is false in the set screens: `units.js:38` fails the unit and nothing in `src/ui/set` reads a binding, so there is nothing to choose. To: "The query needs the source {detail}, which Quoin cannot open itself when it runs on many files. Nothing was written."
+
+The other changed sentences are better and true. Checked: `refused.moduleKind` is made only by `removeModule`, and only `standard` and `class` pass (`writeback.js:47`), so "cannot be removed here" is true; `m.depth` (long form) is used in ERRORS, the status chip keeps "Stopped: too deep".
+
+13 codes read in the real screens (fifty-file set with the six bad files, nine operations, Chromium; the reason as the matrix shows it):
+
+| Code | Words shown | Verdict |
+|---|---|---|
+| `file.notWorkbook` | This is not an Excel workbook. | fine |
+| `file.encrypted` | This workbook is encrypted. Remove the password in Excel first. | fine |
+| `cfb.header` | The macro project is damaged and could not be read. The rest of the workbook is not affected. | fine |
+| `skip.notApplicable` | Nothing in this file matches the recipe. The file was left as it is. | fine |
+| `refused.unsupported` | Renaming a module is not supported. Nothing was changed. | fine |
+| `pq.none` (query add) | This workbook has no Power Query queries. | reads as the reason an add failed: "This workbook has no Power Query data yet, and Quoin cannot create it, so a query cannot be added. Nothing was changed." |
+| `pq.format` (damaged query data) | ...stored in a form Quoin cannot change. | vague for a damaged file: "The query data in this workbook is damaged or in a form Quoin cannot change. Nothing was changed." |
+| `refused.noMacros` (module add) | This file has no macro project. Nothing was changed. | add "and Quoin cannot create one" |
+| `vba.locked` (module add) | This VBA project is locked in Excel. Shown read-only. | does not say the add was refused: "The macros in this workbook are locked in Excel, so Quoin cannot change them. Nothing was changed." |
+| `vba.surrogate` | Line 1, column 9: this is half of a symbol (such as an emoji), which cannot be saved. | no next step: add "Remove it or use the whole symbol." |
+| `refused.loaded` | ...cannot be removed. Nothing was changed. (Input!RawInput) | suffix unexplained: "(loaded to Input!RawInput)" |
+| `refused.renameLoaded` | same, "renamed" | same |
+| `refused.moduleKind` | ...Nothing was changed. (document) | suffix "(document)" unexplained: drop it, or "(sheet or workbook code)" |
+
+## R5b: the 26 baselines regenerated by CI in `1a19530` (2026-12-05)
+
+Read against the previous version of each: old, new and changed-pixel region.
+- 14 chevron strips (a 6 px wide column at the Versions list: ready, previewing, running, done, doneWithFailures, matrix, recipe-preview 390): the chevron is now brighter and a little larger. Opened one at 3x (ready 1280 dark); the other 13 have the same strip box and are judged from the box and the max difference. Expected.
+- 2 recipe-preview 1280 (dark, light): RV9 fix, `1 file, 1 version` of `StudentResults` still wraps, now indented under the name. Accept.
+- 3 noise (05-result-10000-rows dark, 06-result-differs dark and light): 1/255, no visible change.
+- 7 timing states (indexing x3, running x3, previewing 390 light): progress fill length differs; previewing 390 now shows the Previewing bar with Cancel, old showed an empty panel. Opened running 1280 dark, previewing 390 light, indexing 1280 dark. RV10.

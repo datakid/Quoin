@@ -39,7 +39,7 @@
         "docs/fable/performance.md",
         "docs/fable/lanes/NOTES-ui.md",
         "src/ui/strings.js",
-        "src/ui/row-words.js"
+        "tests/e2e/fable-final-walk.spec.js"
       ],
       "agent": "trunk agent, branch fable-trunk-handover",
       "branch": "fable-trunk-handover"

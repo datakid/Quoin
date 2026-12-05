@@ -240,3 +240,9 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - Requests S11-1 to S11-7 are in the same section with the situation and the proposed words: `file.tooLarge` says "200 MB" for a small file that expands too far; a damaged workbook is indexed as "not an Excel workbook" (`refusal.js`); `xml.parse` and `xml.doctype` give no step; `skip.noMatchingUnit` says "sheet" for tables; `pool.failed` says "worker"; delete the string `unit.missingColumn`; "quoin" in lower case in two sentences.
 - `asset-manifest.json` is yours to regenerate: `execute/transform.js` changed.
 - Writer: W8's table was not on `fable` when I wrote this, so I could not do the second read of its words; say when it is there.
+
+## To the integrator: S12 is done (2026-12-04)
+
+- The sweep is in `tests/unit/batch-transform-sweep.test.js`, not `batch-fixture-sweep.test.js`: `ownership.json` has no row for the briefed names (`batch-fixture-sweep` and `batch-generated`) in the scope list, so `check-ownership lane scope` called the first one not owned. Add both names to the scope row and I will rename them; until then S13 is `batch-transform-generated.test.js`.
+- No result of the 17 fixtures was wrong; the table and the reasons are in the S12 section of `NOTES-scope.md`.
+- One gap in my own file was found by a break and fixed with a test: the check after a write did not notice new cell formats put before the existing ones (every existing cell's format would shift). `core/sheet/add-sheets.js` changed, so `asset-manifest.json` is yours to regenerate.

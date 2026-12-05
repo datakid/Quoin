@@ -153,9 +153,29 @@ export async function addSheetsToPackage(wb, pkg, adds) {
   return { touched, addedParts, texts, insertions };
 }
 
+const STYLE_LISTS = ['numFmts', 'fonts', 'fills', 'borders', 'cellStyleXfs', 'cellXfs'];
+
+async function styleLists(book) {
+  const out = new Map();
+  const part = book.pkg.resolve('xl/styles.xml');
+  if (!part) return out;
+  const { text } = await book.pkg.text(part);
+  const root = parseXml(text, part).root;
+  for (const name of STYLE_LISTS) {
+    const el = root.child(name);
+    out.set(name, el && !el.selfClosing ? text.slice(el.openEnd, el.closeStart) : '');
+  }
+  return out;
+}
+
 export async function verifyAddedSheets(back, wb, adds) {
   const want = [...wb.sheets.map((s) => s.name), ...adds.map((a) => a.name)];
   if (JSON.stringify(back.sheets.map((s) => s.name)) !== JSON.stringify(want)) throw new QuoinError('check.part', 'sheet list differs after write', 'xl/workbook.xml');
+  const before = await styleLists(wb);
+  const after = await styleLists(back);
+  for (const [name, inner] of before) {
+    if (!(after.get(name) || '').startsWith(inner)) throw new QuoinError('check.part', `${name} in the styles is not what it was before the write`, 'xl/styles.xml');
+  }
   const types = await readContentTypes(back.pkg);
   for (const add of adds) {
     const grid = await readUsedGrid(back, add.name);

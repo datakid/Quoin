@@ -55,7 +55,7 @@ test('T-E-05: done, error, parse error, cancelled and timeout each end idle with
   await page.locator('dialog[open]').getByRole('button', { name: 'Save' }).click();
   await item(page, 'Slow').click();
   await runButton(page).click();
-  await expect(page.locator('.message.warn')).toHaveText('Stopped after 1 s.', { timeout: 20000 });
+  await expect(page.locator('.message.warn')).toHaveText('Stopped: the 1-second time limit was reached.', { timeout: 20000 });
   await expect(page.locator('#alert')).toHaveText('Stopped at the time limit');
   await expectIdle(page);
   await item(page, 'StudentResults').click();

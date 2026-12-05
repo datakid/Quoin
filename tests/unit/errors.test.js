@@ -36,7 +36,7 @@ test('T-E-11: an unknown code gets the generic message, never the code', () => {
 });
 
 test('T-E-11: placeholders in a message are filled from the values given', () => {
-  assert.match(errorMessage('vba.encoding', { line: 3, col: 4, char: 'x', cp: 1252 }), /Line 3, column 4: x cannot be saved in code page 1252/);
+  assert.match(errorMessage('vba.encoding', { line: 3, col: 4, char: 'x', cp: 1252 }), /Line 3, column 4: x is not in the character set \(code page 1252\) the macros are stored in, so it cannot be saved/);
   assert.equal(/\{/.test(errorMessage('m.timeout', { s: 30 })), false);
 });
 
@@ -69,7 +69,7 @@ test('a failed row of another code keeps its own reason, and the detail codes ke
 test('the scope pattern error names the pattern, and the name-taken flag has a sentence', () => {
   assert.match(errorMessage('scope.pattern', { token: '(', detail: '(' }), /The pattern \( is not a valid regular expression/);
   assert.equal(/\{/.test(errorMessage('output.nameTaken')), false);
-  assert.match(errorMessage('output.nameTaken'), /later units cannot read it/);
+  assert.match(errorMessage('output.nameTaken'), /later sheets and tables cannot read it/);
 });
 
 test('a refused module text reads with its line and column filled in, and a refused row of any other code keeps the detail in brackets', () => {
@@ -89,9 +89,9 @@ test('a failed row with m.timeout says it stopped at the time limit unless the r
 
 test('every macro refusal a batch row can carry names its line and leaves no placeholder', () => {
   const rows = {
-    'vba.encoding': ['2:6', /^Line 2, column 6: a character cannot be saved/],
+    'vba.encoding': ['2:6', /^Line 2, column 6: a character is not in the character set of this macro project, so it cannot be saved/],
     'vba.nul': ['2:6', /^Line 2, column 6: a null character/],
-    'vba.surrogate': ['2:6', /^Line 2, column 6: this is half of a character pair/],
+    'vba.surrogate': ['2:6', /^Line 2, column 6: this is half of a symbol \(such as an emoji\), which cannot be saved/],
     'vba.lineLength': ['2:1024', /^Line 2 is longer than VBA allows/],
     'vba.attribute': ['3:1', /^Line 3 starts with Attribute/],
     'vba.tooLarge': ['1:1', /^This macro is larger than a macro project can hold/]
@@ -105,11 +105,30 @@ test('every macro refusal a batch row can carry names its line and leaves no pla
 });
 
 test('the words of the S11 requests: a damaged or oversize file, a missing scope, a stopped file, no lower case product name, no dead string', () => {
-  assert.equal(ERRORS['file.tooLarge'], 'This file is too large to open safely. It is over 200 MB, or it expands to more than Quoin can hold.');
+  assert.equal(ERRORS['file.tooLarge'], 'This file is too large to open safely. It is over 200 MB, or it holds more data than Quoin can handle once opened.');
   assert.equal(ERRORS['xml.parse'], 'A part of the workbook is not valid XML and could not be read. Open the file in Excel, save a copy and try that copy.');
   assert.equal(ERRORS['xml.doctype'], 'This workbook contains XML features that Quoin does not open. Open it in Excel, save a copy and try that copy.');
   assert.equal(ERRORS['skip.noMatchingUnit'], 'No sheet or table in this file matches the scope. The file was left as it is.');
   assert.equal(ERRORS['pool.failed'], 'Quoin stopped working on this file before it finished, so nothing was written for it. Run it again.');
   assert.equal(ERRORS['unit.missingColumn'], undefined);
   for (const [code, words] of Object.entries(ERRORS)) assert.doesNotMatch(String(words), /\bquoin\b/, code);
+});
+
+test('the words of the R6 requests: no unit, no released, no hash in a sentence a person reads; a next step where there was none', () => {
+  const bad = [];
+  for (const [code, words] of Object.entries(ERRORS)) {
+    if (/\bunits?\b/i.test(String(words))) bad.push(`${code}: unit`);
+    if (/\breleased?\b/i.test(String(words))) bad.push(`${code}: released`);
+    if (/\binspected\b/i.test(String(words))) bad.push(`${code}: inspected`);
+  }
+  assert.deepEqual(bad, []);
+  assert.equal(ERRORS['m.timeout'], 'Stopped: the {s}-second time limit was reached.');
+  assert.match(ERRORS['file.xlsb'], /Save a copy as \.xlsx or \.xlsm in Excel\.$/);
+  assert.match(ERRORS['refused.loaded'], /^This query's results are in the workbook \(in a table or a connection\)/);
+  assert.match(ERRORS['refused.renameLoaded'], /^This query's results are in the workbook \(in a table or a connection\)/);
+  assert.match(ERRORS['vba.surrogate'], /half of a symbol \(such as an emoji\)/);
+  assert.match(ERRORS['pq.none'], /no Power Query queries/);
+  assert.match(ERRORS['file.lockFile'], /temporary file Excel keeps while a workbook is open/);
+  assert.match(ERRORS['check.vba'], /Use Copy details/);
+  assert.equal(ERRORS['check.vba'].includes('Copy details'), S.copyDetails === 'Copy details');
 });

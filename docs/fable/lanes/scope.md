@@ -102,6 +102,8 @@ Blocked and not yours to unblock: real Excel for both packs, F3-08 and F3-09 unt
 - Every failure is a defect with its seed: fix it if the file is yours, otherwise an exact request with the seed.
 - Acceptance as S12, with the breaks (remove the sort that makes outputs deterministic, and so on) and the counts.
 
+**S14. Moved to agent beta on 2026-12-05 (the person wants every agent busy on the plan, and you are on S15 and S13): it is not yours any more, skip it.** The text below is agent beta's brief now.
+
 **S14. What your tests do not notice (assignment from the integrator, 2026-12-04).** Take `execute/transform.js`, `execute/units.js`, `resolve/resolve.js`, `core/save.js` and `core/sheet/sheet-xml.js`. Make each of the following changes one at a time in a scratch copy, run `node --test tests/unit/*.test.js`, and record which ones no test catches: swap `<` and `<=` at every limit, drop each `await`, change each constant by one, return early from each guard, invert each condition that picks a verdict. A change nothing catches is a behaviour no test pins: write the test that pins it (it fails on the change and passes on the file) or say why the change is not observable. Keep the list in your notes with the file, the line, the change and the test; the count of changes tried and caught is the result.
 - Acceptance as S12.
 

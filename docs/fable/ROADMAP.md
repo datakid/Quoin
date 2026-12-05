@@ -32,7 +32,6 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind | W8 merged |
 | scope | S12 | every fixture through six kinds of recipe in three output modes, each non-`changed` result judged; the check after a write now watches the style lists: done (squash `0518ced`; the test file is `batch-transform-sweep.test.js`) | done |
 | scope | S13 | 200 seeded generated workbooks: one verdict per unit, determinism, plan equals run, no throw, no placeholder in any words; 2,000 once | nothing |
-| scope | S14 | five files changed one condition at a time, the changes no test catches pinned by a new test | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
 | writer | W2 | writer sequences, randomized, 300 cases | nothing |
 | writer | W3 | hostile inputs for the compound-file and query readers | nothing |
@@ -78,7 +77,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | B4 | `main`'s styled select lists read against `fable`'s `choice` widget | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
 | agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists | D3 |
 | agent beta | B6 | the merge plan `MERGE-PLAN.md` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
-| agent beta | B7 | for every `beta`-only group in `DELTA.md`: what it would take to have it on `fable` (files, tests, the `fable` files and owners it touches, the drawn-controls rule, size in milestones) and a recommended order by value to a batch user; a proposal for the user, nothing is ported until he picks | B2 |
+| agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained | B5 |
+| agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |
 
 ## Decided, and what still needs a person
 

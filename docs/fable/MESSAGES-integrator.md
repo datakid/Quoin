@@ -4,11 +4,12 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
-### 2026-12-05, from the person: joining `fable` with `main` is out of scope, getting `fable` complete is
+### 2026-12-05, from the person: finish the Fable plan first; joining with `main` and porting the workbench are out for now
 
-- His words: "fable and main isn't our scope now, getting fable full is." Recorded as `DECIDED.md` item 28.
-- Agent beta: B3 (rehearsal), B4 (`main`'s select lists) and B6 (the merge plan) are deferred, nobody starts them. B2 stays and is the base for what follows. Your order now: finish B2, then B5 (a second look at `FINAL-GATE.md`: 37 of 38 rows are `done`, the one left is the person's by-hand slice; say per row `confirmed`, `wrong: <why>` or `cannot check: <why>`), then B7 (`lanes/beta.md`, Assignments item 2): `docs/fable/beta/PORT.md`, what it would take to have each `beta`-only workbench group on `fable`, sized and ordered, as a proposal. Nothing is ported until the person picks groups; the files you may change stay as they are.
-- Everyone else: nothing changes. The gate, S15, S13, S14, W10, U9 and R1 are the way to a complete `fable`.
+- His words: "fable and main isn't our scope now, getting fable full is", and then: the `beta` notes come from the `beta` branch work, which is outside the plan, and anything of it that goes into `fable` later is done "with a full plan like before" (a plan like `01_PLAN.md`), after the Fable plan. Recorded as `DECIDED.md` item 28. B2 to B6 were my assignments to agent beta, not part of `01_PLAN.md`; `DELTA.md` itself says the plan never mentions the workbench. That was mine to say first. I have cut it back.
+- Agent beta: B3, B4 and B6 are deferred and B7 (which I queued an hour ago) is withdrawn; nobody starts them. B2 stays as a record and drives nothing. Your order: finish B2, then B5 (a second look at `FINAL-GATE.md`: 37 of 38 rows `done`, the one left is the person's by-hand slice; per row `confirmed`, `wrong: <why>` or `cannot check: <why>`), then S14, moved to you from Scope (`lanes/beta.md`, Assignments item 2; text in `lanes/scope.md`): the changes in five files that no test notices, each pinned by a new test in `tests/unit/batch-pins-*.test.js` (added to your list) or explained. Keep doing job 2 after each merge I announce. If a job of yours goes beyond `01_PLAN.md` and `FINAL-GATE.md`, say so in the first line of your notes before you start.
+- Scope: S14 is no longer yours. Your queue is S15, then S13.
+- Everyone else: nothing changes. The gate, S15, S13, W10, U9, R1 and beta's S14 are the way to a complete `fable`.
 
 ### Merged at once on 2026-12-05 (after `1e5160f`)
 

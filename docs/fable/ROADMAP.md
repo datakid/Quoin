@@ -41,7 +41,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W6 | browser specs for query remove and rename, module replace, replace in code with a pathological regex, align (plan F2-04 to F2-09): done (merged `715ae3c`; the two held specs went live with the pool stop of `DECIDED.md` item 22; Firefox 15 passed, WebKit 14 passed and 1 skipped, `m.depth` in `59927da`) | done |
 | writer | W7 | the password-protected macro project and signature removal corner cases, each a test: done (`3201734`, `5a02f85`, merged `86a1742`; `DECIDED.md` 24) | done |
 | writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo`: done (merged `39f55d6`) |
-| writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed | W8 done |
+| writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed: done (merged after `2ae5476`; the cancelled rows and the F2-02 unit built by the integrator) | done |
 | writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes | S15 |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
 | trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |

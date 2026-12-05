@@ -5,7 +5,7 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-03 at 934af67
+Updated: 2026-12-03 at a7c5237
 Milestone: U8 is done on this branch except the regenerated baselines: the final-walk spec, the narrow-layout fix (`bd22c89`), the review of the 39 changed baselines (see "U8 final walk and baseline review") and RV9 (`934af67`, carries `[update-baselines]`). D1 to D4 and U1 to U7 are done as before.
 Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The U8 commits are not yet read by a browsers run. Lint is 0 findings and unit tests were 2104 tests, 2096 pass, 0 fail, 7 skipped before the merge of `origin/fable` at `bc48cf9`; the affected Chromium specs (walk, matrix, grid, native controls, responsive, a11y, variants, visual) pass.
 Next action: after the push, wait for the CI commit that regenerates the baselines, merge it, open the new `fable-shell-recipe-preview` images at 1280 in both themes and the 390 one, and write the verdict here. Then read the browsers run on the head.
@@ -121,4 +121,4 @@ Findings, in order of weight:
 - integrator, `tests/__visual__`: `fable-shell-previewing-390x844-light` and `fable-shell-running-390x844-light` show the run bar below the fold. The bar is now sticky, the render differs by less than the tolerance, and the CI job can regenerate them.
 - integrator, `docs/fable/ownership.json`: `tests/e2e/fable-final-walk.spec.js` is named as mine in U8 but is not in the ui lane's `owns`, so `check-ownership lane ui` and `handover-check` report it as `integrator`. Add the path to the ui lane.
 
-HAND BACK 934af67
+HAND BACK a7c5237

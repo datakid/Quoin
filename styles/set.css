@@ -350,6 +350,14 @@
     background: var(--ground);
   }
 
+  .set-shell:is([data-state="indexing"], [data-state="previewing"], [data-state="running"]) .set-runbar::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--s-3);
+    background: var(--ground);
+  }
+
   .set-result[data-matrix] {
     height: 70vh;
   }

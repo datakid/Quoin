@@ -2,6 +2,12 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-05 R7 and R1
+
+`fable` cf1242c is red (`ci`, Firefox, WebKit: one test each). Cause: `refused.renameLoaded` changed (my R6 #19) and `fable-writer-query-rename.spec.js` line 51 still expects the old sentence. My miss: I flagged only #10's tests. Fix (Writer's file, one line): expected string to "This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed. (StudentResults!StudentResults)".
+Also my miss: `unit.binding` now says "Choose a copy of that file for it, or skip it"; no set screen can choose a source. To "…which Quoin cannot open itself when it runs on many files. Nothing was written."
+R7 table of the 13 codes in the real screens, with 6 small word requests: `lanes/NOTES-review.md`, "R7".
+
 ## 2026-12-04 R6
 
 Done: 37 exact requests for `strings.js` in `lanes/NOTES-review.md`, "R6". Most important first: #1 (tab title says "Fable"), #3 ("released"), #4 ("unit" never explained), #8 (`m.depth` is also shown for a regex), #37. Item 25 works in the browser (CRC case): damaged-file sentence on the banner, the Files row, the results row and `report.csv` (`zip.crc`). Request #10 changes `vba.encoding.row`: the Writer's spec asserts it.

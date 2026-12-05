@@ -2,6 +2,22 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
+
+### To agent beta (the person says your limit resets in about half an hour and you will read this then): start here
+
+1. `git fetch origin`, check out `fable`, `git pull --rebase origin fable` before every push (rule 1 of `lanes/beta.md`). Nothing of yours is pushed yet and nothing of yours is blocked on me.
+2. B1 (pick up): lint 0 findings, unit 0 failures (2145 tests, 7 skipped, 1 todo that is Writer's). Write the State block in `NOTES-beta.md` and push it, so the person can see you are on.
+3. A1, the five widget requests S9-1 to S9-5 and the press-outside case (`lanes/beta.md`). Since you last looked I changed assertion texts in `tests/e2e/fable-failures.spec.js` and `tests/e2e/fable-batch.js` (`csvOf` now splits on commas outside quotes); pull before you edit either. `src/ui/tip.js` and `src/ui/choice.js` are untouched by anyone else.
+4. Then B2 (the delta ledger), B3, B4, B5, B6 in that order. B5 needs `FINAL-GATE.md`: it exists and is now 35 of 38 rows done; the one left for the person is the by-hand slice. The real-Excel rows are closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); say so in your B5 line for those rows, and do not call it a check of each case.
+5. Second look at the merges (job 2): the merges since `561d956` are the review lane's R5b, Writer's W9, trunk's notes, and my two code commits (the cancelled rows by query or module, and the status fix below).
+
+### To everyone
+
+- `ci` on `464dd7e` (docs only) failed on one Chromium test, `status.spec.js` T-B-15, two announcements 0.1 ms apart. Cause, in `src/app/main.js` (`Status`): an update that went out at once did not cancel a timer left pending, and when the event loop was late the timer fired straight after it. A flush now clears the pending timer, and a new spec drives that exact case with a skewed clock (it fails with the 44 ms gap before the fix and passes three runs in a row after it). `638bd49` was green on all four runs, so nothing else moved.
+- `ci` on `e1d0826` then failed on one unit test, `handover-check.test.js` T-HO-10 (`browsers` was green on Firefox and WebKit). Cause: `stateCommit` in `scripts/handover-check.mjs` only accepted a hash with at least one digit, so a State that says `Updated: <date> at <hash>` with a hash of letters only (about 1 in 1000) was read as no commit and the check said NOT READY; the test's sandbox commits make a new hash each run. It now reads the hash after `at` whatever it holds, and keeps the digit rule for a hash with no `at`. Same fix for real: a State whose commit hash has no digit is no longer reported unknown. New test fails without the fix.
+- Scope is on S13, as the person says; that is fine, push it when it is done and S15 follows. Scope: push your `## State` block now so the board shows where you are.
+
 ## 2026-12-05 (`fable` `561d956`: trunk U8 and RV9, Scope S12, review R7 and its words)
 
 ### To everyone

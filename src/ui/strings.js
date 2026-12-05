@@ -506,16 +506,16 @@ export const ERRORS = {
   'recipe.binary': 'This is not a text file, so it was not opened as a recipe.',
   'recipe.name': 'Give the recipe a name before saving it.',
   'recipe.storeFull': 'Quoin cannot keep more recipes in this browser. Delete one, or download it as a file.',
-  'pq.none': 'This workbook has no Power Query queries.',
+  'pq.none': 'This workbook has no Power Query queries, and Quoin cannot create the first one. Nothing was changed.',
   'file.strict': 'Strict Open XML workbooks are not supported.',
   'file.ods': 'OpenDocument spreadsheets are not supported.',
   'xml.doctype': 'This workbook contains XML features that Quoin does not open. Open it in Excel, save a copy and try that copy.',
-  'pq.format': "This workbook's query data is stored in a form Quoin cannot change. Nothing was changed.",
+  'pq.format': 'The query data in this workbook is damaged or in a form Quoin cannot change. Nothing was changed.',
   'vba.unreadable': 'Could not read the macros (the VBA project).',
-  'vba.locked': 'This VBA project is locked in Excel. Shown read-only.',
+  'vba.locked': 'The macros in this workbook are locked in Excel, so Quoin cannot change them. Nothing was changed.',
   'vba.codepage': 'This character is not in the character set (code page {cp}) the macros are stored in, so it cannot be saved.',
   'vba.nul': 'Line {line}, column {col}: a null character cannot be saved in a macro.',
-  'vba.surrogate': 'Line {line}, column {col}: this is half of a symbol (such as an emoji), which cannot be saved.',
+  'vba.surrogate': 'Line {line}, column {col}: this is half of a symbol (such as an emoji), which cannot be saved. Remove it or use the whole symbol.',
   'vba.encoding': 'Line {line}, column {col}: {char} is not in the character set (code page {cp}) the macros are stored in, so it cannot be saved. Replace or remove it.',
   'vba.encoding.row': 'Line {line}, column {col}: a character is not in the character set of this macro project, so it cannot be saved. Replace or remove it.',
   'vba.lineLength': 'Line {line} is {n} characters long. VBA allows {max} on a line.',
@@ -581,7 +581,7 @@ export const ERRORS = {
   'refused.name': 'This name cannot be used. Nothing was changed.',
   'refused.duplicate': 'The recipe targets the same query or module twice in this file. Nothing was changed.',
   'refused.moduleKind': 'This module cannot be removed here. Only standard modules and class modules can be removed; the code of a sheet or of ThisWorkbook can be edited but not removed. Nothing was changed.',
-  'refused.noMacros': 'This file has no macro project. Nothing was changed.',
+  'refused.noMacros': 'This file has no macro project, and Quoin cannot create one. Nothing was changed.',
   'refused.unsupported': 'Renaming a module is not supported. Nothing was changed.',
   'refused.loaded': "This query's results are in the workbook (in a table or a connection), so it cannot be removed. Nothing was changed.",
   'refused.usedBy': 'Other queries use this one, so it cannot be removed. Nothing was changed.',
@@ -596,7 +596,7 @@ export const ERRORS = {
   'unit.parse': 'The query could not be parsed for this sheet or table. Nothing was written.',
   'unit.error': 'The query failed for this sheet or table. Nothing was written.',
   'unit.notTable': 'The query returned a value of type {detail}, not a table, so there is nothing to write for this sheet or table.',
-  'unit.binding': 'The query needs the source {detail}, which Quoin cannot open itself in a batch. Choose a copy of that file for it, or skip it. Nothing was written.',
+  'unit.binding': 'The query needs the source {detail}, which Quoin cannot open itself when it runs on many files. Nothing was written.',
   'unit.nameCollision': 'The sheet {detail} has the same name as a table or query in the workbook, so Quoin cannot read it. Nothing was written.',
   'unit.missing': 'The sheet or table {detail} is no longer in the file. Nothing was written for it.',
   'scope.headerOnSheets': 'The option to use only sheets with a header row works on tables, not sheets. Turn it off or scope the recipe to tables.',
@@ -625,12 +625,16 @@ export function errorMessage(code, values = {}) {
 
 const DETAIL_CODES = ['unit.notTable', 'unit.binding', 'unit.nameCollision', 'unit.missing'];
 
+const REASON_LEAD = { 'refused.loaded': 'loaded to ', 'refused.renameLoaded': 'loaded to ' };
+const REASON_DROPPED = new Set(['refused.moduleKind']);
+
 export function reasonWords({ verdict, reason_code: code, reason }) {
   if (!code) return reason || '';
   if (verdict === 'failed' && DETAIL_CODES.includes(code)) return errorMessage(code, { detail: reason || '' });
   if (verdict === 'failed' && code === 'm.timeout') return reason || STATUS_ERRORS[code];
   const position = /^(\d+):(\d+)$/.exec(reason || '');
   if (verdict === 'refused' && position && ROW_WORDS[code]) return errorMessage(ROW_WORDS[code], { line: position[1], col: position[2] });
-  if (verdict === 'refused' && reason) return `${errorMessage(code)} (${reason})`;
+  if (verdict === 'refused' && REASON_DROPPED.has(code)) return errorMessage(code);
+  if (verdict === 'refused' && reason) return `${errorMessage(code)} (${REASON_LEAD[code] || ''}${reason})`;
   return reason || errorMessage(code);
 }

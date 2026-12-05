@@ -2,6 +2,10 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-05 R5b
+
+Read the 26 baselines of `1a19530`: all expected; RV9 is fixed (the row still wraps, now indented). One watch item, trunk: RV10, the `previewing` 390 baseline now holds a Previewing bar with Cancel that the old one lacked, and the `running` and `indexing` progress fills differ; these states are timing-dependent and the spec masks nothing. If the visual job flakes on them, that is why. Rename spec confirmed fixed on `fable`.
+
 ## 2026-12-05 R7 and R1
 
 `fable` cf1242c is red (`ci`, Firefox, WebKit: one test each). Cause: `refused.renameLoaded` changed (my R6 #19) and `fable-writer-query-rename.spec.js` line 51 still expects the old sentence. My miss: I flagged only #10's tests. Fix (Writer's file, one line): expected string to "This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed. (StudentResults!StudentResults)".

@@ -10,7 +10,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | F3 gate (F3-11) | done for new file, new sheet and combined; in place and Excel computes on open stay held (`DECIDED.md` item 6) | S1, the user's findings |
 | F5-04 real Excel closure | closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); case X03 stays open for in place | W1, the user |
 | F5-05 README and decisions | partly done | S5, W5, D1, D2 |
-| F5-06 final gate | `FINAL-GATE.md` exists (D3), 35 of 38 rows done, the review agent's R3 found no `done` row wrong; open: agent beta's B5, the review agent's R1 on the head, the by-hand slice (the person), then my verdict in `PROGRESS.md` | D3, I4 |
+| F5-06 final gate | `FINAL-GATE.md` exists (D3), 37 of 38 rows done (the one left is the by-hand slice, the person's), the review agent's R3 found no `done` row wrong; open: agent beta's B5, the review agent's R1 on the head, the by-hand slice (the person), then my verdict in `PROGRESS.md` | D3, I4 |
 | The user's rules of 2026-12-01: no native browser controls, the MIT licence (`DECIDED.md` items 20 and 21) | done in the code: lint T-LINT-23 is 0 findings, `LICENSE` is there, the tooltip and drop-down are drawn by our CSS (I5), the ui lane's screens are done (U7); open: the five widget defects of S9 (agent beta's A1) | U7, I5, A1 |
 | Not in the plan, found on the way | sheet names cut by code points, undeclared parts in sheet writes, hostile-input behaviour of the readers, writer behaviour over random sequences | S1, S3, W2, W3 |
 

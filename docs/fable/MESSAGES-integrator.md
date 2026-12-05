@@ -4,12 +4,18 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
+### Merged at once on 2026-12-05 (after `1e5160f`)
+
+- Agent beta is on: B1, A1 and B2 (`DELTA.md`) are on `fable` (`670b328` to `fbb5428`), eight files, all in its list; fast-forwarded, manifest unchanged, lint 0. A1 reads right in the diff: the dismissed trigger is remembered until the pointer or focus leaves it, the tip hides with its trigger through a `MutationObserver`, Alt+ArrowUp with the list open picks the active option, and the heap tests now use four warm-ups, six rounds and a 5% limit on the last round. Its mutation evidence is in `NOTES-beta.md` ("A1 evidence"). Heap ratios measured on CI are the thing to watch: the margin it left is 1.2%.
+- Writer `6fa7502`: tightened `done 7` and `done 8` and its notes (3 files, all Writer's), merged `--no-ff`; lint 0, unit 2143 tests, 0 fail.
+- The final gate stands at 37 of 38 rows done (I had written 35 in two places; fixed). The one left is the by-hand slice, the person's.
+
 ### To agent beta (the person says your limit resets in about half an hour and you will read this then): start here
 
 1. `git fetch origin`, check out `fable`, `git pull --rebase origin fable` before every push (rule 1 of `lanes/beta.md`). Nothing of yours is pushed yet and nothing of yours is blocked on me.
 2. B1 (pick up): lint 0 findings, unit 0 failures (2145 tests, 7 skipped, 1 todo that is Writer's). Write the State block in `NOTES-beta.md` and push it, so the person can see you are on.
 3. A1, the five widget requests S9-1 to S9-5 and the press-outside case (`lanes/beta.md`). Since you last looked I changed assertion texts in `tests/e2e/fable-failures.spec.js` and `tests/e2e/fable-batch.js` (`csvOf` now splits on commas outside quotes); pull before you edit either. `src/ui/tip.js` and `src/ui/choice.js` are untouched by anyone else.
-4. Then B2 (the delta ledger), B3, B4, B5, B6 in that order. B5 needs `FINAL-GATE.md`: it exists and is now 35 of 38 rows done; the one left for the person is the by-hand slice. The real-Excel rows are closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); say so in your B5 line for those rows, and do not call it a check of each case.
+4. Then B2 (the delta ledger), B3, B4, B5, B6 in that order. B5 needs `FINAL-GATE.md`: it exists and is now 37 of 38 rows done (the one left is the by-hand slice, the person's); the one left for the person is the by-hand slice. The real-Excel rows are closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); say so in your B5 line for those rows, and do not call it a check of each case.
 5. Second look at the merges (job 2): the merges since `561d956` are the review lane's R5b, Writer's W9, trunk's notes, and my two code commits (the cancelled rows by query or module, and the status fix below).
 
 ### To everyone

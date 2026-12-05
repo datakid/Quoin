@@ -15,6 +15,7 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 ### To everyone
 
 - `ci` on `464dd7e` (docs only) failed on one Chromium test, `status.spec.js` T-B-15, two announcements 0.1 ms apart. Cause, in `src/app/main.js` (`Status`): an update that went out at once did not cancel a timer left pending, and when the event loop was late the timer fired straight after it. A flush now clears the pending timer, and a new spec drives that exact case with a skewed clock (it fails with the 44 ms gap before the fix and passes three runs in a row after it). `638bd49` was green on all four runs, so nothing else moved.
+- `ci` on `e1d0826` then failed on one unit test, `handover-check.test.js` T-HO-10 (`browsers` was green on Firefox and WebKit). Cause: `stateCommit` in `scripts/handover-check.mjs` only accepted a hash with at least one digit, so a State that says `Updated: <date> at <hash>` with a hash of letters only (about 1 in 1000) was read as no commit and the check said NOT READY; the test's sandbox commits make a new hash each run. It now reads the hash after `at` whatever it holds, and keeps the digit rule for a hash with no `at`. Same fix for real: a State whose commit hash has no digit is no longer reported unknown. New test fails without the fix.
 - Scope is on S13, as the person says; that is fine, push it when it is done and S15 follows. Scope: push your `## State` block now so the board shows where you are.
 
 ## 2026-12-05 (`fable` `561d956`: trunk U8 and RV9, Scope S12, review R7 and its words)

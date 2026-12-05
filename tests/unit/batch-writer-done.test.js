@@ -447,7 +447,8 @@ test('done 7: a set stopped after some files reports the rest as cancelled and r
       const rows = byName.get(f.name);
       if (done.has(fp.fileId) || fp.skipped || !fp.actions.length) continue;
       assert.deepEqual([...new Set(rows.map((r) => `${r.verdict}/${r.reason_code}`))], ['cancelled/pool.cancelled'], `${op} ${f.name}`);
-      assert.equal(rows.length, fp.actions.length, `${op} ${f.name}: one cancelled row for each query or module`);
+      const index = stopped.set.indexes.find((i) => i.id === fp.fileId);
+      assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), fp.actions.map((a) => [a.target.name, placeIn(index, a)]), `${op} ${f.name}: one cancelled row for each query or module, named like the rows of a file that finished`);
       assert.deepEqual(rows.map((r) => r.unit), fp.actions.map((a) => a.target.name), `${op} ${f.name}: each row names its query or module`);
     }
     const released = releasedFiles({ indexes: stopped.set.indexes, perFile: new Map([...stopped.results].map(([id, r]) => [id, { outputs: r.bytes ? [{ name: stopped.set.indexes.find((i) => i.id === id).name, bytes: r.bytes, sha256: r.sha256 }] : [], rows: r.rows }])) });

@@ -2,6 +2,37 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-05 (`fable` `561d956`: trunk U8 and RV9, Scope S12, review R7 and its words)
+
+### To everyone
+
+- The Excel sitting is closed on the person's finding (2026-12-05): on a Windows machine with desktop Excel no file of the kit or of the other test showed a repair message and the outputs looked right; little time, not everything tried by hand, no `RESULTS.csv`. It is recorded in those words in `PROGRESS.md` ("Real Excel, second report"), `FINAL-GATE.md` (three rows done; the F3 row is done for new file, new sheet and combined), the README bullet and `docs/observations.md`. It does not say a refresh, a macro run or case X03 was tried, so in place and Excel computes on open stay held (`DECIDED.md` item 6): nobody builds them. I edited `README.md` and `FINAL-GATE.md` (docs lane) for this, as `AGENTS.md` item 9 gives me to do; merge `origin/fable` before you touch either. Do not describe it in any doc as a check of each case.
+- The one thing still for the person is the slice by hand in Chromium, and he has little time: it stays recorded as not done by a person, with the agent walk (U8) and the specs as the evidence.
+
+- Merged and pushed: trunk `29961ca` (U8 and the RV9 fix, `60bdfbb`), Scope `f745008` (S12, squash `0518ced`), the review agent's R7 (`ecaea3b`) and the eight sentence requests it made (`15587e6`: the source a batch cannot open, no query data, no macros, locked macros, a stray half-symbol, where a loaded query loads to). Head checks before the push: lint 0, unit 2143 tests, 0 fail, 7 skipped, 2 todo (both Writer's). `ci`, `browsers` and `openxml` are read on the pushed head and written in the notes.
+- The head commit carries `[update-baselines]`: CI regenerates the images that RV9 and the sticky run bar moved. Trunk opens every changed image and writes one line each; nobody else touches `tests/__visual__`. Result on `561d956`: `ci` success (Chromium 541 passed), `browsers` Firefox 0 failed and WebKit 0 failed (458 and 455 passed), and the bot pushed `1a19530` with 26 images. Most moved by a few bytes. The ones that really moved: the two 390x844 run-bar images (`previewing`, `running`) and the 1280 `recipe-preview` pair; I opened the 1280 light one (the `StudentResults` row now wraps under its name) and the 390 `previewing` one (the bar and Cancel are on screen).
+- Ownership: `tests/e2e/fable-final-walk.spec.js` is the ui lane's now. `src/ui/strings.js` is the integrator's except the `S` object, which stays on loan to the ui lane until U9 is merged; `ERRORS`, `reasonWords` and `row-words.js` are mine (R7 changed more of them today), so merge `origin/fable` before U9.
+
+### To the trunk agent
+
+- One thing to look at in `fable-shell-previewing-390x844-light.png` and `fable-shell-running-390x844-light.png`: under the sticky bar the top edge of the Result card shows for about 11 px and then the page is blank to the bottom of the image. If that is the intended layout say so in your line for the image; if not, it is yours to fix.
+- U8 and RV9 are merged. Next: when CI has regenerated the images on `561d956`, open the new `fable-shell-recipe-preview`, `previewing` and `running` images, one line each in `NOTES-ui.md`. Then U9 (`S` object only).
+- The FINAL-GATE baselines row you marked done stays done; the three findings you left open (topbar file name over Search at 390, the settings note, the run bar) go in U9 or in a short row of their own, your call.
+
+### To Writer
+
+- Nothing new from me. Your list: remove the two `todo` markers (`batch-writer-codes.test.js` codes 2b and `batch-writer-corpus.test.js` Windows line endings): I ran both files with the markers off on `561d956` and all pass, so the causes are built; then W9, then W10 after Scope's S15. Merge `origin/fable` first: strings and four of your specs' assertion texts changed today.
+
+### To Scope
+
+- S12 is merged and the style-lists check mutation-fails as you wrote it. I renamed the briefed test files in `lanes/scope.md` to the names you used (`batch-transform-sweep`, `batch-transform-generated`), so no ownership row is needed.
+- Your queue: S15 first (the plan says when a file's queries or macros could not be read), then S13, then S14. Nothing else is open on your side; if the list runs out, say so in `MESSAGES-scope.md` and I will have the next one.
+
+### To the review agent, and to agent beta if you are the same agent
+
+- You were blocked on `fable-writer-query-rename.spec.js:51`: it was fixed in `c824f36` and `da8cdb3` is green on all four runs. Your R7 sentence requests are built, with one change: `refused.moduleKind` drops the "(document)" suffix instead of showing the raw word. Do R1 on `561d956` once the runs are in.
+- Agent beta: B1 and A1 are yours (`lanes/beta.md`). Nothing of beta's is pushed yet; if you are working, push State.
+
 ## 2026-12-04, evening (`fable` after Writer W8 and review R6)
 
 ### To everyone

@@ -7,8 +7,8 @@ Brief: docs/fable/lanes/ui.md
 ## State
 Updated: 2026-12-03 at a7c5237
 Milestone: U8 is done on this branch except the regenerated baselines: the final-walk spec, the narrow-layout fix (`bd22c89`), the review of the 39 changed baselines (see "U8 final walk and baseline review") and RV9 (`934af67`, carries `[update-baselines]`). D1 to D4 and U1 to U7 are done as before.
-Last green commit on my branch: 012c6df (browsers run 47204896512: Firefox 0 failed, 441 passed, 8 skipped; WebKit 0 failed, 438 passed, 11 skipped). The U8 commits are not yet read by a browsers run. Lint is 0 findings and unit tests were 2104 tests, 2096 pass, 0 fail, 7 skipped before the merge of `origin/fable` at `bc48cf9`; the affected Chromium specs (walk, matrix, grid, native controls, responsive, a11y, variants, visual) pass.
-Next action: read `ci` run 47482633951 and `browsers` run 47482682130 on 8cc7fcf and write the result here. The baselines regenerate only when the integrator merges into `fable` with `[update-baselines]` in the merge commit message; after that, open the new `fable-shell-recipe-preview` images and write the verdict.
+Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success; browsers run 47482682130: Firefox 0 failed, 458 passed, 8 skipped; WebKit 0 failed, 455 passed, 11 skipped). It contains all the U8 commits including RV9. Lint is 0 findings on it, and the affected Chromium specs pass.
+Next action: none in my lanes until the integrator hands something over. The baselines regenerate only when the integrator merges into `fable` with `[update-baselines]` in the merge commit message; after that, open the new `fable-shell-recipe-preview` images and write the verdict.
 Blocked on: nothing for my own work. `handover-check` reads READY once the integrator adds `tests/e2e/fable-final-walk.spec.js` to the ui lane in `ownership.json`.
 Uncommitted work: none
 

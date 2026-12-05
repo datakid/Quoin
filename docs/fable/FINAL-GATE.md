@@ -10,6 +10,7 @@ Whole-suite evidence used by many rows:
 
 - Docs lane, `d76b9bc`: `node tests/lint/run.js` is 0 findings, `npm run test:unit` is 2073 tests, 2067 pass, 0 fail, 5 skipped, 1 todo.
 - Integrator, `b141e9c` (`AGENTS.md` status table): `ci` success, `openxml` success, `browsers` run 47087051797 Firefox 0 failed (439 passed, 6 skipped) and WebKit 0 failed (436 passed, 9 skipped).
+- ui lane, `8cc7fcf` (the walk spec, the narrow-layout fix and RV9): `ci` run 47482633951 success; `browsers` run 47482682130 Firefox 0 failed (458 passed, 8 skipped) and WebKit 0 failed (455 passed, 11 skipped).
 - Docs lane, local Chromium 141 before the last merge: 504 passed, 2 skipped, 1 failed. The failure is `visual.spec.js` T-I-04 `08-vba-module` at 390x844 light (743 pixels) and it fails the same way at `96bf230^`, so it is not from the U7 work. `ci` on `b141e9c` is the Chromium result of record.
 
 ## Section 9, every phase

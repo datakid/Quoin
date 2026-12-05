@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-03 at f30f623
-Milestone: S1 to S10, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S10 is handed back (line endings, the vba reason table)
-Last green commit on my branch: bd08ab2 (CI green); f30f623 merges origin/fable 27f6319 on top of it: lint 0 findings, unit 2097 tests, 2091 pass, 0 fail, 5 skipped, 1 todo that is Writer's (its marker can go, S10), `check-ownership lane scope` all owned
+Updated: 2026-12-04 at 6013905
+Milestone: S1 to S11, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S11 is handed back (every reason code from throw to words, requests S11-1 to S11-7)
+Last green commit on my branch: b9937ea (CI green); f472b6d is S11 and 6013905 merges origin/fable cde53b5 on top: lint 0 findings, unit 2116 tests, 2108 pass, 0 fail, 7 skipped, 1 todo that is Writer's, `check-ownership lane scope` all owned
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none
@@ -195,6 +195,112 @@ A row for a module text a macro cannot hold carries `verdict` `refused`, `reason
 
 The limits are fixed (`DEFAULT_LIMITS`), so `row-words` can state 1023 and 4194304 without the row carrying them; for `{char}` and `{cp}` it needs either the module text and project at hand or the row to carry them, which is the integrator's decision.
 
+## S11: every reason code the app can show, from throw to words (2026-12-04)
+
+How it was done: every code a file under `src/` can put in a `QuoinError` or a row's `reason_code` was listed by a scan of the source (115 literal codes plus the ones built from `REFUSAL_CODES`, `e.code`, `run.error.code` and `fp.skipped.code`), compared with `ERRORS` in `strings.js`, and each code of the families I was given (`file`, `zip`, `xml`, `m`, `pool`, `refused`, `skip`, `unit`, `write`) was pushed through the public path to a report row: `indexWorkbook`, `resolvePlan`, `executeFile` or `executeTransform`, `reportRows` (which runs `reasonWords`). What a person reads is the row's `reason` column. Damage that appears after indexing was made by rebuilding the workbook's zip with `rawZip` and patching one entry. The new tests are in `tests/unit/batch-transform-words.test.js` (12 tests).
+
+Command: `node --test tests/unit/batch-transform-words.test.js`; result on this commit: 12 pass, 0 fail; `node tests/lint/run.js`: 0 findings; unit: all pass; `check-ownership lane scope`: all owned.
+
+Breaks: for each of the 39 codes whose words the tests check through `ERRORS`, I deleted that code's entry from `ERRORS` and ran the file: every one failed (`file.unsupportedExtension`, `file.lockFile`, `file.xls`, `file.xlsb`, `file.ods`, `file.strict`, `file.encrypted`, `file.notWorkbook`, `file.tooLarge`, `zip.crc`, `zip.size`, `zip.range`, `zip.local`, `zip.inflate`, `zip.method`, `zip.duplicate`, `zip.name`, `zip.central`, `zip.zip64`, `zip.encrypted`, `xml.parse`, `xml.doctype`, `unit.notTable`, `unit.binding`, `unit.nameCollision`, `unit.missing`, `m.depth`, `refused.inPlaceHeld`, `refused.excelComputeHeld`, `refused.cellTooLong`, `refused.tooLarge`, `refused.cellInvalid`, `skip.noMatchingUnit`, `skip.notApplicable`, `pool.cancelled`, `pool.failed`, `verify.readBack`, `write.selfcheck`, and `write.verify`). The words a row takes from the query engine itself (`unit.parse`, `unit.error`, `skip.missingColumn`) are pinned as exact text, and the `m.rows` sentence is pinned too. `strings.js` was restored after each break.
+
+### One defect found and fixed in my own file
+
+A unit stopped by the row limit (`more.limits.maxRows`) was a row whose `reason` read `[object Object]`: `failureReason` in `execute/transform.js` turned the stop's detail object into text. It now reads "The result has more than 5 rows, the most one unit may hold. Filter the table or raise the row limit in the recipe." (the row limit of the recipe, with thousands separators). The test failed on the old text and passes on the new one.
+
+### The table
+
+Where: "row" is a report row or the result matrix (through `reasonWords`), "editor" is the single-file path (through `errorMessage`). `batch-transform-words` is the file named above; the number is the test's place in it.
+
+| Code | Thrown at | Words a person reads | Where | Test and result |
+|---|---|---|---|---|
+| `file.encrypted` | `core/workbook.js:33` | This workbook is encrypted. Remove the password in Excel first. | row, editor | batch-transform-words #1: tested |
+| `file.lockFile` | `batch/index/refusal.js:3`, `batch/index/file-index.js:61` | Skipped. This is an Excel lock file. | row | batch-transform-words #1: tested |
+| `file.notWorkbook` | `core/workbook.js:31`, `core/workbook.js:35`, `core/workbook.js:41` | This is not an Excel workbook. | row, editor | batch-transform-words #1 (and every damaged file at indexing, request S11-2): tested; words misleading for a damaged file |
+| `file.ods` | `core/workbook.js:53` | OpenDocument spreadsheets are not supported. | row, editor | batch-transform-words #1: tested |
+| `file.strict` | `core/workbook.js:64` | Strict Open XML workbooks are not supported. | row, editor | batch-transform-words #1: tested |
+| `file.tooLarge` | `core/workbook.js:39` | This file is larger than 200 MB. | row, editor | batch-transform-words #2: tested; words wrong for a file that expands past the limits (S11-1) |
+| `file.unsupportedExtension` | `batch/index/refusal.js:3`, `batch/index/file-index.js:62` | Skipped. Quoin opens .xlsx, .xlsm, .xltx and .xltm files. | row | batch-transform-words #1: tested |
+| `file.xls` | `core/workbook.js:34` | Legacy .xls files are not supported. Save as .xlsx or .xlsm in Excel. | row, editor | batch-transform-words #1: tested |
+| `file.xlsb` | `core/workbook.js:50` | Binary workbooks (.xlsb) are not supported. | row, editor | batch-transform-words #1: tested |
+| `m.depth` | `batch/execute/replace.js:87`, `core/m/engine.js:163`, `core/m/engine.js:226` | Stopped: recursion is too deep. | row, editor | batch-transform-words #6: tested |
+| `m.needBinding` | `core/m/runtime.js:14` | (none) | none | none: internal stop signal, retried by the runtime and turned into `unit.binding`; never a row code |
+| `m.parse` | `core/pq/members.js:298` | {message} | editor | none: editor only (`workspace.js` 718, 809, 886); a batch row says `unit.parse` |
+| `m.rows` | `app/workspace.js:822`, `core/m/eval.js:447` | Stopped at {n} rows. | row (engine sentence), editor | batch-transform-words #6: tested; the row said `[object Object]` before S11 (fixed in `transform.js`) |
+| `m.timeout` | `app/runner.js:55`, `app/runner.js:88`, `app/collect-run.js:27` | Stopped after {s} s. | row, editor | pool-timeout.test.js (checks `reasonWords`): tested before S11 |
+| `pool.cancelled` | `app/outputs.js:70` | Cancelled. No output was written for this file. | row | batch-transform-words #9: tested |
+| `pool.failed` | `app/collect-run.js:27` | The worker stopped while it handled this file. Nothing was written for it. | row | batch-transform-words #9 (the row built with `failedResult`; the plan-run.js throw site is the worker pool, reached by the cancel specs only): tested; words say "worker" (S11-5) |
+| `refused.cellInvalid` | `core/sheet/sheet-xml.js:18` | A cell or a column name holds text that a sheet cannot store. Nothing was written. | row, editor | batch-transform-words #8: tested |
+| `refused.cellTooLong` | `core/sheet/sheet-xml.js:17` | A cell holds more text than a sheet cell can. Nothing was written. | row, editor | batch-transform-words #8: tested |
+| `refused.duplicate` | `batch/execute/changes.js:245` | The recipe targets the same query or module twice in this file. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.excelComputeHeld` | `batch/execute/transform.js:95` | Letting Excel compute on open is not released yet. Nothing was written. | row | batch-transform-words #8: tested |
+| `refused.exists` | `batch/execute/changes.js:57`, `batch/execute/changes.js:85`, `batch/execute/changes.js:161` | This name is already used in the file. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.inPlaceHeld` | `batch/execute/transform.js:95` | Writing in place is not released yet. Nothing was written. | row | batch-transform-words #8: tested |
+| `refused.loaded` | `core/pq/members.js:176` | This query loads to the workbook, so it cannot be removed. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.moduleKind` | `batch/execute/changes.js:179` | This kind of module is not edited here. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.name` | `batch/execute/changes.js:55`, `batch/execute/changes.js:81`, `batch/execute/changes.js:161` | This name cannot be used. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.noMacros` | `batch/execute/changes.js:132` | This file has no macro project. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.referenced` | `core/pq/members.js:177` | Other queries refer to this name, so it cannot be renamed. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.renameLoaded` | `core/pq/members.js:177` | This query loads to the workbook, so it cannot be renamed. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.tooLarge` | `core/sheet/sheet-xml.js:23` | This table has more rows or columns than a sheet holds. Nothing was written. | row, editor | batch-transform-words #8: tested |
+| `refused.unsupported` | `batch/execute/changes.js:253` | Renaming a module is not supported. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `refused.usedBy` | `core/pq/members.js:176` | Other queries use this one, so it cannot be removed. Nothing was changed. | row | Writer's W8 (query and module path): not mine: the writer path |
+| `skip.missingColumn` | `batch/execute/transform.js:114` | A column or field this query reads is not in this unit, so it was skipped. The other units are not affected. | row (the engine message) | batch-transform-words #5: tested; the row shows the query engine's own sentence, the strings.js text is not shown |
+| `skip.noMatchingUnit` | `batch/resolve/resolve.js:106` | No sheet in this file matches the scope. The file was left as it is. | row | batch-transform-words #9: tested; words say "sheet" for a tables scope too (S11-4) |
+| `skip.notApplicable` | `batch/resolve/resolve.js:43`, `batch/execute/collect.js:69`, `batch/execute/changes.js:52` | Nothing in this file matches the recipe. The file was left as it is. | row | batch-transform-words #12: tested |
+| `unit.binding` | `batch/execute/units.js:38` | The query needs the source {detail}, which cannot be read in a batch. Nothing was written. | row | batch-transform-words #5: tested |
+| `unit.error` | `batch/execute/units.js:33` | The query failed for this unit. Nothing was written. | row (the query's own message) | batch-transform-words #5: tested |
+| `unit.missing` | `core/snapshot.js:34`, `core/snapshot.js:35` | The sheet or table {detail} is no longer in the file. Nothing was written for this unit. | row | batch-transform-words #7: tested |
+| `unit.missingColumn` | `batch/execute/units.js:32` | A column or field this query reads is not in this unit, so it was skipped. The other units are not affected. | none | none: dead as words: `runUnit` returns it as a status, `transform.js` 114 turns it into `skip.missingColumn`; no row carries it (S11-6) |
+| `unit.nameCollision` | `core/snapshot.js:36` | The sheet {detail} has the same name as a table or query in the workbook, so it cannot be read as a source. Nothing was written. | row | batch-transform-words #7: tested |
+| `unit.notTable` | `batch/execute/units.js:26` | The query returned a value of kind {detail}, not a table, so there is nothing to write for this unit. | row | batch-transform-words #5: tested |
+| `unit.parse` | `batch/execute/units.js:29` | The query could not be parsed for this unit. Nothing was written. | row (the engine message and position) | batch-transform-words #5: tested |
+| `write.selfcheck` | `core/save.js:102`, `core/save.js:214`, `core/save.js:215` | The file could not be written safely. Nothing was downloaded. | row, editor | batch-transform-words #10: tested |
+| `write.verify` | `app/file-save.js:23` | The saved file did not read back the same as what was written, so it may be damaged. Save it again or download it instead. | editor | batch-transform-words #11 (the picker throws; the glue in `main.js` 886 is not reachable from node): tested |
+| `xml.doctype` | `core/xml.js:31` | This file contains XML features Quoin does not open. | row at run time, editor | batch-transform-words #4: tested; no step to take in the words (S11-3) |
+| `xml.edit` | `core/xml.js:269` | A part of the workbook could not be edited safely. Nothing was changed. | none | none: dead by construction: the edits are built by the code itself and cannot overlap for any input I could make |
+| `xml.parse` | `core/xml.js:13`, `core/xml.js:16`, `core/xml.js:46` | A part of the workbook is not valid XML and could not be read. | row at run time, editor | batch-transform-words #4: tested; no step to take in the words (S11-3) |
+| `zip.central` | `core/zip-read.js:144`, `core/zip-read.js:149` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.crc` | `core/zip-read.js:93` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.duplicate` | `core/zip-read.js:175` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.encrypted` | `core/zip-read.js:166` | This file is password protected. Remove the password in Excel first. | row, editor | batch-transform-words #1 and #3: tested |
+| `zip.eocd` | `core/zip-read.js:124`, `core/workbook.js:46` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | none | none: dead as shown words: `openWorkbook` re-codes it to `file.notWorkbook` (`workbook.js` 46) and the query data to `pq.package` (`datamashup.js` 33) |
+| `zip.inflate` | `core/inflate.js:21` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.local` | `core/zip-read.js:73` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.method` | `core/zip-read.js:167` | This file uses a compression method quoin does not read. Open it in Excel and save a copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.name` | `core/zip-read.js:28`, `core/zip-read.js:30`, `core/zip-read.js:31` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.range` | `core/zip-read.js:75`, `core/zip-read.js:138` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.size` | `core/zip-read.js:92` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+| `zip.write` | `core/zip-write.js:30`, `core/zip-write.js:84` | The workbook could not be assembled. Nothing was downloaded; try again. | none | none: dead by construction: `entry has no data` is an internal invariant, `archive too large` is guarded earlier by `output.zipTooLarge` (`outputs.js` 144, 171) and `limit.entries` |
+| `zip.zip64` | `core/zip-read.js:130`, `core/zip-read.js:132` | This file uses ZIP64 storage, which quoin does not read. Open it in Excel and save a copy. | row at run time, editor | batch-transform-words #3: tested; at indexing the same file reads "This is not an Excel workbook." (S11-2) |
+
+The `refused.*` rows of the query and module path (`exists`, `name`, `duplicate`, `moduleKind`, `noMacros`, `unsupported`, `loaded`, `usedBy`, `renameLoaded`, `referenced`) belong to the Writer's W8; their words are in the table for reading only. `vba.*` and `pq.*` are the Writer's too. W8's own table was not on `fable` when this was written, so the second read of its words (any writer code whose words cannot be understood without the code name) is still to do.
+
+### Dead words
+
+- `zip.eocd`, `zip.write` and `xml.edit` have words no input can show. Their throw sites stay (lint rule T-LINT-15 asks for a message for any literal code in a `QuoinError`), so the strings stay too.
+- `m.needBinding` is an internal stop that the runtime retries and `units.js` turns into `unit.binding`; it never reaches words.
+- `unit.missingColumn` has words but no row carries it: `runUnit` returns it as a status and `transform.js` line 114 writes `skip.missingColumn`. Its string can go (request S11-6).
+
+### Codes of the other families
+
+49 codes outside the families above (`align`, `cells`, `cfb`, `check`, `limit`, `opc`, `output`, `ovba`, `plan`, `recent`, `recipe`, `refresh`, `scope`, `verify`) were found by the same scan but not read through. By grep, 7 of them have no test that names the code (`align.unreadable`, `cells.ref`, `cells.sheet`, `check.query`, `opc.contentTypes`, `output.failed`, `output.range`) and 43 have no test that checks their words. `recent.name`, `recent.store`, `recipe.ignored`, `recipe.unknownField` and `refresh.notApplied` are warnings or store results shown through their own functions in `strings.js` (`recipeIgnoredBlock` and the like), not through `ERRORS`. These are for whoever owns them; I did not change anything there.
+
+### Requests (exact) to the integrator
+
+S11-1 (`strings.js`, `file.tooLarge`). Situation: a small file that expands past the limits (`limit.total`, `limit.entry`, `limit.ratio`, `limit.entries`, `limit.cfb`) is refused as `file.tooLarge`, and the row says "This file is larger than 200 MB." Proposed: "This file is too large to open safely. It is over 200 MB, or it expands to more than Quoin can hold."
+
+S11-2 (`batch/index/refusal.js`, `refusalFor`). Situation: a damaged workbook (bad checksum, bad central directory, unsupported compression, ZIP64, a part that is not XML, a DOCTYPE) is indexed as `file.notWorkbook`, so the row says "This is not an Excel workbook."; the same file, if it breaks after indexing, says the damaged-file sentence, and the editor says it too. Proposed: `refusalFor` returns `error.code` for a `zip.*` or `xml.*` code (except `zip.eocd`, which `openWorkbook` already turns into `file.notWorkbook`, and `zip.encrypted`, which stays `file.encrypted`), so the words in `ERRORS` apply; `REFUSAL_CODES` and the tests that name it change with it.
+
+S11-3 (`strings.js`, words with no step to take). `xml.parse`: "A part of the workbook is not valid XML and could not be read. Open the file in Excel, save a copy and try that copy." `xml.doctype`: "This workbook contains XML features that Quoin does not open. Open it in Excel, save a copy and try that copy." `xml.edit` (dead, see above) can be left.
+
+S11-4 (`strings.js`, `skip.noMatchingUnit`). Situation: the scope is tables or workbook and the file has none, yet the row says "No sheet in this file matches the scope." Proposed: "No sheet or table in this file matches the scope. The file was left as it is."
+
+S11-5 (`strings.js`, `pool.failed`). Situation: the worker died; the row says "The worker stopped while it handled this file." Proposed: "Quoin stopped working on this file before it finished, so nothing was written for it. Run it again."
+
+S11-6 (`strings.js`). Delete the entry `unit.missingColumn`; no row carries it.
+
+S11-7 (`strings.js`, spelling of the name). `zip.method` and `zip.zip64` write "quoin" in lower case inside a sentence where the others write "Quoin". Proposed: "This file uses a compression method Quoin does not read. Open it in Excel and save a copy." and "This file uses ZIP64 storage, which Quoin does not read. Open it in Excel and save a copy."
+
 ## Requests for other owners (exact)
 
 Done and no longer open: the two name-length fixes (`96eae75`), the `.xlsx` rule (`25993ea`), one `cancelled` row per unit, the stop inside a transform file (`DECIDED.md` item 15, built in S6), `batch-scale.test.js` in the Scope row, the strings for every code below, the two lines of `execute/index.js` and the four e2e lines.
@@ -374,4 +480,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK S10
+HAND BACK S11

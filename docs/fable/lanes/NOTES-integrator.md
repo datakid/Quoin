@@ -3,29 +3,32 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-04 at 9ef65ae
-Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `063977e` (the whole queue: U7, D1 to D4, `FINAL-GATE.md`), Scope through S10 (squash `bd08ab2`), Writer through `54ed243` (W7 and oracles), the review lane through `ddd3471` (R3: no `done` row wrong); row words for every macro refusal in `row-words.js`; new packages out: U8 (trunk), S11 (Scope), R5 (review), W8 (Writer); agent beta onboarded and not yet started
-Last green commit on my branch: 24eae38 (`ci` success, `openxml` success, `browsers` run 47212916614 Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped; lint 0 findings, unit 2104 tests, 2096 pass, 0 fail, 7 skipped (two are Writer's Python oracle tests, skipped where Python tools are missing), 1 todo). Later commits are docs only (`ci` success on `a53d155`)
-Next action: `git fetch origin` and merge what the lanes finished: Writer W8, Scope S11, trunk U8, the review lane R5 and its State in the six-field form, agent beta's first push (none yet: it needs its own chat); when B5 is in, write the `FINAL-GATE.md` verdict in `PROGRESS.md`; the person's rows stay open (Excel sitting, the slice by hand)
+Updated: 2026-12-04 at b4782e2
+Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `063977e` (the whole queue: U7, D1 to D4, `FINAL-GATE.md`), Scope through S10 (squash `bd08ab2`), Writer through `54ed243` (W7 and oracles), the review lane through `19350a1` (R3: no `done` row wrong; R5: 39 baselines read, one cosmetic defect RV9, routed to trunk); Scope through S11 (squash `c06c602`; its seven requests built as `225ccdd`, DECIDED 25); row words for every macro refusal in `row-words.js`; new packages out: U8 (trunk), S12 to S14 (Scope), R6 (review), W8 (Writer); agent beta onboarded and not yet started
+Last green commit on my branch: 93e6511 (`ci` success, `openxml` success, `browsers` run 47332515078 Firefox 0 failed, 444 passed, 8 skipped, WebKit 0 failed, 441 passed, 11 skipped; lint 0 findings, unit 2118 tests, 2110 pass, 0 fail, 7 skipped (two are Writer's Python oracle tests, skipped where Python tools are missing), 1 todo that is Writer's). Later commits are docs only
+Next action: `git fetch origin` and merge what the lanes finished: Writer W8, Scope S12, trunk U8 (with the RV9 wrap fix and a `[update-baselines]` push), agent beta's first push (none yet: it needs its own chat); read `ci` and `browsers` on each code head; when B5 is in, write the `FINAL-GATE.md` verdict in `PROGRESS.md`; the person's rows stay open (Excel sitting, the slice by hand)
 Blocked on: none
 Uncommitted work: none
 
-## Handover checks at the branch tips (2026-12-03 21:30 UTC, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)
+## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)
 
 | Agent | Tip | Result |
 |---|---|---|
-| Writer | `54ed243` | NOT READY: the State names `ccc5ab5`; files changed after it |
-| Scope | `b9937ea` | READY |
+| Writer | `54ed243` | NOT READY: the State names `ccc5ab5`; 9 files outside the notes changed after it |
+| Scope | `0fe7c72` | READY |
 | Trunk | `063977e` | READY |
-| Review | `ddd3471` | NOT READY: the State is a list, not the six fields, and names no commit |
+| Review | `19350a1` | READY (State in six fields since R5) |
 | Beta | not started | the seed State names `6ea1ec8` |
 
 ## Open items
 
 - The review agent's claim that the user told it to write to the other agents itself is confirmed by the user (2026-12-04). He guesses the review agent may be the same agent as agent beta; if so, one chat carries both lanes (`fable-review` for review work, `fable` for beta's own files). Its work is still checked on its evidence like everyone's.
-- `src/ui/row-words.js` fills only `vba.encoding`; `vba.codepage`, `vba.nul`, `vba.surrogate`, `vba.lineLength`, `vba.attribute` and `vba.tooLarge` still show placeholders until Scope's S10 table gives their text.
+- RV9 (cosmetic, from R5): `StudentResults` meta wraps in `fable-shell-recipe-preview` at 1280; with trunk as a request inside U8 (board, 2026-12-04).
 - `docs/fable/DECIDED.md` item 23 (a press outside an open list keeps the old value) is built in assignment A1 by agent beta; the unit and e2e tests for it are beta's.
 - `beta` and `main` are untouched. The `beta` branch is already merged into `main` (`main` is `beta` plus merge commits, the same tree at `bf555ca`), and the user says `main` settled the native-control point there (styled select lists, `f6eabc8`), so rule 20 is no question for that line. Beta's B3 rehearses `fable` against `main`; B4 reads `main`'s select lists against `choice.js`.
+- The Excel kit built at `29ba978` (26 cases, `node scripts/make-excel-kit.mjs`) was reviewed independently by a scripted pass the user relayed (2026-12-04): 21 of 21 checks pass, no kit defect. I re-checked the fingerprints: every SHA-256 in `CHECKLIST.md` matches a shipped file. Expect notes, not ticks, for cases 21 and 22 (observation cases); case 16 has no output by design (Quoin must refuse the protected file); `RESULTS.csv` has a `note` column and `read-excel-results.mjs` prints it with each failure.
+- A filled `RESULTS.csv` came back on 2026-12-04, but from an agent without desktop Excel: all 26 cases and the edition row read `cannot` in every column, so `read-excel-results.mjs` reports nothing checked and the real-Excel row of `FINAL-GATE.md` stays open. Its notes are a static read of the files and every one agrees with the checklist (queries and modules present or gone as stated, signature stripped in 11 and 15 and kept in 22, `refreshOnLoad` on `StudentResults` in 06 and X01, the 15-emoji and 14-emoji-plus-`-2` sheet names in 23, X03 keeps `=SUM(A1:A2)` and the merge `B2:C2`). Case 16 (refusal) needs Quoin in the loop and is not covered. This is file evidence, not an Excel sitting.
+- LibreOffice 2026-12-04: all 33 output workbooks of the kit built at `29ba978` (every case's output files, `expected-by-quoin.xlsx` of X01 and X02 included) convert to CSV headless with exit 0, no error text in any log and a non-empty first sheet whose cells match the case (`soffice --headless --convert-to csv`, one fresh profile). It exports the first sheet only; the other sheets were read by openpyxl in the returned static check. LibreOffice is lenient, so this is a second app opening the files and not a statement about Excel.
 - Tokens: the user keeps his in place until the work is finished and rotates and updates it himself, directly. It is in no file, commit, message or memory, and I note none. The repo is attached to the session with push access, so none is needed.
 
 ## Merge log
@@ -46,3 +49,5 @@ Uncommitted work: none
 | 2026-12-03 | `fable-scope` | `b9937ea` | squash | S10; ownership clean; lint 0, unit 2101 tests 0 fail |
 | 2026-12-03 | `fable-writer` | `54ed243` | `--no-ff` | W7 oracles; ownership clean |
 | 2026-12-03 | `fable-review` | `ddd3471` | `--no-ff` | R3; notes and messages only; ownership clean; `0fd395c` green on all four |
+| 2026-12-04 | `fable-review` | `19350a1` | `--no-ff` `d9c7cca` | R5; notes and messages only; ownership clean; lint 0 |
+| 2026-12-04 | `fable-scope` | `0fe7c72` | squash `c06c602` | S11; ownership clean (4 files, all scope); lint 0, unit 2116 tests 0 fail; then `225ccdd` builds S11-1 to S11-7 (unit 2118, 0 fail; the 61 e2e specs that read a report or a refusal pass in local Chromium; Firefox and WebKit read on `93e6511`: 0 failed each) |

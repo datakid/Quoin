@@ -36,7 +36,7 @@ const expected = [
   ['locked.xlsx', 'skipped', 'file.encrypted'],
   ['notes.txt', 'skipped', 'file.unsupportedExtension'],
   ['old.xls', 'skipped', 'file.unsupportedExtension'],
-  ['traversal.xlsx', 'skipped', 'file.notWorkbook'],
+  ['traversal.xlsx', 'skipped', 'zip.name'],
   ['z.xlsx', 'ready', null],
   ['~$a.xlsx', 'skipped', 'file.lockFile']
 ];

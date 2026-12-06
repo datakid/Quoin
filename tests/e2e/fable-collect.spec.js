@@ -55,7 +55,7 @@ test('fable collect: export everything downloads one zip with a folder per workb
   const snap = await setSnapshot(page);
   expect(snap.state).toBe('done');
   expect(snap.move).toBe(null);
-  expect([snap.counts.ready, snap.counts.skipped, snap.counts.failed]).toEqual([2, 2, 0]);
+  expect([snap.counts.ready, snap.counts.skipped, snap.counts.refused, snap.counts.failed]).toEqual([2, 1, 1, 0]);
   await expect(page.locator('.set-run-text')).toHaveText('Done');
 });
 

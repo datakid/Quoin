@@ -67,7 +67,7 @@ test('a collect run moves the session through running to done and returns the zi
   assert.deepEqual(all.slice(0, 2), ['index.xlsx', 'report.csv']);
   assert.equal(all.some((n) => n.startsWith('east/mixed/queries/')), true);
   assert.equal(out.rows.length > 3, true);
-  assert.equal(out.rows.find((r) => r.file === 'old.xls').verdict, 'refused');
+  assert.equal(out.rows.find((r) => r.file === 'old.xls').verdict, 'skipped');
   assert.equal(out.name, 'Collect 2026-11-14.zip');
 });
 

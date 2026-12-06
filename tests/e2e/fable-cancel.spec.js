@@ -172,7 +172,7 @@ test('fable cancel: stopping the 50-file Transform Preview in the middle leaves 
 
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible({ timeout: 120000 });
-  await expect(panel(page).locator('.recipe-notes')).toContainText('43 would change · 4 skipped · 4 refused');
+  await expect(panel(page).locator('.recipe-notes')).toContainText('43 would change · 5 skipped · 3 refused');
   const outputs = await page.evaluate(() => [...window.__quoin.preview.perFile].reduce((n, [, held]) => n + held.outputs.length, 0));
   expect(outputs).toBe(43);
 });
@@ -225,8 +225,8 @@ test('fable cancel: stopping the 50-file Transform Get while the workers run wri
   expect(cancelled).toHaveLength(44);
   expect(cancelled.every((r) => r[3] === 'pool.cancelled' && r[1] !== '')).toBe(true);
   expect(cancelled.filter((r) => ['a05.xlsx', 'c30.xlsx', 'e44.xlsx'].includes(r[0])).map((r) => [r[0], r[1]])).toEqual([['a05.xlsx', 'Notes'], ['c30.xlsx', 'Extra'], ['c30.xlsx', 'Tail'], ['e44.xlsx', 'Summary']]);
-  expect(accounted.filter((r) => r[2] === 'skipped').map((r) => r[3])).toEqual(['skip.noMatchingUnit', 'skip.noMatchingUnit', 'skip.noMatchingUnit']);
-  expect(accounted.filter((r) => r[2] === 'refused')).toHaveLength(4);
+  expect(accounted.filter((r) => r[2] === 'skipped').map((r) => r[3])).toEqual(['skip.noMatchingUnit', 'skip.noMatchingUnit', 'skip.noMatchingUnit', 'file.unsupportedExtension']);
+  expect(accounted.filter((r) => r[2] === 'refused')).toHaveLength(3);
   expect(accounted).toHaveLength(51);
 
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), getButton(page).click()]);

@@ -45,7 +45,7 @@ test('fable recipe files: a file with a byte order mark and Windows line endings
   await twoBooks(page);
   const text = `\ufeff${JSON.stringify(recipe, null, 2).replace(/\n/g, '\r\n')}\r\n`;
   await recipeInput(page).setInputFiles({ name: 'bom.quoin-recipe.json', mimeType: 'application/json', buffer: Buffer.from(text, 'utf8') });
-  await expect(panel(page)).toContainText('Inject · bom.quoin-recipe.json');
+  await expect(panel(page)).toContainText('Add or replace code · bom.quoin-recipe.json');
 });
 
 test('fable recipe files: a recipe that is not valid says where, and a newer one says so', async ({ page }) => {

@@ -2,7 +2,7 @@
 
 ## State
 Updated: 2026-12-04 at 6e1eb35
-Milestone: S1 to S12, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S12 is handed back (the fixture sweep); S13 and S14 are next
+Milestone: S1 to S13, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S13 is handed back (generated workbooks, two defects fixed, requests S13-1 and S13-2); S14 is next
 Last green commit on my branch: 0fe7c72 (CI green); the S12 commit is on top: lint 0 findings, unit 2123 tests, 2115 pass, 0 fail, 7 skipped, 1 todo that is Writer's, `check-ownership lane scope` all owned
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
@@ -368,6 +368,43 @@ Each in a scratch edit of the file named, restored after; the first test that fa
 
 `verifyAddedSheets` (the check `selfCheck` runs after sheets were added) compared the sheet list and the new sheets' cells but not the styles: a writer that put its new formats before the existing ones would have shifted the format of every existing cell and still passed. It now requires that each of `numFmts`, `fonts`, `fills`, `borders`, `cellStyleXfs` and `cellXfs` in the output begins with what the source had (`check.part`, "in the styles is not what it was before the write"). The test in `sheet-add.test.js` ("the check after a write refuses styles in which a format that was already there moved, was changed or was dropped", three cases) failed before the guard and passes after; with the break in place the engine now refuses.
 
+## S13: generated workbooks (2026-12-04)
+
+The test file is `tests/unit/batch-transform-generated.test.js` (not `batch-generated.test.js`; the reason is in the S12 section: only `batch-transform*` names are in the scope row of `ownership.json`).
+
+The generator: `buildWorkbook(seed)` writes a real OOXML package with the test helpers (`rawZip`, `enc`): one to six sheets named from a pool that holds spaces, accents, an ampersand, double quotes, an apostrophe, CJK, an emoji and names of exactly 31 characters (hidden sheets in about one of eight); zero to three real Excel tables per sheet (header-only ones too, numbers, text, dates, booleans and error cells in columns that are sometimes mixed, blanks), merged ranges beside them, tables whose names equal sheet names, and, in about one seed in eight, a damaged package (truncated, a flipped byte, no `workbook.xml`, a sheet that is not XML). Each seed also draws one of the six recipes of S12, one of seven output settings (new file with the default name, with the fixed name `same` and with `{file.name}` only; new sheets with a per-unit name and with the fixed name `same`; combined with a per-unit name and with `same`) and either one workbook or two (the second under another folder name, dropped in reverse path order). The set goes through `startPlanRun` as the app runs it, with an in-process pool: Preview, then Get against that Preview, then a second Get from a new session against the same Preview.
+
+Properties, each failing with the seed in its message (`SEED=116 node --test tests/unit/batch-transform-generated.test.js` replays one seed; `GEN=2000` runs more): nothing throws out of the executor and no row carries `internal`; Preview, the run and the second run agree (rows equal but for `duration_ms`, and in combined mode but for `new_hash`, which a Preview cannot have); the released files and the zip, with the durations of the report zeroed, are byte for byte equal in the two runs; the input bytes are untouched; the plan lists the files in path order and the rows follow it; exactly one verdict row per unit the index shows; a good file's rows are `changed` (verified, with a `new_hash`), `skip.noMatchingUnit`, `unit.nameCollision` or `unit.error`, and a damaged file's rows are one of those or a `file`, `zip`, `xml`, `limit`, `check` refusal, never `not-released` and never `internal`; every refused, skipped or failed row has words that name no code, hold no brace and are not the generic one; the declared sheets of each output (`Result`, the source's sheets then the new ones, the combined workbook's unique sheet names); an edited copy differs from its source only by `[Content_Types].xml`, `xl/workbook.xml`, its rels, `xl/styles.xml` and new worksheet parts; every changed unit's grid equals the independent reader's reading of the source; and every `changed` row of the report names a file in the zip whose bytes hash to the row's `new_hash`, with no file named by two rows. A last test asserts that the generator reached what the brief lists (at least 250 files, 50 two-file sets, 8 damaged files, 300 changed units, 200 tables, 40 header-only tables, 20 hidden sheets, 40 merges, 20 names of 31 characters, 20 emoji names, 15 seeds of each recipe, 40 of each output kind).
+
+Command: `node --test tests/unit/batch-transform-generated.test.js`. Result: 201 pass, 0 fail (200 seeds and the coverage test). Run time on this container: 14.5 to 16 s (limit 20 s). `GEN=2000` once: 2,001 pass, 0 fail, 116 s. Lint 0 findings, whole unit suite 2347 tests with 0 failures in 164 s (the suite took about 90 s before S12 and S13), `check-ownership lane scope` all owned.
+
+### What it found
+
+1. Fixed. A sheet whose name holds a double quote (`R&D "q"`) made every query that reads it by `{unit.name}` fail to parse: the token was put into the M text as it was, so the quote ended the literal. With the fix taken out, 32 of the 200 seeds fail on it. `substituteTokens` in `resolve/tokens.js` now knows M text: inside a text literal (and a quoted identifier, but not in a comment or in code) a token's value has `"` doubled and `#(` written `#(#)(`; `execute/units.js` and the query text of an inject recipe ask for it. Tests in `batch-tokens.test.js` (the literal, the comment, the doubled quote before the token, and a Transform over sheets named with quotes and `#(`).
+2. Fixed. When the output name of a recipe does not differ per unit (a template without `{unit.name}` or `{unit.index}`), two units of one file were given the same file name, and in the report both rows named the same released file, so one row named a file that held another unit's result (41 of 200 seeds once the name variants were added). `writeNewFiles` in `execute/transform.js` now makes the names of one file unique inside each folder (`same.xlsx`, `same-2.xlsx`), as the sheet names already were. The test in `batch-transform.test.js` failed before and passes after; the generator's report-to-zip property failed on 41 seeds.
+3. A decision for the integrator (S13-1). The sheet writer writes every error value as `#VALUE!`. The Excel error code of a source cell (`#N/A`, `#REF!`, `#DIV/0!`, `#NAME?`, `#NULL!`, `#NUM!`) is in the M error's message (`source.js` makes `new MError('Expression.Error', c.v, c.v)`), but `sheet-xml.js` line 36 and `grid.js` line 14 drop it, so an identity transform of a sheet with a `#N/A` gives `#VALUE!` in the output and its own check agrees with itself. Whether Excel loads a Power Query error into a sheet as `#VALUE!` I cannot check here. If the codes should survive, the two lines write the message when it is one of the seven codes and `#VALUE!` otherwise (my files; I will do it on your word). The generator compares error cells by type until then (94 of 200 seeds differed by code).
+
+### Observations that are not defects
+
+- In combined mode a Preview row's `new_hash` is empty and the run's rows carry the hash of the combined file.
+- `report.csv` carries `duration_ms`, so two zips of the same run differ in the report; the released files and everything else are byte for byte equal.
+- The names of the released files follow the order in which the files were dropped, while the rows follow path order. Two files that give the same output name get `-2` in drop order (checked: `p.xlsx` then `p.xlsm` names `p.xlsm`'s result `same-3.xlsx`, the other order names it `same.xlsx`; each row still names its own file). Request S13-2 to the integrator, `app/outputs.js`: `releasedFiles` claims names over `indexes` as the session lists them; claiming over the plan's path order would make the names a function of the set.
+
+### The breaks
+
+| Break | File | Seeds failing | First property to fail |
+|---|---|---|---|
+| the plan no longer sorts the files by path | `resolve/resolve.js` | 48 | the plan lists the files in path order |
+| a report row dropped | `app/outputs.js` | 201 | one verdict row per unit |
+| the zip clock random in the result workbook | `export/xlsx.js` | 85 | the run found a plan that did not equal its preview |
+| a unit throws a plain `TypeError` on a sheet named `Data` | `execute/units.js` | 45 | the executor threw / a throw became a row |
+| the words of `skip.noMatchingUnit` removed | `ui/strings.js` | 19 | generic words |
+| combined sheet names not made unique | `execute/combine.js` | 24 | the Preview rows are not the run rows |
+| new sheets put before the old ones | `sheet/add-sheets.js` | 54 | a good file's row is `not-released` (the engine's own check refuses the copy) |
+| error cells written as numbers | `sheet/sheet-xml.js` | 161 | a good file's row is `not-released` |
+| two units of a file keep one output name | `execute/transform.js` | 41 | the file named is not the one the row hashed |
+| the token not escaped inside an M literal | `execute/units.js` | 32 | a good file's row is `failed unit.parse` |
+
 ## Requests for other owners (exact)
 
 Done and no longer open: the two name-length fixes (`96eae75`), the `.xlsx` rule (`25993ea`), one `cancelled` row per unit, the stop inside a transform file (`DECIDED.md` item 15, built in S6), `batch-scale.test.js` in the Scope row, the strings for every code below, the two lines of `execute/index.js` and the four e2e lines.
@@ -547,4 +584,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK S12
+HAND BACK S13

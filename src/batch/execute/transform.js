@@ -43,13 +43,21 @@ function fitsASheet(table, culture) {
 async function writeNewFiles(items, culture, clock, writeFile) {
   const settled = new Map();
   const outputs = [];
+  const books = new Map();
+  const unique = (planned) => {
+    const slash = planned.lastIndexOf('/');
+    const folder = planned.slice(0, slash + 1);
+    const base = planned.slice(slash + 1);
+    if (!books.has(folder)) books.set(folder, new NameBook());
+    return folder + books.get(folder).file(base.endsWith('.xlsx') ? base.slice(0, -'.xlsx'.length) : base, '.xlsx');
+  };
   for (const { run, action, grid } of items) {
     const bytes = await writeFile(run.table, culture, { now: clock });
     if (!(await readsBack(bytes, grid))) {
       settled.set(run, { verdict: 'not-released', reason_code: 'verify.readBack', verified: false });
       continue;
     }
-    const output = { unit: run.unit, name: action.output.name, bytes, sha256: await sha256Bytes(bytes) };
+    const output = { unit: run.unit, name: unique(action.output.name), bytes, sha256: await sha256Bytes(bytes) };
     outputs.push(output);
     settled.set(run, { verdict: 'changed', reason_code: '', verified: true, output: output.name, new_hash: output.sha256 });
   }

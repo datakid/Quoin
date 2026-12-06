@@ -70,4 +70,39 @@ The README is the docs lane's file, so these are for it to paste. They list what
 
 ## Select lists (B4)
 
-Not written yet.
+`main` keeps the native `<select>` as the control and draws its own popup (`src/ui/select-menu.js`, 211 lines, with 77 lines of CSS in `styles/app.css` and 9 in `styles/print.css`; commit `f6eabc8`). `fable` replaces the control with `src/ui/choice.js` (a combobox button and a listbox). Nothing on `main` is judged. "Test" is a test on `fable`, or `none`. Checked on `origin/main` and `fable` 97b8f5a.
+
+| Behaviour | `main` | `fable` `choice.js` | Test on `fable` |
+|---|---|---|---|
+| Opens on click, and a second click closes it | yes | yes | T-NC-5 (opens); closing by a second click: none |
+| Opens on Enter and Space | yes | yes (Space: the list stays open, a second Space picks, T-NC-13) | T-NC-5, T-NC-13 |
+| Opens on ArrowDown or ArrowUp | no (the native select changes value) | yes (select-only combobox pattern) | T-NC-5 |
+| Opens on F4 and on Alt+ArrowDown | yes | Alt+ArrowDown yes (it opens like ArrowDown); F4 no | none |
+| Ctrl, Meta or Alt click does not open | yes | yes | T-NC-12 |
+| Escape closes the list and nothing else, no change event | yes | yes | T-NC-6 |
+| A press outside closes it, old value kept, no change event | yes | yes (DECIDED item 23) | T-NC-17, T-NC-6 |
+| Tab commits the highlighted option | yes | yes (item 23) | none |
+| Blur closes it | yes | yes | none |
+| A scroll outside the list closes it, a scroll inside does not | yes | yes | none |
+| A resize closes it | yes | yes | none |
+| Closes when its control leaves the page | yes (checked on the next key and on blur) | Chromium: yes, through blur (I removed a focused control with the list open and the list was gone); Firefox and WebKit: not measured | none |
+| Arrow keys skip disabled options and wrap | wraps | stops at the ends, as a native select does; no disabled options | T-CHOICE-1 (ends) |
+| Disabled options and group headings | yes | no: `choice` takes `[value, text]` pairs; no current choice has either | none |
+| Home, End, PageUp and PageDown | yes (page is 8) | yes (page is 10) | T-CHOICE-1 |
+| Type-ahead: a 700 ms window, a repeated letter cycles | yes | yes | T-CHOICE-2, T-NC-7 |
+| Space picks only when nothing was typed | yes | yes | none |
+| Alt+ArrowUp with the list open picks the active option and closes | yes | yes (A1, item 23) | T-NC-16 |
+| Alt+ArrowDown with the list open picks and closes | yes | no: it moves down | none (not in item 23) |
+| The pointer moves the highlight | yes | yes | none |
+| A click on an option picks it and focus stays on the control | yes | yes | T-NC-8 |
+| Long list scrolls and keeps the active option in view | yes (maximum 20 rem) | yes (maximum 320 px) | T-NC-7 |
+| Stays inside the window | flips above when it does not fit below, clamped to the edges (`placeBelow`) | the same (`placeList`) | T-CHOICE-3, T-NC-8 |
+| The list is at least as wide as the control | yes | yes | none |
+| A mark on the chosen option and an arrow on the control | yes | yes | none (visual baselines) |
+| Names for assistive technology | native select plus `aria-haspopup`, `aria-activedescendant`, `aria-controls`; listbox and options named | combobox button with `aria-expanded`, `aria-haspopup`, `aria-controls`, `aria-activedescendant`; listbox and options named | T-NC-5, `tests/a11y` |
+| A change reaches the page | `input` and `change` on the select | `change` on the button and the `onChange` callback; no `input` event | T-NC-16 counts one `change` |
+| Forced colours | the select goes back to the system look; the active option gets a 2 px `Highlight` outline | `ButtonFace`, `ButtonText` and `Highlight` colours on control, list and active option | none |
+| Touch | option rows have the control height; no extra rule | the same | none |
+| Right to left | not handled (the arrow is placed from the left) | not handled | none; the app has no right-to-left mode |
+
+What `choice` lacks that a person could notice: F4 to open, Alt+ArrowDown to pick with the list open, disabled options and group headings, the `input` event, and closing when the control leaves the page in Firefox and WebKit (unmeasured). No choice in `fable` needs the second and third, and item 23 names only Alt+ArrowUp, so I changed nothing: each is a request for the user's decision, not built. Behaviours with no test (Tab, blur, scroll, resize, forced colours, width, a second click): the code does them; a test for each is not part of the plan.

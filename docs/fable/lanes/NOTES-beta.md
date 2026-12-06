@@ -6,9 +6,9 @@ Brief: docs/fable/lanes/beta.md
 
 ## State
 Updated: 2026-12-06 at de3d704
-Milestone: A1 done and warm-ups at 8; B2 written; B5 written (33 confirmed, 2 wrong, 5 cannot check)
+Milestone: A1, B2, B5 and B4 written (select lists compared, nothing built: no gap that item 23 or the plan asks for)
 Last green commit on my branch: f2b8178
-Next action: B4 (select lists in DELTA.md), then S14
+Next action: S14 (what the tests do not notice, five files, `batch-pins-*.test.js`)
 Blocked on: none
 Uncommitted work: none
 

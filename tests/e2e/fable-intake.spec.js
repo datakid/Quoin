@@ -29,7 +29,7 @@ test('fable intake: a dropped folder becomes a set with paths, badges and query 
   await expect(page.locator('.workspace')).toHaveCount(0);
 });
 
-test('fable intake: workbooks that cannot be opened are skipped with their reason and the rest are indexed', async ({ page }) => {
+test('fable intake: workbooks that cannot be opened are refused with their reason and the rest are indexed', async ({ page }) => {
   await openApp(page);
   await dropTree(page, [
     { name: 'ok.xlsx', data: b64(ext('pq_simple.xlsx')) },
@@ -40,9 +40,9 @@ test('fable intake: workbooks that cannot be opened are skipped with their reaso
   await waitForSet(page);
   const snap = await setSnapshot(page);
   expect(snap.files.map((f) => [f.relPath, f.badge, f.skipReason])).toEqual([
-    ['empty.xlsx', 'skipped', 'file.notWorkbook'],
-    ['junk.xlsx', 'skipped', 'file.notWorkbook'],
-    ['locked.xlsx', 'skipped', 'file.encrypted'],
+    ['empty.xlsx', 'refused', 'file.notWorkbook'],
+    ['junk.xlsx', 'refused', 'file.notWorkbook'],
+    ['locked.xlsx', 'refused', 'file.encrypted'],
     ['ok.xlsx', 'ready', null]
   ]);
 });

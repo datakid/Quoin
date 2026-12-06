@@ -17,7 +17,7 @@ test('fable recipe drop: a recipe and a folder together go straight to Preview',
   await dropTree(page, [folder(simple, complex), recipeNode()]);
   await expect(matrix(page)).toBeVisible();
   await expect(matrix(page).getByRole('row')).toHaveCount(3);
-  await expect(panel(page)).toContainText('Inject · fix.quoin-recipe.json');
+  await expect(panel(page)).toContainText('Add or replace code · fix.quoin-recipe.json');
   await expect(panel(page)).toContainText('2 would change');
   await expect(getButton(page)).toBeEnabled();
   const snap = await setSnapshot(page);
@@ -72,7 +72,7 @@ test('fable recipe drop: a recipe alone loads when a set is open and is refused 
   await dropTree(page, [folder(simple)]);
   await waitForSet(page);
   await dropTree(page, [recipeNode()]);
-  await expect(panel(page)).toContainText('Inject · fix.quoin-recipe.json');
+  await expect(panel(page)).toContainText('Add or replace code · fix.quoin-recipe.json');
   await expect(matrix(page)).toBeHidden();
 });
 

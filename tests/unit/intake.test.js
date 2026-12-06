@@ -165,7 +165,7 @@ test('indexPending sends each workbook as an open job under the session id and r
   });
   await indexPending(s, pool);
   assert.deepEqual(pool.submitted.map((m) => [m.type, m.fileRef.id, m.fileRef.relPath]), [['open', 'f0001', 'a.xlsx'], ['open', 'f0002', 'b.xlsx'], ['open', 'f0003', 'c.xlsx']]);
-  assert.deepEqual(s.list().map((f) => [f.badge, f.skipReason, f.error]), [['ready', null, null], ['skipped', 'file.encrypted', null], ['failed', null, 'boom']]);
+  assert.deepEqual(s.list().map((f) => [f.badge, f.skipReason, f.error]), [['ready', null, null], ['refused', 'file.encrypted', null], ['failed', null, 'boom']]);
   assert.deepEqual([s.state, s.move], ['ready', null]);
   assert.equal(s.counts().queries, 1);
 });

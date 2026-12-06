@@ -43,7 +43,7 @@ async function exportRun(page) {
 test('fable matrix: after a run the Result region shows one table with the plan columns and one row per action', async ({ page }) => {
   await exportRun(page);
   await expect(matrix(page)).toBeVisible();
-  await expect(headers(page)).toHaveText(['File', 'Unit', 'Action', 'Compute', 'Changed', 'Reason', 'Old hash', 'New hash']);
+  await expect(headers(page)).toHaveText(['File', 'Sheet or table', 'Action', 'Calculated by', 'Changed', 'Reason', 'Old version ID', 'New version ID']);
   const counts = await page.evaluate(() => ({ visible: window.__quoin.shell.matrix.grid.rowCount, unchanged: window.__quoin.shell.matrix.verdicts.filter((v) => v === 'unchanged').length, all: window.__quoin.shell.matrix.verdicts.length }));
   expect(counts.all).toBe(6 + 1 + 1);
   expect(counts.unchanged).toBeGreaterThan(0);
@@ -51,10 +51,10 @@ test('fable matrix: after a run the Result region shows one table with the plan 
   await expect(matrix(page).locator('.grid-row').first()).toContainText('books/east/notes.txt');
 });
 
-test('fable matrix: skipped and refused rows read in words and use the neutral status, changed rows the good one', async ({ page }) => {
+test('fable matrix: a skipped file and a refused file read in words and use the neutral status, changed rows the good one', async ({ page }) => {
   await exportRun(page);
   const cell = (file, col) => matrix(page).locator('.grid-row', { hasText: file }).first().locator('.grid-cell:not(.grid-index)').nth(col);
-  await expect(cell('notes.txt', 4)).toHaveText('Refused');
+  await expect(cell('notes.txt', 4)).toHaveText('Skipped');
   await expect(cell('notes.txt', 4)).toHaveClass(/status-neutral/);
   await expect(cell('notes.txt', 5)).toContainText('Skipped. Quoin opens');
   await page.getByRole('button', { name: 'Show unchanged rows' }).click();
@@ -70,7 +70,7 @@ test('fable matrix: verdict words and status classes for every verdict', async (
   }, fakeRows(7));
   await page.getByRole('button', { name: 'Show unchanged rows' }).click();
   const col = matrix(page).locator('.grid-row .grid-cell:not(.grid-index):nth-child(6)');
-  await expect(col).toHaveText(['No', 'Yes', 'Skipped', 'Failed', 'Refused', 'Cancelled', 'Not released']);
+  await expect(col).toHaveText(['No', 'Yes', 'Skipped', 'Failed', 'Refused', 'Cancelled', 'Not saved']);
   await expect(col.nth(1)).toHaveClass(/status-good/);
   await expect(col.nth(3)).toHaveClass(/status-bad/);
   await expect(col.nth(6)).toHaveClass(/status-bad/);

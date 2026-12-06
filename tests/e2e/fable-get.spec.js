@@ -79,7 +79,7 @@ test('fable get: the table after Get is the report and names each output', async
   await previewed(page, twoBooks, injectReplace);
   const [download] = await Promise.all([page.waitForEvent('download'), getButton(page).click()]);
   await download.path();
-  await expect(matrix(page).locator('.grid-hcell .hname')).toHaveText(['File', 'Unit', 'Action', 'Compute', 'Changed', 'Reason', 'Old hash', 'New hash']);
+  await expect(matrix(page).locator('.grid-hcell .hname')).toHaveText(['File', 'Sheet or table', 'Action', 'Calculated by', 'Changed', 'Reason', 'Old version ID', 'New version ID']);
   await expect(matrix(page).locator('.grid-row', { hasText: 'a.xlsx' }).first()).toContainText('Yes');
 });
 

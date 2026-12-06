@@ -68,7 +68,7 @@ const FILE_CASES = [
 test('S11: every refusal of a file at indexing is a row whose words are its own sentence', async () => {
   for (const [code, name, make] of FILE_CASES) {
     const bytes = await make();
-    inWords(await firstRow(name, bytes, recipeOf(CURRENT)), code, 'refused');
+    inWords(await firstRow(name, bytes, recipeOf(CURRENT)), code, code === 'file.unsupportedExtension' || code === 'file.lockFile' ? 'skipped' : 'refused');
   }
 });
 

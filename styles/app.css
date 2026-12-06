@@ -210,6 +210,7 @@ details[open] > summary::before {
   display: inline-flex;
   min-width: 0;
   max-width: 40vw;
+  overflow: hidden;
   background: none;
   border: 0;
   color: var(--ink);
@@ -1179,8 +1180,17 @@ dialog h2 {
   .print-button {
     display: none;
   }
+  .palette-button .kbd {
+    display: none;
+  }
   .topbar .btn {
     padding: 0 var(--s-3);
+  }
+}
+
+@media (max-width: 479px) {
+  .fn-tail {
+    display: none;
   }
 }
 

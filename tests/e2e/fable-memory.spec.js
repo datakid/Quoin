@@ -74,7 +74,7 @@ test('fable memory: a Preview alone, with no Get, keeps no workbook bytes on the
 async function oneTransformRun(page) {
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible({ timeout: 120000 });
-  await expect(page.locator('.recipe-notes')).toContainText('43 would change · 4 skipped · 4 refused');
+  await expect(page.locator('.recipe-notes')).toContainText('43 would change · 5 skipped · 3 refused');
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), getButton(page).click()]);
   await download.path();
   await expect(page.locator('.recipe-notes')).toContainText('Downloaded', { timeout: 120000 });

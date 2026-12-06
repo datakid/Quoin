@@ -5,7 +5,7 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-06 at 9acacf4
+Updated: 2026-12-06 at de3d704
 Milestone: A1 done and warm-ups at 8; B2 written; B5 written (33 confirmed, 2 wrong, 5 cannot check)
 Last green commit on my branch: f2b8178
 Next action: B4 (select lists in DELTA.md), then S14

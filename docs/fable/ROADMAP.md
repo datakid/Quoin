@@ -6,12 +6,12 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 
 | Plan item | State | Milestones that close it |
 |---|---|---|
-| F5-01 Firefox and WebKit | after the harness lane: Firefox 4 failures, WebKit 2 (one flaky), all in ui lane files | U1 |
-| F3 gate (F3-11) | needs the sheet-write check and three decisions of the user | S1, then the user |
-| F5-04 real Excel closure | the person has not yet run the packs in one sitting | W1, then the user |
+| F5-01 Firefox and WebKit | done: Firefox 0 failed (461 passed) and WebKit 0 failed (458 passed) on `f698662` | U1 |
+| F3 gate (F3-11) | done for new file, new sheet and combined; in place and Excel computes on open stay held (`DECIDED.md` item 6) | S1, the user's findings |
+| F5-04 real Excel closure | closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); case X03 stays open for in place | W1, the user |
 | F5-05 README and decisions | partly done | S5, W5, D1, D2 |
-| F5-06 final gate | not started | D3, I4 |
-| The user's rules of 2026-12-01: no native browser controls, the MIT licence (`DECIDED.md` items 20 and 21) | lint T-LINT-23 and `LICENSE` done; the rest is open | U7, I5, D1, D3 |
+| F5-06 final gate | `FINAL-GATE.md` exists (D3), 37 of 38 rows done (the one left is the by-hand slice, the person's), the review agent's R3 found no `done` row wrong; open: agent beta's B5, the review agent's R1 on the head, the by-hand slice (the person), then my verdict in `PROGRESS.md` | D3, I4 |
+| The user's rules of 2026-12-01: no native browser controls, the MIT licence (`DECIDED.md` items 20 and 21) | done in the code: lint T-LINT-23 is 0 findings, `LICENSE` is there, the tooltip and drop-down are drawn by our CSS (I5), the ui lane's screens are done (U7); open: the five widget defects of S9 (agent beta's A1) | U7, I5, A1 |
 | Not in the plan, found on the way | sheet names cut by code points, undeclared parts in sheet writes, hostile-input behaviour of the readers, writer behaviour over random sequences | S1, S3, W2, W3 |
 
 ## Lanes and milestones
@@ -32,7 +32,6 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind | W8 merged |
 | scope | S12 | every fixture through six kinds of recipe in three output modes, each non-`changed` result judged; the check after a write now watches the style lists: done (squash `0518ced`; the test file is `batch-transform-sweep.test.js`) | done |
 | scope | S13 | 200 seeded generated workbooks: one verdict per unit, determinism, plan equals run, no throw, no placeholder in any words; 2,000 once | nothing |
-| scope | S14 | five files changed one condition at a time, the changes no test catches pinned by a new test | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
 | writer | W2 | writer sequences, randomized, 300 cases | nothing |
 | writer | W3 | hostile inputs for the compound-file and query readers | nothing |
@@ -74,10 +73,12 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | B1 | pick up: read `lanes/beta.md`, the `beta` line and the `fable` notes, write the State | nothing |
 | agent beta | A1 | the widget defects S9-1 to S9-5 and the press-outside case (`DECIDED.md` item 23) in `src/ui/tip.js` and `src/ui/choice.js`, with specs | B1 |
 | agent beta | B2 | the delta ledger `docs/fable/beta/DELTA.md`: what `beta` has that `fable` lacks and the reverse | B1 |
-| agent beta | B3 | a merge rehearsal of `fable` against `main` (`beta` is already merged into it, same tree; `REHEARSAL.md`, starting from the 57 conflicts measured), kept apart from the review agent's lane rehearsal | B2 |
-| agent beta | B4 | `main`'s styled select lists read behaviour by behaviour against `fable`'s `choice` widget, in `DELTA.md` (the user: `main` already settled the native-control point; nothing on `main` is changed) | B2 |
+| agent beta | B3 | a merge rehearsal of `fable` against `main` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28); nobody starts it |
+| agent beta | B4 | `main`'s styled select lists and tooltip read behaviour by behaviour against `fable`'s `choice` and `tip` widgets, in `DELTA.md` "Select lists"; what `fable`'s version lacks is built into `src/ui/choice.js` or `src/ui/tip.js` with a test that fails without it; nothing on `beta` or `main` changes | B5 |
 | agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists | D3 |
-| agent beta | B6 | the merge plan `MERGE-PLAN.md`; nothing on `beta` or `main` is changed, the user decides | B3, B4 |
+| agent beta | B6 | the merge plan `MERGE-PLAN.md` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
+| agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained | B5 |
+| agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |
 
 ## Decided, and what still needs a person
 

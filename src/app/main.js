@@ -152,6 +152,10 @@ class Status {
     if (sig === this.sig) return;
     this.sig = sig;
     this.lastAt = performance.now();
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
     clear(this.el);
     for (const it of items) {
       if (it.spacer) this.el.append(h('span', { class: 'spacer' }));

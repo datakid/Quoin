@@ -198,6 +198,7 @@ test('fable cancel: stopping the 50-file Transform Get while the workers run wri
   await page.evaluate(() => window.__quoin.cancelSetRun());
   await page.waitForFunction(() => window.__quoin.set.state === 'ready');
   expect(Date.now() - asked).toBeLessThan(1000);
+  expect((await poolStats(page)).queued).toBe(0);
   const out = await page.evaluate(async () => {
     const r = await window.__get;
     return { cancelled: r.cancelled === true, written: r.written || 0 };

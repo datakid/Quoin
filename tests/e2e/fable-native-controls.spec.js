@@ -316,3 +316,91 @@ test('T-NC-13 Space opens a choice and the list stays open, a second Space picks
   await expect(page.getByRole('listbox')).toHaveCount(0);
   await expect(density).toHaveAttribute('aria-expanded', 'false');
 });
+
+async function twoChildTrigger(page) {
+  await page.evaluate(() => {
+    const trigger = document.createElement('button');
+    trigger.id = 'probe-trigger';
+    trigger.setAttribute('data-tip', 'Two parts');
+    trigger.style.cssText = 'position:fixed;left:240px;top:260px;display:flex;gap:40px;padding:12px;z-index:5';
+    for (const id of ['probe-a', 'probe-b']) {
+      const part = document.createElement('span');
+      part.id = id;
+      part.textContent = id;
+      part.style.cssText = 'display:block;width:70px;height:30px';
+      trigger.append(part);
+    }
+    document.body.append(trigger);
+  });
+}
+
+const centreOf = async (locator) => {
+  const box = await locator.boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+test('T-NC-14 a tooltip dismissed with Escape stays gone while the pointer moves between two parts of the same trigger, and comes back after the pointer has left it', async ({ page }) => {
+  await openApp(page);
+  await twoChildTrigger(page);
+  const first = await centreOf(page.locator('#probe-a'));
+  const second = await centreOf(page.locator('#probe-b'));
+  await page.mouse.move(first.x, first.y);
+  await expect(tip(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tip(page)).toHaveCount(0);
+  await page.mouse.move(second.x, second.y);
+  await page.waitForTimeout(900);
+  await expect(tip(page)).toHaveCount(0);
+  await page.mouse.move(second.x, second.y + 200);
+  await page.mouse.move(first.x, first.y);
+  await expect(tip(page)).toBeVisible();
+});
+
+test('T-NC-15 a tooltip goes away when its trigger is removed from the page', async ({ page }) => {
+  await openApp(page);
+  await twoChildTrigger(page);
+  const first = await centreOf(page.locator('#probe-a'));
+  await page.mouse.move(first.x, first.y);
+  await expect(tip(page)).toBeVisible();
+  await page.evaluate(() => document.getElementById('probe-trigger').remove());
+  await expect(tip(page)).toHaveCount(0, { timeout: 300 });
+});
+
+test('T-NC-16 Alt+ArrowUp with the list open selects the active option and closes it, once', async ({ page }) => {
+  await openApp(page);
+  await settingsButton(page).click();
+  const theme = page.locator('#set-theme');
+  await page.evaluate(() => {
+    window.__changes = 0;
+    document.getElementById('set-theme').addEventListener('change', () => { window.__changes += 1; });
+  });
+  await theme.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(theme).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.choice-option.is-active')).toHaveText('Light');
+  await page.keyboard.press('Alt+ArrowUp');
+  await expect(theme).toHaveAttribute('aria-expanded', 'false');
+  await expect(theme).toHaveText('Light');
+  expect(await page.evaluate(() => window.__changes)).toBe(1);
+});
+
+test('T-NC-17 a press outside an open list with an option highlighted closes it, keeps the old value and sends no change', async ({ page }) => {
+  await openApp(page);
+  await settingsButton(page).click();
+  const theme = page.locator('#set-theme');
+  await page.evaluate(() => {
+    window.__changes = 0;
+    document.getElementById('set-theme').addEventListener('change', () => { window.__changes += 1; });
+  });
+  await theme.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.choice-option.is-active')).toHaveText('Dark');
+  await page.locator('dialog[open] h2').first().click();
+  await expect(theme).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.choice-list')).toHaveCount(0);
+  await expect(theme).toHaveText('System');
+  expect(await page.evaluate(() => window.__changes)).toBe(0);
+});

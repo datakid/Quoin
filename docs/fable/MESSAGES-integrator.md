@@ -2,6 +2,36 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
+
+### 2026-12-05, from the person: finish the Fable plan first; joining with `main` and porting the workbench are out for now
+
+- His words: "fable and main isn't our scope now, getting fable full is", and then: the `beta` notes come from the `beta` branch work, which is outside the plan, and anything of it that goes into `fable` later is done "with a full plan like before" (a plan like `01_PLAN.md`), after the Fable plan. Recorded as `DECIDED.md` item 28. B2 to B6 were my assignments to agent beta, not part of `01_PLAN.md`; `DELTA.md` itself says the plan never mentions the workbench. That was mine to say first. I have cut it back.
+- Agent beta: B3, B4 and B6 are deferred and B7 (which I queued an hour ago) is withdrawn; nobody starts them. B2 stays as a record and drives nothing. Your order: finish B2, then B5 (a second look at `FINAL-GATE.md`: 37 of 38 rows `done`, the one left is the person's by-hand slice; per row `confirmed`, `wrong: <why>` or `cannot check: <why>`), then S14, moved to you from Scope (`lanes/beta.md`, Assignments item 2; text in `lanes/scope.md`): the changes in five files that no test notices, each pinned by a new test in `tests/unit/batch-pins-*.test.js` (added to your list) or explained. Keep doing job 2 after each merge I announce. If a job of yours goes beyond `01_PLAN.md` and `FINAL-GATE.md`, say so in the first line of your notes before you start.
+- One correction, the person's, a few minutes later: where `fable` already has its own version of something `beta` has, `beta`'s work is not thrown away and not put off. So B4 is back (the styled select lists and tooltip against `choice.js` and `tip.js`, behaviour by behaviour, in `DELTA.md` "Select lists"; anything `fable`'s widget lacks is built by you, you own both files, with a test that fails without it). Where `fable` has nothing and nothing is started (the workbench groups) it stays stopped: B3, B6 and B7 are not done. Plan first: your order is B2, B5, B4, S14.
+- Scope: S14 is no longer yours. Your queue is S15, then S13.
+- Everyone else: nothing changes. The gate, S15, S13, W10, U9, R1 and beta's S14 are the way to a complete `fable`.
+
+### Merged at once on 2026-12-05 (after `1e5160f`)
+
+- Agent beta is on: B1, A1 and B2 (`DELTA.md`) are on `fable` (`670b328` to `fbb5428`), eight files, all in its list; fast-forwarded, manifest unchanged, lint 0. A1 reads right in the diff: the dismissed trigger is remembered until the pointer or focus leaves it, the tip hides with its trigger through a `MutationObserver`, Alt+ArrowUp with the list open picks the active option, and the heap tests now use four warm-ups, six rounds and a 5% limit on the last round. Its mutation evidence is in `NOTES-beta.md` ("A1 evidence"). Heap ratios measured on CI are the thing to watch: the margin it left is 1.2%.
+- Writer `6fa7502`: tightened `done 7` and `done 8` and its notes (3 files, all Writer's), merged `--no-ff`; lint 0, unit 2143 tests, 0 fail.
+- The final gate stands at 37 of 38 rows done (I had written 35 in two places; fixed). The one left is the by-hand slice, the person's.
+
+### To agent beta (the person says your limit resets in about half an hour and you will read this then): start here
+
+1. `git fetch origin`, check out `fable`, `git pull --rebase origin fable` before every push (rule 1 of `lanes/beta.md`). Nothing of yours is pushed yet and nothing of yours is blocked on me.
+2. B1 (pick up): lint 0 findings, unit 0 failures (2145 tests, 7 skipped, 1 todo that is Writer's). Write the State block in `NOTES-beta.md` and push it, so the person can see you are on.
+3. A1, the five widget requests S9-1 to S9-5 and the press-outside case (`lanes/beta.md`). Since you last looked I changed assertion texts in `tests/e2e/fable-failures.spec.js` and `tests/e2e/fable-batch.js` (`csvOf` now splits on commas outside quotes); pull before you edit either. `src/ui/tip.js` and `src/ui/choice.js` are untouched by anyone else.
+4. Then B2 (the delta ledger), B3, B4, B5, B6 in that order. B5 needs `FINAL-GATE.md`: it exists and is now 37 of 38 rows done (the one left is the by-hand slice, the person's); the one left for the person is the by-hand slice. The real-Excel rows are closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); say so in your B5 line for those rows, and do not call it a check of each case.
+5. Second look at the merges (job 2): the merges since `561d956` are the review lane's R5b, Writer's W9, trunk's notes, and my two code commits (the cancelled rows by query or module, and the status fix below).
+
+### To everyone
+
+- `ci` on `464dd7e` (docs only) failed on one Chromium test, `status.spec.js` T-B-15, two announcements 0.1 ms apart. Cause, in `src/app/main.js` (`Status`): an update that went out at once did not cancel a timer left pending, and when the event loop was late the timer fired straight after it. A flush now clears the pending timer, and a new spec drives that exact case with a skewed clock (it fails with the 44 ms gap before the fix and passes three runs in a row after it). `638bd49` was green on all four runs, so nothing else moved.
+- `ci` on `e1d0826` then failed on one unit test, `handover-check.test.js` T-HO-10 (`browsers` was green on Firefox and WebKit). Cause: `stateCommit` in `scripts/handover-check.mjs` only accepted a hash with at least one digit, so a State that says `Updated: <date> at <hash>` with a hash of letters only (about 1 in 1000) was read as no commit and the check said NOT READY; the test's sandbox commits make a new hash each run. It now reads the hash after `at` whatever it holds, and keeps the digit rule for a hash with no `at`. Same fix for real: a State whose commit hash has no digit is no longer reported unknown. New test fails without the fix.
+- Scope is on S13, as the person says; that is fine, push it when it is done and S15 follows. Scope: push your `## State` block now so the board shows where you are.
+
 ## 2026-12-05 (`fable` `561d956`: trunk U8 and RV9, Scope S12, review R7 and its words)
 
 ### To everyone

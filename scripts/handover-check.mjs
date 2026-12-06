@@ -86,7 +86,10 @@ export function parseState(text) {
 }
 
 export function stateCommit(fields) {
-  const m = /\b(?=[0-9a-f]*\d)([0-9a-f]{7,40})\b/.exec(fields.Updated || '');
+  const updated = fields.Updated || '';
+  const named = /\bat\s+([0-9a-f]{7,40})\b/.exec(updated);
+  if (named) return named[1];
+  const m = /\b(?=[0-9a-f]*\d)([0-9a-f]{7,40})\b/.exec(updated);
   return m ? m[1] : null;
 }
 

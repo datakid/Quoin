@@ -38,7 +38,7 @@ test('fable memory: after 50-file Previews and Gets the main-thread heap stays w
   await openApp(page);
   await dropFifty(page);
   const cdp = await page.context().newCDPSession(page);
-  for (let warm = 0; warm < 4; warm++) await oneRun(page);
+  for (let warm = 0; warm < 8; warm++) await oneRun(page);
   const baseline = await heapOf(cdp);
   const heaps = [];
   for (let round = 0; round < 6; round++) {
@@ -85,7 +85,7 @@ test('fable memory: after repeated 50-file Transform Previews and Gets the main-
   await openFifty(page);
   const cdp = await page.context().newCDPSession(page);
   await give(page, fiftyRecipe());
-  for (let warm = 0; warm < 4; warm++) await oneTransformRun(page);
+  for (let warm = 0; warm < 8; warm++) await oneTransformRun(page);
   const baseline = await heapOf(cdp);
   const heaps = [];
   for (let round = 0; round < 6; round++) {

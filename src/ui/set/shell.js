@@ -11,7 +11,13 @@ const SETTLED = ['ready', 'done', 'doneWithFailures'];
 const LONG_LIST = 300;
 const BUSY = ['previewing', 'running'];
 
+const SKIPPED_REASONS = ['file.lockFile', 'file.unsupportedExtension'];
+
 const BADGE_TEXT = { ready: S.setBadgeReady, edited: S.setBadgeEdited, skipped: S.setBadgeSkipped, failed: S.setBadgeFailed, pending: S.setBadgePending };
+
+export function badgeWord(f, badge) {
+  return badge === 'skipped' && !SKIPPED_REASONS.includes(f.skipReason) ? S.setBadgeRefused : BADGE_TEXT[badge];
+}
 
 export function runBarText(session) {
   const c = session.counts();
@@ -197,7 +203,7 @@ export class SetShell {
   }
 
   cachedRow(f, kept) {
-    const sig = [f.name, f.relPath, f.badge || 'pending', f.status, noteOf(f), f.id === this.openId ? 1 : 0].join('\u0001');
+    const sig = [f.name, f.relPath, f.badge || 'pending', f.skipReason, f.status, noteOf(f), f.id === this.openId ? 1 : 0].join('\u0001');
     const hit = this.rowCache && this.rowCache.get(f.id);
     const el = hit && hit.sig === sig ? hit.el : this.row(f);
     kept.set(f.id, { sig, el });
@@ -217,7 +223,7 @@ export class SetShell {
       : main;
     return h('li', { class: 'set-file', 'data-id': f.id, 'data-badge': badge },
       lead,
-      h('span', { class: 'set-badge', text: BADGE_TEXT[badge] }),
+      h('span', { class: 'set-badge', text: badgeWord(f, badge) }),
       note ? h('span', { class: 'set-file-note item-meta', text: note }) : null);
   }
 

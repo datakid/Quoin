@@ -347,6 +347,7 @@ export const S = {
   setBadgeEdited: 'Edited',
   setBadgeSkipped: 'Skipped',
   setBadgeFailed: 'Failed',
+  setBadgeRefused: 'Refused',
   setBadgePending: 'Reading',
   setFailedNote: 'This file could not be read.',
   setRunIndexing: (done, total) => `Reading ${done} of ${total}`,

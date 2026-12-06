@@ -32,7 +32,7 @@ test('fable shell: the files list shows names, folders and one badge per file wi
   await expect(rows.nth(0)).toContainText('book1.xlsx');
   await expect(rows.nth(0)).toContainText('east/');
   expect(await rows.evaluateAll((els) => els.map((e) => e.dataset.badge))).toEqual(['ready', 'ready', 'skipped', 'failed']);
-  expect(await rows.evaluateAll((els) => els.map((e) => e.querySelector('.set-badge').textContent))).toEqual(['Ready', 'Ready', 'Skipped', 'Failed']);
+  expect(await rows.evaluateAll((els) => els.map((e) => e.querySelector('.set-badge').textContent))).toEqual(['Ready', 'Ready', 'Refused', 'Failed']);
   await expect(rows.nth(2)).toContainText('This workbook is encrypted. Remove the password in Excel first.');
   await expect(rows.nth(3)).toContainText('This file could not be read.');
 });

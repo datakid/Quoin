@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { typeLabel, cellDisplay } from '../../src/ui/grid.js';
 import { S } from '../../src/ui/strings.js';
+import { badgeWord } from '../../src/ui/set/shell.js';
 
 const PRIMITIVES = ['any', 'none', 'null', 'logical', 'number', 'time', 'date', 'datetime', 'datetimezone', 'duration', 'text', 'binary', 'type', 'list', 'record', 'table', 'function'];
 
@@ -94,4 +95,13 @@ test('U9: the words people read on the screens are the ones the review asked for
   assert.equal(S.dropRecipeOpen, 'Open a set of workbooks before dropping a recipe.');
   assert.equal(S.resizeRail, 'Resize side panel');
   assert.equal(S.bindingTitleWeb, 'Choose a saved copy of the web page');
+  assert.equal(S.setBadgeRefused, 'Refused');
+});
+
+test('U9 request 37: the Files list says the word the report carries, Skipped for a lock file or an extension Quoin does not open and Refused for a file it refuses to open', () => {
+  for (const reason of ['file.lockFile', 'file.unsupportedExtension']) assert.equal(badgeWord({ skipReason: reason }, 'skipped'), 'Skipped', reason);
+  for (const reason of ['file.encrypted', 'file.xlsb', 'file.tooLarge', 'file.notWorkbook', 'zip.crc', 'zip.name', 'xml.parse']) assert.equal(badgeWord({ skipReason: reason }, 'skipped'), 'Refused', reason);
+  assert.equal(badgeWord({ skipReason: null }, 'failed'), 'Failed');
+  assert.equal(badgeWord({ skipReason: null }, 'ready'), 'Ready');
+  assert.equal(badgeWord({ skipReason: null }, 'pending'), 'Reading');
 });

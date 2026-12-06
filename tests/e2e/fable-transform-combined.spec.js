@@ -36,7 +36,7 @@ test('fable transform combined: picking a row says it joins Combined.xlsx and na
   const region = page.locator('.set-detail').getByRole('region');
   await matrix(page).locator('.grid-row').first().locator('.grid-cell:not(.grid-index)').first().click();
   await expect(region).toHaveAttribute('aria-label', 'Output for StudentNames');
-  await expect(region).toContainText('Writes Combined.xlsx, one workbook with a sheet for every unit; the sheet pq_simple__StudentNames holds the values of StudentNames.');
+  await expect(region).toContainText('Writes Combined.xlsx, one workbook with a sheet for every sheet or table; the sheet pq_simple__StudentNames holds the values of StudentNames.');
 });
 
 test('fable transform combined: Get downloads one Combined.xlsx with a sheet per unit, and the report names its path, sheet and hash', async ({ page }) => {

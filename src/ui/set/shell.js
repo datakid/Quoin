@@ -13,6 +13,8 @@ const BUSY = ['previewing', 'running'];
 
 const BADGE_TEXT = { ready: S.setBadgeReady, edited: S.setBadgeEdited, skipped: S.setBadgeSkipped, refused: S.setBadgeRefused, failed: S.setBadgeFailed, pending: S.setBadgePending };
 
+export const badgeWord = (badge) => BADGE_TEXT[badge];
+
 export function runBarText(session) {
   const c = session.counts();
   const p = session.progress;
@@ -217,7 +219,7 @@ export class SetShell {
       : main;
     return h('li', { class: 'set-file', 'data-id': f.id, 'data-badge': badge },
       lead,
-      h('span', { class: 'set-badge', text: BADGE_TEXT[badge] }),
+      h('span', { class: 'set-badge', text: badgeWord(badge) }),
       note ? h('span', { class: 'set-file-note item-meta', text: note }) : null);
   }
 

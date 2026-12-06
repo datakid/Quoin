@@ -1,6 +1,6 @@
 # Writer hand-over
 
-Updated: 2026-12-05 at `8884241`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
+Updated: 2026-12-05 at `30f4c2f`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
 
 ## Start line (paste into the new chat)
 
@@ -38,7 +38,7 @@ Not mine, and so a request: `src/batch/execute/index.js`, `run-file.js`, `collec
 | W8 the path at 50 files | `25805dc`, `bf53458`, `ae65166` | the plan-section-10 table in NOTES-writer.md; 50 files, ten operations, an oracle by construction; 34 reason codes reached; the writer path through the real screens; a query operation on unreadable query data is pq.format, not skipped |
 | W9 rows name their target | `f20d07b`, `8f75ca5` | unit is the query or module name, unit_index its place (DECIDED 27); the real pool with files damaged after indexing |
 
-Numbers at the last run: lint 0 findings; unit 2146 tests, 0 failures, 0 skipped, 0 todo (7 oracle tests skip on a machine without the Python tools); browsers run 47536680631: Firefox 23 pass, WebKit 22 pass and 1 skipped by design.
+Numbers at the last run: lint 0 findings; unit 2147 tests, 0 failures, 0 skipped, 0 todo (7 oracle tests skip on a machine without the Python tools); browsers run 47536680631: Firefox 23 pass, WebKit 22 pass and 1 skipped by design.
 
 ## Open
 

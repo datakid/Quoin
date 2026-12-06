@@ -5,7 +5,7 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-06 at 0971c80
+Updated: 2026-12-06 at 9acacf4
 Milestone: A1 done (`browsers` on f2b8178: Firefox 465 passed, WebKit 462 passed, 0 failed); B2 written, Parts 1 to 3
 Last green commit on my branch: f2b8178
 Next action: B5 (FINAL-GATE.md row by row), then B4, then S14

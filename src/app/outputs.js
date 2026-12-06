@@ -102,6 +102,8 @@ function releasedItems(result) {
   return result.bytes ? [{ output: '', data: result.bytes }] : [];
 }
 
+const byPath = (a, b) => (a.relPath < b.relPath ? -1 : a.relPath > b.relPath ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
 export function releasedFiles({ indexes, perFile, combined = null }) {
   const seen = new Set();
   const out = [];
@@ -118,7 +120,7 @@ export function releasedFiles({ indexes, perFile, combined = null }) {
     seen.add(path.toLowerCase());
     return path;
   };
-  for (const ix of indexes) {
+  for (const ix of [...indexes].sort(byPath)) {
     const result = perFile.get(ix.id);
     if (!result) continue;
     const { folders, stem, ext } = outputParts(ix.relPath);

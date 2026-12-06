@@ -76,3 +76,7 @@ Whole-suite evidence used by many rows:
 
 1. **The Excel sitting: closed on 2026-12-05** as the finding recorded in `PROGRESS.md` (no repair message on any file opened, outputs looked right, not every case tried by hand). Only case X03 is still open, and only if in place and Excel computes on open are ever to leave the held state: build the kit with `node scripts/make-excel-kit.mjs /tmp/kit.zip`, run X03 in desktop Excel, and read `RESULTS.csv` with `node scripts/read-excel-results.mjs`.
 2. **The slice by hand.** Once, in Chromium: drop a folder and a recipe, choose, Preview, Get. It closes the one by-hand row of section 9.
+
+## Known, and not checked against real Excel
+
+- An error value in a source cell (`#N/A`, `#REF!` and the rest) comes out of a Transform as `#VALUE!` in the output sheet, whatever its code. It is how Excel loads a Power Query error as far as is known; nobody has compared it in desktop Excel (`DECIDED.md` 29).

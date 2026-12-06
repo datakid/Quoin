@@ -5,7 +5,7 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-05 at 722bad0
+Updated: 2026-12-05 at a442c81
 Milestone: A1 built, B2 Part 1 and 2 written; Firefox and WebKit wait for the `browsers` run
 Last green commit on my branch: 8269ca3
 Next action: read `browsers` on the pushed head; at 0 failed, A1 is done; then B2 (DELTA.md)

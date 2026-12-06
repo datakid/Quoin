@@ -33,7 +33,7 @@ async function oneRun(page) {
   await expect(page.locator('.recipe-notes')).toContainText('Downloaded', { timeout: 120000 });
 }
 
-test('fable memory: after 50-file Previews and Gets the main-thread heap stays within 5% of its baseline and the pool holds nothing', async ({ page }) => {
+test('fable memory: after 50-file Previews and Gets the main-thread heap stays within 4% of its baseline and the pool holds nothing', async ({ page }) => {
   test.setTimeout(240000);
   await openApp(page);
   await dropFifty(page);
@@ -45,7 +45,7 @@ test('fable memory: after 50-file Previews and Gets the main-thread heap stays w
     await oneRun(page);
     heaps.push(await heapOf(cdp));
   }
-  expect(heaps.at(-1)).toBeLessThanOrEqual(baseline * 1.05);
+  expect(heaps.at(-1)).toBeLessThanOrEqual(baseline * 1.04);
   const stats = await poolStats(page);
   expect(stats.inFlightBytes).toBe(0);
   expect(stats.running).toBe(0);
@@ -80,7 +80,7 @@ async function oneTransformRun(page) {
   await expect(page.locator('.recipe-notes')).toContainText('Downloaded', { timeout: 120000 });
 }
 
-test('fable memory: after repeated 50-file Transform Previews and Gets the main-thread heap stays within 5% of its baseline and the pool holds nothing', async ({ page }) => {
+test('fable memory: after repeated 50-file Transform Previews and Gets the main-thread heap stays within 4% of its baseline and the pool holds nothing', async ({ page }) => {
   test.setTimeout(300000);
   await openFifty(page);
   const cdp = await page.context().newCDPSession(page);
@@ -92,7 +92,7 @@ test('fable memory: after repeated 50-file Transform Previews and Gets the main-
     await oneTransformRun(page);
     heaps.push(await heapOf(cdp));
   }
-  expect(heaps.at(-1)).toBeLessThanOrEqual(baseline * 1.05);
+  expect(heaps.at(-1)).toBeLessThanOrEqual(baseline * 1.04);
   const held = await page.evaluate(() => (window.__quoin.preview === null ? 0 : 1));
   expect(held).toBe(0);
   const stats = await poolStats(page);

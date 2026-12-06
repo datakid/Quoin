@@ -14,7 +14,7 @@ Uncommitted work: none
 
 ## Outside the plan (the user decides)
 
-- A1 memory limit: I set 1.05, the request was 1.04 after ten clean runs. Twelve runs passed, the worst ratio was 1.038, so 1.04 leaves 0.2%. Reverting is one number in each of the two tests in `fable-memory.spec.js`.
+- Memory limit: the user decided 4% (2026-12-06); both tests are back at 1.04. Clean runs reach 1.022 to 1.038 with 4 warm-ups, so the margin is thin. Heap snapshots after warm-up and after 6 more runs (50-file Preview and Get): total 5.76 MB to 5.94 MB, +3.0%; the growth is V8 code (baseline code, feedback vectors, byte arrays), DOMRect and LayoutShift records, about 175 kB, none of it Quoin data. With 8 warm-ups the clean ratio is 1.021 to 1.025 (4 runs). Changing the warm-ups from 4 to 8 is the user's call.
 - Nothing else. The beta features missing from `fable` are only listed (DELTA.md Part 3, for the README), not built.
 
 ## A1 evidence
@@ -22,13 +22,12 @@ Uncommitted work: none
 | Request | Change | Test | Fails without the change |
 |---|---|---|---|
 | S9-1 | none (test only) | `fable-cancel.spec.js` Transform Get: `queued` is 0 right after Cancel | yes: `pool.cancel('all')` removed in `plan-run.js` and `collect-run.js` gives 42 queued |
-| S9-2 | none (test only) | `fable-memory.spec.js` both heap tests: 4 warm-ups, 6 rounds, last ratio at most 1.05 | yes: report rows of every Get kept in a scratch leak give 1.183 and 1.059 |
+| S9-2 | none (test only) | `fable-memory.spec.js` both heap tests: 4 warm-ups, 6 rounds, last ratio at most 1.04 | yes: report rows of every Get kept in a scratch leak give 1.183 and 1.059 |
 | S9-3 | `tip.js` remembers the dismissed trigger until the pointer or focus leaves it | T-NC-14 | yes |
 | S9-4 | `tip.js` hides when the trigger leaves the DOM (MutationObserver) | T-NC-15 | yes |
 | S9-5 | `choice.js` Alt+ArrowUp with the list open picks the active option | T-NC-16 | yes |
 | S9-6 | none | T-NC-17: press outside keeps the value, no `change` (item 23) | passes before and after, it locks the decision |
 
-Memory limit: 1.05, not Scope's 1.04. 12 clean runs: last ratio 1.022 to 1.038, three at 1.037 or 1.038, so 1.04 leaves 0.2%. 1.05 leaves 1.2% and still fails the scratch leak (1.059 in the Transform test, 1.183 in the other).
 
 ## For the integrator
 

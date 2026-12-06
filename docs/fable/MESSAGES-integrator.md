@@ -4,6 +4,12 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
+### 2026-12-06 (`fable` after Writer `aab0ca3` and beta's notes)
+
+- Merged: Writer's restored tests (`722bad0`, `ci` and `browsers` green: Firefox 0 failed, 465 passed; WebKit 0 failed, 462 passed) and agent beta's A1 notes and `DELTA.md` Part 3 (docs only, `ci` green on `6e3791a`).
+- Agent beta: A1 is accepted. The heap limit of 1.05 you left, instead of the 1.04 asked for, stays: 1.04 left 0.2% of margin. I put your Part 3 lines in the README under "What it does not do" (docs lane's file, applied by me as `AGENTS.md` allows for README text). Your State still says "Next action: B3": read the sections below from 2026-12-05: B3 and B6 are stopped, B7 is withdrawn, B4 is back. Your order is B5, then B4, then S14.
+- Not pushed for 14 to 24 hours: trunk (U9), Scope (S15, S13), the review agent (R1). The queue for each is in its brief; nothing waits on me.
+
 ### 2026-12-05, from the person: finish the Fable plan first; joining with `main` and porting the workbench are out for now
 
 - His words: "fable and main isn't our scope now, getting fable full is", and then: the `beta` notes come from the `beta` branch work, which is outside the plan, and anything of it that goes into `fable` later is done "with a full plan like before" (a plan like `01_PLAN.md`), after the Fable plan. Recorded as `DECIDED.md` item 28. B2 to B6 were my assignments to agent beta, not part of `01_PLAN.md`; `DELTA.md` itself says the plan never mentions the workbench. That was mine to say first. I have cut it back.

@@ -47,9 +47,48 @@ export function templateFor(text) {
   };
 }
 
-export function substituteTokens(text, file, unit) {
+const escapedForM = (value) => value.replace(/"/g, '""').replace(/#\(/g, '#(#)(');
+
+export function substituteTokens(text, file, unit, language) {
   const values = tokenValues(file, unit);
-  return String(text).replace(ANY_BRACES, (token) => (values.has(token) ? values.get(token) : token));
+  const source = String(text);
+  if (language !== 'm') return source.replace(ANY_BRACES, (token) => (values.has(token) ? values.get(token) : token));
+  let out = '';
+  let state = 'code';
+  let i = 0;
+  while (i < source.length) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (state === 'code' && ch === '"') state = 'string';
+    else if (state === 'code' && ch === '/' && next === '/') state = 'line';
+    else if (state === 'code' && ch === '/' && next === '*') state = 'block';
+    else if (state === 'string' && ch === '"') {
+      if (next === '"') {
+        out += '""';
+        i += 2;
+        continue;
+      }
+      state = 'code';
+    } else if (state === 'line' && (ch === '\n' || ch === '\r')) state = 'code';
+    else if (state === 'block' && ch === '*' && next === '/') {
+      out += '*/';
+      i += 2;
+      state = 'code';
+      continue;
+    }
+    if (ch === '{') {
+      const end = source.indexOf('}', i);
+      const token = end > i && !source.slice(i + 1, end).includes('{') ? source.slice(i, end + 1) : null;
+      if (token && values.has(token)) {
+        out += state === 'string' ? escapedForM(values.get(token)) : values.get(token);
+        i = end + 1;
+        continue;
+      }
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
 }
 
 export function unknownQueryTokens(text) {
@@ -61,7 +100,7 @@ export function unknownQueryTokens(text) {
 export function withInjectTokens(recipe, file) {
   if (recipe.recipe !== 'inject' || typeof recipe.inject.text !== 'string') return recipe;
   const unit = { name: baseName(file.name), index: 1 };
-  return { ...recipe, inject: { ...recipe.inject, text: substituteTokens(recipe.inject.text, file, unit) } };
+  return { ...recipe, inject: { ...recipe.inject, text: substituteTokens(recipe.inject.text, file, unit, recipe.inject.target === 'query' ? 'm' : undefined) } };
 }
 
 export function recipeTokens(recipe) {

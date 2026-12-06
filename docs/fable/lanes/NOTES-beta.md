@@ -6,9 +6,9 @@ Brief: docs/fable/lanes/beta.md
 
 ## State
 Updated: 2026-12-05 at a442c81
-Milestone: A1 built, B2 Part 1 and 2 written; Firefox and WebKit wait for the `browsers` run
-Last green commit on my branch: 8269ca3
-Next action: read `browsers` on the pushed head; at 0 failed, A1 is done; then B2 (DELTA.md)
+Milestone: A1 done (`browsers` on f2b8178: Firefox 465 passed, WebKit 462 passed, 0 failed); B2 written, Parts 1 to 3
+Last green commit on my branch: f2b8178
+Next action: B3 (rehearse the merge of `fable` into `main`), then B4
 Blocked on: none
 Uncommitted work: none
 

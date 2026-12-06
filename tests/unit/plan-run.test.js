@@ -547,9 +547,9 @@ test('when no unit gives a table there is no combined workbook', async () => {
   assert.ok(run.output.rows.every((r) => r.verdict === 'failed' && r.output === ''));
 });
 
-test('the plan summary reads as section 9 words it and keeps singular and plural right', () => {
-  assert.equal(S.planSummary({ files: 10, units: 13, groups: [{ unitsPerFile: 1, files: 7 }, { unitsPerFile: 2, files: 3 }] }), '7 files → 1 unit each, 3 files → 2 units each — 13 units across 10 files');
-  assert.equal(S.planSummary({ files: 1, units: 1, groups: [{ unitsPerFile: 1, files: 1 }] }), '1 file → 1 unit each — 1 unit across 1 file');
+test('the plan summary says sheet or table where section 9 says unit, and keeps singular and plural right', () => {
+  assert.equal(S.planSummary({ files: 10, units: 13, groups: [{ unitsPerFile: 1, files: 7 }, { unitsPerFile: 2, files: 3 }] }), '7 files → 1 sheet or table each, 3 files → 2 sheets or tables each — 13 sheets or tables across 10 files');
+  assert.equal(S.planSummary({ files: 1, units: 1, groups: [{ unitsPerFile: 1, files: 1 }] }), '1 file → 1 sheet or table each — 1 sheet or table across 1 file');
 });
 
 

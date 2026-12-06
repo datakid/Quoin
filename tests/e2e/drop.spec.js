@@ -42,7 +42,7 @@ test('T-B-16: a dropped folder creates a set', async ({ page }) => {
 test('T-B-16: an unsupported extension names the supported ones', async ({ page }) => {
   await openApp(page);
   await drop(page, [{ name: 'data.csv', data: b64(fx('sales.csv')) }]);
-  await expect(page.locator('.empty .message')).toHaveText('quoin opens .xlsx, .xlsm, .xltx and .xltm files.');
+  await expect(page.locator('.empty .message')).toHaveText('Quoin opens .xlsx, .xlsm, .xltx and .xltm files.');
 });
 
 test('T-B-16: a zero-byte workbook and a non-zip file show the normal open error', async ({ page }) => {

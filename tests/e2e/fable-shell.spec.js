@@ -18,7 +18,7 @@ test('fable shell: three named regions, a summary in the top bar and a title tha
   await setUpSetState(page, 'ready');
   for (const name of ['Files', 'Recipe', 'Result']) await expect(page.getByRole('region', { name })).toHaveCount(1);
   await expect(page.locator('.file-meta')).toHaveText('4 files · 3 queries');
-  await expect(page).toHaveTitle('4 files — quoin Fable');
+  await expect(page).toHaveTitle('4 files — Quoin');
   const boxes = await page.evaluate(() => ['.set-files', '.set-recipe', '.set-result'].map((s) => document.querySelector(s).getBoundingClientRect().left));
   expect(boxes[0]).toBeLessThan(boxes[1]);
   expect(boxes[1]).toBeLessThan(boxes[2]);
@@ -62,7 +62,7 @@ test('fable shell: the empty set reads only the drop prompt', async ({ page }) =
 });
 
 const RUN_TEXT = {
-  indexing: 'Indexing 1 of 4',
+  indexing: 'Reading 1 of 4',
   ready: '2 ready · 1 skipped · 1 failed',
   previewing: 'Previewing',
   running: 'Running 1 of 4',

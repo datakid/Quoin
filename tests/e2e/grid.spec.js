@@ -91,7 +91,7 @@ test('a syntax error blocks the run, marks the editor and gives line and column'
 
 test('the timeout stops a run and says so', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByLabel('M timeout (seconds)').fill('1');
+  await page.getByLabel('Query time limit (seconds)').fill('1');
   await page.getByRole('button', { name: 'Save' }).click();
   await runExpression(page, 'List.Accumulate({1..100000}, 0, (s, c) => s + List.Sum({1..c}))');
   await expect(page.locator('.message.warn')).toContainText('Stopped: the 1-second time limit was reached.', { timeout: 15000 });

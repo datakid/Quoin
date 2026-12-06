@@ -29,7 +29,7 @@ test('fable recipes: a saved recipe is listed, survives a reload, and Use loads 
   await give(page, recipe);
   await saveButton(page).click();
   await expect(panel(page).locator('.recipe-kept')).toHaveText('Saved Fix sales in this browser.');
-  await expect(stored(page).getByRole('listitem')).toHaveText(/Inject · Fix sales/);
+  await expect(stored(page).getByRole('listitem')).toHaveText(/Add or replace code · Fix sales/);
   const entries = await value(page, 'quoin.recipes');
   expect(entries).toHaveLength(1);
   expect(entries[0].name).toBe('Fix sales');
@@ -38,9 +38,9 @@ test('fable recipes: a saved recipe is listed, survives a reload, and Use loads 
   await page.reload();
   await openSet(page, book);
   await expect(panel(page).locator('.recipe-line')).toHaveText('No recipe loaded.');
-  await expect(stored(page).getByRole('listitem')).toHaveText(/Inject · Fix sales/);
+  await expect(stored(page).getByRole('listitem')).toHaveText(/Add or replace code · Fix sales/);
   await page.getByRole('button', { name: 'Use Fix sales' }).click();
-  await expect(panel(page).locator('.recipe-line')).toHaveText('Inject · Fix sales');
+  await expect(panel(page).locator('.recipe-line')).toHaveText('Add or replace code · Fix sales');
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible();
   await expect(panel(page).locator('.recipe-notes')).toContainText('1 would change');
@@ -67,7 +67,7 @@ test('fable recipes: Download writes the recipe as a named file that loads back 
   await expect(panel(page).locator('.recipe-kept')).toHaveText('Downloaded Fix sales.quoin-recipe.json.');
   await page.getByRole('button', { name: 'Remove recipe' }).click();
   await recipeInput(page).setInputFiles({ name: download.suggestedFilename(), mimeType: 'application/json', buffer: Buffer.from(text) });
-  await expect(panel(page).locator('.recipe-line')).toHaveText('Inject · Fix sales.quoin-recipe.json');
+  await expect(panel(page).locator('.recipe-line')).toHaveText('Add or replace code · Fix sales.quoin-recipe.json');
   expect(await keys(page)).not.toContain('quoin.recipes');
 });
 

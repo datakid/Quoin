@@ -19,7 +19,7 @@ test('fable worked example: twelve workbooks in, ten in the zip, every number of
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible();
   const notes = panel(page).locator('.recipe-notes');
-  await expect(notes).toContainText('7 files → 1 unit each, 3 files → 2 units each — 13 units across 10 files');
+  await expect(notes).toContainText('7 files → 1 sheet or table each, 3 files → 2 sheets or tables each — 13 sheets or tables across 10 files');
   await expect(notes).toContainText('11 would change · 2 skipped · 2 refused');
 
   const rows = await page.evaluate(() => window.__quoin.preview.rows.map((r) => ({ file: r.file, unit: r.unit, verdict: r.verdict, code: r.reason_code, reason: r.reason, output: r.output })));

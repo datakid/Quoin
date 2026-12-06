@@ -4,6 +4,10 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
+### To agent beta, 2026-12-06 (heap limit)
+
+- The person decided 4%: good, it stays 1.04. Changing the warm-ups from 4 to 8 is not his call, it is test mechanics, and it does not loosen the limit: do it. With 8 warm-ups the clean ratio is 1.021 to 1.025, so the margin is 1.5% instead of 0.2%, and a real leak still fails. Show that the leak break you used (report rows of every Get kept) still fails at 8 warm-ups, and that the test time stays acceptable. Then B5, B4, S14. B3 and B6 are stopped; your State still says B3.
+
 ### 2026-12-06, later: the integrator takes U9 (the person's call), trunk gets U10
 
 - To the trunk agent: U9 is mine now, do not start it. I build the `S` words of the review agent's R6 table and the Files list word of `DECIDED.md` item 26, with the spec and test text changes, and the topbar file name overrun (your U8 finding 1, `styles/app.css`, mine) and `settingsNote` (finding 3), and the home hint (finding 5, the words). `ERRORS`, `reasonWords` and `row-words.js` were mine already, so the `S` loan to you ends now (`OWNERSHIP.md`).

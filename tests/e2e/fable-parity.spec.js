@@ -39,7 +39,7 @@ test('fable parity: a file opens from the Files list by pointer and the list sta
   await expect(page.locator('[role=treeitem][data-type=query]')).toHaveCount(3);
   await expect(page.locator('[role=treeitem][data-type=module]')).toHaveCount(2);
   await expect(status(page)).toContainText('3 queries · 2 modules');
-  await expect(page).toHaveTitle(`${FILE} — Quoin`);
+  await expect(page).toHaveTitle(`${FILE} · Quoin`);
 });
 
 test('fable parity: the Files list is one tab stop, arrows move between files and Enter opens one', async ({ page }) => {

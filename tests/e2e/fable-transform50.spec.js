@@ -33,7 +33,7 @@ test('fable transform at fifty: mixed sheets, one rule and three pins are previe
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible();
   const notes = panel(page).locator('.recipe-notes');
-  await expect(notes).toContainText('42 files → 1 unit each, 1 file → 2 units each — 44 units across 43 files');
+  await expect(notes).toContainText('42 files → 1 sheet or table each, 1 file → 2 sheets or tables each — 44 sheets or tables across 43 files');
   await expect(notes).toContainText('43 would change · 5 skipped · 3 refused');
 
   const rows = await page.evaluate(() => window.__quoin.preview.rows.map((r) => ({ file: r.file, unit: r.unit, verdict: r.verdict, code: r.reason_code, output: r.output })));

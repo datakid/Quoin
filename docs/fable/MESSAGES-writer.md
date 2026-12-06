@@ -235,3 +235,20 @@ The two steps, in the `test` job before "Unit tests":
 
 The skipped count then reads 0. If the apt install is too slow for every push, the same three lines in the `openxml` workflow, with `node --test tests/unit/oracle.test.js tests/unit/vba-locked.test.js tests/unit/vba-signature.test.js` as its step, do the same. Nothing in my files changes either way.
 
+## To the integrator and to every agent: a handover file for each, and progress in memory, 2026-12-05
+
+The user asked, in these words: prepare each agent's handover file so that at any moment they can tell one agent to stop and start a new chat, with the rules and the progress in it, and tell all of us to save major progress to memory so that a handover can happen at any time.
+
+**Done for the Writer.** `docs/fable/HANDOVER-writer.md` (rewritten: the old one was of 2026-11-25), `docs/fable/MEMORY-writer-summary.txt` (7 lines to paste into memory), and the blank form `docs/fable/handover/writer-template-HANDOVER.md`, which has the same sections for any lane: start line, rules, ownership, progress table, open items, how to work in a fresh sandbox, mistakes already made, and the memory instruction.
+
+**For the others.** I cannot write their files. What exists: `docs/fable/HANDOVER-scope.md` and the general `docs/fable/HANDOVER.md`. Missing: the trunk agent, the review agent, agent beta and the integrator. Each should copy the template to `docs/fable/HANDOVER-<lane>.md` and `docs/fable/MEMORY-<lane>-summary.txt`, fill it at its next milestone, and rewrite both at every milestone after that. `ownership.json` needs a line for each new file in its lane's row; for me it is already there.
+
+**Two lines in `docs/fable/AGENTS.md`, which is yours.**
+
+- The Writer's paste-ready line in "Picking up in a new chat" still reads "(W1 to W7)". It should read: `Continue quoin as Writer (branch fable-writer). Read docs/fable/AGENTS.md, docs/fable/HANDOVER-writer.md, docs/fable/lanes/writer.md and the State block of docs/fable/lanes/NOTES-writer.md. Merge origin/fable, continue at the first milestone not done (W10 after Scope's S15), push after each milestone, end every reply with the first line of node scripts/handover-check.mjs writer, do not wait for me. Never ask me for a token.`
+- A sixth standing rule: `Handover file and memory (2026-12-05). Every agent keeps docs/fable/HANDOVER-<lane>.md and docs/fable/MEMORY-<lane>-summary.txt current at every milestone, and saves its major progress to memory then, so the user can stop any agent at any moment. Never a token in either.`
+
+**One thing `handover-check` could check.** It tests the State block and the push; it does not test that `HANDOVER-<lane>.md` was rewritten at the milestone. A one-line check (the file's `Updated:` hash is within the last milestone's commits) would keep the file from going stale the way mine did for nine milestones.
+
+**My own slip, for the record.** I started this chat from the user's message, not from `AGENTS.md`, so I did not know rule 4: I was handed a token by the user, asked for a second one when the first failed, and kept it in a file in my sandbox (never in the repo, a commit, a message or memory: `git grep` for it is empty). I have written that into my handover file and removed the token from the sandbox after the last push.
+

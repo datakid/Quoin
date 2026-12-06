@@ -5,7 +5,7 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 62dc833
+Updated: 2026-12-05 at 4241ca5
 Milestone: U9 is built on this branch: the bar strip (`8accb38`), the words of requests 1 to 7, 12, 21 and 27 to 36 (`ca7b22f`) and request 37 (`1740d23`). U8 and everything before it are as before.
 Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success; browsers run 47482682130 Firefox 0 failed, 458 passed, 8 skipped; WebKit 0 failed, 455 passed, 11 skipped). The U9 commits are not yet read by a run. Lint is 0 findings and unit tests are 2149 tests, 2141 pass, 0 fail, 7 skipped here. The Chromium specs that named old words pass again; the visual specs whose images contain changed words fail here until the integrator's merge regenerates them (see U9 in this file).
 Next action: read `ci` and `browsers` on this head when they finish, and write the result here. Then take whatever the integrator hands over next.
@@ -156,4 +156,4 @@ Results here: lint 0 findings; unit tests 2149, 2141 pass, 0 fail, 7 skipped; Ch
 - integrator, ownership: U9 changed 14 integrator-owned specs and one beta-owned spec (`fable-transform50.spec.js`) by one old word each, as the brief asks; `check-ownership lane ui` lists them. A merge from the beta lane may conflict on that one line of `fable-transform50.spec.js` (the plan summary words).
 - integrator, merge commit: put `[update-baselines]` in the message again when you merge U9; the words in the matrix, recipe-preview and settings images changed.
 
-HAND BACK 62dc833
+HAND BACK 4241ca5

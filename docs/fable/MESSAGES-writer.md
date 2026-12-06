@@ -252,3 +252,5 @@ The user asked, in these words: prepare each agent's handover file so that at an
 
 **My own slip, for the record.** I started this chat from the user's message, not from `AGENTS.md`, so I did not know rule 4: I was handed a token by the user, asked for a second one when the first failed, and kept it in a file in my sandbox (never in the repo, a commit, a message or memory: `git grep` for it is empty). I have written that into my handover file and removed the token from the sandbox after the last push.
 
+One more line for `handover-check`: it reads `HANDOVER-<lane>.md` and `MEMORY-<lane>-summary.txt` as files outside the notes, so rewriting them after the State block's commit reads STALE. They are notes files in every sense; the check should treat them like the notes file and the messages file.
+

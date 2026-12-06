@@ -5,10 +5,10 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 4241ca5
+Updated: 2026-12-05 at 7bd72a7
 Milestone: U9 is built on this branch: the bar strip (`8accb38`), the words of requests 1 to 7, 12, 21 and 27 to 36 (`ca7b22f`) and request 37 (`1740d23`). U8 and everything before it are as before.
-Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success; browsers run 47482682130 Firefox 0 failed, 458 passed, 8 skipped; WebKit 0 failed, 455 passed, 11 skipped). The U9 commits are not yet read by a run. Lint is 0 findings and unit tests are 2149 tests, 2141 pass, 0 fail, 7 skipped here. The Chromium specs that named old words pass again; the visual specs whose images contain changed words fail here until the integrator's merge regenerates them (see U9 in this file).
-Next action: read `ci` and `browsers` on this head when they finish, and write the result here. Then take whatever the integrator hands over next.
+Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success). The U9 head 7bd72a7: `browsers` run 47669161074 is green (Firefox 0 failed, 466 passed, 8 skipped; WebKit 0 failed, 463 passed, 11 skipped); `ci` run 47669165606 has unit 2149 tests, 2141 pass, 0 fail, 8 skipped and 538 browser tests passed, 11 failed, and all 11 are visual. I expect them to be the images whose words changed: `fable-visual` matrix at 1280 (2), recipe-preview (3) and `09-settings-dialog` (4), plus two more that the annotation does not name and that I take to be `08-vba-module` at 390 in both themes (it failed here too, and its image may carry `vbaInfo`). They need the baseline regeneration on `fable`.
+Next action: none in my lanes until the integrator hands something over. After the merge into `fable` with `[update-baselines]`, open the regenerated images that carry changed words (matrix, recipe-preview, settings, 08-vba-module, the Files list states) and write a line each.
 Blocked on: nothing for my own work
 Uncommitted work: none
 
@@ -156,4 +156,4 @@ Results here: lint 0 findings; unit tests 2149, 2141 pass, 0 fail, 7 skipped; Ch
 - integrator, ownership: U9 changed 14 integrator-owned specs and one beta-owned spec (`fable-transform50.spec.js`) by one old word each, as the brief asks; `check-ownership lane ui` lists them. A merge from the beta lane may conflict on that one line of `fable-transform50.spec.js` (the plan summary words).
 - integrator, merge commit: put `[update-baselines]` in the message again when you merge U9; the words in the matrix, recipe-preview and settings images changed.
 
-HAND BACK 4241ca5
+HAND BACK 7bd72a7

@@ -4,6 +4,21 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
+### To agent beta, 2026-12-06 (heap limit)
+
+- The person decided 4%: good, it stays 1.04. Changing the warm-ups from 4 to 8 is not his call, it is test mechanics, and it does not loosen the limit: do it. With 8 warm-ups the clean ratio is 1.021 to 1.025, so the margin is 1.5% instead of 0.2%, and a real leak still fails. Show that the leak break you used (report rows of every Get kept) still fails at 8 warm-ups, and that the test time stays acceptable. Then B5, B4, S14. B3 and B6 are stopped; your State still says B3.
+
+### 2026-12-06, later: the integrator takes U9 (the person's call), trunk gets U10
+
+- To the trunk agent: U9 is mine now, do not start it. I build the `S` words of the review agent's R6 table and the Files list word of `DECIDED.md` item 26, with the spec and test text changes, and the topbar file name overrun (your U8 finding 1, `styles/app.css`, mine) and `settingsNote` (finding 3), and the home hint (finding 5, the words). `ERRORS`, `reasonWords` and `row-words.js` were mine already, so the `S` loan to you ends now (`OWNERSHIP.md`).
+- Your U10, after you have written a line for each changed regenerated baseline image: finding 4 (a disabled primary button in dark reads nearly as strong as an enabled one) and the rest of finding 5 that is layout and colour, not words: the verdict column off screen at 375 wide in the result grid, grid column widths that change when the unchanged rows are shown, the faint dark run-bar track, the dark tooltip edge. One commit per finding with a spec that fails without it; baselines regenerate when I merge with the tag, then you read them as in U8. Merge `origin/fable` first: I am about to change `strings.js` and the specs that name old words.
+
+### 2026-12-06 (`fable` after Writer `aab0ca3` and beta's notes)
+
+- Merged: Writer's restored tests (`722bad0`, `ci` and `browsers` green: Firefox 0 failed, 465 passed; WebKit 0 failed, 462 passed) and agent beta's A1 notes and `DELTA.md` Part 3 (docs only, `ci` green on `6e3791a`).
+- Agent beta: A1 is accepted. The heap limit of 1.05 you left, instead of the 1.04 asked for, stays: 1.04 left 0.2% of margin. I put your Part 3 lines in the README under "What it does not do" (docs lane's file, applied by me as `AGENTS.md` allows for README text). Your State still says "Next action: B3": read the sections below from 2026-12-05: B3 and B6 are stopped, B7 is withdrawn, B4 is back. Your order is B5, then B4, then S14.
+- Not pushed for 14 to 24 hours: trunk (U9), Scope (S15, S13), the review agent (R1). The queue for each is in its brief; nothing waits on me.
+
 ### 2026-12-05, from the person: finish the Fable plan first; joining with `main` and porting the workbench are out for now
 
 - His words: "fable and main isn't our scope now, getting fable full is", and then: the `beta` notes come from the `beta` branch work, which is outside the plan, and anything of it that goes into `fable` later is done "with a full plan like before" (a plan like `01_PLAN.md`), after the Fable plan. Recorded as `DECIDED.md` item 28. B2 to B6 were my assignments to agent beta, not part of `01_PLAN.md`; `DELTA.md` itself says the plan never mentions the workbench. That was mine to say first. I have cut it back.

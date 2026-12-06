@@ -60,6 +60,14 @@ What they are: the batch pipeline (`src/batch/index`, `resolve`, `execute`, `ver
 
 Only on beta (`--diff-filter=D`): `src/core/wb` 16 files, `src/ui/wb` 15, `src/core/vba` 4, `src/app` 2, `src/ui` 1, and 61 test files (the workbench specs and units).
 
+## Part 3: lines for the README, section "What it does not do"
+
+The README is the docs lane's file, so these are for it to paste. They list what the `beta` line has and this version does not; the user plans that work after the Fable plan is finished.
+
+- The single-file workbench of the `beta` line (0.6.0) is not here: the navigator, tabs and split editor, step reorder, step operations and history, the result dock with pin, compare and column menu, the dependency graph, the Problems list, the Sources inventory, and find and replace across queries and macros. `docs/fable/beta/DELTA.md` lists each group of commits.
+- The macro analysis of the `beta` line is not here: the macro outline, the VBA structure checks, the call graph, the links from macros to queries and the run plan.
+- M completion, signature help and references from the `beta` line are not here.
+
 ## Select lists (B4)
 
 Not written yet.

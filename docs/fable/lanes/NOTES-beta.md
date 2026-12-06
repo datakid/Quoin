@@ -5,12 +5,17 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-05 at f2b8178
+Updated: 2026-12-05 at 722bad0
 Milestone: A1 built, B2 Part 1 and 2 written; Firefox and WebKit wait for the `browsers` run
 Last green commit on my branch: 8269ca3
 Next action: read `browsers` on the pushed head; at 0 failed, A1 is done; then B2 (DELTA.md)
 Blocked on: none
 Uncommitted work: none
+
+## Outside the plan (the user decides)
+
+- A1 memory limit: I set 1.05, the request was 1.04 after ten clean runs. Twelve runs passed, the worst ratio was 1.038, so 1.04 leaves 0.2%. Reverting is one number in each of the two tests in `fable-memory.spec.js`.
+- Nothing else. The beta features missing from `fable` are only listed (DELTA.md Part 3, for the README), not built.
 
 ## A1 evidence
 

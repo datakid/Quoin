@@ -5,11 +5,11 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-03 at a6a9505
-Milestone: U8 is done on this branch except the regenerated baselines: the final-walk spec, the narrow-layout fix (`bd22c89`), the review of the 39 changed baselines (see "U8 final walk and baseline review") and RV9 (`934af67`, carries `[update-baselines]`). D1 to D4 and U1 to U7 are done as before.
-Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success; browsers run 47482682130: Firefox 0 failed, 458 passed, 8 skipped; WebKit 0 failed, 455 passed, 11 skipped). It contains all the U8 commits including RV9. Lint is 0 findings on it, and the affected Chromium specs pass.
-Next action: none in my lanes until the integrator hands something over. The baselines regenerate only when the integrator merges into `fable` with `[update-baselines]` in the merge commit message; after that, open the new `fable-shell-recipe-preview` images and write the verdict.
-Blocked on: nothing for my own work. `handover-check` reads READY once the integrator adds `tests/e2e/fable-final-walk.spec.js` to the ui lane in `ownership.json`.
+Updated: 2026-12-05 at 62dc833
+Milestone: U9 is built on this branch: the bar strip (`8accb38`), the words of requests 1 to 7, 12, 21 and 27 to 36 (`ca7b22f`) and request 37 (`1740d23`). U8 and everything before it are as before.
+Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success; browsers run 47482682130 Firefox 0 failed, 458 passed, 8 skipped; WebKit 0 failed, 455 passed, 11 skipped). The U9 commits are not yet read by a run. Lint is 0 findings and unit tests are 2149 tests, 2141 pass, 0 fail, 7 skipped here. The Chromium specs that named old words pass again; the visual specs whose images contain changed words fail here until the integrator's merge regenerates them (see U9 in this file).
+Next action: read `ci` and `browsers` on this head when they finish, and write the result here. Then take whatever the integrator hands over next.
+Blocked on: nothing for my own work
 Uncommitted work: none
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
@@ -130,7 +130,7 @@ Checks: a unit test in `tests/unit/grid-labels.test.js` scans every string in `S
 
 Specs I changed because they named an old word, all owned by someone else, so `check-ownership lane ui` lists them: `bindings.spec.js`, `drop.spec.js`, `fable-get.spec.js`, `fable-parity.spec.js`, `fable-preview.spec.js`, `fable-recipe-drop.spec.js`, `fable-recipe-files.spec.js`, `fable-recipes.spec.js`, `fable-shell.spec.js`, `fable-transform-combined.spec.js`, `fable-transform.spec.js`, `fable-worked-example.spec.js`, `run-modes.spec.js`, `steps-panel.spec.js` (integrator) and `fable-transform50.spec.js` (beta lane). Each change is one old word to the new one; the diff of `ca7b22f` shows them. Unit: `plan-run.test.js` (ui) has the plan summary in the new words.
 
-Results here: lint 0 findings; unit tests 2149, 2141 pass, 0 fail, 7 skipped; Chromium: the five specs that failed on old words pass again. The visual specs that fail here until the baselines are regenerated, because the words in the images changed: `fable-visual` matrix at 1280 (light, dark) and recipe-preview at 1280 (light, dark) and 390, and `visual.spec.js` `09-settings-dialog` (four, the labels). `visual.spec.js` `08-vba-module` at 390 fails on this machine with and without U9. The Files list images (`ready`, `done`, `doneWithFailures`, `previewing`, `running`) now show Refused instead of Skipped, which is under the tolerance, so they pass and are stale.
+Results here: lint 0 findings; unit tests 2149, 2141 pass, 0 fail, 7 skipped; Chromium: the five specs that failed on old words pass again. The visual specs that fail here until the baselines are regenerated, because the words in the images changed: `fable-visual` matrix at 1280 (light, dark) and recipe-preview at 1280 (light, dark) and 390, and `visual.spec.js` `09-settings-dialog` (four, the labels). `visual.spec.js` `08-vba-module` at 390 fails here in both themes; the light one also failed at `96bf230^`, before any U7 work, and I did not check the dark one against the earlier code. The Files list images (`ready`, `done`, `doneWithFailures`, `previewing`, `running`) now show Refused instead of Skipped, which is under the tolerance, so they pass and are stale.
 
 ## Open
 
@@ -156,4 +156,4 @@ Results here: lint 0 findings; unit tests 2149, 2141 pass, 0 fail, 7 skipped; Ch
 - integrator, ownership: U9 changed 14 integrator-owned specs and one beta-owned spec (`fable-transform50.spec.js`) by one old word each, as the brief asks; `check-ownership lane ui` lists them. A merge from the beta lane may conflict on that one line of `fable-transform50.spec.js` (the plan summary words).
 - integrator, merge commit: put `[update-baselines]` in the message again when you merge U9; the words in the matrix, recipe-preview and settings images changed.
 
-HAND BACK a6a9505
+HAND BACK 62dc833

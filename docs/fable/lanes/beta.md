@@ -32,7 +32,9 @@ Everything else belongs to someone else (`styles/app.css` stays the integrator's
 3. **Work packages from the integrator.** When the integrator gives you a package it appears in the numbered `Assignments` list at the end of this file, with the files it adds to your list. You do it as a lane: evidence in your notes, tests shown to fail without the change, lint 0, unit 0 failures.
 4. **Handover at any moment**, like every agent (`AGENTS.md`, "Handover signal").
 
-## Milestones (in this order: B1, A1, B2 to B6; do not wait for me)
+## Milestones (in this order: B1, A1, B2, B5, B4, then S14 from the Assignments; B3 and B6 are stopped and B7 is withdrawn; do not wait for me)
+
+**Changed 2026-12-05, the user's words: "fable and main isn't our scope now, getting fable full is", and: finish the Fable plan first.** B3 and B6 (joining `fable` with `main` or the `beta` line) are stopped and B7 (sizing a port of the workbench) is withdrawn; nobody starts them (`DECIDED.md` item 28). B4 is back, because `fable` already has its own select list and tooltip and the person does not want `beta`'s work thrown away where `fable` has an equivalent: compare, and carry over what `fable` lacks. B2 stays as a record of the other line. After B2 you do B5, then B4, then S14 (Assignments, item 2): all in the Fable plan. If a job here, or an idea of yours, goes beyond `01_PLAN.md` and `FINAL-GATE.md`, say so in the first line of your notes before you start it.
 
 **B1. Pick up.** Check out `fable`, `npm install`, run `node tests/lint/run.js` (0 findings) and `node --test tests/unit/*.test.js` (0 failures, 5 skipped). Fable has no Playwright config for your sandbox: copy `scripts/pw.sandbox.config.mjs` out of `origin/beta` into a place outside the repo and keep it uncommitted. Firefox and WebKit run only in CI. Read `AGENTS.md`, this brief, `ROADMAP.md`, `DECIDED.md` and `MANAGER.md` section 6. Write the State block of `NOTES-beta.md` for real, push, and end your reply with the first line of `node scripts/handover-check.mjs beta`. Done when that line says READY.
 
@@ -65,6 +67,7 @@ Everything the others need to know is in `AGENTS.md`, "Working with agent beta".
 ## Assignments from the integrator
 
 1. A1, above (2026-12-03). Files added to your list: the ten above and `asset-manifest.json`.
+2. S14 (2026-12-05, moved from Scope), after B5: what the tests do not notice. The full text is in `lanes/scope.md` (S14). Take the five files it names, change one thing at a time in a scratch copy (`<` to `<=` at every limit, each `await` dropped, each constant moved by one, each guard returning early, each verdict condition inverted), run `node --test tests/unit/*.test.js`, list the changes no test catches, and for each write the test that pins it or say why it cannot be observed. Your new tests go in `tests/unit/batch-pins-*.test.js` (added to your list); no source file changes: a fix a pin shows is needed goes into your notes for its owner. The list, with the file, the line, the change and the catching test, is in your notes; the count tried and caught is the result. Acceptance as S12 (lint 0, unit 0 failures, each new test fails on its change). B7 is withdrawn (`DECIDED.md` item 28).
 
 ## Ruled out
 

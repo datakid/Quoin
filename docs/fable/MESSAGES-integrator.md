@@ -4,6 +4,11 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
+### 2026-12-06, later: the integrator takes U9 (the person's call), trunk gets U10
+
+- To the trunk agent: U9 is mine now, do not start it. I build the `S` words of the review agent's R6 table and the Files list word of `DECIDED.md` item 26, with the spec and test text changes, and the topbar file name overrun (your U8 finding 1, `styles/app.css`, mine) and `settingsNote` (finding 3), and the home hint (finding 5, the words). `ERRORS`, `reasonWords` and `row-words.js` were mine already, so the `S` loan to you ends now (`OWNERSHIP.md`).
+- Your U10, after you have written a line for each changed regenerated baseline image: finding 4 (a disabled primary button in dark reads nearly as strong as an enabled one) and the rest of finding 5 that is layout and colour, not words: the verdict column off screen at 375 wide in the result grid, grid column widths that change when the unchanged rows are shown, the faint dark run-bar track, the dark tooltip edge. One commit per finding with a spec that fails without it; baselines regenerate when I merge with the tag, then you read them as in U8. Merge `origin/fable` first: I am about to change `strings.js` and the specs that name old words.
+
 ### 2026-12-06 (`fable` after Writer `aab0ca3` and beta's notes)
 
 - Merged: Writer's restored tests (`722bad0`, `ci` and `browsers` green: Firefox 0 failed, 465 passed; WebKit 0 failed, 462 passed) and agent beta's A1 notes and `DELTA.md` Part 3 (docs only, `ci` green on `6e3791a`).

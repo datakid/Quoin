@@ -2,9 +2,9 @@
 
 ## State
 
-Updated: 2026-12-04 at 2d91299
-Milestone: W1 to W9 done and pushed; all 23 writer browser specs pass on Chromium and Firefox and 22 pass with 1 skipped on WebKit (browsers run 47536680631 on 476b82c); one todo test waits on the safety lane (line endings in `save.js`); the unit suite is green (2146 tests, 0 failures); the integrator applied both W9 notes (F2-02 and the `cancelled` rows, now named and held by `done 7`); the pack case for `connect` waits on the integrator's word; W10 waits on Scope's S15; nothing in progress
-Last green commit on my branch: 2d91299
+Updated: 2026-12-05 at 29a7485
+Milestone: W1 to W9 done and pushed; all 23 writer browser specs pass on Chromium and Firefox and 22 pass with 1 skipped on WebKit (browsers run 47536680631 on 476b82c); no todo test is left (the line-ending corpus test passes since Scope's S10 and the marker is gone); the unit suite is green (2146 tests, 0 failures, 0 todo); the integrator applied both W9 notes (F2-02 and the `cancelled` rows, now named and held by `done 7`); the pack case for `connect` waits on the integrator's word; W10 waits on Scope's S15; nothing in progress
+Last green commit on my branch: 29a7485
 Next action: git fetch and merge origin/fable; when Scope's S15 is on fable do W10 (the `EXPECTED` rows of the damaged-query-data file in `batch-writer-done.test.js` and `fable-writer-fifty.spec.js`); the Excel sitting is closed on the person's finding of 2026-12-05 (no repair message on any file opened, outputs looked right, no RESULTS.csv, not every case tried by hand: `PROGRESS.md`, "Real Excel, second report"), so none of my pack cases has a recorded per-case result; only case X03 stays open and only if in place is ever released; if a RESULTS.csv does come back, read it with `node scripts/read-excel-results.mjs`
 Blocked on: none
 Uncommitted work: none
@@ -103,7 +103,6 @@ If this is applied, the workbook-level test in `pq-hostile.test.js` should requi
 
 | item | owner | what turns it green |
 |---|---|---|
-| `batch-writer-corpus.test.js` `todo`: CRLF text straight to the core | safety lane, `save.js` line 171 | W6 request 3; the todo passes by itself |
 | pack case for the `connect` element (would now be case 24) | integrator's word | "One more pack case" below |
 | the 7 oracle tests skip on the runner (no Python tools, no LibreOffice), so no independent reader looks at the writer's bytes on a push | integrator, `.github/workflows/ci.yml` | W9 note 3: two steps, written out; the skipped count then reads 0 |
 | the plan reports members of a file with unreadable query data or macro project | Scope, S15 (W8 request 3), then my W10 | W10: `EXPECTED` for the damaged-query-data file in `batch-writer-done.test.js` and `fable-writer-fifty.spec.js` |
@@ -463,4 +462,4 @@ index 2833207..1dbae4b 100644
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 
-HAND BACK 2d91299
+HAND BACK 29a7485

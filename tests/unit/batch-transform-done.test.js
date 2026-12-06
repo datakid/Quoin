@@ -66,7 +66,7 @@ function oracle(files) {
   for (const f of sortedByPath(files)) {
     const stem = f.name.replace(/\.[^.]+$/, '');
     if (f.name === 'bad-encrypted.xlsx') rows.push({ file: f.name, unit: '', verdict: 'refused', code: 'file.encrypted' });
-    else if (f.name === 'old.xls') rows.push({ file: f.name, unit: '', verdict: 'refused', code: 'file.unsupportedExtension' });
+    else if (f.name === 'old.xls') rows.push({ file: f.name, unit: '', verdict: 'skipped', code: 'file.unsupportedExtension' });
     else if (f.name === 'not-a-zip.xlsx' || f.name === 'truncated.xlsx') rows.push({ file: f.name, unit: '', verdict: 'refused', code: 'file.notWorkbook' });
     else if (pinOf(f.name)) {
       pinOf(f.name).units.forEach((u, i) => rows.push({ file: f.name, unit: u, index: i + 1, verdict: u === 'Extra' ? 'skipped' : 'changed', code: u === 'Extra' ? 'skip.missingColumn' : '', output: `${stem}__${u}.xlsx`, cells: u === 'Notes' || u === 'Tail' || u === 'Summary' ? MORE : null }));
@@ -111,7 +111,7 @@ for (const mode of MODES) {
     }[mode];
     assert.equal(changed.length, 43);
     assert.deepEqual(changed.map((x) => x.output), want);
-    assert.deepEqual(Object.fromEntries(['changed', 'skipped', 'refused'].map((v) => [v, r.rows.filter((x) => x.verdict === v).length])), { changed: 43, skipped: 4, refused: 4 });
+    assert.deepEqual(Object.fromEntries(['changed', 'skipped', 'refused'].map((v) => [v, r.rows.filter((x) => x.verdict === v).length])), { changed: 43, skipped: 5, refused: 3 });
     assert.equal(r.released.length, mode === 'combined' ? 0 : 43);
   });
 
@@ -195,7 +195,7 @@ test('done 5, newFile: the report has a row for every one of the 50 files and fo
   assert.equal(r.rows.find((x) => x.file === 'c30.xlsx' && x.unit === 'Extra').reason, "The field 'Qty' of the record wasn't found.");
 });
 
-test('done 6: the four files that cannot be read are refused with their own reason, and the other 46 are planned and run as if they were not there', async () => {
+test('done 6: the four files that cannot be read get their own reason, three refused and the .xls skipped, and the other 46 are planned and run as if they were not there', async () => {
   const withBad = await runBatch('newFile');
   const set = withBad.set;
   const good = { ...set, files: set.files.filter((f) => !/^(bad-|old|not-a|trunc)/.test(f.name)) };
@@ -203,7 +203,8 @@ test('done 6: the four files that cannot be read are refused with their own reas
   const goodPlan = resolvePlan(recipeFor('newFile'), goodIndexes, { now: WORKED_NOW });
   assert.deepEqual(goodPlan.summary, withBad.plan.summary);
   assert.deepEqual(goodPlan.files.filter((f) => f.actions.length).map((f) => f.actions.map((a) => a.output.name)), withBad.plan.files.filter((f) => f.actions.length).map((f) => f.actions.map((a) => a.output.name)));
-  assert.deepEqual(withBad.rows.filter((x) => x.verdict === 'refused').map((x) => [x.file, x.reason_code]), [['bad-encrypted.xlsx', 'file.encrypted'], ['not-a-zip.xlsx', 'file.notWorkbook'], ['old.xls', 'file.unsupportedExtension'], ['truncated.xlsx', 'file.notWorkbook']]);
+  assert.deepEqual(withBad.rows.filter((x) => x.verdict === 'refused').map((x) => [x.file, x.reason_code]), [['bad-encrypted.xlsx', 'file.encrypted'], ['not-a-zip.xlsx', 'file.notWorkbook'], ['truncated.xlsx', 'file.notWorkbook']]);
+  assert.deepEqual(withBad.rows.filter((x) => x.verdict === 'skipped' && x.reason_code.startsWith('file.')).map((x) => [x.file, x.reason_code]), [['old.xls', 'file.unsupportedExtension']]);
   assert.equal(withBad.released.length, 43);
 });
 

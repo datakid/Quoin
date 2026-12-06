@@ -6,6 +6,7 @@ import { Package } from '../core/opc.js';
 import { readZip } from '../core/zip-read.js';
 import { REPORT_COLUMNS, zipClock } from '../batch/execute/collect.js';
 import { sheetOutput, splitSheetOutput } from '../batch/execute/changes.js';
+import { fileVerdict } from '../batch/index/refusal.js';
 import { S, reasonWords } from '../ui/strings.js';
 
 const GIB = 1024 * 1024 * 1024;
@@ -73,7 +74,7 @@ export function reportRows(plan, indexes, results, runId) {
     const ix = byId.get(fp.fileId);
     const base = { run_id: runId, file: ix.name, folder: ix.relPath.slice(0, ix.relPath.length - ix.name.length), unit: '', unit_index: 0, recipe: plan.recipe.recipe, action: plan.recipe.recipe, compute: '', verdict: 'unchanged', reason_code: '', reason: '', old_hash: '', new_hash: '', output: '', verified: false, signature_removed: false, duration_ms: 0 };
     const fill = (r) => Object.fromEntries(REPORT_COLUMNS.map((k) => [k, k === 'reason' ? reasonWords(r) : r[k]]));
-    if (fp.skipped) rows.push(fill({ ...base, verdict: fp.skipped.code.startsWith('skip.') ? 'skipped' : 'refused', reason_code: fp.skipped.code }));
+    if (fp.skipped) rows.push(fill({ ...base, verdict: fileVerdict(fp.skipped.code), reason_code: fp.skipped.code }));
     else if (results.has(fp.fileId)) for (const r of results.get(fp.fileId).rows) rows.push(fill(r));
     else if (fp.actions && fp.actions.some(isMemberAction)) for (const a of fp.actions.filter(isMemberAction)) rows.push(fill({ ...base, unit: a.target.name, unit_index: memberPlace(ix, a), verdict: 'cancelled', reason_code: 'pool.cancelled' }));
     else for (const u of fp.units.length ? fp.units : [null]) rows.push(fill({ ...base, unit: u ? u.name : '', unit_index: u ? u.index : 0, verdict: 'cancelled', reason_code: 'pool.cancelled' }));

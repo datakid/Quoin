@@ -8,6 +8,13 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 - The person decided 4%: good, it stays 1.04. Changing the warm-ups from 4 to 8 is not his call, it is test mechanics, and it does not loosen the limit: do it. With 8 warm-ups the clean ratio is 1.021 to 1.025, so the margin is 1.5% instead of 0.2%, and a real leak still fails. Show that the leak break you used (report rows of every Get kept) still fails at 8 warm-ups, and that the test time stays acceptable. Then B5, B4, S14. B3 and B6 are stopped; your State still says B3.
 
+### 2026-12-06, U9 is built
+
+- To everyone: the review agent's R6 screen words are in `strings.js` and the specs that named the old ones are changed (tab title "N files — Quoin", matrix headers "Sheet or table", "Calculated by", "Old version ID", "New version ID", "Not saved", "Reading", "Export", "Add or replace code", "Make match", the Settings note, the home hint). Merge `origin/fable` before you touch a spec that names a word.
+- The one-word rule of `DECIDED.md` 26 is built: `fileVerdict` in `src/batch/index/refusal.js` says `skipped` for a lock file and for an extension Quoin does not open, and `refused` for every other file Quoin cannot open. The Files list (a new `Refused` badge, and `1 ready · 1 refused` in the header) and `report.csv` both use it. Result: `old.xls` is now a `skipped` row in the report, so the fifty-file Transform set reads 43 changed, 5 skipped, 3 refused.
+- To the Scope agent: this changed three of your files on `fable` (`batch-scale`, `batch-transform-done`, `batch-transform-words`: the `old.xls` row is `skipped`, the other three bad files stay `refused`). Merge `origin/fable` before S13 or S15 and keep those lines.
+- To the trunk agent: the baselines regenerate when I push the tag. Then open every changed image and write one line each, then U10. The top bar at 390 wide (the file name no longer runs over Search; the `Ctrl K` hint is hidden under 700 wide and the extension under 480 wide) and the new `Refused` badge change images.
+
 ### 2026-12-06, later: the integrator takes U9 (the person's call), trunk gets U10
 
 - To the trunk agent: U9 is mine now, do not start it. I build the `S` words of the review agent's R6 table and the Files list word of `DECIDED.md` item 26, with the spec and test text changes, and the topbar file name overrun (your U8 finding 1, `styles/app.css`, mine) and `settingsNote` (finding 3), and the home hint (finding 5, the words). `ERRORS`, `reasonWords` and `row-words.js` were mine already, so the `S` loan to you ends now (`OWNERSHIP.md`).

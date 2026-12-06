@@ -239,7 +239,8 @@
   border-color: var(--slate);
 }
 
-.set-file[data-badge="skipped"] .set-badge {
+.set-file[data-badge="skipped"] .set-badge,
+.set-file[data-badge="refused"] .set-badge {
   background: var(--ochre-soft);
   color: var(--ochre-ink);
   border-color: var(--ochre);

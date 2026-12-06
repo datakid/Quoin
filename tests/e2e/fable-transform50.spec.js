@@ -33,8 +33,8 @@ test('fable transform at fifty: mixed sheets, one rule and three pins are previe
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible();
   const notes = panel(page).locator('.recipe-notes');
-  await expect(notes).toContainText('42 files → 1 sheet or table each, 1 file → 2 sheets or tables each — 44 sheets or tables across 43 files');
-  await expect(notes).toContainText('43 would change · 4 skipped · 4 refused');
+  await expect(notes).toContainText('42 files → 1 unit each, 1 file → 2 units each — 44 units across 43 files');
+  await expect(notes).toContainText('43 would change · 5 skipped · 3 refused');
 
   const rows = await page.evaluate(() => window.__quoin.preview.rows.map((r) => ({ file: r.file, unit: r.unit, verdict: r.verdict, code: r.reason_code, output: r.output })));
   expect(rows).toHaveLength(51);
@@ -44,8 +44,8 @@ test('fable transform at fifty: mixed sheets, one rule and three pins are previe
   expect(unitRows.filter((r) => r.verdict === 'skipped').map((r) => [r.file, r.unit, r.code])).toEqual([['c30.xlsx', 'Extra', 'skip.missingColumn']]);
   expect(unitRows.filter((r) => ['a05.xlsx', 'c30.xlsx', 'e44.xlsx'].includes(r.file)).map((r) => [r.file, r.unit])).toEqual([['a05.xlsx', 'Notes'], ['c30.xlsx', 'Extra'], ['c30.xlsx', 'Tail'], ['e44.xlsx', 'Summary']]);
   expect(unitRows.some((r) => r.unit === 'DataHidden')).toBe(false);
-  expect(rows.filter((r) => r.unit === '' && r.verdict === 'skipped').map((r) => [r.file, r.code])).toEqual(['e43.xlsx', 'e45.xlsx', 'e46.xlsx'].map((f) => [f, 'skip.noMatchingUnit']));
-  expect(rows.filter((r) => r.verdict === 'refused').map((r) => [r.file, r.code]).sort()).toEqual([['bad-encrypted.xlsx', 'file.encrypted'], ['not-a-zip.xlsx', 'file.notWorkbook'], ['old.xls', 'file.unsupportedExtension'], ['truncated.xlsx', 'file.notWorkbook']]);
+  expect(rows.filter((r) => r.unit === '' && r.verdict === 'skipped').map((r) => [r.file, r.code])).toEqual([...['e43.xlsx', 'e45.xlsx', 'e46.xlsx'].map((f) => [f, 'skip.noMatchingUnit']), ['old.xls', 'file.unsupportedExtension']]);
+  expect(rows.filter((r) => r.verdict === 'refused').map((r) => [r.file, r.code]).sort()).toEqual([['bad-encrypted.xlsx', 'file.encrypted'], ['not-a-zip.xlsx', 'file.notWorkbook'], ['truncated.xlsx', 'file.notWorkbook']]);
 
   const hashes = await page.evaluate(() => [...window.__quoin.preview.perFile].flatMap(([, held]) => held.outputs.map((o) => [o.name, o.sha256])));
   expect(hashes.map(([name]) => name).sort()).toEqual([...EXPECTED_OUTPUTS.keys()].sort());
@@ -70,7 +70,7 @@ test('fable transform at fifty: mixed sheets, one rule and three pins are previe
   const body = report.slice(1);
   expect(body).toHaveLength(51);
   const verdict = (v) => body.filter((r) => r[col('verdict')] === v);
-  expect([verdict('changed').length, verdict('skipped').length, verdict('refused').length]).toEqual([43, 4, 4]);
+  expect([verdict('changed').length, verdict('skipped').length, verdict('refused').length]).toEqual([43, 5, 3]);
   expect(verdict('changed').every((r) => r[col('verified')] === 'yes')).toBe(true);
   expect(new Set(body.map((r) => `${r[col('file')]}|${r[col('unit')]}`)).size).toBe(51);
   expect(new Set(sources.map((f) => f.name))).toEqual(new Set(body.map((r) => r[col('file')])));

@@ -20,7 +20,7 @@ function settled(paths) {
 test('a new session is empty with no move, no files and zero counts', () => {
   const s = new SetSession();
   assert.deepEqual([s.state, s.move, s.list(), s.progress], ['empty', null, [], null]);
-  assert.deepEqual(s.counts(), { files: 0, queries: 0, ready: 0, edited: 0, skipped: 0, failed: 0, pending: 0 });
+  assert.deepEqual(s.counts(), { files: 0, queries: 0, ready: 0, edited: 0, skipped: 0, refused: 0, failed: 0, pending: 0 });
 });
 
 test('adding files starts the drop move, numbers the files and begins indexing', () => {
@@ -52,7 +52,7 @@ test('indexing results set the badge and the last one moves the session to ready
   assert.deepEqual([s.state, s.move], ['ready', null]);
   const [a, b, c] = s.list();
   assert.deepEqual([a.badge, a.status, a.index.queries.length], ['ready', 'ready', 3]);
-  assert.deepEqual([b.badge, b.status, b.skipReason], ['skipped', 'refused', 'file.encrypted']);
+  assert.deepEqual([b.badge, b.status, b.skipReason], ['refused', 'refused', 'file.encrypted']);
   assert.deepEqual([c.badge, c.status, c.error], ['failed', 'failed', 'boom']);
 });
 
@@ -73,7 +73,7 @@ test('counts add up files, queries from usable indexes, and each badge', () => {
   s.refused('f0003', 'file.xlsb');
   s.failed('f0004', 'x');
   s.setEdited('f0002', true);
-  assert.deepEqual(s.counts(), { files: 4, queries: 5, ready: 1, edited: 1, skipped: 1, failed: 1, pending: 0 });
+  assert.deepEqual(s.counts(), { files: 4, queries: 5, ready: 1, edited: 1, skipped: 0, refused: 1, failed: 1, pending: 0 });
 });
 
 test('the badge is failed before skipped before edited before ready', () => {
@@ -275,4 +275,12 @@ test('the file Blob is kept for the run and indexes are kept as given', () => {
   assert.equal(s.file('f0001').file instanceof Blob, true);
   assert.equal(s.index('f0001'), ix);
   assert.equal(s.index('nope'), null);
+});
+
+test('a file Quoin refuses to open is Refused, and a lock file or an extension it does not open is Skipped, as the report says', () => {
+  const s = withFiles(['a.xlsx', 'b.xlsx', 'c.xlsx', 'd.xlsx', 'e.xls', '~$f.xlsx', 'g.xlsx']);
+  ['file.encrypted', 'file.xlsb', 'file.tooLarge', 'zip.crc', 'file.unsupportedExtension', 'file.lockFile'].forEach((code, i) => s.refused(`f000${i + 1}`, code));
+  s.indexed('f0007', ready(1));
+  assert.deepEqual(s.list().map((f) => f.badge), ['refused', 'refused', 'refused', 'refused', 'skipped', 'skipped', 'ready']);
+  assert.deepEqual(s.counts(), { files: 7, queries: 1, ready: 1, edited: 0, skipped: 2, refused: 4, failed: 0, pending: 0 });
 });

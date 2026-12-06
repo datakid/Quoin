@@ -1,3 +1,5 @@
+import { fileVerdict } from '../batch/index/refusal.js';
+
 const SETTLED = ['ready', 'done', 'doneWithFailures'];
 
 export class SetSession {
@@ -52,7 +54,8 @@ export class SetSession {
   badgeOf(rec) {
     if (rec.status === 'pending') return null;
     if (rec.error !== null || rec.status === 'failed') return 'failed';
-    if (rec.skipReason !== null || rec.status === 'refused') return 'skipped';
+    if (rec.status === 'refused') return fileVerdict(rec.skipReason);
+    if (rec.skipReason !== null) return 'skipped';
     return rec.edited ? 'edited' : 'ready';
   }
 
@@ -75,7 +78,7 @@ export class SetSession {
   }
 
   counts() {
-    const out = { files: this.files.size, queries: 0, ready: 0, edited: 0, skipped: 0, failed: 0, pending: 0 };
+    const out = { files: this.files.size, queries: 0, ready: 0, edited: 0, skipped: 0, refused: 0, failed: 0, pending: 0 };
     for (const rec of this.files.values()) {
       const badge = this.badgeOf(rec);
       if (badge === null) out.pending++;

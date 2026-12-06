@@ -63,7 +63,7 @@ test('fable writer: aligning to a text that no file in the set holds is said in 
   await openSet(page, [['b-differs.xlsx', null, await withShared(DIFFERENT)], ['c-same.xlsx', null, await withShared(SHARED)]]);
   await give(page, { recipe: 'align', v: 1, align: { target: 'query', name: 'Shared', hash: 'f'.repeat(64) } });
   await previewButton(page).click();
-  await expect(page.getByText('No file in this set holds the version this recipe aligns to. Add the file that has it.')).toBeVisible();
+  await expect(page.getByText('No file in this set holds the version that every file should match. Add the file that has it.')).toBeVisible();
   expect(await page.evaluate(() => window.__quoin.preview)).toBeNull();
   await expect(matrix(page)).toHaveCount(0);
   await expect(getButton(page)).toHaveCount(0);

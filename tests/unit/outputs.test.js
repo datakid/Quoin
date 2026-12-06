@@ -105,8 +105,8 @@ test('report.csv has a BOM, the report columns, one row per action and a row for
   assert.equal(lines[0], REPORT_COLUMNS.join(','));
   assert.equal(lines.length, 1 + 6 + 1 + 1);
   assert.equal(out.rows.length, 8);
-  const refused = out.rows.find((r) => r.file === 'old.xls');
-  assert.deepEqual([refused.verdict, refused.unit, refused.reason_code, refused.reason, refused.folder], ['refused', '', 'file.unsupportedExtension', errorMessage('file.unsupportedExtension'), 'c/']);
+  const skipped = out.rows.find((r) => r.file === 'old.xls');
+  assert.deepEqual([skipped.verdict, skipped.unit, skipped.reason_code, skipped.reason, skipped.folder], ['skipped', '', 'file.unsupportedExtension', errorMessage('file.unsupportedExtension'), 'c/']);
   const plain = out.rows.find((r) => r.file === 'plain_table.xlsx');
   assert.deepEqual([plain.verdict, plain.output], ['unchanged', '']);
 });

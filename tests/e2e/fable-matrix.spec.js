@@ -51,10 +51,10 @@ test('fable matrix: after a run the Result region shows one table with the plan 
   await expect(matrix(page).locator('.grid-row').first()).toContainText('books/east/notes.txt');
 });
 
-test('fable matrix: skipped and refused rows read in words and use the neutral status, changed rows the good one', async ({ page }) => {
+test('fable matrix: a skipped file and a refused file read in words and use the neutral status, changed rows the good one', async ({ page }) => {
   await exportRun(page);
   const cell = (file, col) => matrix(page).locator('.grid-row', { hasText: file }).first().locator('.grid-cell:not(.grid-index)').nth(col);
-  await expect(cell('notes.txt', 4)).toHaveText('Refused');
+  await expect(cell('notes.txt', 4)).toHaveText('Skipped');
   await expect(cell('notes.txt', 4)).toHaveClass(/status-neutral/);
   await expect(cell('notes.txt', 5)).toContainText('Skipped. Quoin opens');
   await page.getByRole('button', { name: 'Show unchanged rows' }).click();

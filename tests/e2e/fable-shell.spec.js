@@ -13,7 +13,7 @@ test('fable shell: the empty start screen is unchanged and the shell appears wit
   await expect(page.locator('.dropzone')).toHaveCount(0);
 });
 
-test('fable shell: three named regions, a summary in the top bar and a title that says Fable', async ({ page }) => {
+test('fable shell: three named regions, a summary in the top bar and a title that names Quoin', async ({ page }) => {
   await openApp(page);
   await setUpSetState(page, 'ready');
   for (const name of ['Files', 'Recipe', 'Result']) await expect(page.getByRole('region', { name })).toHaveCount(1);
@@ -24,14 +24,14 @@ test('fable shell: three named regions, a summary in the top bar and a title tha
   expect(boxes[1]).toBeLessThan(boxes[2]);
 });
 
-test('fable shell: the files list shows names, folders and one badge per file with the reason for a skipped file', async ({ page }) => {
+test('fable shell: the files list shows names, folders and one badge per file with the reason for a refused file', async ({ page }) => {
   await openApp(page);
   await setUpSetState(page, 'ready');
   const rows = page.locator('.set-file');
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText('book1.xlsx');
   await expect(rows.nth(0)).toContainText('east/');
-  expect(await rows.evaluateAll((els) => els.map((e) => e.dataset.badge))).toEqual(['ready', 'ready', 'skipped', 'failed']);
+  expect(await rows.evaluateAll((els) => els.map((e) => e.dataset.badge))).toEqual(['ready', 'ready', 'refused', 'failed']);
   expect(await rows.evaluateAll((els) => els.map((e) => e.querySelector('.set-badge').textContent))).toEqual(['Ready', 'Ready', 'Refused', 'Failed']);
   await expect(rows.nth(2)).toContainText('This workbook is encrypted. Remove the password in Excel first.');
   await expect(rows.nth(3)).toContainText('This file could not be read.');
@@ -63,7 +63,7 @@ test('fable shell: the empty set reads only the drop prompt', async ({ page }) =
 
 const RUN_TEXT = {
   indexing: 'Reading 1 of 4',
-  ready: '2 ready · 1 skipped · 1 failed',
+  ready: '2 ready · 1 refused · 1 failed',
   previewing: 'Previewing',
   running: 'Running 1 of 4',
   done: 'Done',
@@ -125,6 +125,31 @@ test('fable shell: at a narrow width the regions stack and the page does not scr
   expect(tops[1]).toBeLessThan(tops[2]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('fable shell: at 390 wide with a file open the file name stays inside its own box and clear of the Search button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openApp(page);
+  await dropFile(page, ext('pq_vba_complex.xlsm'), 'pq_vba_complex.xlsm');
+  await expect(page.locator('.workspace')).toHaveCount(1);
+  const box = (selector) => page.locator(selector).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, width: r.width };
+  });
+  const name = await box('.file-name');
+  const search = await box('.palette-button');
+  expect(name.width).toBeGreaterThan(32);
+  expect(name.right).toBeLessThanOrEqual(search.left);
+  const spill = await page.locator('.file-name').evaluate((el) => [...el.children].filter((c) => c.getClientRects().length).map((c) => c.getBoundingClientRect().right - el.getBoundingClientRect().right));
+  for (const over of spill) expect(over).toBeLessThanOrEqual(0);
+  await expect(page.locator('.file-name')).toHaveCSS('overflow', 'hidden');
+});
+
+test('fable shell: the Settings note and the home hint match what is stored and what can be dropped', async ({ page }) => {
+  await openApp(page);
+  await expect(page.locator('.dropzone')).toContainText('Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder.');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('dialog[open]')).toContainText('Only your theme and the recipes you choose to save are remembered.');
 });
 
 test('fable shell: dropping one workbook while the shell shows opens it and removes the shell', async ({ page }) => {

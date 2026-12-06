@@ -105,6 +105,13 @@ test('T-HO-2 stateCommit takes the first hash with a digit and ignores dates and
   assert.equal(stateCommit({}), null);
 });
 
+test('T-HO-2 stateCommit takes the hash after "at" even when it has no digit, and still ignores a plain word before it', () => {
+  assert.equal(stateCommit({ Updated: '2026-12-02 at deadbee' }), 'deadbee');
+  assert.equal(stateCommit({ Updated: '2026-12-02 at defaced0' }), 'defaced0');
+  assert.equal(stateCommit({ Updated: 'defaced on 2026-12-02 at 1a2b3c4' }), '1a2b3c4');
+  assert.equal(stateCommit({ Updated: '2026-12-02 defaced' }), null);
+});
+
 test('T-HO-3 a clean set of facts is READY and the line carries branch, commit, milestone, next action and notes file', () => {
   const r = evaluate(facts());
   assert.equal(r.ready, true);

@@ -10,6 +10,7 @@ import { openWorkbook } from '../../src/core/workbook.js';
 import { readVbaProject } from '../../src/core/vba/vba-project.js';
 import { writeCfb } from '../../src/core/vba/cfb-write.js';
 import { executeFile } from '../../src/batch/execute/index.js';
+import { indexWorkbook } from '../../src/batch/index/file-index.js';
 import { parseRecipe } from '../../src/batch/recipe/recipe.js';
 import { fixture, generated } from '../unit/helpers.js';
 
@@ -151,11 +152,11 @@ function rowsByFile(entries) {
   const rows = parseCsv(new TextDecoder().decode(entries.get('report.csv')));
   const col = (name) => rows[0].indexOf(name);
   const by = new Map();
-  for (const r of rows.slice(1)) by.set(`${r[col('folder')]}${r[col('file')]}`, [...(by.get(`${r[col('folder')]}${r[col('file')]}`) || []), { verdict: r[col('verdict')], code: r[col('reason_code')], reason: r[col('reason')], verified: r[col('verified')], signatureRemoved: r[col('signature_removed')] }]);
+  for (const r of rows.slice(1)) by.set(`${r[col('folder')]}${r[col('file')]}`, [...(by.get(`${r[col('folder')]}${r[col('file')]}`) || []), { verdict: r[col('verdict')], code: r[col('reason_code')], reason: r[col('reason')], verified: r[col('verified')], signatureRemoved: r[col('signature_removed')], unit: r[col('unit')], unitIndex: Number(r[col('unit_index')]) }]);
   return by;
 }
 
-async function checkRun(op, files, plan, entries, declaredParts, expectedState) {
+async function checkRun(op, files, plan, entries, declaredParts, expectedState, member) {
   const want = new Map(files.map((f) => [pathOf(f), expectedFor(op, f)]));
   const got = new Map();
   for (const r of plan.rows) got.set(`${r.folder}${r.file}`, [...(got.get(`${r.folder}${r.file}`) || []), [r.verdict, r.code]]);
@@ -175,6 +176,12 @@ async function checkRun(op, files, plan, entries, declaredParts, expectedState) 
     const out = entries.get(pathOf(f));
     expect(diffParts(await partsOf(f.bytes), await partsOf(out)), `${op} ${pathOf(f)}`).toEqual(declaredParts(f));
     expect(report.get(pathOf(f))[0].verified, pathOf(f)).toBe('yes');
+    const index = await indexWorkbook(new Uint8Array(f.bytes), { id: 'x', name: f.name, relPath: pathOf(f), size: f.bytes.length });
+    const place = (member.type === 'query' ? index.queries : index.modules).map((m) => m.name).indexOf(member.name) + 1;
+    expect(place, `${pathOf(f)}: ${member.name} is in the file's own list`).toBeGreaterThan(0);
+    expect([report.get(pathOf(f))[0].unit, report.get(pathOf(f))[0].unitIndex], `${pathOf(f)}: report.csv names the ${member.type}`).toEqual([member.name, place]);
+    const shown = plan.rows.find((r) => `${r.folder}${r.file}` === pathOf(f));
+    expect(shown.unit, `${pathOf(f)}: the preview names the ${member.type}`).toBe(member.name);
     await expectedState(f, await openWorkbook(new Uint8Array(out), f.name));
   }
 }
@@ -189,7 +196,7 @@ test('fable writer at fifty: a module replace over mixed queries and modules, ba
   await checkRun('module replace', files, plan, entries, (f) => (f.group === 'signed' ? SIGNATURE_LOSS : ['~xl/vbaProject.bin']), async (f, out) => {
     expect(out.vba.project.modules.find((m) => m.name === 'Module1').model.visible, f.name).toBe('Option Explicit\n');
     expect(out.vba.signed, f.name).toBe(false);
-  });
+  }, { type: 'module', name: 'Module1' });
   expect(problems).toEqual([]);
 });
 
@@ -204,7 +211,7 @@ test('fable writer at fifty: a query replace by pattern over the same set change
     const raw = out.queries.find((q) => q.name === 'RawInput');
     expect(nl(raw.original), f.name).toBe('let Source = 1 in Source');
     expect(out.queries.filter((q) => q.name !== 'RawInput').length, f.name).toBeGreaterThan(0);
-  });
+  }, { type: 'query', name: 'RawInput' });
   await expect(panel(page).locator('.recipe-notes')).toContainText('Downloaded');
   expect(problems).toEqual([]);
 });
@@ -218,7 +225,7 @@ test('fable writer at fifty: removing a query Quoin added changes only those fil
   await checkRun('query remove', files, plan, entries, () => ['~customXml/item1.xml'], async (f, out) => {
     expect(out.queries.map((q) => q.name), f.name).not.toContain('Extra');
     expect(out.queries.map((q) => q.name), f.name).toContain('RawInput');
-  });
+  }, { type: 'query', name: 'Extra' });
   const damaged = plan.rows.find((r) => r.file === 'bad-mashup.xlsm');
   expect(damaged.reason.length + damaged.code.length).toBeGreaterThan(0);
   expect(problems).toEqual([]);

@@ -18,6 +18,7 @@ export function placeTip(anchor, size, view) {
 export function installTips(doc = document) {
   const win = doc.defaultView;
   let anchor = null;
+  let dismissed = null;
   let node = null;
   let describedBefore = null;
   let showTimer = 0;
@@ -75,6 +76,10 @@ export function installTips(doc = document) {
     }
     const el = tipOf(ev.target);
     if (!el) return;
+    if (el === dismissed) {
+      stop();
+      return;
+    }
     if (el === anchor) {
       stop();
       return;
@@ -86,8 +91,9 @@ export function installTips(doc = document) {
   const onOut = (ev) => {
     const el = tipOf(ev.target);
     const inTip = node && node.contains(ev.target);
-    if (!el && !inTip) return;
     const into = ev.relatedTarget;
+    if (dismissed && el === dismissed && !(into && el.contains(into))) dismissed = null;
+    if (!el && !inTip) return;
     if (into && ((el && el.contains(into)) || (node && node.contains(into)))) return;
     if (node) later();
     else stop();
@@ -95,22 +101,33 @@ export function installTips(doc = document) {
 
   const onFocusIn = (ev) => {
     const el = tipOf(ev.target);
-    if (!el) return;
+    if (!el || el === dismissed) return;
     if (el.matches(':focus-visible')) show(el);
+  };
+
+  const onFocusOut = (ev) => {
+    if (dismissed && !(ev.relatedTarget && dismissed.contains(ev.relatedTarget))) dismissed = null;
+    hide();
   };
 
   const onKey = (ev) => {
     if (ev.key !== 'Escape' || !node) return;
     ev.preventDefault();
     ev.stopPropagation();
+    dismissed = anchor;
     hide();
   };
+
+  const watcher = new win.MutationObserver(() => {
+    if (anchor && !anchor.isConnected) hide();
+  });
+  watcher.observe(doc.documentElement, { childList: true, subtree: true });
 
   const events = [
     ['pointerover', onOver, false],
     ['pointerout', onOut, false],
     ['focusin', onFocusIn, false],
-    ['focusout', hide, false],
+    ['focusout', onFocusOut, false],
     ['keydown', onKey, true],
     ['pointerdown', hide, true],
     ['wheel', hide, { capture: true, passive: true }],
@@ -122,6 +139,7 @@ export function installTips(doc = document) {
   return {
     hide,
     dispose() {
+      watcher.disconnect();
       hide();
       for (const [name, fn, opts] of events) doc.removeEventListener(name, fn, opts);
       win.removeEventListener('resize', hide);

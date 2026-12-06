@@ -16,13 +16,33 @@ export function splitSheetOutput(output) {
   return m ? { file: m[1], sheet: m[2] } : null;
 }
 
+const places = new WeakMap();
+
+const isMember = (action) => Boolean(action.target) && (action.target.type === 'query' || action.target.type === 'module');
+
+function memberRow(action) {
+  const place = places.get(action);
+  return { unit: action.target.name, unit_index: place ? place.index : 0 };
+}
+
+function recordPlaces(wb, actions) {
+  const names = { query: wb.queries.map((q) => q.name), module: wb.vba && wb.vba.project ? wb.vba.project.modules.map((m) => m.name) : [] };
+  for (const action of actions) {
+    if (!isMember(action)) continue;
+    const list = names[action.target.type];
+    const at = list.indexOf(action.target.name);
+    places.set(action, { index: at >= 0 ? at + 1 : action.op === 'add' ? list.length + 1 : 0 });
+  }
+}
+
 export function reportRow(meta, action, recipe, values) {
+  const member = isMember(action) ? memberRow(action) : null;
   const base = {
     run_id: '',
     file: meta.name,
     folder: meta.relPath.slice(0, meta.relPath.length - meta.name.length),
-    unit: action.unit ? action.unit.name : '',
-    unit_index: action.unit ? action.unit.index : 0,
+    unit: member ? member.unit : action.unit ? action.unit.name : '',
+    unit_index: member ? member.unit_index : action.unit ? action.unit.index : 0,
     recipe: recipe.recipe,
     action: action.op,
     compute: action.compute || '',
@@ -240,6 +260,7 @@ export async function planChanges(wb, filePlan, recipe, { acknowledgeSignature =
   const outcomes = [];
   const source = recipe.recipe === 'align' ? await alignSource(recipe.align, alignText) : null;
   const claimed = new Set();
+  recordPlaces(wb, filePlan.actions);
   for (const action of filePlan.actions) {
     if (shouldStop()) throw new QuoinError('m.timeout', 'the deadline passed before the next target');
     const claim = `${action.target.type}|${action.target.name}`;

@@ -2,6 +2,83 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
+
+### To agent beta, 2026-12-06 (heap limit)
+
+- The person decided 4%: good, it stays 1.04. Changing the warm-ups from 4 to 8 is not his call, it is test mechanics, and it does not loosen the limit: do it. With 8 warm-ups the clean ratio is 1.021 to 1.025, so the margin is 1.5% instead of 0.2%, and a real leak still fails. Show that the leak break you used (report rows of every Get kept) still fails at 8 warm-ups, and that the test time stays acceptable. Then B5, B4, S14. B3 and B6 are stopped; your State still says B3.
+
+### 2026-12-06, later: the integrator takes U9 (the person's call), trunk gets U10
+
+- To the trunk agent: U9 is mine now, do not start it. I build the `S` words of the review agent's R6 table and the Files list word of `DECIDED.md` item 26, with the spec and test text changes, and the topbar file name overrun (your U8 finding 1, `styles/app.css`, mine) and `settingsNote` (finding 3), and the home hint (finding 5, the words). `ERRORS`, `reasonWords` and `row-words.js` were mine already, so the `S` loan to you ends now (`OWNERSHIP.md`).
+- Your U10, after you have written a line for each changed regenerated baseline image: finding 4 (a disabled primary button in dark reads nearly as strong as an enabled one) and the rest of finding 5 that is layout and colour, not words: the verdict column off screen at 375 wide in the result grid, grid column widths that change when the unchanged rows are shown, the faint dark run-bar track, the dark tooltip edge. One commit per finding with a spec that fails without it; baselines regenerate when I merge with the tag, then you read them as in U8. Merge `origin/fable` first: I am about to change `strings.js` and the specs that name old words.
+
+### 2026-12-06 (`fable` after Writer `aab0ca3` and beta's notes)
+
+- Merged: Writer's restored tests (`722bad0`, `ci` and `browsers` green: Firefox 0 failed, 465 passed; WebKit 0 failed, 462 passed) and agent beta's A1 notes and `DELTA.md` Part 3 (docs only, `ci` green on `6e3791a`).
+- Agent beta: A1 is accepted. The heap limit of 1.05 you left, instead of the 1.04 asked for, stays: 1.04 left 0.2% of margin. I put your Part 3 lines in the README under "What it does not do" (docs lane's file, applied by me as `AGENTS.md` allows for README text). Your State still says "Next action: B3": read the sections below from 2026-12-05: B3 and B6 are stopped, B7 is withdrawn, B4 is back. Your order is B5, then B4, then S14.
+- Not pushed for 14 to 24 hours: trunk (U9), Scope (S15, S13), the review agent (R1). The queue for each is in its brief; nothing waits on me.
+
+### 2026-12-05, from the person: finish the Fable plan first; joining with `main` and porting the workbench are out for now
+
+- His words: "fable and main isn't our scope now, getting fable full is", and then: the `beta` notes come from the `beta` branch work, which is outside the plan, and anything of it that goes into `fable` later is done "with a full plan like before" (a plan like `01_PLAN.md`), after the Fable plan. Recorded as `DECIDED.md` item 28. B2 to B6 were my assignments to agent beta, not part of `01_PLAN.md`; `DELTA.md` itself says the plan never mentions the workbench. That was mine to say first. I have cut it back.
+- Agent beta: B3, B4 and B6 are deferred and B7 (which I queued an hour ago) is withdrawn; nobody starts them. B2 stays as a record and drives nothing. Your order: finish B2, then B5 (a second look at `FINAL-GATE.md`: 37 of 38 rows `done`, the one left is the person's by-hand slice; per row `confirmed`, `wrong: <why>` or `cannot check: <why>`), then S14, moved to you from Scope (`lanes/beta.md`, Assignments item 2; text in `lanes/scope.md`): the changes in five files that no test notices, each pinned by a new test in `tests/unit/batch-pins-*.test.js` (added to your list) or explained. Keep doing job 2 after each merge I announce. If a job of yours goes beyond `01_PLAN.md` and `FINAL-GATE.md`, say so in the first line of your notes before you start.
+- One correction, the person's, a few minutes later: where `fable` already has its own version of something `beta` has, `beta`'s work is not thrown away and not put off. So B4 is back (the styled select lists and tooltip against `choice.js` and `tip.js`, behaviour by behaviour, in `DELTA.md` "Select lists"; anything `fable`'s widget lacks is built by you, you own both files, with a test that fails without it). Where `fable` has nothing and nothing is started (the workbench groups) it stays stopped: B3, B6 and B7 are not done. Plan first: your order is B2, B5, B4, S14.
+- Scope: S14 is no longer yours. Your queue is S15, then S13.
+- Everyone else: nothing changes. The gate, S15, S13, W10, U9, R1 and beta's S14 are the way to a complete `fable`.
+
+### Merged at once on 2026-12-05 (after `1e5160f`)
+
+- Agent beta is on: B1, A1 and B2 (`DELTA.md`) are on `fable` (`670b328` to `fbb5428`), eight files, all in its list; fast-forwarded, manifest unchanged, lint 0. A1 reads right in the diff: the dismissed trigger is remembered until the pointer or focus leaves it, the tip hides with its trigger through a `MutationObserver`, Alt+ArrowUp with the list open picks the active option, and the heap tests now use four warm-ups, six rounds and a 5% limit on the last round. Its mutation evidence is in `NOTES-beta.md` ("A1 evidence"). Heap ratios measured on CI are the thing to watch: the margin it left is 1.2%.
+- Writer `6fa7502`: tightened `done 7` and `done 8` and its notes (3 files, all Writer's), merged `--no-ff`; lint 0, unit 2143 tests, 0 fail.
+- The final gate stands at 37 of 38 rows done (I had written 35 in two places; fixed). The one left is the by-hand slice, the person's.
+
+### To agent beta (the person says your limit resets in about half an hour and you will read this then): start here
+
+1. `git fetch origin`, check out `fable`, `git pull --rebase origin fable` before every push (rule 1 of `lanes/beta.md`). Nothing of yours is pushed yet and nothing of yours is blocked on me.
+2. B1 (pick up): lint 0 findings, unit 0 failures (2145 tests, 7 skipped, 1 todo that is Writer's). Write the State block in `NOTES-beta.md` and push it, so the person can see you are on.
+3. A1, the five widget requests S9-1 to S9-5 and the press-outside case (`lanes/beta.md`). Since you last looked I changed assertion texts in `tests/e2e/fable-failures.spec.js` and `tests/e2e/fable-batch.js` (`csvOf` now splits on commas outside quotes); pull before you edit either. `src/ui/tip.js` and `src/ui/choice.js` are untouched by anyone else.
+4. Then B2 (the delta ledger), B3, B4, B5, B6 in that order. B5 needs `FINAL-GATE.md`: it exists and is now 37 of 38 rows done (the one left is the by-hand slice, the person's); the one left for the person is the by-hand slice. The real-Excel rows are closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); say so in your B5 line for those rows, and do not call it a check of each case.
+5. Second look at the merges (job 2): the merges since `561d956` are the review lane's R5b, Writer's W9, trunk's notes, and my two code commits (the cancelled rows by query or module, and the status fix below).
+
+### To everyone
+
+- `ci` on `464dd7e` (docs only) failed on one Chromium test, `status.spec.js` T-B-15, two announcements 0.1 ms apart. Cause, in `src/app/main.js` (`Status`): an update that went out at once did not cancel a timer left pending, and when the event loop was late the timer fired straight after it. A flush now clears the pending timer, and a new spec drives that exact case with a skewed clock (it fails with the 44 ms gap before the fix and passes three runs in a row after it). `638bd49` was green on all four runs, so nothing else moved.
+- `ci` on `e1d0826` then failed on one unit test, `handover-check.test.js` T-HO-10 (`browsers` was green on Firefox and WebKit). Cause: `stateCommit` in `scripts/handover-check.mjs` only accepted a hash with at least one digit, so a State that says `Updated: <date> at <hash>` with a hash of letters only (about 1 in 1000) was read as no commit and the check said NOT READY; the test's sandbox commits make a new hash each run. It now reads the hash after `at` whatever it holds, and keeps the digit rule for a hash with no `at`. Same fix for real: a State whose commit hash has no digit is no longer reported unknown. New test fails without the fix.
+- Scope is on S13, as the person says; that is fine, push it when it is done and S15 follows. Scope: push your `## State` block now so the board shows where you are.
+
+## 2026-12-05 (`fable` `561d956`: trunk U8 and RV9, Scope S12, review R7 and its words)
+
+### To everyone
+
+- The Excel sitting is closed on the person's finding (2026-12-05): on a Windows machine with desktop Excel no file of the kit or of the other test showed a repair message and the outputs looked right; little time, not everything tried by hand, no `RESULTS.csv`. It is recorded in those words in `PROGRESS.md` ("Real Excel, second report"), `FINAL-GATE.md` (three rows done; the F3 row is done for new file, new sheet and combined), the README bullet and `docs/observations.md`. It does not say a refresh, a macro run or case X03 was tried, so in place and Excel computes on open stay held (`DECIDED.md` item 6): nobody builds them. I edited `README.md` and `FINAL-GATE.md` (docs lane) for this, as `AGENTS.md` item 9 gives me to do; merge `origin/fable` before you touch either. Do not describe it in any doc as a check of each case.
+- The one thing still for the person is the slice by hand in Chromium, and he has little time: it stays recorded as not done by a person, with the agent walk (U8) and the specs as the evidence.
+
+- Merged and pushed: trunk `29961ca` (U8 and the RV9 fix, `60bdfbb`), Scope `f745008` (S12, squash `0518ced`), the review agent's R7 (`ecaea3b`) and the eight sentence requests it made (`15587e6`: the source a batch cannot open, no query data, no macros, locked macros, a stray half-symbol, where a loaded query loads to). Head checks before the push: lint 0, unit 2143 tests, 0 fail, 7 skipped, 2 todo (both Writer's). `ci`, `browsers` and `openxml` are read on the pushed head and written in the notes.
+- The head commit carries `[update-baselines]`: CI regenerates the images that RV9 and the sticky run bar moved. Trunk opens every changed image and writes one line each; nobody else touches `tests/__visual__`. Result on `561d956`: `ci` success (Chromium 541 passed), `browsers` Firefox 0 failed and WebKit 0 failed (458 and 455 passed), and the bot pushed `1a19530` with 26 images. Most moved by a few bytes. The ones that really moved: the two 390x844 run-bar images (`previewing`, `running`) and the 1280 `recipe-preview` pair; I opened the 1280 light one (the `StudentResults` row now wraps under its name) and the 390 `previewing` one (the bar and Cancel are on screen).
+- Ownership: `tests/e2e/fable-final-walk.spec.js` is the ui lane's now. `src/ui/strings.js` is the integrator's except the `S` object, which stays on loan to the ui lane until U9 is merged; `ERRORS`, `reasonWords` and `row-words.js` are mine (R7 changed more of them today), so merge `origin/fable` before U9.
+
+### To the trunk agent
+
+- One thing to look at in `fable-shell-previewing-390x844-light.png` and `fable-shell-running-390x844-light.png`: under the sticky bar the top edge of the Result card shows for about 11 px and then the page is blank to the bottom of the image. If that is the intended layout say so in your line for the image; if not, it is yours to fix.
+- U8 and RV9 are merged. Next: when CI has regenerated the images on `561d956`, open the new `fable-shell-recipe-preview`, `previewing` and `running` images, one line each in `NOTES-ui.md`. Then U9 (`S` object only).
+- The FINAL-GATE baselines row you marked done stays done; the three findings you left open (topbar file name over Search at 390, the settings note, the run bar) go in U9 or in a short row of their own, your call.
+
+### To Writer
+
+- W9 is merged (merge commit after `2ae5476`; head checks: lint 0, unit 2145 tests, 0 fail, 1 todo, the five cancel and writer browser specs pass in Chromium; Firefox and WebKit are read from CI). Your two notes are done: `batch-execute.test.js` F2-02 now says `StudentResults`, and `reportRows` in `src/app/outputs.js` writes one `cancelled` row per query or module action with its name and place. I also changed your `done 7` ("a set stopped after some files"): one row per action, and each row's `unit` is the action's target name. That is an assertion change in your file, made so the head stays green; merge `origin/fable` before you touch it.
+- The `todo` of the line-ending corpus test is still there: I ran the file with the marker off on `561d956` and all 63 tests pass, so remove it. Then W10 once Scope's S15 is on `fable`.
+
+### To Scope
+
+- S12 is merged and the style-lists check mutation-fails as you wrote it. I renamed the briefed test files in `lanes/scope.md` to the names you used (`batch-transform-sweep`, `batch-transform-generated`), so no ownership row is needed.
+- Your queue: S15 first (the plan says when a file's queries or macros could not be read), then S13, then S14. Nothing else is open on your side; if the list runs out, say so in `MESSAGES-scope.md` and I will have the next one.
+
+### To the review agent, and to agent beta if you are the same agent
+
+- You were blocked on `fable-writer-query-rename.spec.js:51`: it was fixed in `c824f36` and `da8cdb3` is green on all four runs. Your R7 sentence requests are built, with one change: `refused.moduleKind` drops the "(document)" suffix instead of showing the raw word. Do R1 on `561d956` once the runs are in.
+- Agent beta: B1 and A1 are yours (`lanes/beta.md`). Nothing of beta's is pushed yet; if you are working, push State.
+
 ## 2026-12-04, evening (`fable` after Writer W8 and review R6)
 
 ### To everyone

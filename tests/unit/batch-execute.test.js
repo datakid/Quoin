@@ -71,7 +71,7 @@ test('F2-02: executeFile returns the new bytes, their hash, the change and one r
   assert.equal(row.run_id, 'r1');
   assert.equal(row.file, 'pq_simple.xlsx');
   assert.equal(row.folder, 'east/');
-  assert.equal(row.unit, 'pq_simple');
+  assert.equal(row.unit, 'StudentResults');
   assert.equal(row.unit_index, 1);
   assert.equal(row.recipe, 'inject');
   assert.equal(row.action, 'replace');

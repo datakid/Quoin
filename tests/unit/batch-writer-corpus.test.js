@@ -278,7 +278,7 @@ for (const f of macroFiles) {
   });
 }
 
-test('corpus: a module text with Windows line endings given straight to the core is written', { todo: 'save.js selfCheck compares got.model.visible with the declared text without normalising line endings; see MESSAGES-writer.md, request to the safety lane' }, async () => {
+test('corpus: a module text with Windows line endings given straight to the core is written', async () => {
   const wb = await open(macroFiles[0]);
   const back = await reopenAndCompare(wb, await runChange(wb, (cs) => cs.modules.add.set('Corpus1', 'Sub Corpus1()\r\nEnd Sub\r\n')), macroFiles[0].name, moduleParts(wb), 'core add with CRLF');
   assert.equal(back.vba.project.modules.find((m) => m.name === 'Corpus1').model.visible, 'Sub Corpus1()\nEnd Sub\n');

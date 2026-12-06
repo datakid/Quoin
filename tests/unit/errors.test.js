@@ -42,7 +42,7 @@ test('T-E-11: placeholders in a message are filled from the values given', () =>
 
 test('reasonWords gives the sentence for a code, adds the detail on a refused row, and keeps a failure\'s own reason', () => {
   const loaded = errorMessage('refused.loaded');
-  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.loaded', reason: 'Sheet1!Table1' }), `${loaded} (Sheet1!Table1)`);
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.loaded', reason: 'Sheet1!Table1' }), `${loaded} (loaded to Sheet1!Table1)`);
   assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.loaded', reason: '' }), loaded);
   assert.equal(reasonWords({ verdict: 'skipped', reason_code: 'skip.notApplicable', reason: '' }), errorMessage('skip.notApplicable'));
   assert.equal(reasonWords({ verdict: 'failed', reason_code: 'unit.error', reason: 'The query timed out after 30 seconds.' }), 'The query timed out after 30 seconds.');
@@ -77,7 +77,7 @@ test('a refused module text reads with its line and column filled in, and a refu
   assert.match(text, /^Line 2, column 10: /);
   assert.equal(/\{\w+\}/.test(text), false);
   assert.equal(reasonWords({ verdict: 'refused', reason_code: 'vba.encoding', reason: 'x' }), `${errorMessage('vba.encoding')} (x)`);
-  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.loaded', reason: '2:10' }), `${errorMessage('refused.loaded')} (2:10)`);
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.loaded', reason: '2:10' }), `${errorMessage('refused.loaded')} (loaded to 2:10)`);
   assert.equal(reasonWords({ verdict: 'failed', reason_code: 'vba.encoding', reason: '2:10' }), '2:10');
 });
 
@@ -131,4 +131,18 @@ test('the words of the R6 requests: no unit, no released, no hash in a sentence 
   assert.match(ERRORS['file.lockFile'], /temporary file Excel keeps while a workbook is open/);
   assert.match(ERRORS['check.vba'], /Use Copy details/);
   assert.equal(ERRORS['check.vba'].includes('Copy details'), S.copyDetails === 'Copy details');
+});
+
+test('the words of the R7 requests: a loaded query says where, a module kind has no stray suffix, and each refusal says what was refused', () => {
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.loaded', reason: 'Input!RawInput' }), `${ERRORS['refused.loaded']} (loaded to Input!RawInput)`);
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.renameLoaded', reason: 'connection Spare' }), `${ERRORS['refused.renameLoaded']} (loaded to connection Spare)`);
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.moduleKind', reason: 'document' }), ERRORS['refused.moduleKind']);
+  assert.equal(reasonWords({ verdict: 'refused', reason_code: 'refused.other', reason: 'x' }), `${errorMessage('refused.other')} (x)`);
+  assert.match(ERRORS['pq.none'], /cannot create the first one\. Nothing was changed\.$/);
+  assert.match(ERRORS['pq.format'], /^The query data in this workbook is damaged or in a form Quoin cannot change\./);
+  assert.match(ERRORS['refused.noMacros'], /and Quoin cannot create one\. Nothing was changed\.$/);
+  assert.match(ERRORS['vba.locked'], /^The macros in this workbook are locked in Excel, so Quoin cannot change them\. Nothing was changed\.$/);
+  assert.match(ERRORS['vba.surrogate'], /Remove it or use the whole symbol\.$/);
+  assert.match(ERRORS['unit.binding'], /when it runs on many files\. Nothing was written\.$/);
+  assert.doesNotMatch(ERRORS['unit.binding'], /Choose a copy/);
 });

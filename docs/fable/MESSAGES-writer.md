@@ -182,3 +182,56 @@ Replace in code over one workbook with three queries and three modules gives six
 
 `fable failures at fifty` does it for a Transform. For a query or module recipe, `done 6` in Node states what must happen (a truncated file fails its rows with a code that has words and releases nothing; query data damaged after indexing: module replace changes, query replace is `pq.format`; macro project damaged: module replace `cfb.header`, query replace changes; locked: module replace `vba.locked`, query replace changes; password-protected: `failed`, `file.encrypted`), and `fable-writer-fifty.spec.js` has the same six files indexed as bad from the start. Swapping the bytes between Preview and Get in the real pool is not done for these recipes.
 
+## W9 notes, 2026-12-04
+
+Built: the `todo` of "codes 2b" is gone (your `e3928ca` carries the parse message), request 4 (`DECIDED.md` item 27) is in `changes.js` (`reportRow`) and request 5 is a spec of its own. Two lines are for you, because the files are yours.
+
+### 1. `tests/unit/batch-execute.test.js`, test "F2-02: executeFile returns the new bytes, their hash, the change and one report row", lines 74 and 75
+
+It states the old unit and now fails. The workbook is `pq_simple.xlsx`, whose one query is `StudentResults`, the first the file lists:
+
+```
+-  assert.equal(row.unit, 'pq_simple');
++  assert.equal(row.unit, 'StudentResults');
+   assert.equal(row.unit_index, 1);
+```
+
+I cannot make this edit (the ownership check names you as the owner), so the unit suite reads one failure on my branch until you do. Every other test that stated the old value is mine and is changed.
+
+### 2. `src/app/outputs.js`, `reportRows`, the `cancelled` row (line 70)
+
+A set that is cancelled gives each unfinished file one `cancelled` row per unit of the plan, which for these recipes is the workbook (`unit` the file stem, `unit_index` 1). A file that finished has one row per query or module with the names `DECIDED.md` item 27 asks for, so the two kinds of row in one report name different things. The change, for a file whose plan actions target queries or modules:
+
+```
+const members = fp.actions.filter((a) => a.target && (a.target.type === 'query' || a.target.type === 'module'));
+const place = (a) => {
+  const list = (a.target.type === 'query' ? ix.queries : ix.modules).map((m) => m.name);
+  const at = list.indexOf(a.target.name);
+  return at >= 0 ? at + 1 : a.op === 'add' ? list.length + 1 : 0;
+};
+// when members.length: one cancelled row per member action, { ...base, unit: a.target.name, unit_index: place(a), verdict: 'cancelled', reason_code: 'pool.cancelled' }
+// otherwise: the row it writes today
+```
+
+`ix` is the file's index in that loop. `batch-writer-done.test.js` "done 7" states one cancelled row per unit today (`rows.length === fp.units.length`); it changes to one per action in the same commit, and I will do that as soon as this is on `fable`. `row-words.js` needs nothing: the Preview and `report.csv` show the two columns as they are (`fable-writer-fifty.spec.js` reads both).
+
+### Request 3 and W10
+
+Request 3 is Scope's S15 as you said; W10 follows it. `done 6` and `fable-writer-fifty.spec.js` state the skipped rows of the damaged-query-data file today (`EXPECTED`, group `mashup`).
+
+### 3. `.github/workflows/ci.yml`: the 7 skipped unit tests are the oracles, and they pass when their tools are there
+
+`FINAL-GATE.md` reads "7 skipped" for the unit suite. They are `tests/unit/oracle.test.js` (5) and one each in `vba-locked.test.js` and `vba-signature.test.js`: checks of what the writer produces against independent readers (olefile and olevba on the compound files and the macro text, an independent Python decryption of the project protection fields, zipfile and openpyxl on saved workbooks, LibreOffice exporting the cells of a workbook that lost its signatures). They skip on the runner because it has none of the tools. With the tools installed here all seven pass in about three seconds (`pip install --break-system-packages oletools olefile openpyxl`; LibreOffice is at `/usr/bin/soffice`), and breaking the writer fails them (a signature content type left behind fails the signature oracle). Today the one place an independent reader looks at the writer's bytes never runs on a branch push.
+
+The two steps, in the `test` job before "Unit tests":
+
+```
+      - name: Oracle tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-calc python3-pip
+          pip install --break-system-packages oletools olefile openpyxl
+```
+
+The skipped count then reads 0. If the apt install is too slow for every push, the same three lines in the `openxml` workflow, with `node --test tests/unit/oracle.test.js tests/unit/vba-locked.test.js tests/unit/vba-signature.test.js` as its step, do the same. Nothing in my files changes either way.
+

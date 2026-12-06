@@ -190,6 +190,13 @@ const byFile = (rows) => {
 
 const PER_OP = Object.keys(OPS);
 
+export function placeIn(index, action) {
+  const list = (action.target.type === 'query' ? index.queries : index.modules).map((m) => m.name);
+  const at = list.indexOf(action.target.name);
+  if (at >= 0) return at + 1;
+  return action.op === 'add' ? list.length + 1 : 0;
+}
+
 test('done 1: a batch of 50 files with mixed queries and modules, one rule and three pins is planned before it runs as the set was built', async () => {
   const set = await prepare();
   assert.equal(set.files.length, 50);
@@ -226,7 +233,8 @@ test('done 2: the run releases what the plan named, row for row, and a second pl
     for (const fp of first.plan.files) {
       const res = first.results.get(fp.fileId);
       if (!res) continue;
-      assert.deepEqual(res.rows.map((r) => [r.action, r.unit, r.unit_index]), fp.actions.map((a) => [a.op, a.unit.name, a.unit.index]), `${op} ${fp.fileId}`);
+      const index = first.set.indexes.find((i) => i.id === fp.fileId);
+      assert.deepEqual(res.rows.map((r) => [r.action, r.unit, r.unit_index]), fp.actions.map((a) => [a.op, a.target.name, placeIn(index, a)]), `${op} ${fp.fileId}`);
     }
     assert.deepEqual([...first.results].map(([id, r]) => [id, r.sha256, r.rows.map((x) => [x.verdict, x.reason_code, x.old_hash, x.new_hash, x.output])]), [...again.results].map(([id, r]) => [id, r.sha256, r.rows.map((x) => [x.verdict, x.reason_code, x.old_hash, x.new_hash, x.output])]), op);
   }
@@ -439,7 +447,9 @@ test('done 7: a set stopped after some files reports the rest as cancelled and r
       const rows = byName.get(f.name);
       if (done.has(fp.fileId) || fp.skipped || !fp.actions.length) continue;
       assert.deepEqual([...new Set(rows.map((r) => `${r.verdict}/${r.reason_code}`))], ['cancelled/pool.cancelled'], `${op} ${f.name}`);
-      assert.equal(rows.length, fp.units.length, `${op} ${f.name}: one cancelled row for each unit`);
+      const index = stopped.set.indexes.find((i) => i.id === fp.fileId);
+      assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), fp.actions.map((a) => [a.target.name, placeIn(index, a)]), `${op} ${f.name}: one cancelled row for each query or module, named like the rows of a file that finished`);
+      assert.deepEqual(rows.map((r) => r.unit), fp.actions.map((a) => a.target.name), `${op} ${f.name}: each row names its query or module`);
     }
     const released = releasedFiles({ indexes: stopped.set.indexes, perFile: new Map([...stopped.results].map(([id, r]) => [id, { outputs: r.bytes ? [{ name: stopped.set.indexes.find((i) => i.id === id).name, bytes: r.bytes, sha256: r.sha256 }] : [], rows: r.rows }])) });
     for (const r of released) {
@@ -455,20 +465,21 @@ const collect = (() => {
   return vm.runInNewContext('gc');
 })();
 
-test('done 8: main-thread memory after a warm-up stays within 10% over repeated 50-file runs of a query and a module operation', async () => {
+test('done 8: main-thread memory after a warm-up stays within 10% and within 2 MiB over repeated 50-file runs of a query and a module operation, which also catches the outputs alone being kept', async () => {
   const used = () => {
+    collect();
     collect();
     const m = process.memoryUsage();
     return m.heapUsed + m.arrayBuffers;
   };
   for (const op of ['module replace', 'replace code']) {
     await runSet(op);
+    await runSet(op);
     const baseline = used();
-    for (let i = 0; i < 3; i++) {
-      await runSet(op);
-      const now = used();
-      assert.ok(now <= baseline * 1.1 + 4 * 1024 * 1024, `${op} run ${i + 2}: ${Math.round(now / 1048576)} MiB against ${Math.round(baseline / 1048576)} MiB`);
-    }
+    for (let i = 0; i < 6; i++) await runSet(op);
+    const after = used();
+    assert.ok(after <= baseline * 1.1, `${op}: ${Math.round(after / 1048576)} MiB against ${Math.round(baseline / 1048576)} MiB`);
+    assert.ok(after - baseline <= 2 * 1048576, `${op}: grew by ${((after - baseline) / 1048576).toFixed(2)} MiB over six runs`);
   }
 });
 
@@ -492,4 +503,34 @@ test('done 6: a query operation on a workbook whose query data cannot be read is
     assert.deepEqual(res.rows.map((r) => [r.verdict, r.reason_code]), [['refused', 'pq.format']], label);
     assert.ok(res.bytes === null, label);
   }
+});
+
+test('done 9: every row of a query or module recipe names its query or module and its place among those of the file, in the Preview rows and in report.csv', async () => {
+  const set = await prepare();
+  for (const op of PER_OP) {
+    const run = await runSet(op);
+    const csv = new TextDecoder().decode(reportCsvBytes(run.rows)).replace(/^\ufeff/, '').split('\r\n').filter(Boolean);
+    const header = csv[0].split(',');
+    assert.deepEqual([header[3], header[4]], ['unit', 'unit_index'], op);
+    for (const fp of run.plan.files) {
+      const index = set.indexes.find((i) => i.id === fp.fileId);
+      const rows = run.rows.filter((r) => r.file === index.name);
+      if (!fp.actions.length) {
+        assert.ok(rows.every((r) => r.unit === '' && r.unit_index === 0), `${op} ${index.name}: a file with nothing planned has no unit`);
+        continue;
+      }
+      assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), fp.actions.map((a) => [a.target.name, placeIn(index, a)]), `${op} ${index.name}`);
+    }
+  }
+  const run = await runSet('replace code');
+  const at = run.set.indexes.findIndex((i) => i.name === 'mixed-00.xlsm');
+  const rows = run.rows.filter((r) => r.file === 'mixed-00.xlsm');
+  assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), [['fGetNamedRange', 1], ['RawInput', 2], ['FinalTable', 3], ['Module1', 1], ['ThisWorkbook', 2], ['Sheet1', 3]], `${run.set.indexes[at].name}: queries then modules, each counted from 1 in the order the file lists them`);
+});
+
+test('done 9: a Transform keeps its meaning, the sheet or table and its place', async () => {
+  const unit = { fileId: 'f1', kind: 'sheet', name: 'Data', index: 2 };
+  const { reportRow } = await import('../../src/batch/execute/changes.js');
+  const row = reportRow({ name: 'a.xlsx', relPath: 'a.xlsx' }, { unit, op: 'compute', target: { type: 'sheet', name: 'Data' }, compute: null }, { recipe: 'transform' }, {});
+  assert.deepEqual([row.unit, row.unit_index], ['Data', 2]);
 });

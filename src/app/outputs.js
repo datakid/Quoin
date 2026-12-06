@@ -58,6 +58,14 @@ function indexTable(indexes) {
   return table(INDEX_COLUMNS, rows);
 }
 
+const isMemberAction = (action) => Boolean(action.target) && (action.target.type === 'query' || action.target.type === 'module');
+
+function memberPlace(ix, action) {
+  const names = (action.target.type === 'query' ? ix.queries : ix.modules).map((m) => m.name);
+  const at = names.indexOf(action.target.name);
+  return at >= 0 ? at + 1 : action.op === 'add' ? names.length + 1 : 0;
+}
+
 export function reportRows(plan, indexes, results, runId) {
   const byId = new Map(indexes.map((ix) => [ix.id, ix]));
   const rows = [];
@@ -67,6 +75,7 @@ export function reportRows(plan, indexes, results, runId) {
     const fill = (r) => Object.fromEntries(REPORT_COLUMNS.map((k) => [k, k === 'reason' ? reasonWords(r) : r[k]]));
     if (fp.skipped) rows.push(fill({ ...base, verdict: fp.skipped.code.startsWith('skip.') ? 'skipped' : 'refused', reason_code: fp.skipped.code }));
     else if (results.has(fp.fileId)) for (const r of results.get(fp.fileId).rows) rows.push(fill(r));
+    else if (fp.actions && fp.actions.some(isMemberAction)) for (const a of fp.actions.filter(isMemberAction)) rows.push(fill({ ...base, unit: a.target.name, unit_index: memberPlace(ix, a), verdict: 'cancelled', reason_code: 'pool.cancelled' }));
     else for (const u of fp.units.length ? fp.units : [null]) rows.push(fill({ ...base, unit: u ? u.name : '', unit_index: u ? u.index : 0, verdict: 'cancelled', reason_code: 'pool.cancelled' }));
   }
   return rows;

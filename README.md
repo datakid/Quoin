@@ -128,7 +128,7 @@ What a `transform` recipe writes depends on `output.mode`:
 - `newFile`: one new file for each unit, named `{file.name}__{unit.name}.xlsx` by default, with one sheet, Result, holding the values.
 - `newSheet`: a copy of each workbook, named `{file} (edited)`, with every original sheet kept and one new sheet for each unit.
 - `combined`: one workbook for the whole set, `Combined.xlsx`, with a sheet for each unit.
-- `inPlace`, and `compute` set to `excel`: refused. They wait until real Excel has opened one output. A recipe that asks for either gets a refused row for each file, with a message that says so.
+- `inPlace`, and `compute` set to `excel`: refused. They wait until the in-place case X03 of the Excel kit has been run by hand in desktop Excel. A recipe that asks for either gets a refused row for each file, with a message that says so.
 
 `index.xlsx` has the columns file, name, kind, load target and hash.
 
@@ -273,8 +273,10 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 - It does not read the data model (`xl/model`).
 - It opens `.xlsx`, `.xlsm`, `.xltx` and `.xltm`. It refuses `.xls`, `.xlsb`, OpenDocument, Strict Open XML and password-protected workbooks, each with a specific message.
 - A VBA project that is locked for viewing, uses an unsupported code page, or does not parse cleanly is shown read-only. Editing a signed project removes its signature, after you confirm.
-- Real Excel has been tried only informally. On 2026-11-24 a person opened the 13 files of the Excel pack in desktop Excel: none showed a repair message, and the queries and macros they tried ran without errors. They did not review what the outputs contained and did not tick the checklist, so the checks in [`docs/observations.md`](docs/observations.md) are still listed as not run. Nothing has been tried in Excel for in-place output or Excel computing on open, which is why neither is built.
-- Writing in place and Excel compute are held. A recipe that asks for either is refused row by row until real Excel has opened one output.
+- Real Excel has been tried, but not case by case. On 2026-11-24 a person opened the 13 files of the Excel pack in desktop Excel, and on 2026-12-05 the files of the Excel kit and of a second set on a Windows machine: no file showed a repair message, and the outputs looked right to them. They had little time and did not try everything by hand, no `RESULTS.csv` came back, and the checks in [`docs/observations.md`](docs/observations.md) are still not ticked one by one. Whether in-place output or Excel computing on open keeps macros, queries, pivot tables and charts working was not exercised by hand, which is why neither is built.
+- Writing in place and Excel compute are held. A recipe that asks for either is refused row by row until the in-place case X03 of the Excel kit has been run by hand in desktop Excel.
+- The single-file workbench of the `beta` line is not in this version: the navigator, tabs and split editor, step reordering and history, the result dock, the dependency graph, the Problems list, the Sources inventory, and find and replace across queries and macros. [`docs/fable/beta/DELTA.md`](docs/fable/beta/DELTA.md) lists each group.
+- The macro analysis of the `beta` line (outline, structure checks, call graph, links from macros to queries, run plan) and its M completion, signature help and references are not here either.
 - The browser suite runs on Chromium, Firefox and WebKit in continuous integration (`.github/workflows/browsers.yml`). It has not been run in Safari on a Mac or in a browser on a phone. A few tests are skipped on an engine that cannot run them: the PDF test off Chromium, the touch test on Firefox, offline start on WebKit, the real Ctrl+C test on WebKit, and the forced colours test off Chromium. The visual, memory and performance specs run on Chromium only. [`docs/fable/lanes/NOTES-harness.md`](docs/fable/lanes/NOTES-harness.md) lists each skip and why.
 
 ## Privacy

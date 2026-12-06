@@ -482,3 +482,55 @@ test('done 8: main-thread memory after a warm-up stays within 10% and within 2 M
     assert.ok(after - baseline <= 2 * 1048576, `${op}: grew by ${((after - baseline) / 1048576).toFixed(2)} MiB over six runs`);
   }
 });
+
+test('done 6: a query operation on a workbook whose query data cannot be read is refused as pq.format, never skipped as not applicable', async () => {
+  const set = await prepare();
+  const target = set.files.findIndex((f) => f.name === 'mixed-00.xlsm');
+  const damaged = await withPart(set.files[target].bytes, 'customXml/item1.xml', () => DAMAGED_MASHUP);
+  const named = (op, over) => ({ ...OPS[op], inject: { ...OPS[op].inject, ...over } });
+  const recipes = {
+    replace: named('query replace', { match: 'name', name: 'RawInput' }),
+    remove: named('query remove', { name: 'RawInput' }),
+    rename: named('query rename', { name: 'RawInput', newName: 'RawInput2' }),
+    align: { ...OPS['align query'], align: { ...OPS['align query'].align, hash: await sha256Text(ALIGN_M) } }
+  };
+  for (const [label, raw] of Object.entries(recipes)) {
+    const recipe = parseRecipe(JSON.stringify(raw)).recipe;
+    const unit = { fileId: 'f00', kind: 'workbook', name: 'mixed-00', index: 1 };
+    const op = { replace: 'replace', remove: 'remove', rename: 'rename', align: 'align' }[label];
+    const plan = { fileId: 'f00', source: 'rule', units: [unit], actions: [{ unit, op, target: { type: 'query', name: 'RawInput' }, compute: null, output: null, replaces: null }], skipped: null };
+    const res = await runFilePlan(damaged, set.indexes[target], plan, { now: NOW, recipe, runId: 'r1', alignText: ALIGN_M });
+    assert.deepEqual(res.rows.map((r) => [r.verdict, r.reason_code]), [['refused', 'pq.format']], label);
+    assert.ok(res.bytes === null, label);
+  }
+});
+
+test('done 9: every row of a query or module recipe names its query or module and its place among those of the file, in the Preview rows and in report.csv', async () => {
+  const set = await prepare();
+  for (const op of PER_OP) {
+    const run = await runSet(op);
+    const csv = new TextDecoder().decode(reportCsvBytes(run.rows)).replace(/^\ufeff/, '').split('\r\n').filter(Boolean);
+    const header = csv[0].split(',');
+    assert.deepEqual([header[3], header[4]], ['unit', 'unit_index'], op);
+    for (const fp of run.plan.files) {
+      const index = set.indexes.find((i) => i.id === fp.fileId);
+      const rows = run.rows.filter((r) => r.file === index.name);
+      if (!fp.actions.length) {
+        assert.ok(rows.every((r) => r.unit === '' && r.unit_index === 0), `${op} ${index.name}: a file with nothing planned has no unit`);
+        continue;
+      }
+      assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), fp.actions.map((a) => [a.target.name, placeIn(index, a)]), `${op} ${index.name}`);
+    }
+  }
+  const run = await runSet('replace code');
+  const at = run.set.indexes.findIndex((i) => i.name === 'mixed-00.xlsm');
+  const rows = run.rows.filter((r) => r.file === 'mixed-00.xlsm');
+  assert.deepEqual(rows.map((r) => [r.unit, r.unit_index]), [['fGetNamedRange', 1], ['RawInput', 2], ['FinalTable', 3], ['Module1', 1], ['ThisWorkbook', 2], ['Sheet1', 3]], `${run.set.indexes[at].name}: queries then modules, each counted from 1 in the order the file lists them`);
+});
+
+test('done 9: a Transform keeps its meaning, the sheet or table and its place', async () => {
+  const unit = { fileId: 'f1', kind: 'sheet', name: 'Data', index: 2 };
+  const { reportRow } = await import('../../src/batch/execute/changes.js');
+  const row = reportRow({ name: 'a.xlsx', relPath: 'a.xlsx' }, { unit, op: 'compute', target: { type: 'sheet', name: 'Data' }, compute: null }, { recipe: 'transform' }, {});
+  assert.deepEqual([row.unit, row.unit_index], ['Data', 2]);
+});

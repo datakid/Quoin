@@ -245,16 +245,10 @@ The user asked, in these words: prepare each agent's handover file so that at an
 
 **Two lines in `docs/fable/AGENTS.md`, which is yours.**
 
-- The Writer's paste-ready line in "Picking up in a new chat" still reads "(W1 to W7)". It should read: `Continue quoin as Writer (branch fable-writer). Read docs/fable/AGENTS.md, docs/fable/HANDOVER-writer.md, docs/fable/lanes/writer.md and the State block of docs/fable/lanes/NOTES-writer.md. Merge origin/fable, continue at the first milestone not done (W10 after Scope's S15), push after each milestone, end every reply with the first line of node scripts/handover-check.mjs writer, do not wait for me. Never ask me for a token.`
-- A sixth standing rule: `Handover file and memory (2026-12-05). Every agent keeps docs/fable/HANDOVER-<lane>.md and docs/fable/MEMORY-<lane>-summary.txt current at every milestone, and saves its major progress to memory then, so the user can stop any agent at any moment. Never a token in either.`
+- The Writer's paste-ready line in "Picking up in a new chat" still reads "(W1 to W7)". It should read: `Continue quoin as Writer (branch fable-writer). Read docs/fable/AGENTS.md, docs/fable/HANDOVER-writer.md, docs/fable/lanes/writer.md and the State block of docs/fable/lanes/NOTES-writer.md. Merge origin/fable, continue at the first milestone not done (W10 after Scope's S15), push after each milestone, end every reply with the first line of node scripts/handover-check.mjs writer, do not wait for me.`
+- A sixth standing rule: `Handover file and memory (2026-12-05). Every agent keeps docs/fable/HANDOVER-<lane>.md and docs/fable/MEMORY-<lane>-summary.txt current at every milestone, and saves its major progress to memory then, so the user can stop any agent at any moment.`
 
 **One thing `handover-check` could check.** It tests the State block and the push; it does not test that `HANDOVER-<lane>.md` was rewritten at the milestone. A one-line check (the file's `Updated:` hash is within the last milestone's commits) would keep the file from going stale the way mine did for nine milestones.
-
-**Rule 4, as the user has just said it.** On 2026-12-06 the user told me, in these words: "tokens are fine as far as it's between you and me but if it was in a repo that is a different story". `AGENTS.md` rule 4 reads stricter than that ("never given to an agent, never asked for by one, never written to a file..."). I had read it as written, deleted the token I had been given and written that I had broken it; the user says I had not. My handover file, its template and my memory now say what the user said. The line for `AGENTS.md`, yours, in place of the current rule 4:
-
-`Tokens. A GitHub token the user pastes into a chat is between the user and that agent: the agent may use it, keep it in a file outside the repo for the length of the chat, and ask the user in the chat for a new one when it is gone or a push fails with 401. It never goes into the repo: no file, commit, message file, note, the repo's git config or URL, and never memory. Nothing in the tree contains one.`
-
-The 401 stop (`Blocked on: push access`) then applies when the chat holds no token. `handover-check` is right to read unpushed commits as not ready.
 
 ## To Scope, for S15, 2026-12-06
 

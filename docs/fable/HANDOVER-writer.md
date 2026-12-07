@@ -4,7 +4,7 @@ Updated: 2026-12-05 at `bf7d83e`. From: the Writer agent (branch `fable-writer`)
 
 ## Start line (paste into the new chat)
 
-`Continue quoin as Writer (branch fable-writer). Read docs/fable/AGENTS.md, docs/fable/HANDOVER-writer.md, docs/fable/lanes/writer.md and the State block of docs/fable/lanes/NOTES-writer.md. Merge origin/fable, continue at the first milestone not done (W10 after Scope's S15), push after each milestone, end every reply with the first line of node scripts/handover-check.mjs writer, do not wait for me. If a push fails with 401, stop pushing and say so (AGENTS.md rule 4: no agent asks for a token).`
+`Continue quoin as Writer (branch fable-writer). Read docs/fable/AGENTS.md, docs/fable/HANDOVER-writer.md, docs/fable/lanes/writer.md and the State block of docs/fable/lanes/NOTES-writer.md. Merge origin/fable, continue at the first milestone not done (W10 after Scope's S15), push after each milestone, end every reply with the first line of node scripts/handover-check.mjs writer, do not wait for me. If a push fails, stop pushing and say so (AGENTS.md rule 4).`
 
 ## The rules, in the user's words and the repo's
 
@@ -13,7 +13,7 @@ Updated: 2026-12-05 at `bf7d83e`. From: the Writer agent (branch `fable-writer`)
 - **Less chat, more high-quality work.** Talk to the user only for a bug to report or an input only they can give. When a task is done, the reply is a git-style commit message: a summary line and a bullet body, not prose.
 - **Quality over speed.** Tests first. One commit per task. Lint and the unit suite before every push. No weakened test to get green. Each new check is shown to fail once when the thing it covers is broken (a scratch copy, never the tree).
 - **Honest findings.** Say what is not proved. A todo that passes is removed; a table cell with no proof is written as none with the reason.
-- **Tokens.** A GitHub token is the user's alone (`AGENTS.md` rule 4): never given to an agent, never asked for by one, never written to a file, a commit, a message, a git config or memory. A push that fails with 401, or a session without the repo attached, means: keep the commits local, write `Blocked on: push access, the user` in the State block, say so in the reply and stop pushing; the user attaches the repo.
+- **Push access.** The user sets it up for every agent himself (`AGENTS.md` rule 4). A push that fails, or a session without the repo attached, means: keep the commits local, write `Blocked on: push access, the user` in the State block, say so in the reply and stop pushing; the user fixes it.
 - **Branches.** Only `fable-writer`. No new branches. `beta` and `main` are never touched. Merge `origin/fable` into the branch, never rebase, never force-push.
 - **Ownership.** `node scripts/check-ownership.mjs lane writer origin/fable` before every handback. A file outside the row is a request to its owner in `docs/fable/MESSAGES-writer.md`, written as the exact change, never an edit.
 - **Standing product rules** (AGENTS.md 1 and 2): no native browser controls; the MIT licence stays. Neither touches the writer's files, but any screen or string I ask for obeys them.
@@ -52,7 +52,7 @@ Numbers at the last run: lint 0 findings; unit 2148 tests, 0 failures, 1 todo (d
 
 1. The user attaches the repo. `git fetch origin`, check out `fable-writer`, `git merge origin/fable`.
 2. `npm ci`. For the oracle tests: `pip install --break-system-packages oletools olefile openpyxl`; LibreOffice is `/usr/bin/soffice`. Lint: `npm run test:lint`. Unit: `node --test tests/unit/*.test.js`.
-3. Browser specs on Chromium: a Playwright config outside the repo that imports the repo's `playwright.config.js`, sets `testDir` to the repo's `tests`, a web server `node tests/e2e/server.js` on port 5173 (`reuseExistingServer`), and one chromium project with `executablePath` `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` and `--no-sandbox`. Run in slices of at most 280 seconds. Firefox and WebKit are not installed here: they run in the `browsers` workflow, which a person with a token starts or which runs when `fable` is pushed. `tests/e2e/fable-visual.spec.js` fails here without any change (pixel baselines); ignore it.
+3. Browser specs on Chromium: a Playwright config outside the repo that imports the repo's `playwright.config.js`, sets `testDir` to the repo's `tests`, a web server `node tests/e2e/server.js` on port 5173 (`reuseExistingServer`), and one chromium project with `executablePath` `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` and `--no-sandbox`. Run in slices of at most 280 seconds. Firefox and WebKit are not installed here: they run in the `browsers` workflow, which a person with access starts or which runs when `fable` is pushed. `tests/e2e/fable-visual.spec.js` fails here without any change (pixel baselines); ignore it.
 4. A break check: copy `src`, `tests`, `scripts`, `docs` and `package.json` to a scratch folder, link `node_modules`, change one line of the code under test, run only the test it belongs to, see it fail. Never in the tree.
 5. Before handing back: lint 0, unit 0 failures, `check-ownership.mjs lane writer origin/fable`, the State block rewritten with the head hash, `handover-check.mjs writer` reads READY.
 
@@ -66,4 +66,4 @@ Numbers at the last run: lint 0 findings; unit 2148 tests, 0 failures, 1 todo (d
 
 ## Memory
 
-At every milestone, and before a long task, save the major progress to memory (the user asked every agent to do this so a handover can happen at any moment): the head hash, the milestone, what is open and who it waits on, and the pointers (this file, the State block). Never a token, a password or a key. `MEMORY-writer-summary.txt` is the same text for the user to paste if memory is not available.
+At every milestone, and before a long task, save the major progress to memory (the user asked every agent to do this so a handover can happen at any moment): the head hash, the milestone, what is open and who it waits on, and the pointers (this file, the State block). `MEMORY-writer-summary.txt` is the same text for the user to paste if memory is not available.

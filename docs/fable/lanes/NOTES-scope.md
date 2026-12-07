@@ -2,7 +2,7 @@
 
 ## State
 Updated: 2026-12-04 at 3ea1e8f
-Milestone: S1 to S13, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S13 is handed back (generated workbooks, two defects fixed, requests S13-1 and S13-2); S14 is next
+Milestone: S1 to S13, S15, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S15 is handed back (unreadable halves are planned as refused; the Writer's W10 follows); S14 is agent beta's
 Last green commit on my branch: f745008 (CI green); the S13 commit is on top: lint 0 findings, unit 2347 tests, 2338 pass, 0 fail, 7 skipped, 2 todo that are the Writer's and another lane's, `check-ownership lane scope` all owned
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
@@ -405,6 +405,20 @@ Command: `node --test tests/unit/batch-transform-generated.test.js`. Result: 201
 | two units of a file keep one output name | `execute/transform.js` | 41 | the file named is not the one the row hashed |
 | the token not escaped inside an M literal | `execute/units.js` | 32 | a good file's row is `failed unit.parse` |
 
+## S15: a file whose queries or macros cannot be read says so in the plan (2026-12-06)
+
+Landed by Scope before the integrator started on it (the user asked that the same job not be done twice): this commit is complete, so take it as it is.
+
+What changed, in `resolve/resolve.js` only: `queriesUnreadable` is `ix.pq.reason === 'pq.format'` (the query data is there and cannot be read; `pq.none`, a workbook without queries, is not that) and `macrosUnreadable` is `ix.vba.error` (the macro project is there and cannot be read; `vba.locked` stays what the executor says per module). A recipe that names its target by pattern (`query` or `module` inject with `match: pattern`, any op but add) plans one action named by the pattern when nothing could be matched because that half is unreadable; `align` plans its one action by the name; `replace` over code plans one action named `(queries)` or `(macros)` for each unreadable half it is asked to read. The executor already turns each of these into the refused row of its own code (`pq.format`, or the macro project's code such as `cfb.header`), so nothing outside Scope's files changed and nothing was planned as skipped for a half that could not be read.
+
+The test is `tests/unit/batch-resolve-unreadable.test.js` (9 tests). Seven files: a healthy macro workbook, one whose query data is damaged, one whose macro project is damaged, both, a locked one, a workbook with macros and no queries, a workbook with queries and no macros. Each goes through 14 recipe kinds (query replace by name and by pattern, rename, remove, add; align a query and a module; replace in code over `m`, over `vba`, over both; module replace by name and by pattern, add, remove) as index, plan, execute and `reportRows`, and the verdict, code and name of every row are asserted. Every refused or skipped row of the codes concerned has exactly the sentence of `ERRORS`, no brace, not the generic one; and every code a project or the query data can be unreadable with (`pq.format`, `cfb.*`, `ovba.*`, `vba.unreadable`, `vba.locked`) has a sentence of its own, so there is nothing to ask the integrator for.
+
+Rows now (the ones that were wrong are marked): damaged query data: query replace by pattern `refused pq.format` named `Raw*` (was skipped), align a query `refused pq.format` (was skipped), replace in code over `m` `refused pq.format` named `(queries)` (was skipped), over both: that refused row first and the three module rows after it (the query half was missing). Damaged macro project: align a module `refused cfb.header` (was skipped), replace in code over `vba` `refused cfb.header` named `(macros)` (was skipped), over both: the query rows and then that refused row (the module half was missing), module replace by pattern `refused cfb.header` named `Module*` (was skipped). Both damaged: every recipe above gives its refused row. Locked project, no queries, no macros: unchanged, and pinned.
+
+Breaks, each in `resolve.js` and restored: pattern over unreadable data plans no row, replace in code skips the unreadable queries, replace in code skips the unreadable macros, align names no row for an unreadable target, the query data never unreadable, the macro project never unreadable, the queries row named `(query)`, `pq.none` treated as unreadable. All eight fail the test (the last one in the no-queries file). Lint 0 findings, `check-ownership lane scope` all owned.
+
+The Writer's oracle, as the roadmap says: `batch-writer-done.test.js` tests "done 1", "done 5" and "done 6" fail, and its held test "done 10" now passes. The lines (W10): in `EXPECTED`, `'query replace'` and `'align query'` for `mashup` change from `S` to `['refused', 'pq.format']`; `expectedRows` for `'replace code'` gives, for the `mashup` group, a first row `['refused', 'pq.format']` before the module rows, and for the `vba` group, a last row `['refused', 'cfb.header']` after the query rows (both rows have the name `(queries)` and `(macros)`); line 217 (`fp.skipped.code`) then applies only to the `source`-less groups that are still skipped, since the damaged files are now planned with one action. The same rows are in `fable-writer-fifty.spec.js`.
+
 ## Requests for other owners (exact)
 
 Done and no longer open: the two name-length fixes (`96eae75`), the `.xlsx` rule (`25993ea`), one `cancelled` row per unit, the stop inside a transform file (`DECIDED.md` item 15, built in S6), `batch-scale.test.js` in the Scope row, the strings for every code below, the two lines of `execute/index.js` and the four e2e lines.
@@ -584,4 +598,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK S13
+HAND BACK S15

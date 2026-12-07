@@ -33,9 +33,15 @@ function planCollectFile(index) {
   };
 }
 
+const queriesUnreadable = (index) => Boolean(index.pq && index.pq.reason === 'pq.format');
+const macrosUnreadable = (index) => Boolean(index.vba && index.vba.error);
+const unreadable = (index, type) => (type === 'module' ? macrosUnreadable(index) : queriesUnreadable(index));
+const UNREADABLE_LABEL = { query: '(queries)', module: '(macros)' };
+
 function injectNames(index, inject, matcher) {
   if (inject.op === 'add' || inject.match !== 'pattern') return [inject.name];
-  return (inject.target === 'module' ? index.modules : index.queries).filter((m) => matcher.test(m.name)).map((m) => m.name);
+  const found = (inject.target === 'module' ? index.modules : index.queries).filter((m) => matcher.test(m.name)).map((m) => m.name);
+  return found.length || !unreadable(index, inject.target) ? found : [inject.name];
 }
 
 const memberAction = (unit, op, type, name) => ({ unit, op, target: { type, name }, compute: null, output: null, replaces: null });
@@ -59,7 +65,9 @@ function planReplaceFile(index, ctx) {
   const { replace } = ctx.recipe;
   const members = [];
   if (replace.in.includes('m')) for (const q of index.queries) members.push(['replaceText', 'query', q.name]);
+  if (replace.in.includes('m') && queriesUnreadable(index)) members.push(['replaceText', 'query', UNREADABLE_LABEL.query]);
   if (replace.in.includes('vba')) for (const m of index.modules) members.push(['replaceText', 'module', m.name]);
+  if (replace.in.includes('vba') && macrosUnreadable(index)) members.push(['replaceText', 'module', UNREADABLE_LABEL.module]);
   return planMemberFile(index, members, replace.find);
 }
 
@@ -67,7 +75,7 @@ function planAlignFile(index, ctx) {
   if (index.status === 'refused') return skippedFile(index);
   const { align } = ctx.recipe;
   const has = (align.target === 'module' ? index.modules : index.queries).some((m) => m.name === align.name);
-  return planMemberFile(index, has ? [['align', align.target, align.name]] : [], align.name);
+  return planMemberFile(index, has || unreadable(index, align.target) ? [['align', align.target, align.name]] : [], align.name);
 }
 
 function transformActions(ctx, context, units) {

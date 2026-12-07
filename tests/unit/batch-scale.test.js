@@ -63,16 +63,18 @@ test('the scale set is 300 workbooks, 1,200 units and the two files that cannot 
 test('a run over every file accounts for each of the 1,200 units once, writes one output per changed unit and releases nothing else', async () => {
   const set = await prepare();
   const full = await run(set);
-  const units = full.rows.filter((r) => r.unit !== '' && r.verdict !== 'refused');
+  const units = full.rows.filter((r) => r.unit !== '');
   assert.equal(units.length, READABLE * SHEETS);
   assert.deepEqual(Object.fromEntries(['changed', 'skipped'].map((v) => [v, units.filter((r) => r.verdict === v).length])), { changed: 1140, skipped: 60 });
   assert.ok(units.filter((r) => r.verdict === 'changed').every((r) => r.verified === true && r.output !== ''));
   assert.ok(units.filter((r) => r.verdict === 'skipped').every((r) => r.reason_code === 'skip.missingColumn' && r.output === '' && r.verified === false));
   assert.equal(new Set(units.map((r) => `${r.folder}${r.file}\t${r.unit_index}`)).size, units.length);
-  assert.equal(full.rows.filter((r) => r.verdict === 'refused').length, 2);
+  assert.equal(full.rows.filter((r) => r.unit === '' && r.verdict === 'skipped').length, 2);
   assert.equal(full.released.length, 1140);
   assert.equal(new Set(full.released.map((x) => x.path.toLowerCase())).size, 1140);
-  assert.deepEqual(full.released.map((x) => x.fileId), [...full.released.map((x) => x.fileId)].sort());
+  const pathOf = new Map(set.indexes.map((i) => [i.id, i.relPath]));
+  const released = full.released.map((x) => pathOf.get(x.fileId));
+  assert.deepEqual(released, [...released].sort());
 });
 
 test('a stop in the middle leaves no partial output, accounts for every file and gives the same result when repeated', async () => {
@@ -82,7 +84,7 @@ test('a stop in the middle leaves no partial output, accounts for every file and
   assert.equal(first.started, STOP_AFTER + 1);
   const done = new Set(first.results.keys());
   assert.equal(done.size, STOP_AFTER);
-  const unitRows = first.rows.filter((r) => r.verdict !== 'cancelled' && r.verdict !== 'refused');
+  const unitRows = first.rows.filter((r) => r.verdict !== 'cancelled' && r.unit !== '');
   assert.equal(unitRows.length, STOP_AFTER * SHEETS);
   const cancelled = first.rows.filter((r) => r.verdict === 'cancelled');
   assert.equal(cancelled.length, (READABLE - STOP_AFTER) * SHEETS);

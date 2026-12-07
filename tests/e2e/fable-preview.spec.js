@@ -37,7 +37,7 @@ test('fable preview: loading a recipe shows its kind and name, and Preview shows
   await expect(previewButton(page)).toBeEnabled();
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible();
-  await expect(matrix(page).locator('.grid-hcell .hname')).toHaveText(['File', 'Unit', 'Action', 'Compute', 'Would change', 'Reason', 'Old hash', 'New hash']);
+  await expect(matrix(page).locator('.grid-hcell .hname')).toHaveText(['File', 'Sheet or table', 'Action', 'Calculated by', 'Would change', 'Reason', 'Old version ID', 'New version ID']);
   await expect(panel(page).locator('.recipe-notes')).toContainText(/\d+ would change/);
   const rows = await page.evaluate(() => window.__quoin.shell.matrix.grid.rowCount);
   expect(rows).toBeGreaterThan(0);
@@ -95,7 +95,7 @@ test('fable preview: unknown fields are listed as notes and the recipe still pre
 test('fable preview: a collect recipe loads but cannot be previewed here yet', async ({ page }) => {
   await twoBooks(page);
   await give(page, { recipe: 'collect', v: 1 });
-  await expect(panel(page)).toContainText('Collect · my.quoin-recipe.json');
+  await expect(panel(page)).toContainText('Export · my.quoin-recipe.json');
   await expect(panel(page).locator('.recipe-notes')).toContainText('This kind of recipe cannot be previewed here yet.');
   await expect(previewButton(page)).toBeDisabled();
 });

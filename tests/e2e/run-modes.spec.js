@@ -39,7 +39,7 @@ test('T-WB-09: editing a staging query turns it and its downstream out of date, 
   await expect(dot(page, 'RawInput')).toHaveAttribute('data-status', 'ok');
   await expect(dot(page, 'FinalTable')).toHaveAttribute('data-status', 'ok');
   await page.keyboard.press('Control+Shift+Enter');
-  await expect(page.locator('.statusbar')).toContainText('Nothing to run');
+  await expect(page.locator('.statusbar')).toContainText('No queries to run');
 });
 
 test('T-WB-09: the palette lists the run modes and runs one', async ({ page }) => {

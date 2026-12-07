@@ -33,7 +33,7 @@
 - One commit per task, subject `F4-03: short imperative`, body two to four plain lines.
 - Push only to `fable` (trunk) or your own agent branch. Never force-push. Never delete a branch.
 - Merge `origin/fable` before every push; resolve wiring files in favour of the integrator.
-- The GitHub token used in this session belongs to the user and is to be revoked by them when work pauses. Do not write it into any file.
+- Push access is the user's to set up and change. If a push fails, say so and stop pushing.
 
 ## Open decisions still with the user
 

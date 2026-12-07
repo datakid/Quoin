@@ -6,11 +6,11 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 
 | Plan item | State | Milestones that close it |
 |---|---|---|
-| F5-01 Firefox and WebKit | done: Firefox 0 failed (461 passed) and WebKit 0 failed (458 passed) on `f698662` | U1 |
+| F5-01 Firefox and WebKit | done: Firefox 0 failed (468 passed) and WebKit 0 failed (465 passed) on `0ba31c1` | U1 |
 | F3 gate (F3-11) | done for new file, new sheet and combined; in place and Excel computes on open stay held (`DECIDED.md` item 6) | S1, the user's findings |
 | F5-04 real Excel closure | closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); case X03 stays open for in place | W1, the user |
 | F5-05 README and decisions | partly done | S5, W5, D1, D2 |
-| F5-06 final gate | `FINAL-GATE.md` exists (D3), 37 of 38 rows done (the one left is the by-hand slice, the person's), the review agent's R3 found no `done` row wrong; open: agent beta's B5, the review agent's R1 on the head, the by-hand slice (the person), then my verdict in `PROGRESS.md` | D3, I4 |
+| F5-06 final gate | `FINAL-GATE.md` exists (D3), 37 of 38 rows done (the one left is the by-hand slice, the person's), the review agent's R3 found no `done` row wrong; open: the review agent's R1 on the head, the by-hand slice (the person), then my verdict in `PROGRESS.md` | D3, I4 |
 | The user's rules of 2026-12-01: no native browser controls, the MIT licence (`DECIDED.md` items 20 and 21) | done in the code: lint T-LINT-23 is 0 findings, `LICENSE` is there, the tooltip and drop-down are drawn by our CSS (I5), the ui lane's screens are done (U7); open: the five widget defects of S9 (agent beta's A1) | U7, I5, A1 |
 | Not in the plan, found on the way | sheet names cut by code points, undeclared parts in sheet writes, hostile-input behaviour of the readers, writer behaviour over random sequences | S1, S3, W2, W3 |
 
@@ -57,7 +57,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | D3 | `FINAL-GATE.md`: done (`c474e11`, merged `0fd395c`); the review agent's R3 found no `done` row wrong |  done |
 | trunk agent | D4 | prepared replacement text for the Excel sitting outcomes: done (`50e64f4`, in `NOTES-docs.md`) | done |
 | trunk agent | U8 | the whole slice walked at the final head with every screenshot opened, every changed visual baseline opened, one line each: done (merged `60bdfbb`; RV9 fixed with a check; the images regenerate on `561d956`, then trunk opens the changed ones) | done |
-| trunk agent | U9 | the screen words of R6 (tab title, matrix headers, Reading, option labels, the Files list word of `DECIDED.md` 26), specs and baselines in the same push | U8; `strings.js` on loan |
+| integrator | U9 | the screen words of R6 (tab title, matrix headers, Reading, option labels, the Files list word of `DECIDED.md` 26), the top bar file name at 390 wide, the Settings note and the home hint, specs in the same push: built (the person gave it to the integrator on 2026-12-06); the changed baseline images are regenerated and opened next | done once the images are read |
+| trunk agent | U10 | the layout and colour findings of U8 (disabled primary button in dark, verdict column off screen at 375, grid column widths when unchanged rows show, faint dark run-bar track, dark tooltip edge), one commit and one failing-without-it spec each | the lines for the regenerated images |
 | review agent | R5 | every visual baseline changed since `1c83b2b` opened by the second pair of eyes, one line each: done (39 images, one cosmetic defect RV9) | done |
 | review agent | R6 | every sentence in `ERRORS` and `S` read as someone who has never seen Quoin, and the damaged-file change of `DECIDED.md` item 25 seen in the browser: done (37 requests; error sentences built `e3928ca`; screen words are U9) | done |
 | review agent | R7 | the sentences changed by `e3928ca` read again as a newcomer, the 13 macro and query codes of W8 row 10 in words in the real screens: done (merged `ecaea3b`; the 8 sentence requests built `15587e6`); R1 on the head is next | R6 done |
@@ -74,8 +75,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | A1 | the widget defects S9-1 to S9-5 and the press-outside case (`DECIDED.md` item 23) in `src/ui/tip.js` and `src/ui/choice.js`, with specs | B1 |
 | agent beta | B2 | the delta ledger `docs/fable/beta/DELTA.md`: what `beta` has that `fable` lacks and the reverse | B1 |
 | agent beta | B3 | a merge rehearsal of `fable` against `main` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28); nobody starts it |
-| agent beta | B4 | `main`'s styled select lists and tooltip read behaviour by behaviour against `fable`'s `choice` and `tip` widgets, in `DELTA.md` "Select lists"; what `fable`'s version lacks is built into `src/ui/choice.js` or `src/ui/tip.js` with a test that fails without it; nothing on `beta` or `main` changes | B5 |
-| agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists | D3 |
+| agent beta | B4 | `main`'s styled select lists and tooltip read behaviour by behaviour against `fable`'s `choice` and `tip` widgets, in `DELTA.md` "Select lists"; what `fable`'s version lacks is built into `src/ui/choice.js` or `src/ui/tip.js` with a test that fails without it; nothing on `beta` or `main` changes: done, no gap that `DECIDED.md` 23 or the plan asks for, so nothing was built | done |
+| agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists: done (two wrong rows found and fixed on 2026-12-06: 12 engine-skip sites, and the heap limit is 4% after eight warm-ups) | done |
 | agent beta | B6 | the merge plan `MERGE-PLAN.md` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
 | agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained | B5 |
 | agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |

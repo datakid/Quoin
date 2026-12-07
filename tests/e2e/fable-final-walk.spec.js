@@ -137,5 +137,26 @@ for (const size of SIZES.filter((s) => s.width < 900)) {
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height).toBeLessThanOrEqual(size.height);
     });
+
+    if (size.width < 400) test('nothing of the next card shows between the run bar and the bottom of the scroller', async ({ page }) => {
+      await openApp(page);
+      await setUpSetState(page, 'running');
+      await page.locator('.set-shell').evaluate((el) => {
+        el.scrollTop = 0;
+      });
+      const covered = await page.evaluate(() => {
+        const shell = document.querySelector('.set-shell').getBoundingClientRect();
+        const bar = document.querySelector('.set-runbar').getBoundingClientRect();
+        const x = bar.left + bar.width / 2;
+        const found = [];
+        for (let y = Math.ceil(bar.top) + 1; y < shell.bottom - 1; y += 2) {
+          const el = document.elementFromPoint(x, y);
+          found.push(!!(el && el.closest('.set-runbar')));
+        }
+        return found;
+      });
+      expect(covered.length).toBeGreaterThan(10);
+      expect(covered.every(Boolean)).toBe(true);
+    });
   });
 }

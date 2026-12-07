@@ -11,7 +11,9 @@ const SETTLED = ['ready', 'done', 'doneWithFailures'];
 const LONG_LIST = 300;
 const BUSY = ['previewing', 'running'];
 
-const BADGE_TEXT = { ready: S.setBadgeReady, edited: S.setBadgeEdited, skipped: S.setBadgeSkipped, failed: S.setBadgeFailed, pending: S.setBadgePending };
+const BADGE_TEXT = { ready: S.setBadgeReady, edited: S.setBadgeEdited, skipped: S.setBadgeSkipped, refused: S.setBadgeRefused, failed: S.setBadgeFailed, pending: S.setBadgePending };
+
+export const badgeWord = (badge) => BADGE_TEXT[badge];
 
 export function runBarText(session) {
   const c = session.counts();
@@ -20,7 +22,7 @@ export function runBarText(session) {
     case 'indexing':
       return S.setRunIndexing(c.files - c.pending, c.files);
     case 'ready':
-      return S.setRunReady(c.ready + c.edited, c.skipped, c.failed);
+      return S.setRunReady(c.ready + c.edited, c.skipped, c.refused, c.failed);
     case 'previewing':
       return S.setRunPreviewing;
     case 'running':
@@ -44,7 +46,7 @@ export function runBarProgress(session) {
 
 function noteOf(f) {
   if (f.badge === 'failed') return S.setFailedNote;
-  if (f.badge === 'skipped') return errorMessage(f.skipReason);
+  if (f.badge === 'skipped' || f.badge === 'refused') return errorMessage(f.skipReason);
   return '';
 }
 
@@ -217,7 +219,7 @@ export class SetShell {
       : main;
     return h('li', { class: 'set-file', 'data-id': f.id, 'data-badge': badge },
       lead,
-      h('span', { class: 'set-badge', text: BADGE_TEXT[badge] }),
+      h('span', { class: 'set-badge', text: badgeWord(badge) }),
       note ? h('span', { class: 'set-file-note item-meta', text: note }) : null);
   }
 

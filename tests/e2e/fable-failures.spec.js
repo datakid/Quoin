@@ -29,14 +29,14 @@ const expected = [
   ['a.xlsx', 'ready', null],
   ['b.xlsm', 'ready', null],
   ['binary.xlsb', 'skipped', 'file.unsupportedExtension'],
-  ['bomb.xlsx', 'skipped', 'file.tooLarge'],
-  ['crc.xlsx', 'skipped', 'file.notWorkbook'],
-  ['disguised.xlsx', 'skipped', 'file.xlsb'],
-  ['junk.xlsx', 'skipped', 'file.notWorkbook'],
-  ['locked.xlsx', 'skipped', 'file.encrypted'],
+  ['bomb.xlsx', 'refused', 'file.tooLarge'],
+  ['crc.xlsx', 'refused', 'file.notWorkbook'],
+  ['disguised.xlsx', 'refused', 'file.xlsb'],
+  ['junk.xlsx', 'refused', 'file.notWorkbook'],
+  ['locked.xlsx', 'refused', 'file.encrypted'],
   ['notes.txt', 'skipped', 'file.unsupportedExtension'],
   ['old.xls', 'skipped', 'file.unsupportedExtension'],
-  ['traversal.xlsx', 'skipped', 'zip.name'],
+  ['traversal.xlsx', 'refused', 'zip.name'],
   ['z.xlsx', 'ready', null],
   ['~$a.xlsx', 'skipped', 'file.lockFile']
 ];
@@ -50,29 +50,30 @@ async function hostileSet(page) {
   return problems;
 }
 
-test('fable failures: every file that cannot be opened is skipped with its own reason and the good ones are still indexed', async ({ page }) => {
+test('fable failures: every file that cannot be opened is skipped or refused with its own reason and the good ones are still indexed', async ({ page }) => {
   const problems = await hostileSet(page);
   const snap = await setSnapshot(page);
   expect(snap.files.map((f) => [f.name, f.badge, f.skipReason])).toEqual(expected);
   expect(snap.counts.files).toBe(13);
   expect(snap.counts.ready).toBe(3);
-  expect(snap.counts.skipped).toBe(10);
+  expect(snap.counts.skipped).toBe(4);
+  expect(snap.counts.refused).toBe(6);
   expect(problems).toEqual([]);
 });
 
-test('fable failures: Preview plans the good files and accounts for each of the others with a refused row in words', async ({ page }) => {
+test('fable failures: Preview plans the good files and accounts for each of the others with a row in words that carries the Files list word', async ({ page }) => {
   await hostileSet(page);
   await give(page, replaceCode);
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible();
   const plan = await previewState(page);
   expect(plan.counts.failed).toBe(0);
-  expect(plan.counts.refused).toBe(10);
+  expect([plan.counts.skipped, plan.counts.refused]).toEqual([4, 6]);
   expect([...new Set(plan.rows.map((r) => r.file))].sort()).toEqual(expected.map(([name]) => name).sort());
-  for (const [name, badge, code] of expected.filter(([, badge]) => badge === 'skipped')) {
+  for (const [name, badge, code] of expected.filter(([, badge]) => badge !== 'ready')) {
     const rows = plan.rows.filter((r) => r.file === name);
     expect(rows.length, name).toBe(1);
-    expect([rows[0].verdict, rows[0].code], name).toEqual(['refused', code]);
+    expect([rows[0].verdict, rows[0].code], name).toEqual([badge, code]);
     expect(rows[0].reason.length, name).toBeGreaterThan(10);
     expect(rows[0].reason, name).not.toMatch(/^file\./);
   }
@@ -94,9 +95,9 @@ test('fable failures: Get releases only the good files and report.csv has a row 
   const body = rows.slice(1);
   expect([...new Set(body.map((r) => r[col('file')]))].sort()).toEqual(expected.map(([name]) => name).sort());
   expect(body.length).toBe(plan.rows.length);
-  for (const [name, , code] of expected.filter(([, badge]) => badge === 'skipped')) {
+  for (const [name, badge, code] of expected.filter(([, badge]) => badge !== 'ready')) {
     const row = body.find((r) => r[col('file')] === name);
-    expect([row[col('verdict')], row[col('reason_code')], row[col('output')]], name).toEqual(['refused', code, '""']);
+    expect([row[col('verdict')], row[col('reason_code')], row[col('output')]], name).toEqual([badge, code, '""']);
     expect(row[col('reason')].length, name).toBeGreaterThan(10);
   }
   await expect(panel(page).locator('.recipe-notes')).toContainText('Downloaded Replace');
@@ -184,7 +185,7 @@ test('fable failures at fifty: a Transform file damaged after it was indexed fai
   expect(rowsOf(damaged.plan, 'b22.xlsx')).toEqual([['Data', 'failed', 'xml.parse']]);
   expect(damaged.plan.rows).toHaveLength(51);
   const count = (v) => damaged.plan.rows.filter((r) => r.verdict === v).length;
-  expect([count('changed'), count('skipped'), count('refused'), count('failed')]).toEqual([41, 4, 4, 2]);
+  expect([count('changed'), count('skipped'), count('refused'), count('failed')]).toEqual([41, 5, 3, 2]);
   for (const name of ['b21.xlsx', 'b22.xlsx']) expect(damaged.plan.rows.find((r) => r.file === name).reason.length, name).toBeGreaterThan(10);
 
   const released = (entries) => [...entries.keys()].filter((n) => n !== 'report.csv').sort();

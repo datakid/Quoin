@@ -19,8 +19,8 @@ test('fable worked example: twelve workbooks in, ten in the zip, every number of
   await previewButton(page).click();
   await expect(matrix(page)).toBeVisible();
   const notes = panel(page).locator('.recipe-notes');
-  await expect(notes).toContainText('7 files → 1 unit each, 3 files → 2 units each — 13 units across 10 files');
-  await expect(notes).toContainText('11 would change · 2 skipped · 2 refused');
+  await expect(notes).toContainText('7 files → 1 sheet or table each, 3 files → 2 sheets or tables each — 13 sheets or tables across 10 files');
+  await expect(notes).toContainText('11 would change · 4 skipped');
 
   const rows = await page.evaluate(() => window.__quoin.preview.rows.map((r) => ({ file: r.file, unit: r.unit, verdict: r.verdict, code: r.reason_code, reason: r.reason, output: r.output })));
   const unitRows = rows.filter((r) => r.unit !== '');
@@ -33,7 +33,8 @@ test('fable worked example: twelve workbooks in, ten in the zip, every number of
   for (const r of unitRows) perFile.set(r.file, (perFile.get(r.file) || 0) + 1);
   expect([...perFile.values()].filter((n) => n === 1)).toHaveLength(7);
   expect([...perFile.values()].filter((n) => n === 2)).toHaveLength(3);
-  expect(rows.filter((r) => r.verdict === 'refused').map((r) => [r.file, r.code])).toEqual([['old-11.xls', 'file.unsupportedExtension'], ['old-12.xls', 'file.unsupportedExtension']]);
+  expect(rows.filter((r) => r.verdict === 'refused')).toEqual([]);
+  expect(rows.filter((r) => r.unit === '' && r.verdict === 'skipped').map((r) => [r.file, r.code])).toEqual([['old-11.xls', 'file.unsupportedExtension'], ['old-12.xls', 'file.unsupportedExtension']]);
 
   const hashes = await page.evaluate(() => [...window.__quoin.preview.perFile].map(([id, held]) => [window.__quoin.preview.indexes.find((i) => i.id === id).name, held.outputs.map((o) => [o.name, o.sha256])]));
   await page.waitForTimeout(1200);
@@ -50,8 +51,8 @@ test('fable worked example: twelve workbooks in, ten in the zip, every number of
   expect(body).toHaveLength(15);
   const verdicts = body.map((r) => r[col('verdict')]);
   expect(verdicts.filter((v) => v === 'changed')).toHaveLength(11);
-  expect(verdicts.filter((v) => v === 'skipped')).toHaveLength(2);
-  expect(verdicts.filter((v) => v === 'refused')).toHaveLength(2);
+  expect(verdicts.filter((v) => v === 'skipped')).toHaveLength(4);
+  expect(verdicts.filter((v) => v === 'refused')).toHaveLength(0);
   expect(body.filter((r) => r[col('verdict')] === 'changed').every((r) => r[col('verified')] === 'yes')).toBe(true);
   expect(body.filter((r) => r[col('verdict')] === 'changed').map((r) => r[col('output')])).toContain('books/sales-08 (edited).xlsx [Clean-2]');
 

@@ -6,12 +6,12 @@ In this file "beta" means the agent; "the `beta` branch" means the branch. The a
 
 ## Rules that replace your old ones
 
-Your own `docs/next/HANDOVER.md` and `FINISH_PLAN.md` on the `beta` branch say work only on `beta`, read no other branch, and use a token as an HTTP header. For this job those three are replaced. Everything else in them still holds (no code comments, stage explicit paths, never claim what was not run, one commit-message-style line per milestone).
+Your own `docs/next/HANDOVER.md` and `FINISH_PLAN.md` on the `beta` branch say work only on `beta` and read no other branch. For this job those three are replaced. Everything else in them still holds (no code comments, stage explicit paths, never claim what was not run, one commit-message-style line per milestone).
 
 1. You work on `fable`. Check it out, and before each push run `git pull --rebase origin fable` (no merge commits of your own, nothing else on `fable` is yours to rewrite, never force-push). You read every branch: `git fetch origin` and `git show origin/<branch>:<path>`.
 2. You push only the files in the "Your files" list. A change you need in any other file goes into `NOTES-beta.md` as the exact change for its owner (`node scripts/check-ownership.mjs who <file>`); the integrator applies it or hands it on.
 3. `beta` and `main` stay as they are. You do not push to them, tag, merge `fable` into either, or open a pull request, unless the user says so in words in the chat. The one-time permissions recorded in your own `PROGRESS.md` ended with their use.
-4. No token, ever. The user holds it and gives it to no agent, you included. You never ask for one, and you never write one in a file, a commit, a message or a git config. If a push fails (401, or the repo is not attached to your session), stop pushing, keep the commits local, write `Blocked on: push access, the user` in your State block and say so in your reply. The user attaches the repo.
+4. Push access is the user's to set up, for you as for everyone. If a push fails (the repo is not attached to your session, or the push is refused), stop pushing, keep the commits local, write `Blocked on: push access, the user` in your State block and say so in your reply.
 5. `fable` has its own standing rules from the user: no native browser controls (`DECIDED.md` item 20) and the MIT licence (item 21). Read them in `AGENTS.md` before you write anything.
 6. No new branch. The other lanes are on `fable-trunk-handover`, `fable-writer`, `fable-scope` and `fable-review`; you are on `fable` because you hold no code lane.
 7. Do not use the sub-agent tool for this work. The user's own sessions are the workers.
@@ -74,4 +74,4 @@ Everything the others need to know is in `AGENTS.md`, "Working with agent beta".
 - Pushing to `beta` or `main`, tags, releases, pull requests, merging `fable` into the `beta` branch, rebasing or force-pushing anything.
 - Editing a file outside your list, a lane's code, a test someone else owns, `asset-manifest.json`, visual baselines.
 - Deciding a question the plan or `DECIDED.md` already decides, or one that changes what the product does (those go to the user through the integrator).
-- A token in any form. Claims that were not run.
+- Claims that were not run.

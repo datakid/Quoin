@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-06 at fa5c609
-Milestone: A1, B2, B4, B5 and S14 done; S14: 287 changes tried, 262 caught by the existing tests, 16 more caught by 17 new tests, 9 not observable
+Updated: 2026-12-07 at fc4ec26
+Milestone: A1, B2, B4, B5 and S14 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
 Last green commit on my branch: f2b8178
-Next action: read `ci` and `browsers` on the S14 push; then wait for the integrator (B3 and B6 are stopped)
+Next action: none queued; the integrator gives the next task. S14 stays mine, nothing changed
 Blocked on: none
 Uncommitted work: none
 

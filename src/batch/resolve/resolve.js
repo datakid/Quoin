@@ -40,6 +40,8 @@ function injectNames(index, inject, matcher) {
 
 const memberAction = (unit, op, type, name) => ({ unit, op, target: { type, name }, compute: null, output: null, replaces: null });
 
+const unreadableHalf = (index, type) => (type === 'query' ? index.queries.length === 0 && index.pq.reason === 'pq.format' : index.modules.length === 0 && Boolean(index.vba.error));
+
 const notApplicable = (index, detail) => ({ fileId: index.id, source: 'rule', units: [], actions: [], skipped: { code: 'skip.notApplicable', detail } });
 
 function planMemberFile(index, members, detail) {
@@ -51,15 +53,20 @@ function planMemberFile(index, members, detail) {
 function planInjectFile(index, ctx) {
   if (index.status === 'refused') return skippedFile(index);
   const { inject } = ctx.recipe;
-  return planMemberFile(index, injectNames(index, inject, ctx.matcher).map((name) => [inject.op, inject.target, name]), inject.name);
+  const members = injectNames(index, inject, ctx.matcher).map((name) => [inject.op, inject.target, name]);
+  if (!members.length && unreadableHalf(index, inject.target)) members.push([inject.op, inject.target, '']);
+  return planMemberFile(index, members, inject.name);
 }
 
 function planReplaceFile(index, ctx) {
   if (index.status === 'refused') return skippedFile(index);
   const { replace } = ctx.recipe;
   const members = [];
-  if (replace.in.includes('m')) for (const q of index.queries) members.push(['replaceText', 'query', q.name]);
-  if (replace.in.includes('vba')) for (const m of index.modules) members.push(['replaceText', 'module', m.name]);
+  for (const [kind, type, list] of [['m', 'query', index.queries], ['vba', 'module', index.modules]]) {
+    if (!replace.in.includes(kind)) continue;
+    for (const m of list) members.push(['replaceText', type, m.name]);
+    if (unreadableHalf(index, type)) members.push(['replaceText', type, '']);
+  }
   return planMemberFile(index, members, replace.find);
 }
 
@@ -67,7 +74,7 @@ function planAlignFile(index, ctx) {
   if (index.status === 'refused') return skippedFile(index);
   const { align } = ctx.recipe;
   const has = (align.target === 'module' ? index.modules : index.queries).some((m) => m.name === align.name);
-  return planMemberFile(index, has ? [['align', align.target, align.name]] : [], align.name);
+  return planMemberFile(index, has || unreadableHalf(index, align.target) ? [['align', align.target, align.name]] : [], align.name);
 }
 
 function transformActions(ctx, context, units) {

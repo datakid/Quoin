@@ -131,14 +131,14 @@ const FILE_REFUSED = { truncated: ['refused', 'file.notWorkbook'], notzip: ['ref
 
 const EXPECTED = {
   'query add': { source: C, simple: C, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: ['refused', 'pq.none'], plain: ['refused', 'pq.none'], mashup: ['refused', 'pq.format'] },
-  'query replace': { source: C, simple: S, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: S, plain: S, mashup: S },
+  'query replace': { source: C, simple: S, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: S, plain: S, mashup: ['refused', 'pq.format'] },
   'query remove': { source: S, added: C, simple: S, mixed: S, complex: S, signed: S, vba: S, locked: S, macro: S, plain: S, mashup: ['refused', 'pq.format'] },
   'query rename': { source: S, added: C, simple: S, mixed: S, complex: S, signed: S, vba: S, locked: S, macro: S, plain: S, mashup: ['refused', 'pq.format'] },
   'module add': { source: C, simple: NOMACROS, plain: NOMACROS, macro: C, mixed: C, complex: C, signed: SIGNED, added: C, mashup: C, vba: BADVBA, locked: LOCKED },
   'module replace': { source: C, simple: S, plain: S, macro: C, mixed: C, complex: S, signed: SIGNED, added: C, mashup: C, vba: BADVBA, locked: LOCKED },
   'module remove': { source: C, simple: S, plain: S, macro: C, mixed: C, complex: S, signed: SIGNED, added: C, mashup: C, vba: BADVBA, locked: LOCKED },
   'module rename': Object.fromEntries(['simple', 'plain', 'macro', 'mixed', 'complex', 'signed', 'added', 'source', 'mashup', 'vba', 'locked'].map((g) => [g, ['refused', 'refused.unsupported']])),
-  'align query': { source: ['unchanged', ''], simple: S, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: S, plain: S, mashup: S }
+  'align query': { source: ['unchanged', ''], simple: S, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: S, plain: S, mashup: ['refused', 'pq.format'] }
 };
 
 const PLAN_SKIPPED = new Set(['query replace', 'align query']);
@@ -148,11 +148,14 @@ export function expectedRows(op, file, infos) {
   if (op !== 'replace code') return [EXPECTED[op][file.group]];
   const base = { vba: 'mixed', mashup: 'mixed', locked: 'mixed' }[file.group] || file.group;
   const info = infos[base];
+  const rowOf = (text) => (text.includes('Source') ? C : ['unchanged', '']);
   const members = [];
-  if (file.group !== 'mashup') for (const q of info.queries) members.push(q.text);
-  if (file.group !== 'vba') for (const m of info.modules) members.push(m.text);
+  if (file.group === 'mashup') members.push(['refused', 'pq.format']);
+  else for (const q of info.queries) members.push(rowOf(q.text));
+  if (file.group === 'vba') members.push(['refused', 'cfb.header']);
+  else for (const m of info.modules) members.push(rowOf(m.text));
   if (!members.length) return [S];
-  return members.map((text) => (text.includes('Source') ? C : ['unchanged', '']));
+  return members;
 }
 
 export async function recipeOf(op) {
@@ -537,7 +540,7 @@ test('done 9: a Transform keeps its meaning, the sheet or table and its place', 
 
 const sortedRows = (rows) => rows.map((r) => `${r.verdict}/${r.reason_code}`).sort();
 
-test('done 10: a file whose query data or macro project cannot be read says so for that half in the plan, for every recipe that targets it', { todo: 'Scope S15 (DECIDED roadmap, W10): resolve plans one refused row for the unreadable half; when it is on fable the skipped rows of EXPECTED for the damaged-query-data file change to refused/pq.format and this todo goes' }, async () => {
+test('done 10: a file whose query data or macro project cannot be read says so for that half in the plan, for every recipe that targets it', async () => {
   const set = await prepare();
   const mixed = set.infos.mixed;
   const members = (texts) => texts.map((t) => (t.includes('Source') ? 'changed/' : 'unchanged/'));

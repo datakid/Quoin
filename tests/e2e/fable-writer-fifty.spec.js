@@ -97,7 +97,7 @@ const FILE_REFUSED = { truncated: ['refused', 'file.notWorkbook'], notzip: ['ref
 const EXPECTED = {
   'module replace': { source: C, simple: S, plain: S, macro: C, mixed: C, complex: S, signed: C, added: C, mashup: C, vba: ['refused', 'cfb.header'], locked: ['refused', 'vba.locked'] },
   'query remove': { added: C, source: S, simple: S, mixed: S, complex: S, signed: S, vba: S, locked: S, macro: S, plain: S, mashup: ['refused', 'pq.format'] },
-  'query replace': { source: C, simple: S, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: S, plain: S, mashup: S }
+  'query replace': { source: C, simple: S, mixed: C, complex: C, signed: C, added: C, vba: C, locked: C, macro: S, plain: S, mashup: ['refused', 'pq.format'] }
 };
 const SIGNATURE_LOSS = ['~[Content_Types].xml', '-xl/_rels/vbaProject.bin.rels', '~xl/vbaProject.bin', '-xl/vbaProjectSignature.bin'];
 

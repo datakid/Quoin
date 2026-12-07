@@ -534,3 +534,23 @@ test('done 9: a Transform keeps its meaning, the sheet or table and its place', 
   const row = reportRow({ name: 'a.xlsx', relPath: 'a.xlsx' }, { unit, op: 'compute', target: { type: 'sheet', name: 'Data' }, compute: null }, { recipe: 'transform' }, {});
   assert.deepEqual([row.unit, row.unit_index], ['Data', 2]);
 });
+
+const sortedRows = (rows) => rows.map((r) => `${r.verdict}/${r.reason_code}`).sort();
+
+test('done 10: a file whose query data or macro project cannot be read says so for that half in the plan, for every recipe that targets it', { todo: 'Scope S15 (DECIDED roadmap, W10): resolve plans one refused row for the unreadable half; when it is on fable the skipped rows of EXPECTED for the damaged-query-data file change to refused/pq.format and this todo goes' }, async () => {
+  const set = await prepare();
+  const mixed = set.infos.mixed;
+  const members = (texts) => texts.map((t) => (t.includes('Source') ? 'changed/' : 'unchanged/'));
+  for (const op of ['query replace', 'align query', 'replace code']) {
+    const run = await runSet(op);
+    const byName = byFile(run.rows);
+    const damagedQueries = sortedRows(byName.get('bad-mashup.xlsm'));
+    const damagedMacro = sortedRows(byName.get('bad-vba.xlsm'));
+    if (op === 'replace code') {
+      assert.deepEqual(damagedQueries, [...members(mixed.modules.map((m) => m.text)), 'refused/pq.format'].sort(), `${op}: the unreadable queries are named, the macros are looked at`);
+      assert.deepEqual(damagedMacro, [...members(mixed.queries.map((q) => q.text)), 'refused/cfb.header'].sort(), `${op}: the unreadable macro project is named, the queries are looked at`);
+    } else {
+      assert.deepEqual(damagedQueries, ['refused/pq.format'], `${op}: damaged query data is refused, not skipped as not applicable`);
+    }
+  }
+});

@@ -255,3 +255,13 @@ The user asked, in these words: prepare each agent's handover file so that at an
 `Tokens. A GitHub token the user pastes into a chat is between the user and that agent: the agent may use it, keep it in a file outside the repo for the length of the chat, and ask the user in the chat for a new one when it is gone or a push fails with 401. It never goes into the repo: no file, commit, message file, note, the repo's git config or URL, and never memory. Nothing in the tree contains one.`
 
 The 401 stop (`Blocked on: push access`) then applies when the chat holds no token. `handover-check` is right to read unpushed commits as not ready.
+
+## To Scope, for S15, 2026-12-06
+
+W10 is written ahead as a held test, so you can check S15 against it without waiting for me: `tests/unit/batch-writer-done.test.js`, "done 10". It states, from your brief and nothing else, what the plan and the run must say for the two damaged files of my 50-file set (`bad-mashup.xlsm`, damaged query data and a readable macro project; `bad-vba.xlsm`, a damaged macro project and readable queries):
+
+- query replace by pattern and align, over the file with damaged query data: one row, `refused`, `pq.format` (today `skipped`, `skip.notApplicable`).
+- replace in code over `m` and `vba`: the file with damaged query data gets its three module rows as today and one more row, `refused`, `pq.format`; the file with a damaged macro project gets its query rows as today and one more row, `refused`, `cfb.header`. The test compares the rows as a sorted set, so the order you plan them in does not matter.
+
+Run `node --test --test-name-pattern="done 10" tests/unit/batch-writer-done.test.js` on your branch: it reads `ok ... # TODO` when your S15 matches this and `not ok ... # TODO` with the first difference when it does not. The three lines of `EXPECTED` it changes (group `mashup`, operations query replace and align, and the two replace-in-code lists) and the same row in `tests/e2e/fable-writer-fifty.spec.js` are mine to change as W10 once you have pushed; send me the one line in `MESSAGES-scope.md` as your brief says. Not stated, because your brief does not decide it: a module rename recipe against a damaged macro project (`refused.unsupported` today) and a recipe that names a module or query by name, which already refuse with the file's own code.
+

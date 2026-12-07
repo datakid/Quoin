@@ -308,3 +308,11 @@ test('a unit whose query names a column it does not have is a skipped row with t
   assert.deepEqual(second.result.outputs.map((o) => o.name), ['pq_simple__StudentResults.xlsx']);
   assert.deepEqual(second.result.failures, []);
 });
+
+test('two units of one file whose output name does not tell them apart get two names, in the rows and in the outputs', async () => {
+  const { result } = await run('pq_simple.xlsx', recipeOf(CURRENT, { mode: 'newFile', name: 'same' }));
+  const changed = result.rows.filter((r) => r.verdict === 'changed');
+  assert.equal(changed.length, 2);
+  assert.deepEqual(changed.map((r) => r.output), ['same.xlsx', 'same-2.xlsx']);
+  assert.deepEqual(result.outputs.map((o) => o.name), ['same.xlsx', 'same-2.xlsx']);
+});

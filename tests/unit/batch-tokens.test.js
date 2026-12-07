@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recipeTokens, withInjectTokens } from '../../src/batch/resolve/tokens.js';
+import { recipeTokens, withInjectTokens, substituteTokens } from '../../src/batch/resolve/tokens.js';
 import { parseRecipe } from '../../src/batch/recipe/recipe.js';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { normalizeQueryText } from '../../src/core/pq/section.js';
@@ -115,4 +115,48 @@ test('without file metadata the tokens use the name of the workbook itself and t
 test('recipeTokens reads a transform recipe whose query is not inline text without failing and finds only the tokens of its output name', () => {
   assert.deepEqual(recipeTokens({ recipe: 'transform', query: { source: 'file' }, output: { name: 'x' } }), { used: [], unknown: [] });
   assert.deepEqual(recipeTokens({ recipe: 'transform', query: { source: 'file' }, output: { name: '{file.name}-{unit.index}' } }), { used: ['{file.name}', '{unit.index}'], unknown: [] });
+});
+
+const FILE = { name: 'Q "1".xlsx', relPath: 'in/Q "1".xlsx' };
+const unitOf = (name) => ({ name, index: 3 });
+
+test('a token inside an M text literal is escaped so that a name with a quote or a hash and a bracket cannot end the literal', () => {
+  const m = 'Excel.CurrentWorkbook(){[Name="{unit.name}"]}[Content]';
+  assert.equal(substituteTokens(m, FILE, unitOf('R&D "q"'), 'm'), 'Excel.CurrentWorkbook(){[Name="R&D ""q"""]}[Content]');
+  assert.equal(substituteTokens(m, FILE, unitOf('Q#(1)'), 'm'), 'Excel.CurrentWorkbook(){[Name="Q#(#)(1)"]}[Content]');
+  assert.equal(substituteTokens(m, FILE, unitOf('plain'), 'm'), 'Excel.CurrentWorkbook(){[Name="plain"]}[Content]');
+  assert.equal(substituteTokens('"{file.name}" & "{file.folder}"', FILE, unitOf('x'), 'm'), '"Q ""1""" & "in/"');
+});
+
+test('only a token inside a literal is escaped: outside one, in a comment, and after a literal that holds a doubled quote, the text is as it was', () => {
+  const u = unitOf('a "b"');
+  assert.equal(substituteTokens('x = {unit.name}', FILE, u, 'm'), 'x = a "b"');
+  assert.equal(substituteTokens('// {unit.name}\n"{unit.index}"', FILE, u, 'm'), '// a "b"\n"3"');
+  assert.equal(substituteTokens('/* {unit.name} */ "{unit.name}"', FILE, u, 'm'), '/* a "b" */ "a ""b"""');
+  assert.equal(substituteTokens('"say ""hi"" {unit.name}" & "{unit.name}"', FILE, u, 'm'), '"say ""hi"" a ""b""" & "a ""b"""');
+  assert.equal(substituteTokens('#"{unit.name}"', FILE, u, 'm'), '#"a ""b"""');
+  assert.equal(substituteTokens('"{unknown}" & "{unit.index}"', FILE, u, 'm'), '"{unknown}" & "3"');
+  assert.equal(substituteTokens('"{unit.name}"', FILE, u), '"a "b""');
+});
+
+test('a Transform over a sheet whose name holds quotes runs and writes the sheet it names', async () => {
+  const NOW = '2026-11-14T10:00:00.000Z';
+  const made = parseRecipe(JSON.stringify({ recipe: 'transform', v: 1, scope: { type: 'sheets', match: 'all' }, query: { source: 'inline', m: '#table({"A"}, {{1}})' }, output: { mode: 'newSheet', name: 'R&D "q" #(1)' } })).recipe;
+  const source = fixture('pq_simple.xlsx');
+  const first = await openWorkbook(source, 'pq_simple.xlsx');
+  const firstIndex = await indexWorkbook(source, { id: 'f0001', name: 'pq_simple.xlsx', relPath: 'pq_simple.xlsx', size: source.length });
+  const firstPlan = resolvePlan(made, [firstIndex], { now: NOW });
+  const written = await executeFile(first, firstPlan.files[0], { now: NOW, recipe: made, meta: firstIndex, runId: 'r1' });
+  const bytes = written.outputs[0].bytes;
+  const wb = await openWorkbook(bytes, 'quoted.xlsx');
+  const names = wb.sheets.map((s) => s.name).filter((n) => n.includes('"'));
+  assert.ok(names.length >= 1);
+  const recipe = parseRecipe(JSON.stringify({ recipe: 'transform', v: 1, scope: { type: 'sheets', match: 'all' }, query: { source: 'inline', m: 'Excel.CurrentWorkbook(){[Name="{unit.name}"]}[Content]' }, output: { mode: 'newFile' } })).recipe;
+  const index = await indexWorkbook(bytes, { id: 'f0001', name: 'quoted.xlsx', relPath: 'quoted.xlsx', size: bytes.length });
+  const plan = resolvePlan(recipe, [index], { now: NOW });
+  const result = await executeFile(wb, plan.files[0], { now: NOW, recipe, meta: index, runId: 'r1' });
+  for (const name of names) {
+    const row = result.rows.find((r) => r.unit === name);
+    assert.equal(row.verdict, 'changed', `${name}: ${row.reason_code} ${row.reason}`);
+  }
 });

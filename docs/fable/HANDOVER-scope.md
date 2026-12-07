@@ -5,7 +5,7 @@ For a new chat that picks up Scope. Read this file, then `docs/fable/MANAGER.md`
 ## Repository
 
 - Repo: `datakid/Quoin` (renamed from `power-query-manager`; GitHub redirects the old name). Set the remote with `git remote set-url origin https://github.com/datakid/Quoin.git`.
-- Do not write a token into any file or commit. The user has said the token is no longer valid once all agents finish; ask for a new one if you need to push.
+- If a push fails, say so and stop pushing; the user sets up access.
 - Branches: `fable` (integrator, trunk), `fable-writer` (Writer), `beta` and `main` (never touched by Scope), `fable-scope` (Scope). Merge `fable` into `fable-scope`; never rebase; never push to the others.
 
 ## State at this handover

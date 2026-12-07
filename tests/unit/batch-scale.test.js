@@ -72,7 +72,9 @@ test('a run over every file accounts for each of the 1,200 units once, writes on
   assert.equal(full.rows.filter((r) => r.unit === '' && r.verdict === 'skipped').length, 2);
   assert.equal(full.released.length, 1140);
   assert.equal(new Set(full.released.map((x) => x.path.toLowerCase())).size, 1140);
-  assert.deepEqual(full.released.map((x) => x.fileId), [...full.released.map((x) => x.fileId)].sort());
+  const pathOf = new Map(set.indexes.map((i) => [i.id, i.relPath]));
+  const released = full.released.map((x) => pathOf.get(x.fileId));
+  assert.deepEqual(released, [...released].sort());
 });
 
 test('a stop in the middle leaves no partial output, accounts for every file and gives the same result when repeated', async () => {

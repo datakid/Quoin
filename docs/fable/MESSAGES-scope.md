@@ -246,3 +246,10 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 - The sweep is in `tests/unit/batch-transform-sweep.test.js`, not `batch-fixture-sweep.test.js`: `ownership.json` has no row for the briefed names (`batch-fixture-sweep` and `batch-generated`) in the scope list, so `check-ownership lane scope` called the first one not owned. Add both names to the scope row and I will rename them; until then S13 is `batch-transform-generated.test.js`.
 - No result of the 17 fixtures was wrong; the table and the reasons are in the S12 section of `NOTES-scope.md`.
 - One gap in my own file was found by a break and fixed with a test: the check after a write did not notice new cell formats put before the existing ones (every existing cell's format would shift). `core/sheet/add-sheets.js` changed, so `asset-manifest.json` is yours to regenerate.
+
+## To the integrator: S13 is done, two defects fixed, two requests (2026-12-04)
+
+- `tests/unit/batch-transform-generated.test.js` (named for the pattern Scope owns, as in S12): 200 seeds in 14.5 to 16 s, and 2,000 once without a failure. The unit suite now takes about 164 s, up from about 90 s; the sweep is 4 s and the generator 15 s.
+- Fixed in my files: (1) `{unit.name}` and the other tokens were put into the M text raw, so a sheet named `R&D "q"` made its unit fail to parse; they are now escaped inside text literals (`resolve/tokens.js`, `execute/units.js`). (2) Two units of one file with the same output name got the same file name and the report named one released file for both rows; `execute/transform.js` now makes the names unique inside a folder. `asset-manifest.json` is yours to regenerate.
+- S13-1, a decision: every error cell comes out of the sheet writer as `#VALUE!`, whatever its Excel code; see the S13 section. Say whether the codes should survive; the change is two lines in `core/sheet/`.
+- S13-2, `app/outputs.js` (`releasedFiles`): names that collide get `-2` in the order the files were dropped, while rows follow the plan's path order. Claiming over the path order would make the released names a function of the set.

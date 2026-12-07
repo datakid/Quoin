@@ -92,10 +92,10 @@ test('a file that is held back has no entry in the zip and no output in its row'
   assert.equal(out.rows.find((r) => r.file === 'b.xlsx').output, '');
 });
 
-test('two files whose names differ only by case do not overwrite each other: the second gets -2 before the extension', async () => {
+test('two files whose names differ only by case do not overwrite each other: the later one in path order gets -2 before the extension', async () => {
   const s = await runSet([[EXT, 'pq_simple.xlsx', 'x/Book.xlsx'], [EXT, 'pq_simple.xlsx', 'x/book.xlsx'], [EXT, 'pq_simple.xlsx', 'x/BOOK.xlsx']], injectReplace);
   const files = releasedFiles(s);
-  assert.deepEqual(files.map((f) => f.path), ['x/Book.xlsx', 'x/book-2.xlsx', 'x/BOOK-3.xlsx']);
+  assert.deepEqual(files.map((f) => f.path), ['x/BOOK.xlsx', 'x/Book-2.xlsx', 'x/book-3.xlsx']);
 });
 
 test('output paths are sanitised part by part and keep the extension', async () => {
@@ -338,6 +338,17 @@ test('a new-sheet zip holds one copy per source beside it, and each row names th
   assert.deepEqual(out.rows.map((r) => r.output), ['east/pq_simple (edited).xlsx [Result]', 'east/pq_simple (edited).xlsx [Result-2]']);
   const held = s.perFile.get('f0001').outputs[0];
   assert.deepEqual(Array.from((await entries(out.bytes)).get('east/pq_simple (edited).xlsx')), Array.from(held.bytes));
+});
+
+test('released names that collide are claimed in path order, so they are the same whatever order the files were dropped in', async () => {
+  const pathsOf = async (pairs) => {
+    const s = await runSet(pairs, transformNewSheet);
+    return releasedFiles(s).map((f) => [s.indexes.find((i) => i.id === f.fileId).relPath, f.path]).sort();
+  };
+  const first = await pathsOf([[EXT, 'pq_simple.xlsx', 'x/Book.xlsx'], [EXT, 'pq_simple.xlsx', 'x/book.xlsx']]);
+  const second = await pathsOf([[EXT, 'pq_simple.xlsx', 'x/book.xlsx'], [EXT, 'pq_simple.xlsx', 'x/Book.xlsx']]);
+  assert.deepEqual(first, second);
+  assert.deepEqual(first, [['x/Book.xlsx', 'x/Book (edited).xlsx'], ['x/book.xlsx', 'x/book (edited)-2.xlsx']]);
 });
 
 test('new-sheet copies whose names differ only by case get -2 and their rows follow', async () => {

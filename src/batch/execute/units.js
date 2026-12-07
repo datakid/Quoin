@@ -10,7 +10,7 @@ const HEAD = 'section Section1;\r\n\r\nshared Result =\r\n';
 const HEAD_LINES = 3;
 
 export function prepareQuery(m, file, unit) {
-  const text = substituteTokens(m, file, unit);
+  const text = substituteTokens(m, file, unit, 'm');
   const unknown = unknownQueryTokens(m);
   if (unknown.length) return { ok: false, text, error: { code: 'recipe.token', detail: unknown.join(', ') } };
   return { ok: true, text, error: null };

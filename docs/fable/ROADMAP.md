@@ -6,7 +6,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 
 | Plan item | State | Milestones that close it |
 |---|---|---|
-| F5-01 Firefox and WebKit | done: Firefox 0 failed (461 passed) and WebKit 0 failed (458 passed) on `f698662` | U1 |
+| F5-01 Firefox and WebKit | done: Firefox 0 failed (468 passed) and WebKit 0 failed (465 passed) on `0ba31c1` | U1 |
 | F3 gate (F3-11) | done for new file, new sheet and combined; in place and Excel computes on open stay held (`DECIDED.md` item 6) | S1, the user's findings |
 | F5-04 real Excel closure | closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); case X03 stays open for in place | W1, the user |
 | F5-05 README and decisions | partly done | S5, W5, D1, D2 |

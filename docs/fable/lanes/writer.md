@@ -65,6 +65,12 @@ Blocked and not yours to unblock: real Excel for both packs, making `connect` th
 - After Scope's S15 lands, W10 is yours: the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's one line names.
 - Acceptance as W8: lint 0, unit 0 failures, `check-ownership lane writer` prints `all owned`, the table of what you built with commits, the whole-suite numbers for the new spec on Firefox and WebKit, the handover line.
 
+**W11. The unreadable half in the real screens (assignment from the integrator, 2026-12-07).** S15 is on `fable` (Scope's squash `130ea69`) and W10 is done. What is not proved in a browser yet is what a person reads: a file whose query data or macro project cannot be read, with a query recipe, a macro recipe and replace in code.
+- A new spec of your own, `tests/e2e/fable-writer-unreadable.spec.js`: a set with a file whose query data is damaged, one whose macro project is damaged and one that is fine; Preview each of a query replace by pattern, a macro replace by name and replace in code over `m` and `vba`. Assert in the real Preview, the Files list, `report.csv` and `plan.json`: the row for the damaged half (verdict `refused`, the unit `(queries)` or `(macros)` or the pattern, the code, the words of `reasonWords`), the readable half's rows as before, one word per file in the Files list and in `report.csv` (`DECIDED.md` 26), and nothing released for the damaged file when only that half was asked for.
+- Show the spec fails without S15 (check out `resolve/resolve.js` from `f6da028`, run it, put it back) and say so in your notes.
+- Whole-suite numbers on Firefox and WebKit as for W9.
+- Acceptance as W9. If you find the words or the row order wrong in the screen, say which in `MESSAGES-writer.md` with the file and line; the screen words are the ui lane's and `row-words.js` is the integrator's.
+
 ## Integrator note, 2026-11-29
 
 - W3 is merged (`87b4665`). Your `workbook.js` finding is applied as `DECIDED.md` item 18, as a smaller change than your diff: the first `try` in `loadMashup` is untouched (so a non-`QuoinError` from `parseDataMashup` is still recorded as `pq.base64`), and only `readSection`, `splitSection` and `parseMetadata` got their own guard. `tests/unit/workbook-damaged-mashup.test.js` (integrator's file) fails on the old code for all three fixtures and passes on the new. Merge `origin/fable`, then tighten the workbook-level case in `pq-hostile.test.js` to require that none of the damaged workbooks is rejected.

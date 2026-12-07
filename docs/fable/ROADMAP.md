@@ -43,6 +43,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo`: done (merged `39f55d6`) |
 | writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed: done (merged after `2ae5476`; the cancelled rows and the F2-02 unit built by the integrator) | done |
 | writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes: done with S15 (`78217b3`, `done 10` is active, no `todo`) | done |
+| writer | W11 | the unreadable half in the real screens: a spec of its own for Preview, the Files list, `report.csv` and `plan.json` with a damaged query half and a damaged macro half, shown to fail without S15 | S15 (done) |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
 | trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |
 | trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md`: done (484 ms to 74 ms, merged `1547515`) | done |

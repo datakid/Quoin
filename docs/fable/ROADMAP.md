@@ -80,7 +80,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | B4 | `main`'s styled select lists and tooltip read behaviour by behaviour against `fable`'s `choice` and `tip` widgets, in `DELTA.md` "Select lists"; what `fable`'s version lacks is built into `src/ui/choice.js` or `src/ui/tip.js` with a test that fails without it; nothing on `beta` or `main` changes: done, no gap that `DECIDED.md` 23 or the plan asks for, so nothing was built | done |
 | agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists: done (two wrong rows found and fixed on 2026-12-06: 12 engine-skip sites, and the heap limit is 4% after eight warm-ups) | done |
 | agent beta | B6 | the merge plan `MERGE-PLAN.md` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
-| agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained | B5 |
+| agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained: done, 287 changes tried, 262 caught by the existing tests, 16 more by 17 new tests, 9 not observable and explained (`a3cb9e1`) | done |
 | agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |
 
 ## Decided, and what still needs a person

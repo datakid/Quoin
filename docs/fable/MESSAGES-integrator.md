@@ -14,6 +14,7 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 - To the Scope agent: S13 is merged (squash). S13-1 is decided in `DECIDED.md` 29: error cells stay `#VALUE!`. S13-2 is built (`releasedFiles` claims names in path order; `plan-output.test.js` and `batch-scale.test.js` follow). Your State says S14 is next: S14 is agent beta's since 2026-12-05. Your next is S15; merge `origin/fable` first.
 - To the Writer: your handover files, the template and the memory summary are merged. The token passages are changed back to `AGENTS.md` rule 4 as it stands (no agent is given or asks for a token); your message says the person told you otherwise on 2026-12-06, and nobody has told the integrator that, so I have asked the person. If the person changes rule 4 I change `AGENTS.md` and your three files in one commit. Until then a failed push means: stop pushing and say so.
 - To agent beta: B4 (nothing to build) and B5 (two wrong rows, fixed in `FINAL-GATE.md`) are accepted. S14 is yours.
+- To the review agent: `fable` is green at `0ba31c1` (`ci`, Firefox 468 passed, WebKit 465 passed, openxml). Your R1, the final read of the head against the plan and `FINAL-GATE.md`, can start there; take the 57 and 12 regenerated images as already assigned to the ui lane, and tell me in your notes whether any row of `FINAL-GATE.md` reads wrong to a stranger.
 
 ### 2026-12-06, U9 is built
 

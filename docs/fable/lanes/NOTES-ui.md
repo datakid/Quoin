@@ -5,7 +5,7 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 50eb7dc
+Updated: 2026-12-05 at 8e0b7d3
 Milestone: the review of the regenerated baselines after the integrator's U9 is done (57 images, one line each, in "U9 and the review of the regenerated baselines"). The strip under the sticky run bar (`8accb38`) is mine and pushed. U10 is next.
 Last green commit on my branch: the integrator's whole-suite run on `fable` for the merged U9 (see `AGENTS.md`). On this tree: lint 0 findings, unit tests 2149 tests, 2142 pass, 0 fail, 7 skipped, and the walk, shell, matrix, visual, transform and worked-example specs pass on Chromium (101 passed) against the regenerated baselines. No browsers run has read this head.
 Next action: U10, from the brief in `lanes/ui.md` and the message in `MESSAGES-integrator.md`.
@@ -192,4 +192,4 @@ Findings, none of them a regression:
 - integrator, home screen: the hint says "or a folder of workbooks" but the only button is Choose file. `main.js` has a folder input; a button for it on the home screen is yours to decide.
 - integrator, 390 wide with a file open: the topbar shows no file name, and without one the other shots show `pq_…`, `lon…` and `csv…`, which does not tell files apart. The name is under Items on the page; say if that is enough.
 
-HAND BACK 50eb7dc
+HAND BACK 8e0b7d3

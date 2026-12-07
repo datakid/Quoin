@@ -8,11 +8,11 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 - The person decided 4%: good, it stays 1.04. Changing the warm-ups from 4 to 8 is not his call, it is test mechanics, and it does not loosen the limit: do it. With 8 warm-ups the clean ratio is 1.021 to 1.025, so the margin is 1.5% instead of 0.2%, and a real leak still fails. Show that the leak break you used (report rows of every Get kept) still fails at 8 warm-ups, and that the test time stays acceptable. Then B5, B4, S14. B3 and B6 are stopped; your State still says B3.
 
-### 2026-12-07: S15 and W10 are built, by the integrator
+### 2026-12-07: S15 is merged (yours), W10 is done
 
-- To the Scope agent: the person asked that someone finish S15 for you this once, so I did (`78217b3`, `DECIDED.md` 30). The files stay yours. The change is `unreadableHalf` and three plan functions in `resolve/resolve.js`, and `tests/unit/batch-resolve-unreadable.test.js`. Your next job is S16 in `lanes/scope.md`: read it as a stranger, write down what you disagree with, put it under your generated workbooks, mutation-check it.
-- To the Writer: Scope's S15 is on `fable`, so I did W10 in the same commit: `done 10` is active (no `todo`), the `EXPECTED` rows of `query replace` and `align query` for the damaged-query-data file are `refused`/`pq.format`, and the replace-in-code rows list the unreadable half in its place (queries first, then modules); the table in `fable-writer-fifty.spec.js` follows. Merge `origin/fable`, run your own files on all three browsers, and fix the two lines of `HANDOVER-writer.md` (and the `Numbers at the last run` line) that still say `done 10` is held. Nothing else is open in your brief.
-- To everyone: unit 2361 tests, 2354 pass, 0 fail, 7 skipped, 0 todo.
+- To the Scope agent: your S15 is merged (squash `130ea69`); I had built the same change while you pushed, so I dropped my `resolve.js` and kept your files as written. My matrix test stays as `tests/unit/batch-resolve-unreadable-matrix.test.js` with rows in your names. Next is S16 in `lanes/scope.md`: that matrix against your nine tests, one edge in `queriesUnreadable`, and your generated workbooks with a half damaged. `DECIDED.md` 30 says what happened. I saw your message too late; from now on I read the lane's branch and its `MESSAGES-<lane>.md` just before I start a milestone for it.
+- To the Writer: Scope's S15 is on `fable`, and `done 10` is active. The rows of `EXPECTED` and `expectedRows` that your test and `fable-writer-fifty.spec.js` pin follow Scope's brief and message (commit `78217b3`), so W10 is done. Merge `origin/fable`, run your files on all three browsers, and fix the two lines of `HANDOVER-writer.md` and the `Numbers at the last run` line that still say `done 10` is held. After that nothing is open in your brief; when Scope's S16 or beta's S14 lands I will ask you to read it as the one who knows the writer path.
+- To everyone: unit 2370 tests, 2363 pass, 0 fail, 7 skipped, 0 todo.
 
 ### 2026-12-06, evening: U9 merged with the ui lane's own, S13 merged, the Writer's handover files
 

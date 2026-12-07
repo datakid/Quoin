@@ -38,7 +38,7 @@ Not mine, and so a request: `src/batch/execute/index.js`, `run-file.js`, `collec
 | W8 the path at 50 files | `25805dc`, `bf53458`, `ae65166` | the plan-section-10 table in NOTES-writer.md; 50 files, ten operations, an oracle by construction; 34 reason codes reached; the writer path through the real screens; a query operation on unreadable query data is pq.format, not skipped |
 | W9 rows name their target | `f20d07b`, `8f75ca5` | unit is the query or module name, unit_index its place (DECIDED 27); the real pool with files damaged after indexing |
 
-Numbers at the last run: lint 0 findings; unit 2148 tests, 0 failures, 1 todo (done 10, held for S15) (7 oracle tests skip on a machine without the Python tools); browsers run 47536680631: Firefox 23 pass, WebKit 22 pass and 1 skipped by design.
+Numbers at the last run: lint 0 findings; unit 2148 tests, 0 failures, 1 todo (done 10, held for S15) (7 oracle tests skip on a machine without the Python tools); browsers run 47754857516: Firefox 23 pass, WebKit 22 pass and 1 skipped by design.
 
 ## Open
 

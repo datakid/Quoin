@@ -83,7 +83,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained: done, 287 changes tried, 262 caught by the existing tests, 16 more by 17 new tests, 9 not observable and explained (`a3cb9e1`) | done |
 | agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |
 | agent beta | S17 | the S14 pass over the one-word rule (`refusal.js`, `outputs.js`, `set-session.js`, `shell.js`) and S15's unreadable-half code, each missed change pinned or explained | S14 |
-| agent beta | B8 | `README.md` read against the repo, `confirmed` / `wrong` / `cannot check` per claim, the wrong ones to the trunk agent | S17 |
+| agent beta | B8 | `README.md` read against the repo, `confirmed` / `wrong` / `cannot check` per claim, the wrong ones to the trunk agent; paths, commands, the limits table and the library count are already checked by the integrator (all confirmed) | S17 |
 
 ## Decided, and what still needs a person
 

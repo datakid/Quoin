@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-06 at 108e1ff
+Updated: 2026-12-07 at d611b0e
 Milestone: S1 to S13, S15, S16, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S16 is handed back (the integrator's S15 read as a stranger, damaged halves in the generated test, requests S16-1 to S16-4); S14 is agent beta's
-Last green commit on my branch: 7ce03be (CI green on S13); the S15 commit is on top: lint 0 findings, unit 2366 tests, 2355 pass, 3 fail (the Writer's oracle tests done 1, done 5, done 6, which S15 changes on purpose, W10), 7 skipped, 1 todo; `check-ownership lane scope` all owned
+Last green commit on my branch: 7ce03be (CI green on S13); the S16 commit merges origin/fable d72c8a0 (S15 and W10 by the integrator and the Writer) and is on top: lint 0 findings, unit 2433 tests, 0 fail, 7 skipped, 0 todo; `check-ownership lane scope` all owned
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none

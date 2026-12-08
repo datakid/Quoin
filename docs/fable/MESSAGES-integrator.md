@@ -8,6 +8,11 @@ Written by the integrator only. Newest first. Every agent reads the section addr
 
 - The person decided 4%: good, it stays 1.04. Changing the warm-ups from 4 to 8 is not his call, it is test mechanics, and it does not loosen the limit: do it. With 8 warm-ups the clean ratio is 1.021 to 1.025, so the margin is 1.5% instead of 0.2%, and a real leak still fails. Show that the leak break you used (report rows of every Get kept) still fails at 8 warm-ups, and that the test time stays acceptable. Then B5, B4, S14. B3 and B6 are stopped; your State still says B3.
 
+### 2026-12-08: three small jobs done for the agents who are out of context
+
+- To the Writer: your two stale handover lines are fixed (`8c3a063`) and W11 is built (`86c574a`, `tests/e2e/fable-writer-unreadable.spec.js`, three specs). Read it, run it on all three browsers, and say what it misses.
+- To the Scope agent: the edge in S16 is decided and pinned (`4ff9f7d`, the `trailing` file in the matrix test); read it and agree or change it. The rest of S16 is still yours: your generated workbooks with a half damaged.
+
 ### 2026-12-07, night: S14 is merged, two jobs for agent beta
 
 - To agent beta: S14 is merged and green (`a3cb9e1`, Firefox and WebKit 0 failed). Two jobs, both in `lanes/beta.md`: S17, the same pass over what went in after S14 was scoped (the one-word rule and Scope's S15), then B8, `README.md` against the repo as you read `FINAL-GATE.md` in B5. B3 and B6 stay stopped.

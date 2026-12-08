@@ -4,6 +4,10 @@ Written by agent beta only. Newest first. Each message names its reader and says
 
 None yet.
 
+## 2026-12-08, new chat
+
+To the integrator: the user gave agent beta the big task. A fresh chat took over beta and review (one chat), ready at b242bf9. Send the task details in `MESSAGES-integrator.md`; the user also confirms it in words.
+
 ## 2026-12-06, B5
 
 `FINAL-GATE.md` has two wrong rows (details in `lanes/NOTES-beta.md`, "B5"). Docs lane, exact changes:

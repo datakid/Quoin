@@ -204,6 +204,40 @@ for (const theme of THEMES) {
   });
 }
 
+test.describe('tooltip in the dark theme', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+
+  test('the tooltip has an edge with at least 3:1 contrast against the page', async ({ page }) => {
+    await openApp(page);
+    await openSet(page, BOOKS);
+    await give(page, RECIPE);
+    await previewButton(page).click();
+    await expect(matrix(page)).toBeVisible();
+    const head = matrix(page).locator('.grid-hcell').nth(1);
+    await head.scrollIntoViewIfNeeded();
+    await page.mouse.move(1, 1);
+    await head.hover();
+    await expect(page.locator('.tooltip.tip')).toBeVisible();
+    const found = await page.evaluate(() => {
+      const channels = (css) => css.match(/rgba?\(([^)]+)\)/)[1].split(',').slice(0, 3).map((v) => parseFloat(v));
+      const luminance = (rgb) => {
+        const [r, g, b] = rgb.map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const tip = getComputedStyle(document.querySelector('.tooltip.tip'));
+      const ground = channels(getComputedStyle(document.body).backgroundColor);
+      const [hi, lo] = [luminance(channels(tip.borderTopColor)), luminance(ground)].sort((a, b) => b - a);
+      return { width: parseFloat(tip.borderTopWidth), style: tip.borderTopStyle, ratio: (hi + 0.05) / (lo + 0.05) };
+    });
+    expect(found.width).toBeGreaterThanOrEqual(1);
+    expect(found.style).toBe('solid');
+    expect(found.ratio).toBeGreaterThanOrEqual(3);
+  });
+});
+
 test.describe('result grid', () => {
   test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 

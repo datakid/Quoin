@@ -650,3 +650,13 @@
   color: var(--ink-3);
   opacity: 1;
 }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tooltip {
+    border: 1px solid var(--line-strong);
+  }
+}
+
+:root[data-theme="dark"] .tooltip {
+  border: 1px solid var(--line-strong);
+}

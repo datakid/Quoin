@@ -1,6 +1,6 @@
 # Writer hand-over
 
-Updated: 2026-12-05 at `bf7d83e`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
+Updated: 2026-12-05 at `3b5920d`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
 
 ## Start line (paste into the new chat)
 

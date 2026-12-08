@@ -6,11 +6,25 @@ const VERDICT_CLASS = { changed: 'status-good', unchanged: 'status-neutral', ski
 
 const VERDICT_TEXT = { changed: S.matrixYes, unchanged: S.matrixNo, skipped: S.matrixSkipped, refused: S.matrixRefused, failed: S.matrixFailed, cancelled: S.matrixCancelled, 'not-released': S.matrixNotReleased };
 
-const VERDICT_COLUMN = 4;
+const NARROW = '(max-width: 899px)';
+
+const PHONE = '(max-width: 599px)';
+
+const NARROW_FILE_WIDTH = 160;
+
+const COLUMN_ORDER = [0, 1, 2, 3, 4, 5, 6, 7];
+
+const NARROW_ORDER = [0, 4, 5, 1, 2, 3, 6, 7];
 
 export class ResultMatrix {
   constructor(host, { mode = 'report', onSelectRow = null, showUnchanged = false, onToggle = null } = {}) {
     this.mode = mode;
+    this.narrow = window.matchMedia(NARROW);
+    this.phone = window.matchMedia(PHONE);
+    this.verdictColumn = 4;
+    this.onNarrowChange = () => this.redraw();
+    this.narrow.addEventListener('change', this.onNarrowChange);
+    this.phone.addEventListener('change', this.onNarrowChange);
     this.verdicts = [];
     this.data = [];
     this.visible = [];
@@ -29,7 +43,7 @@ export class ResultMatrix {
         this.selected = source;
         if (this.onSelectRow) this.onSelectRow(source);
       },
-      cellClass: (r, c) => (c === VERDICT_COLUMN ? VERDICT_CLASS[this.verdicts[this.visible[r]]] || '' : '')
+      cellClass: (r, c) => (c === this.verdictColumn ? VERDICT_CLASS[this.verdicts[this.visible[r]]] || '' : '')
     });
     this.grid.el.setAttribute('aria-label', S.matrixLabel);
   }
@@ -44,9 +58,14 @@ export class ResultMatrix {
     const unchanged = this.verdicts.filter((v) => v === 'unchanged').length;
     this.visible = this.verdicts.map((v, i) => i).filter((i) => this.showUnchanged || this.verdicts[i] !== 'unchanged');
     this.selected = -1;
-    const text = (name) => ({ name, type: 'text' });
-    const columns = [text(S.matrixFile), text(S.matrixUnit), text(S.matrixAction), text(S.matrixCompute), text(this.mode === 'preview' ? S.matrixWouldChange : S.matrixChanged), text(S.matrixReason), text(S.matrixOldHash), text(S.matrixNewHash)];
-    this.grid.setData({ columns, rowCount: this.visible.length, rows: this.visible.map((i) => this.data[i]), measureRows: this.data });
+    const text = (name, maxWidth) => ({ name, type: 'text', maxWidth });
+    const narrow = this.narrow.matches;
+    const order = narrow ? NARROW_ORDER : COLUMN_ORDER;
+    const all = [text(S.matrixFile, this.phone.matches ? NARROW_FILE_WIDTH : undefined), text(S.matrixUnit), text(S.matrixAction), text(S.matrixCompute), text(this.mode === 'preview' ? S.matrixWouldChange : S.matrixChanged), text(S.matrixReason), text(S.matrixOldHash), text(S.matrixNewHash)];
+    const columns = order.map((i) => all[i]);
+    const arrange = (row) => order.map((i) => row[i]);
+    this.verdictColumn = order.indexOf(4);
+    this.grid.setData({ columns, rowCount: this.visible.length, rows: this.visible.map((i) => arrange(this.data[i])), measureRows: this.data.map(arrange) });
     this.bar.hidden = unchanged === 0;
     this.count.textContent = this.showUnchanged || unchanged === 0 ? '' : S.matrixHiddenCount(unchanged);
     this.toggle.textContent = this.showUnchanged ? S.matrixHideUnchanged : S.matrixShowUnchanged;
@@ -61,6 +80,8 @@ export class ResultMatrix {
   }
 
   destroy() {
+    this.narrow.removeEventListener('change', this.onNarrowChange);
+    this.phone.removeEventListener('change', this.onNarrowChange);
     this.grid.destroy();
     this.grid.el.remove();
     this.bar.remove();

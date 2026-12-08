@@ -200,3 +200,24 @@ test.describe('result grid', () => {
     expect(shown).toEqual(hidden);
   });
 });
+
+for (const size of SIZES.filter((s) => s.width < 900)) {
+  test.describe(`result grid at ${size.name}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
+
+    test('the verdict column is on screen without scrolling the grid sideways', async ({ page }) => {
+      await openApp(page);
+      await openSet(page, BOOKS);
+      await give(page, RECIPE);
+      await previewButton(page).click();
+      await expect(matrix(page)).toBeVisible();
+      const gap = await page.evaluate(() => {
+        const grid = document.querySelector('.set-result [role=grid]');
+        const head = [...grid.querySelectorAll('.grid-hcell')].find((c) => c.textContent.startsWith('Would change'));
+        return head ? grid.getBoundingClientRect().right - head.getBoundingClientRect().right : null;
+      });
+      expect(gap).not.toBeNull();
+      expect(gap).toBeGreaterThanOrEqual(0);
+    });
+  });
+}

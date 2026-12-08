@@ -2,6 +2,10 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-07 R1
+
+`fable` is green (`ci` a3cb9e1, Firefox and WebKit fa5c609). One red branch, `fable-scope` e301a51: `fable-writer-fifty.spec.js:203` expects the old verdict for the damaged-mashup file; `fable` has the fixed line (78217b3), so Scope needs to merge `origin/fable`. Details: `lanes/NOTES-review.md`, "R1 on the head". The gate rows that changed since 12-05 hold; the real-Excel rows rest on the person's report.
+
 ## 2026-12-05 R5b
 
 Read the 26 baselines of `1a19530`: all expected; RV9 is fixed (the row still wraps, now indented). One watch item, trunk: RV10, the `previewing` 390 baseline now holds a Previewing bar with Cancel that the old one lacked, and the `running` and `indexing` progress fills differ; these states are timing-dependent and the spec masks nothing. If the visual job flakes on them, that is why. Rename spec confirmed fixed on `fable`.

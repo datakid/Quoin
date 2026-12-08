@@ -46,7 +46,7 @@ export class ResultMatrix {
     this.selected = -1;
     const text = (name) => ({ name, type: 'text' });
     const columns = [text(S.matrixFile), text(S.matrixUnit), text(S.matrixAction), text(S.matrixCompute), text(this.mode === 'preview' ? S.matrixWouldChange : S.matrixChanged), text(S.matrixReason), text(S.matrixOldHash), text(S.matrixNewHash)];
-    this.grid.setData({ columns, rowCount: this.visible.length, rows: this.visible.map((i) => this.data[i]) });
+    this.grid.setData({ columns, rowCount: this.visible.length, rows: this.visible.map((i) => this.data[i]), measureRows: this.data });
     this.bar.hidden = unchanged === 0;
     this.count.textContent = this.showUnchanged || unchanged === 0 ? '' : S.matrixHiddenCount(unchanged);
     this.toggle.textContent = this.showUnchanged ? S.matrixHideUnchanged : S.matrixShowUnchanged;

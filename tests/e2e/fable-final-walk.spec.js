@@ -182,3 +182,21 @@ for (const theme of THEMES) {
     });
   });
 }
+
+test.describe('result grid', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+
+  test('the column widths stay the same when the unchanged rows are shown and hidden', async ({ page }) => {
+    await openApp(page);
+    await openSet(page, BOOKS);
+    await give(page, RECIPE);
+    await previewButton(page).click();
+    await expect(matrix(page)).toBeVisible();
+    const widths = () => matrix(page).locator('.grid-hcell').evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().width)));
+    const hidden = await widths();
+    await matrixBar(page).getByRole('button', { name: 'Show unchanged rows' }).click();
+    await expect(matrixBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toBeVisible();
+    const shown = await widths();
+    expect(shown).toEqual(hidden);
+  });
+});

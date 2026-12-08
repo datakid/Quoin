@@ -4,12 +4,24 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 
 ## State
 
-Updated: 2026-12-07 at 80db704
+Updated: 2026-12-08 at 9f90fbf
 Milestone: R1 on the head done (nothing red on `fable`; one red lane branch, Scope's); R6, R7, R5b done earlier; nothing half done
 Last green commit on my branch: ddd3471
 Next action: none queued; R1 again after the next push to `fable` or a lane
 Blocked on: nothing
 Uncommitted work: none
+
+## Handover for a fresh chat (written 2026-12-08)
+
+Read this, then the State block above, then run `node scripts/handover-check.mjs beta` and `review`.
+
+- Who: one chat is both agent beta (works on `fable`, beta files only) and the review agent (branch `fable-review`, review files only). Check any file with `node scripts/check-ownership.mjs who <files>` before a commit; `git pull --rebase` before every push to `fable`.
+- Rules (the user's): plan only unless the plan is wrong or something matters a lot; anything outside the plan is the user's call, and anything started outside it is finished and reported. Chat and notes minimal and concise. No code comments. No native controls except the password field and the file picker. Beta-branch features missing from `fable` are only listed (README "What it does not do", `docs/fable/beta/DELTA.md` Part 3), not built: the user plans them after the Fable plan is finished. The heap test limit is 4% with 8 warm-ups.
+- Token (AGENTS rule 4): only the user gives the push token, only to this agent, only in chat; it is used on the command line and never put in the repo, a commit, a file, memory or any message to another agent. A new chat needs it supplied again.
+- Progress: Fable plan nearly finished; `fable` green on `ci`, Firefox and WebKit. Review done: R3, R5, R5b, R6, R7, R1. Beta done: B1, A1, B2, B4, B5, S14. B3 and B6 are stopped by the user. Left for the user: the by-hand drop-to-Get run in Chromium, the real Excel sitting, the README lines (docs lane).
+- Findings that matter: the 3% heap growth after clean-up is V8 code and layout-shift records, not Quoin data; RV4 and RV5 fixed and merged; `fable-scope` e301a51 is red only because it lacks the fixed fifty-file line (it must merge `origin/fable`); 12 engine-skip sites (gate row fixed); RV10: the `previewing` 390 baseline is timing-dependent (watch); S14: 287 changes tried, 262 caught, 16 pinned by 17 tests in `tests/unit/batch-pins-*.test.js`, 9 not observable (reasons in "S14").
+- Tools: clone `github.com/datakid/Quoin` again (the old sandbox is lost). Chromium 141 comes from the npm package `@sparticuz/chromium` kept outside the repo and started without `--single-process` (with it the browser dies after every second test); the Playwright download is blocked here. Firefox and WebKit run only in CI (`browsers.yml`).
+- Next: R1 on the next push to `fable` or a lane; otherwise wait for the integrator's next task.
 
 ## Rules
 

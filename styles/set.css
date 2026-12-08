@@ -641,3 +641,11 @@
 .recipe-token-status {
   margin: var(--s-1) 0 0;
 }
+
+.btn.btn-primary[disabled],
+.btn.btn-primary[aria-disabled="true"] {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--ink-3);
+  opacity: 1;
+}

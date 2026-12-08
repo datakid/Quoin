@@ -160,3 +160,25 @@ for (const size of SIZES.filter((s) => s.width < 900)) {
     });
   });
 }
+
+for (const theme of THEMES) {
+  test.describe(`controls in the ${theme} theme`, () => {
+    test.use({ viewport: { width: 1280, height: 800 }, colorScheme: theme, reducedMotion: 'reduce' });
+
+    test('a disabled primary button is not painted with the accent fill', async ({ page }) => {
+      await openApp(page);
+      await setUpSetState(page, 'ready');
+      const [fill, accent] = await page.evaluate(() => {
+        const button = [...document.querySelectorAll('.btn-primary')].find((b) => b.disabled);
+        const probe = document.createElement('div');
+        probe.style.background = 'var(--celadon)';
+        document.body.append(probe);
+        const swatch = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return [button ? getComputedStyle(button).backgroundColor : null, swatch];
+      });
+      expect(fill).not.toBeNull();
+      expect(fill).not.toBe(accent);
+    });
+  });
+}

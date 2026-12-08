@@ -29,7 +29,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S9 | independent check of R1 to R4 with six requests (S9-1 to S9-5 went to agent beta as A1, S9-6 is `DECIDED.md` item 23): done (squash `f675099`) | done |
 | scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal: done (squash `bd08ab2`, merged in `0fd395c`; the words are in `row-words.js`) | done |
 | scope | S11 | every reason code outside the writer's, from throw to words, a test for each, dead codes named: done (squash `c06c602`; the `[object Object]` reason fixed; requests S11-1 to S11-7 built in `225ccdd`, `DECIDED.md` item 25) | done |
-| scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind | W8 merged |
+| scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind: done, built by the integrator at the person's word (`78217b3`, `DECIDED.md` item 30) | done |
+| scope | S16 | read the integrator's S15 as a stranger, then put it under the generated workbooks of S13 with a half damaged, shown to fail by mutation | nothing |
 | scope | S12 | every fixture through six kinds of recipe in three output modes, each non-`changed` result judged; the check after a write now watches the style lists: done (squash `0518ced`; the test file is `batch-transform-sweep.test.js`) | done |
 | scope | S13 | 200 seeded generated workbooks: one verdict per unit, determinism, plan equals run, no throw, no placeholder in any words; 2,000 once | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
@@ -41,7 +42,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W7 | the password-protected macro project and signature removal corner cases, each a test: done (`3201734`, `5a02f85`, merged `86a1742`; `DECIDED.md` 24) | done |
 | writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo`: done (merged `39f55d6`) |
 | writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed: done (merged after `2ae5476`; the cancelled rows and the F2-02 unit built by the integrator) | done |
-| writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes | S15 |
+| writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes: done with S15 (`78217b3`, `done 10` is active, no `todo`) | done |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
 | trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |
 | trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md`: done (484 ms to 74 ms, merged `1547515`) | done |

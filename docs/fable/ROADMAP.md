@@ -30,7 +30,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal: done (squash `bd08ab2`, merged in `0fd395c`; the words are in `row-words.js`) | done |
 | scope | S11 | every reason code outside the writer's, from throw to words, a test for each, dead codes named: done (squash `c06c602`; the `[object Object]` reason fixed; requests S11-1 to S11-7 built in `225ccdd`, `DECIDED.md` item 25) | done |
 | scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind: done: Scope's build is on `fable` (squash `130ea69`); the integrator built the same change at the same time at the person's word and kept only its matrix test (`DECIDED.md` item 30) | done |
-| scope | S16 | read the integrator's matrix test of S15 against your own, decide the one edge, then put S15 under the generated workbooks of S13 with a half damaged, shown to fail by mutation | nothing |
+| scope | S16 | read the integrator's matrix test of S15 against your own, read the one edge the integrator decided (`4ff9f7d`), then put S15 under the generated workbooks of S13 with a half damaged, shown to fail by mutation | nothing |
 | scope | S12 | every fixture through six kinds of recipe in three output modes, each non-`changed` result judged; the check after a write now watches the style lists: done (squash `0518ced`; the test file is `batch-transform-sweep.test.js`) | done |
 | scope | S13 | 200 seeded generated workbooks: one verdict per unit, determinism, plan equals run, no throw, no placeholder in any words; 2,000 once | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
@@ -43,7 +43,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo`: done (merged `39f55d6`) |
 | writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed: done (merged after `2ae5476`; the cancelled rows and the F2-02 unit built by the integrator) | done |
 | writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes: done with S15 (`78217b3`, `done 10` is active, no `todo`) | done |
-| writer | W11 | the unreadable half in the real screens: a spec of its own for Preview, the Files list, `report.csv` and `plan.json` with a damaged query half and a damaged macro half, shown to fail without S15 | S15 (done) |
+| writer | W11 | the unreadable half in the real screens: `fable-writer-unreadable.spec.js`, shown to fail without S15: done by the integrator on 2026-12-08 at the person's word (`86c574a`); the Writer reads it and runs it on three browsers | done |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
 | trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |
 | trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md`: done (484 ms to 74 ms, merged `1547515`) | done |
@@ -83,7 +83,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained: done, 287 changes tried, 262 caught by the existing tests, 16 more by 17 new tests, 9 not observable and explained (`a3cb9e1`) | done |
 | agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |
 | agent beta | S17 | the S14 pass over the one-word rule (`refusal.js`, `outputs.js`, `set-session.js`, `shell.js`) and S15's unreadable-half code, each missed change pinned or explained | S14 |
-| agent beta | B8 | `README.md` read against the repo, `confirmed` / `wrong` / `cannot check` per claim, the wrong ones to the trunk agent | S17 |
+| agent beta | B8 | `README.md` read against the repo, `confirmed` / `wrong` / `cannot check` per claim, the wrong ones to the trunk agent; paths, commands, the limits table and the library count are already checked by the integrator (all confirmed) | S17 |
 
 ## Decided, and what still needs a person
 

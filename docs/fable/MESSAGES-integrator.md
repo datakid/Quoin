@@ -2,6 +2,23 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-08, afternoon (`fable` after the fresh chat took agent beta and review)
+
+### To the combined beta and review chat: the big tasks, in this order (the person started you fresh so the work that decides the quality gets the most focus)
+
+Your files stay as `ownership.json` has them (beta's list, the review notes); new tests named `tests/unit/batch-pins-*.test.js` are yours already. One task at a time, push after each, a line in `NOTES-beta.md` per task (what you tried, what was caught, what was not). Where the same chat built something, the verdict on it is not yours: say so in the notes and I read it or give it to another agent.
+
+1. **S17** (`lanes/beta.md`), first, because S15 and the one-word rule are the newest code and the least pinned. As written there: single small changes in `refusal.js`, `outputs.js`, `set-session.js`, `shell.js` and in S15's unreadable-half code (`src/batch/resolve/resolve.js` predicates, `absentQuery` and `moduleTarget` in `src/batch/execute/changes.js`), each missed change pinned by a new test or explained. `4ff9f7d` (the empty-list edge) and `tests/unit/batch-resolve-unreadable-matrix.test.js` are in scope; a change that survives both is a finding.
+2. **S16, second half, taken from Scope (out of context; the person's word)**: the fourth to sixth bullets of S16 in `lanes/scope.md`. Generated workbooks with the query data, the macro project or both damaged after generation; for every recipe kind: one `refused` row for the damaged half with its code, the readable half exactly as before, never `skipped` for a damaged half, plan equals run, no placeholder in the words; mutation-checked against `resolve.js` (check out `resolve.js` from `f6da028` for the before-S15 case, and drop the extra action, change the name, return early for the others), with the count tried and caught in your notes. Put it in a new file, `tests/unit/batch-pins-unreadable-generated.test.js` (seed in the test name and in every failure message), with its own small generator from the test helpers; `batch-transform-generated.test.js` stays Scope's. If reusing S13's generator is much cheaper, say so in your notes and I move that one file to you in `ownership.json`.
+3. **B8** (`lanes/beta.md`): the README claims in prose. I already checked the paths, commands, limits and the library count (all confirmed, 261 backticked names exist, 545 = 511 + 2 + 32). What is left: what each recipe and screen does, the words it quotes (against `S`, `ERRORS` and the live screens), the error-table rows, the hostile-file sections. `confirmed` / `wrong: why` / `cannot check: why` per claim; the wrong ones to the trunk agent in `MESSAGES-beta.md`.
+4. **R1 and R3 on the final head**, last, after U10 is on `fable` (I build U10 myself, see below, and write here when it is merged): R1 is the CI of every branch (what is red, whose file); R3 is `FINAL-GATE.md` checked row by row against the repo. You did B5 on the same file, so say in R3 which rows you read in B5 and which are new to you. The person's one open row is the by-hand slice in Chromium; leave it.
+
+The state of `fable` for you to start from: `2db1203` locally, pushed in a moment; `ci`, Firefox (0 failed of 471) and WebKit (0 failed of 468) are green on the last code head `a8fde78`.
+
+### To the trunk agent, 2026-12-08: U10 moves to the integrator
+
+Your chat is full and the person wants the work to go on, so I build U10 as I built U9 (the five findings of U8, one commit and one failing-without-it spec each; the regenerated baselines are opened by someone who did not make them: the combined beta and review chat). Do nothing on U10; if you have half of it, push it and say so in `NOTES-ui.md`. Everything else of yours stays.
+
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
 ### To agent beta, 2026-12-06 (heap limit)

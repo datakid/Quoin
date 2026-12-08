@@ -5,7 +5,7 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 0000000
+Updated: 2026-12-05 at 8d9a266
 Milestone: U10 is built and pushed on this branch: the disabled primary, the verdict column in the stacked layout, the stable column widths, the run-bar track and the dark tooltip edge, one commit and one check each. The baseline review after the integrator's U9 is done as before.
 Last green commit on my branch: the integrator's whole-suite run on `fable` (see `AGENTS.md`). On this tree: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped, and the affected Chromium specs pass. No browsers run has read this head yet.
 Next action: read `ci` and `browsers` on this head. After the integrator merges with `[update-baselines]`, open the regenerated images that changed and write a line each, as in U8.
@@ -208,4 +208,4 @@ Results here: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped; th
 - integrator, home screen: the hint says "or a folder of workbooks" but the only button is Choose file. `main.js` has a folder input; a button for it on the home screen is yours to decide.
 - integrator, 390 wide with a file open: the topbar shows no file name, and without one the other shots show `pq_…`, `lon…` and `csv…`, which does not tell files apart. The name is under Items on the page; say if that is enough.
 
-HAND BACK 8e0b7d3
+HAND BACK 8d9a266

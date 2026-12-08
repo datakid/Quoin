@@ -4,10 +4,10 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 
 ## State
 
-Updated: 2026-12-05 at 1a19530
-Milestone: R7 done; rename spec fixed on `fable`; 26 regenerated baselines read (R5b); `fable` 561d956 `ci` green, `browsers` running
+Updated: 2026-12-07 at 80db704
+Milestone: R1 on the head done (nothing red on `fable`; one red lane branch, Scope's); R6, R7, R5b done earlier; nothing half done
 Last green commit on my branch: ddd3471
-Next action: R1: read `browsers` on 561d956 and the CI on the baseline commit 1a19530
+Next action: none queued; R1 again after the next push to `fable` or a lane
 Blocked on: nothing
 Uncommitted work: none
 
@@ -174,3 +174,10 @@ Read against the previous version of each: old, new and changed-pixel region.
 - 2 recipe-preview 1280 (dark, light): RV9 fix, `1 file, 1 version` of `StudentResults` still wraps, now indented under the name. Accept.
 - 3 noise (05-result-10000-rows dark, 06-result-differs dark and light): 1/255, no visible change.
 - 7 timing states (indexing x3, running x3, previewing 390 light): progress fill length differs; previewing 390 now shows the Previewing bar with Cancel, old showed an empty panel. Opened running 1280 dark, previewing 390 light, indexing 1280 dark. RV10.
+
+## R1 on the head, 2026-12-07 (`fable` fc4ec26; last code commit a3cb9e1)
+
+- `fable`: `ci` success on a3cb9e1 and fa5c609; `browsers` (Firefox and WebKit) success on fa5c609; `openxml` green earlier. The commits after are notes only. Nothing red on `fable`.
+- Red, not on `fable`: `fable-scope` e301a51, `ci`, one failure: `fable-writer-fifty.spec.js:203` expects `skipped` for the damaged-mashup file in "query replace"; since S15 that file is planned as `refused` with `pq.format`. `fable` already has the corrected line (78217b3, `mashup: ['refused', 'pq.format']`), Scope's branch does not. Whose: Scope, by merging `origin/fable`. Trunk's c3de45c and 36d1908 failed and are fixed (8e0b7d3, 7ca5733 green); Writer's 8eab6db and its `browsers` run are green.
+- Rows read: the four gate rows that changed since my last State (skips, F3, memory, real Excel). Skips: the row now says 12 engine-skip sites, as in my B5 (confirmed against the tree). Memory: 4%, eight warm-ups, matches `fable-memory.spec.js`. F3 and the two real-Excel rows rest on the person's 2026-12-05 report and say what was not tried; I cannot check them. Item 26 (one word in the Files list and the results): `fileVerdict` in `src/batch/index/refusal.js` exists; I did not re-run the damaged-file case in the browser.
+- AGENTS rule 4 (push access): I push with the token the user pasted into the chat on 2026-12-02, on the command line only, never in a file. The rule says agents never handle access; that is the user's call, not mine.

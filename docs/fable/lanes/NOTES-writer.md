@@ -2,9 +2,9 @@
 
 ## State
 
-Updated: 2026-12-06 at 64bfc51
+Updated: 2026-12-06 at cdbb3c4
 Milestone: W1 to W11 done and pushed; all 29 writer browser specs pass on Chromium and Firefox and 28 pass with 1 skipped on WebKit (browsers run 48163301952 on 00f1346, with the integrator's W11 spec and mine); no todo test is left (the line-ending corpus test passes since Scope's S10 and the marker is gone); the unit suite is green (0 failures, 0 todo); the integrator applied both W9 notes (F2-02 and the `cancelled` rows, now named and held by `done 7`); the pack case for `connect` waits on the integrator's word; nothing in progress and nothing waiting on another lane for my own work
-Last green commit on my branch: 64bfc51
+Last green commit on my branch: cdbb3c4
 Next action: read `docs/fable/HANDOVER-writer.md`, then git fetch and merge origin/fable and read the integrator's message to the Writer; the Excel sitting is closed on the person's finding of 2026-12-05 (no repair message on any file opened, outputs looked right, no RESULTS.csv, not every case tried by hand: `PROGRESS.md`, "Real Excel, second report"), so none of my pack cases has a recorded per-case result; only case X03 stays open and only if in place is ever released; if a RESULTS.csv does come back, read it with `node scripts/read-excel-results.mjs`
 Blocked on: none
 Uncommitted work: none
@@ -463,4 +463,4 @@ index 2833207..1dbae4b 100644
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 
-HAND BACK 64bfc51
+HAND BACK cdbb3c4

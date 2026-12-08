@@ -292,15 +292,6 @@ details[open] > summary::before {
   background: var(--celadon-hover);
 }
 
-.btn-primary[disabled],
-.btn-primary[aria-disabled="true"] {
-  background: var(--raised);
-  border-color: var(--line);
-  color: var(--ink-3);
-  font-weight: 400;
-  opacity: 1;
-}
-
 .btn-quiet {
   border-color: transparent;
   background: transparent;
@@ -998,16 +989,6 @@ dialog {
 
 :root[data-theme="dark"] dialog {
   border: 1px solid var(--line);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .tooltip {
-    border: 1px solid var(--line-strong);
-  }
-}
-
-:root[data-theme="dark"] .tooltip {
-  border: 1px solid var(--line-strong);
 }
 
 dialog::backdrop {

@@ -160,3 +160,119 @@ for (const size of SIZES.filter((s) => s.width < 900)) {
     });
   });
 }
+
+for (const theme of THEMES) {
+  test.describe(`controls in the ${theme} theme`, () => {
+    test.use({ viewport: { width: 1280, height: 800 }, colorScheme: theme, reducedMotion: 'reduce' });
+
+    test('a disabled primary button is not painted with the accent fill', async ({ page }) => {
+      await openApp(page);
+      await setUpSetState(page, 'ready');
+      const [fill, accent] = await page.evaluate(() => {
+        const button = [...document.querySelectorAll('.btn-primary')].find((b) => b.disabled);
+        const probe = document.createElement('div');
+        probe.style.background = 'var(--celadon)';
+        document.body.append(probe);
+        const swatch = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return [button ? getComputedStyle(button).backgroundColor : null, swatch];
+      });
+      expect(fill).not.toBeNull();
+      expect(fill).not.toBe(accent);
+    });
+
+    test('the run bar track has an edge with at least 3:1 contrast against the page', async ({ page }) => {
+      await openApp(page);
+      await setUpSetState(page, 'running');
+      const ratio = await page.evaluate(() => {
+        const channels = (css) => css.match(/rgba?\(([^)]+)\)/)[1].split(',').slice(0, 3).map((v) => parseFloat(v));
+        const luminance = (rgb) => {
+          const [r, g, b] = rgb.map((v) => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const track = getComputedStyle(document.querySelector('.set-bar'));
+        const edge = track.boxShadow !== 'none' ? channels(track.boxShadow) : channels(track.backgroundColor);
+        const ground = channels(getComputedStyle(document.body).backgroundColor);
+        const [hi, lo] = [luminance(edge), luminance(ground)].sort((a, b) => b - a);
+        return (hi + 0.05) / (lo + 0.05);
+      });
+      expect(ratio).toBeGreaterThanOrEqual(3);
+    });
+  });
+}
+
+test.describe('tooltip in the dark theme', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce' });
+
+  test('the tooltip has an edge with at least 3:1 contrast against the page', async ({ page }) => {
+    await openApp(page);
+    await openSet(page, BOOKS);
+    await give(page, RECIPE);
+    await previewButton(page).click();
+    await expect(matrix(page)).toBeVisible();
+    const head = matrix(page).locator('.grid-hcell').nth(1);
+    await head.scrollIntoViewIfNeeded();
+    await page.mouse.move(1, 1);
+    await head.hover();
+    await expect(page.locator('.tooltip.tip')).toBeVisible();
+    const found = await page.evaluate(() => {
+      const channels = (css) => css.match(/rgba?\(([^)]+)\)/)[1].split(',').slice(0, 3).map((v) => parseFloat(v));
+      const luminance = (rgb) => {
+        const [r, g, b] = rgb.map((v) => {
+          const c = v / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const tip = getComputedStyle(document.querySelector('.tooltip.tip'));
+      const ground = channels(getComputedStyle(document.body).backgroundColor);
+      const [hi, lo] = [luminance(channels(tip.borderTopColor)), luminance(ground)].sort((a, b) => b - a);
+      return { width: parseFloat(tip.borderTopWidth), style: tip.borderTopStyle, ratio: (hi + 0.05) / (lo + 0.05) };
+    });
+    expect(found.width).toBeGreaterThanOrEqual(1);
+    expect(found.style).toBe('solid');
+    expect(found.ratio).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('result grid', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+
+  test('the column widths stay the same when the unchanged rows are shown and hidden', async ({ page }) => {
+    await openApp(page);
+    await openSet(page, BOOKS);
+    await give(page, RECIPE);
+    await previewButton(page).click();
+    await expect(matrix(page)).toBeVisible();
+    const widths = () => matrix(page).locator('.grid-hcell').evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().width)));
+    const hidden = await widths();
+    await matrixBar(page).getByRole('button', { name: 'Show unchanged rows' }).click();
+    await expect(matrixBar(page).getByRole('button', { name: 'Hide unchanged rows' })).toBeVisible();
+    const shown = await widths();
+    expect(shown).toEqual(hidden);
+  });
+});
+
+for (const size of SIZES.filter((s) => s.width < 900)) {
+  test.describe(`result grid at ${size.name}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height }, reducedMotion: 'reduce' });
+
+    test('the verdict column is on screen without scrolling the grid sideways', async ({ page }) => {
+      await openApp(page);
+      await openSet(page, BOOKS);
+      await give(page, RECIPE);
+      await previewButton(page).click();
+      await expect(matrix(page)).toBeVisible();
+      const gap = await page.evaluate(() => {
+        const grid = document.querySelector('.set-result [role=grid]');
+        const head = [...grid.querySelectorAll('.grid-hcell')].find((c) => c.textContent.startsWith('Would change'));
+        return head ? grid.getBoundingClientRect().right - head.getBoundingClientRect().right : null;
+      });
+      expect(gap).not.toBeNull();
+      expect(gap).toBeGreaterThanOrEqual(0);
+    });
+  });
+}

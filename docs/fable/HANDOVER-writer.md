@@ -38,12 +38,12 @@ Not mine, and so a request: `src/batch/execute/index.js`, `run-file.js`, `collec
 | W8 the path at 50 files | `25805dc`, `bf53458`, `ae65166` | the plan-section-10 table in NOTES-writer.md; 50 files, ten operations, an oracle by construction; 34 reason codes reached; the writer path through the real screens; a query operation on unreadable query data is pq.format, not skipped |
 | W9 rows name their target | `f20d07b`, `8f75ca5` | unit is the query or module name, unit_index its place (DECIDED 27); the real pool with files damaged after indexing |
 
-Numbers at the last run: lint 0 findings; unit 2148 tests, 0 failures, 1 todo (done 10, held for S15) (7 oracle tests skip on a machine without the Python tools); browsers run 47754857516: Firefox 23 pass, WebKit 22 pass and 1 skipped by design.
+Numbers at the last run: lint 0 findings; unit 2387 tests, 2380 pass, 0 failures, 0 todo, 7 skipped (7 oracle tests skip on a machine without the Python tools); whole-suite browsers run 47922246464 on fa5c609: Firefox 468 pass, 8 skipped, WebKit 465 pass, 11 skipped, 0 failed.
 
 ## Open
 
 - **Push access**: the chat that wrote this file had none at its end. The next push needs the user to attach the repo (`AGENTS.md` rule 4).
-- **W10**: written ahead as the held test `done 10` in `batch-writer-done.test.js`; it waits on Scope's S15 (a file whose queries or macros cannot be read is planned as refused for that half). When it is on `origin/fable`, the `EXPECTED` rows of the damaged-query-data file change in `tests/unit/batch-writer-done.test.js` and `tests/e2e/fable-writer-fifty.spec.js`, and `done 1`, `done 5` and `done 6` follow.
+- **W10**: done (by the integrator, `78217b3`, with Scope's S15, squash `130ea69`): `done 10` is active, the `EXPECTED` rows and `fable-writer-fifty.spec.js` follow Scope's plan rows. W11 is next, in `lanes/writer.md`.
 - **For the integrator** (`MESSAGES-writer.md`, W9 note 3): two steps in `.github/workflows/ci.yml` so the 7 oracle tests run on a push.
 - **The pack case for the `connect` element** (would be case 24): waits on the integrator's word. See "One more pack case" in NOTES-writer.md.
 - **Real Excel**: the sitting is closed on the user's finding (files opened in desktop Excel, no repair message, nothing ticked, no RESULTS.csv). None of my pack cases has a per-case result; do not mark any as passed. Only case X03 stays open.

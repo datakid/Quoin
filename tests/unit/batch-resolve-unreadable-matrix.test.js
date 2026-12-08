@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readZip } from '../../src/core/zip-read.js';
 import { Package } from '../../src/core/opc.js';
+import { parseXml } from '../../src/core/xml.js';
+import { base64Decode, base64Encode, concat } from '../../src/core/bytes.js';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readVbaProject } from '../../src/core/vba/vba-project.js';
 import { writeCfb } from '../../src/core/vba/cfb-write.js';
@@ -49,6 +51,15 @@ async function lockedCopy(bytes) {
   return pkg.write();
 }
 
+async function trailingBytes(bytes) {
+  const pkg = new Package(readZip(bytes));
+  const t = await pkg.text('customXml/item1.xml');
+  const doc = parseXml(t.text);
+  const dm = concat([base64Decode(doc.root.text()), new Uint8Array([9, 9])]);
+  await pkg.setText('customXml/item1.xml', t.text.slice(0, doc.root.openEnd) + base64Encode(dm) + t.text.slice(doc.root.closeStart), t);
+  return pkg.write();
+}
+
 async function withPart(bytes, part, change) {
   const pkg = new Package(readZip(bytes));
   pkg.set(part, change(new Uint8Array(await pkg.bytes(part))));
@@ -64,6 +75,7 @@ async function buildCases() {
     macros: await withPart(mixed, 'xl/vbaProject.bin', flipFirst),
     both: await withPart(queries, 'xl/vbaProject.bin', flipFirst),
     locked: await lockedCopy(mixed),
+    trailing: await trailingBytes(mixed),
     noQueries: fixture('xw_macro01.xlsm'),
     noMacros: fixture('pq_simple.xlsx'),
     neither: fixture('plain_table.xlsx')
@@ -94,6 +106,22 @@ async function recipes() {
 }
 
 const EXPECTED = {
+  trailing: {
+    'query replace name': 'replace/RawInput#2=failed/pq.format',
+    'query replace pattern': 'replace/RawInput#2=failed/pq.format',
+    'query remove': 'remove/RawInput#2=refused/refused.loaded',
+    'query rename': 'rename/RawInput#2=refused/refused.renameLoaded',
+    'query add': 'add/Extra#4=failed/pq.format',
+    'module replace name': 'replace/Module1#1=changed/',
+    'module replace pattern': 'replace/Module1#1=changed/',
+    'module remove': 'remove/Module1#1=changed/',
+    'module rename': 'rename/Module1#1=refused/refused.unsupported',
+    'module add': 'add/Module2#4=changed/',
+    'code m': 'replaceText/fGetNamedRange#1=unchanged/ | replaceText/RawInput#2=failed/pq.format | replaceText/FinalTable#3=unchanged/',
+    'code vba': 'replaceText/Module1#1=unchanged/ | replaceText/ThisWorkbook#2=unchanged/ | replaceText/Sheet1#3=unchanged/',
+    'code both': 'replaceText/fGetNamedRange#1=unchanged/ | replaceText/RawInput#2=failed/pq.format | replaceText/FinalTable#3=unchanged/ | replaceText/Module1#1=unchanged/ | replaceText/ThisWorkbook#2=unchanged/ | replaceText/Sheet1#3=unchanged/',
+    'align query': 'align/RawInput#2=failed/pq.format'
+  },
   locked: {
     'query replace name': 'replace/RawInput#2=changed/',
     'query replace pattern': 'replace/RawInput#2=changed/',
@@ -230,6 +258,7 @@ const FILE_STATE = {
   macros: { pq: null, vbaError: 'cfb.header' },
   both: { pq: 'pq.format', vbaError: 'cfb.header' },
   locked: { pq: null, vbaError: undefined },
+  trailing: { pq: 'pq.format', vbaError: undefined },
   noQueries: { pq: 'pq.none', vbaError: undefined },
   noMacros: { pq: null, vbaError: undefined },
   neither: { pq: 'pq.none', vbaError: undefined }

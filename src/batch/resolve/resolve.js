@@ -33,8 +33,8 @@ function planCollectFile(index) {
   };
 }
 
-const queriesUnreadable = (index) => Boolean(index.pq && index.pq.reason === 'pq.format');
-const macrosUnreadable = (index) => Boolean(index.vba && index.vba.error);
+const queriesUnreadable = (index) => Boolean(index.pq && index.pq.reason === 'pq.format') && index.queries.length === 0;
+const macrosUnreadable = (index) => Boolean(index.vba && index.vba.error) && index.modules.length === 0;
 const unreadable = (index, type) => (type === 'module' ? macrosUnreadable(index) : queriesUnreadable(index));
 const UNREADABLE_LABEL = { query: '(queries)', module: '(macros)' };
 

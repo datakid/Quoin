@@ -5,12 +5,24 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-06 at 53f1eb1
-Milestone: A1, B2, B5 and B4 written (select lists compared, nothing built: no gap that item 23 or the plan asks for)
+Updated: 2026-12-08 at eeb9c06
+Milestone: A1, B2, B4, B5 and S14 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
 Last green commit on my branch: f2b8178
-Next action: S14 (what the tests do not notice, five files, `batch-pins-*.test.js`)
+Next action: none queued; the integrator gives the next task. S14 stays mine, nothing changed
 Blocked on: none
 Uncommitted work: none
+
+## Handover for a fresh chat (written 2026-12-08)
+
+Read this, then the State block above, then run `node scripts/handover-check.mjs beta` and `review`.
+
+- Who: one chat is both agent beta (works on `fable`, beta files only) and the review agent (branch `fable-review`, review files only). Check any file with `node scripts/check-ownership.mjs who <files>` before a commit; `git pull --rebase` before every push to `fable`.
+- Rules (the user's): plan only unless the plan is wrong or something matters a lot; anything outside the plan is the user's call, and anything started outside it is finished and reported. Chat and notes minimal and concise. No code comments. No native controls except the password field and the file picker. Beta-branch features missing from `fable` are only listed (README "What it does not do", `docs/fable/beta/DELTA.md` Part 3), not built: the user plans them after the Fable plan is finished. The heap test limit is 4% with 8 warm-ups.
+- Token (AGENTS rule 4): only the user gives the push token, only to this agent, only in chat; it is used on the command line and never put in the repo, a commit, a file, memory or any message to another agent. A new chat needs it supplied again.
+- Progress: Fable plan nearly finished; `fable` green on `ci`, Firefox and WebKit. Review done: R3, R5, R5b, R6, R7, R1. Beta done: B1, A1, B2, B4, B5, S14. B3 and B6 are stopped by the user. Left for the user: the by-hand drop-to-Get run in Chromium, the real Excel sitting, the README lines (docs lane).
+- Findings that matter: the 3% heap growth after clean-up is V8 code and layout-shift records, not Quoin data; RV4 and RV5 fixed and merged; `fable-scope` e301a51 is red only because it lacks the fixed fifty-file line (it must merge `origin/fable`); 12 engine-skip sites (gate row fixed); RV10: the `previewing` 390 baseline is timing-dependent (watch); S14: 287 changes tried, 262 caught, 16 pinned by 17 tests in `tests/unit/batch-pins-*.test.js`, 9 not observable (reasons in "S14").
+- Tools: clone `github.com/datakid/Quoin` again (the old sandbox is lost). Chromium 141 comes from the npm package `@sparticuz/chromium` kept outside the repo and started without `--single-process` (with it the browser dies after every second test); the Playwright download is blocked here. Firefox and WebKit run only in CI (`browsers.yml`).
+- Next: R1 on the next push to `fable` or a lane; otherwise wait for the integrator's next task.
 
 ## Outside the plan (the user decides)
 
@@ -69,3 +81,27 @@ Wrong:
 Cannot check: "every new test was shown to fail" (recorded per lane; I re-ran Writer W6, Scope S10 and my own A1 only); "the slice by hand" (user); "each output mode passed its human real-Excel check", "Every output opens in real Excel" and "the real-Excel list is closed" (the person's 2026-12-05 report, read in `PROGRESS.md`, and the row quotes it correctly; the count of files opened was not given); the user step 1 (Excel sitting closed as a finding) and step 2 (the slice).
 
 Confirmed, one line each (spec counts are mine): `npm test` and lint; keyboard, axe and baselines (spec files exist, I opened 65 baseline images in R5 and R5b); dependencies, network (0 matches), storage keys (three, as the row says), the README License section, `docs/decisions.md` 35 entries; F0 parity 18, intake 6, responsiveness (5 tests: 2 and the ui lane's 3 layout checks), single file (472 titles at the base, 469 kept); F1 500 files (`perf` run 46464551687 success, `performance.md` has 1,277 ms), collect (3, 2 and the unit test), drift (7 and the unit test), no write API (1); F2 byte-exact 2, plan equals run 8, cancel 6, queue survives bad files 5, pack v1 handed (`excel-pack`, scripts, first report in `PROGRESS.md`); F3 worked example (1 and the unit test); F4 recipe plus folder 9, allowlist; F5 Firefox and WebKit (`b141e9c` 0 failed both; the two failing runs 47038985544 and 47087030306 are real and `451b324` exists), performance published (two-core and four-core numbers); section 10: transform50 (title matches), outputs verify, report accounts for every file, cancel, memory returns to baseline (see the wrong row), single file, no code comments; no native controls (`NATIVE_CONTROL_DEBT` 0, T-LINT-23, spec with 17 tests and no engine skip); MIT licence (`LICENSE`, `package.json`, README line 342, `licence.test.js`).
+
+## S14: what the tests do not notice
+
+Five files (`transform.js`, `units.js`, `resolve.js`, `save.js`, `sheet-xml.js`), one change at a time in a scratch copy, each run against every unit test file that can reach the changed file (47 at most, found from the import graph; the first run of the 30 that passed the quick tests used only the tests that execute the changed line, by V8 coverage). Changes: `<`, `<=`, `>`, `>=` swapped (11), each `await` dropped (28), each number plus one (30), each `if` that exits made always true (69), each `if` and `?:` condition inverted (149): 287.
+
+| File | Tried | Caught before | Pinned now | Not observable |
+|---|---|---|---|---|
+| `transform.js` | 55 | 53 | 1 (`batch-pins-transform`) | 1 |
+| `units.js` | 35 | 31 | 3 (`batch-pins-units`) | 1 |
+| `resolve.js` | 65 | 62 | 1 (`batch-pins-resolve`) | 2 |
+| `save.js` | 99 | 89 | 6 (`batch-pins-save`) | 4 |
+| `sheet-xml.js` | 33 | 27 | 5 (`batch-pins-sheet-xml`) | 1 |
+| | 287 | 262 | 16 | 9 |
+
+Each new test was run against its change and fails on it. 17 tests in 5 files, none of Scope's files touched; unit suite after: 2164 tests, 2157 pass, 0 fail, 7 skipped (here), lint 0.
+
+Pinned: the first row of data is row 2 and there is one row element per row; a text of exactly the cell limit is written and one more is refused, counted in characters not UTF-16 halves; exactly the maximum columns and rows are written, one more refused (`sheet-xml`); a syntax error is reported at its line and column in the query text; a failed unit took no time; an empty output name is none (`units`); a file warning keeps its `part` only when it has one (`transform`); files with the same path are in id order whatever order they came in (`resolve`); the self-check refuses a part declared removed but present, reports a non-check failure with its own message, refuses a wrong stored checksum (the entry is read before parts are compared), accepts a warning or macro anomaly the original had and refuses a new one, compares an edited module with the declared text and an untouched one with the original, and finds an insertion whose copies overlap (`save`).
+
+Not observable, each with its reason:
+- `sheet-xml.js:17` first `>` to `>=`: `[...text].length` is never more than `text.length`, so at the limit the second condition decides.
+- `units.js:48` `previewRows: 1` to 2: it shapes `result` of `runOnce`, which `runUnit` drops (it keeps `value`).
+- `transform.js:110` `durationMs: 0` of a not-started unit: the rows take their duration from the clock, not from that field (3 ms in a cancelled run).
+- `resolve.js:17` two `1` to `2`: the comparator is read only for its sign.
+- `save.js:117`, `170`, `171`, `181` (second ternary): they choose the text of a message the wrapper at line 214 throws away; the caller sees only the code and the part.

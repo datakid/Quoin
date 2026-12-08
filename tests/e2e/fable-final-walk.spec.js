@@ -180,6 +180,27 @@ for (const theme of THEMES) {
       expect(fill).not.toBeNull();
       expect(fill).not.toBe(accent);
     });
+
+    test('the run bar track has an edge with at least 3:1 contrast against the page', async ({ page }) => {
+      await openApp(page);
+      await setUpSetState(page, 'running');
+      const ratio = await page.evaluate(() => {
+        const channels = (css) => css.match(/rgba?\(([^)]+)\)/)[1].split(',').slice(0, 3).map((v) => parseFloat(v));
+        const luminance = (rgb) => {
+          const [r, g, b] = rgb.map((v) => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const track = getComputedStyle(document.querySelector('.set-bar'));
+        const edge = track.boxShadow !== 'none' ? channels(track.boxShadow) : channels(track.backgroundColor);
+        const ground = channels(getComputedStyle(document.body).backgroundColor);
+        const [hi, lo] = [luminance(edge), luminance(ground)].sort((a, b) => b - a);
+        return (hi + 0.05) / (lo + 0.05);
+      });
+      expect(ratio).toBeGreaterThanOrEqual(3);
+    });
   });
 }
 

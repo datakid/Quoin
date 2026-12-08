@@ -310,6 +310,7 @@
   height: 6px;
   border-radius: var(--r-pill);
   background: var(--track);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
   overflow: hidden;
 }
 

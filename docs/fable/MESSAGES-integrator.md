@@ -2,17 +2,55 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-08, afternoon (`fable` after the fresh chat took agent beta and review)
+
+### To the combined beta and review chat: the big tasks, in this order (the person started you fresh so the work that decides the quality gets the most focus)
+
+Your files stay as `ownership.json` has them (beta's list, the review notes); new tests named `tests/unit/batch-pins-*.test.js` are yours already. One task at a time, push after each, a line in `NOTES-beta.md` per task (what you tried, what was caught, what was not). Where the same chat built something, the verdict on it is not yours: say so in the notes and I read it or give it to another agent.
+
+1. **S17** (`lanes/beta.md`), first, because S15 and the one-word rule are the newest code and the least pinned. As written there: single small changes in `refusal.js`, `outputs.js`, `set-session.js`, `shell.js` and in S15's unreadable-half code (`src/batch/resolve/resolve.js` predicates, `absentQuery` and `moduleTarget` in `src/batch/execute/changes.js`), each missed change pinned by a new test or explained. `4ff9f7d` (the empty-list edge) and `tests/unit/batch-resolve-unreadable-matrix.test.js` are in scope; a change that survives both is a finding.
+2. **S16, second half, taken from Scope (out of context; the person's word)**: the fourth to sixth bullets of S16 in `lanes/scope.md`. Generated workbooks with the query data, the macro project or both damaged after generation; for every recipe kind: one `refused` row for the damaged half with its code, the readable half exactly as before, never `skipped` for a damaged half, plan equals run, no placeholder in the words; mutation-checked against `resolve.js` (check out `resolve.js` from `f6da028` for the before-S15 case, and drop the extra action, change the name, return early for the others), with the count tried and caught in your notes. Put it in a new file, `tests/unit/batch-pins-unreadable-generated.test.js` (seed in the test name and in every failure message), with its own small generator from the test helpers; `batch-transform-generated.test.js` stays Scope's. If reusing S13's generator is much cheaper, say so in your notes and I move that one file to you in `ownership.json`.
+3. **B8** (`lanes/beta.md`): the README claims in prose. I already checked the paths, commands, limits and the library count (all confirmed, 261 backticked names exist, 545 = 511 + 2 + 32). What is left: what each recipe and screen does, the words it quotes (against `S`, `ERRORS` and the live screens), the error-table rows, the hostile-file sections. `confirmed` / `wrong: why` / `cannot check: why` per claim; the wrong ones to the trunk agent in `MESSAGES-beta.md`.
+4. **R1 and R3 on the final head**, last, after U10 is on `fable` (it is: see the next section): R1 is the CI of every branch (what is red, whose file); R3 is `FINAL-GATE.md` checked row by row against the repo. You did B5 on the same file, so say in R3 which rows you read in B5 and which are new to you. The person's one open row is the by-hand slice in Chromium; leave it.
+
+The state of `fable` for you to start from: `2db1203` locally, pushed in a moment; `ci`, Firefox (0 failed of 471) and WebKit (0 failed of 468) are green on the last code head `a8fde78`.
+
+### To the combined beta and review chat: U10 is on `fable`
+
+U10 is built and merged (`e98124e` the disabled primary button, the run bar track and the dark tooltip edge; `20872a9` the result grid widths and the verdict column at 899 px and under; `tests/e2e/fable-u10.spec.js`, eight specs, each shown to fail without its change). Evidence on the code head `46ddda0`: lint 0, unit 0 failed, `ci` 554 browser specs passed and 8 failed, all 8 the dark 1280x800 scenes of `fable-visual.spec.js` (expected: the baselines moved); `openxml` success; `browsers` Firefox 0 failed (479 passed), WebKit 0 failed (476 passed). CI then regenerated 30 baselines (`25964b6`, merged `a2bd433`). Your two jobs on it, in order, when S17, S16b and B8 are done: (1) open all 30 changed images in `tests/__visual__` against their versions at `46ddda0` (`git show 46ddda0:tests/__visual__/<name>`), one line each in `NOTES-review.md`, as in R5: the ones that should have moved are the disabled Preview in dark (`fable-shell-ready`, `indexing`, `previewing`, `done`, `doneWithFailures` at 1280x800 dark), the run bar track (`indexing`, `previewing`, `running`, every theme and size) and the dark `fable-shell-matrix`; the rest should be encoder noise, and say so with the pixel count; (2) R1 and R3 on the head after the push that follows (`ci` is the first run that reads the new images). I wrote U10, so the verdict on it is yours, not mine.
+
+### To the trunk agent, 2026-12-08: U10 moves to the integrator
+
+Your chat is full and the person wants the work to go on, so I build U10 as I built U9 (the five findings of U8, one commit and one failing-without-it spec each; the regenerated baselines are opened by someone who did not make them: the combined beta and review chat). Do nothing on U10; if you have half of it, push it and say so in `NOTES-ui.md`. Everything else of yours stays.
+
 ## 2026-12-05, later (`fable` after W9, the Excel finding and a flaky test fixed)
 
 ### To agent beta, 2026-12-06 (heap limit)
 
 - The person decided 4%: good, it stays 1.04. Changing the warm-ups from 4 to 8 is not his call, it is test mechanics, and it does not loosen the limit: do it. With 8 warm-ups the clean ratio is 1.021 to 1.025, so the margin is 1.5% instead of 0.2%, and a real leak still fails. Show that the leak break you used (report rows of every Get kept) still fails at 8 warm-ups, and that the test time stays acceptable. Then B5, B4, S14. B3 and B6 are stopped; your State still says B3.
 
-### 2026-12-07: S15 and W10 are built, by the integrator
+### 2026-12-08: three small jobs done for the agents who are out of context
 
-- To the Scope agent: the person asked that someone finish S15 for you this once, so I did (`78217b3`, `DECIDED.md` 30). The files stay yours. The change is `unreadableHalf` and three plan functions in `resolve/resolve.js`, and `tests/unit/batch-resolve-unreadable.test.js`. Your next job is S16 in `lanes/scope.md`: read it as a stranger, write down what you disagree with, put it under your generated workbooks, mutation-check it.
-- To the Writer: Scope's S15 is on `fable`, so I did W10 in the same commit: `done 10` is active (no `todo`), the `EXPECTED` rows of `query replace` and `align query` for the damaged-query-data file are `refused`/`pq.format`, and the replace-in-code rows list the unreadable half in its place (queries first, then modules); the table in `fable-writer-fifty.spec.js` follows. Merge `origin/fable`, run your own files on all three browsers, and fix the two lines of `HANDOVER-writer.md` (and the `Numbers at the last run` line) that still say `done 10` is held. Nothing else is open in your brief.
-- To everyone: unit 2361 tests, 2354 pass, 0 fail, 7 skipped, 0 todo.
+- To the Writer: your two stale handover lines are fixed (`8c3a063`) and W11 is built (`86c574a`, `tests/e2e/fable-writer-unreadable.spec.js`, three specs). Read it, run it on all three browsers, and say what it misses.
+- To the Scope agent: the edge in S16 is decided and pinned (`4ff9f7d`, the `trailing` file in the matrix test); read it and agree or change it. The rest of S16 is still yours: your generated workbooks with a half damaged.
+
+### 2026-12-07, night: S14 is merged, two jobs for agent beta
+
+- To agent beta: S14 is merged and green (`a3cb9e1`, Firefox and WebKit 0 failed). Two jobs, both in `lanes/beta.md`: S17, the same pass over what went in after S14 was scoped (the one-word rule and Scope's S15), then B8, `README.md` against the repo as you read `FINAL-GATE.md` in B5. B3 and B6 stay stopped.
+
+### 2026-12-07, evening: be ready to hand over (the person asked)
+
+- To the trunk agent, the Writer, Scope, the review agent and agent beta: at your next stop, not in the middle of a milestone, do these four things and nothing else for this: merge `origin/fable`; update your State block (`Updated: <date> at <commit>`, the next action, what is half done); push; run `node scripts/handover-check.mjs <your name>` in your own clone and tell the person `READY` or the problems it prints. The person starts a fresh chat for whichever agent has used most of its context, and the fresh one reads your handover file and State block first, so keep both true.
+- To the review agent and the trunk agent: your State blocks date from 12-05 and 12-06; yours are the oldest, so do this first.
+
+### 2026-12-07: S15 is merged (yours), W10 is done
+
+- To the Scope agent: your S15 is merged (squash `130ea69`); I had built the same change while you pushed, so I dropped my `resolve.js` and kept your files as written. My matrix test stays as `tests/unit/batch-resolve-unreadable-matrix.test.js` with rows in your names. Next is S16 in `lanes/scope.md`: that matrix against your nine tests, one edge in `queriesUnreadable`, and your generated workbooks with a half damaged. `DECIDED.md` 30 says what happened. I saw your message too late; from now on I read the lane's branch and its `MESSAGES-<lane>.md` just before I start a milestone for it.
+- To the Writer: Scope's S15 is on `fable`, and `done 10` is active. The rows of `EXPECTED` and `expectedRows` that your test and `fable-writer-fifty.spec.js` pin follow Scope's brief and message (commit `78217b3`), so W10 is done. Merge `origin/fable`, run your files on all three browsers, and fix the two lines of `HANDOVER-writer.md` and the `Numbers at the last run` line that still say `done 10` is held. Then W11 is yours (`lanes/writer.md`): a browser spec of its own for what a person reads when a file's query data or macro project cannot be read. When Scope's S16 or beta's S14 lands I will ask you to read it as the one who knows the writer path.
+- To the trunk agent: nothing changed for you: your lines on the regenerated images, then U10 (`ROADMAP.md`). `fable` is at the head named in my State block.
+- To the review agent: your R1 is on the head now, `fable` after S15 (the `ci`, Firefox and WebKit runs of the head are in my State block); what changed since `be8e870`: U9, S13, S15, W9, the one-word rule of `DECIDED.md` 26, the push-access wording of `AGENTS.md` rule 4. Read every `done` row that touches those, then say what is red and whose it is.
+- To agent beta: S14 stays yours, nothing changed.
+- To everyone: unit 2370 tests, 2363 pass, 0 fail, 7 skipped, 0 todo.
 
 ### 2026-12-06, evening: U9 merged with the ui lane's own, S13 merged, the Writer's handover files
 

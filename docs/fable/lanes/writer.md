@@ -65,6 +65,8 @@ Blocked and not yours to unblock: real Excel for both packs, making `connect` th
 - After Scope's S15 lands, W10 is yours: the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's one line names.
 - Acceptance as W8: lint 0, unit 0 failures, `check-ownership lane writer` prints `all owned`, the table of what you built with commits, the whole-suite numbers for the new spec on Firefox and WebKit, the handover line.
 
+**W11. The unreadable half in the real screens: done by the integrator on 2026-12-08, at the person's word (the agents were out of context).** `tests/e2e/fable-writer-unreadable.spec.js` (commit `86c574a`): four files (fine, query data damaged, macro project damaged, both) against a query replace by pattern, a macro replace by pattern and replace in code over both; the Preview rows, the words on each refused row, the released files and `report.csv`. Three specs pass on Chromium and fail on `resolve.js` from before S15; Firefox and WebKit run in the whole-suite workflow. What you do: read it, run it on all three browsers, and say in your notes what it misses. Nothing in it needs a Writer.
+
 ## Integrator note, 2026-11-29
 
 - W3 is merged (`87b4665`). Your `workbook.js` finding is applied as `DECIDED.md` item 18, as a smaller change than your diff: the first `try` in `loadMashup` is untouched (so a non-`QuoinError` from `parseDataMashup` is still recorded as `pq.base64`), and only `readSection`, `splitSection` and `parseMetadata` got their own guard. `tests/unit/workbook-damaged-mashup.test.js` (integrator's file) fails on the old code for all three fixtures and passes on the new. Merge `origin/fable`, then tighten the workbook-level case in `pq-hostile.test.js` to require that none of the damaged workbooks is rejected.

@@ -5,11 +5,11 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 7bd72a7
-Milestone: U9 is built on this branch: the bar strip (`8accb38`), the words of requests 1 to 7, 12, 21 and 27 to 36 (`ca7b22f`) and request 37 (`1740d23`). U8 and everything before it are as before.
-Last green commit on my branch: 8cc7fcf (`ci` run 47482633951 success). The U9 head 7bd72a7: `browsers` run 47669161074 is green (Firefox 0 failed, 466 passed, 8 skipped; WebKit 0 failed, 463 passed, 11 skipped); `ci` run 47669165606 has unit 2149 tests, 2141 pass, 0 fail, 8 skipped and 538 browser tests passed, 11 failed, and all 11 are visual. I expect them to be the images whose words changed: `fable-visual` matrix at 1280 (2), recipe-preview (3) and `09-settings-dialog` (4), plus two more that the annotation does not name and that I take to be `08-vba-module` at 390 in both themes (it failed here too, and its image may carry `vbaInfo`). They need the baseline regeneration on `fable`.
-Next action: none in my lanes until the integrator hands something over. After the merge into `fable` with `[update-baselines]`, open the regenerated images that carry changed words (matrix, recipe-preview, settings, 08-vba-module, the Files list states) and write a line each.
-Blocked on: nothing for my own work
+Updated: 2026-12-05 at 8e0b7d3
+Milestone: the review of the regenerated baselines after the integrator's U9 is done (57 images, one line each, in "U9 and the review of the regenerated baselines"). The strip under the sticky run bar (`8accb38`) is mine and pushed. U10 is next.
+Last green commit on my branch: the integrator's whole-suite run on `fable` for the merged U9 (see `AGENTS.md`). On this tree: lint 0 findings, unit tests 2149 tests, 2142 pass, 0 fail, 7 skipped, and the walk, shell, matrix, visual, transform and worked-example specs pass on Chromium (101 passed) against the regenerated baselines. No browsers run has read this head.
+Next action: U10, from the brief in `lanes/ui.md` and the message in `MESSAGES-integrator.md`.
+Blocked on: nothing
 Uncommitted work: none
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
@@ -102,35 +102,79 @@ Findings, in order of weight:
 | `fable-shell-running-1280x800-light.png` | Reads right. |
 | `fable-shell-running-390x844-light.png` | Reads right except that Running and Cancel are below the fold (finding 2, same fix and note). |
 
-## U9 words on the screens (the review's R6) and the bar strip
+## U9 and the review of the regenerated baselines
 
-The integrator's question about the 390x844 `previewing` and `running` baselines: I opened the regenerated images (`1a19530`). The sticky bar is on screen, but about 11 px of the Result card showed under it (the bar stopped one shell padding above the bottom of the scroller). That was not intended. `8accb38`: the bar paints a 12 px strip of its own colour below itself while it is sticky; the check looks at every point from the bar to the bottom of the scroller at 375x667 and fails without the strip. `fable-shell-recipe-preview` at 1280 in both themes now shows `StudentResults` with `Query` on the first line and `1 file, 1 version` under the name (RV9 is right in the CI image). The strip is not in the baselines yet; they pass under the tolerance.
+U9 (the words of the review's R6) was taken by the integrator (`6de871b` and the commits after it). I had built it first from the earlier brief; when I merged, its `strings.js`, `shell.js` and the specs that conflicted took the integrator's version, and so did the three spec and test edits that said "sheet or table" while its `S` still says unit (`f285112`). My commits `ca7b22f` and `1740d23` stay in history and add nothing now. What stays of mine from that round: the strip under the sticky run bar (`8accb38`: about 11 px of the Result card showed under the bar at 375 to 390 wide, a check at 375x667 fails without it) and two unit tests in `tests/unit/grid-labels.test.js`, one that scans every string in `S` for retired words (lowercase quoin, Fable, hash, released, Indexing, VBA alone, upstream, rewire) and one that pins the new text of the keys.
 
-Requests built, with their commits (numbers are the rows of the R6 table in `NOTES-review.md`):
+My table from `NOTES-review.md` against the integrator's `S`: every key I checked is the same except `vbaInfo` ("Macros (VBA) are shown and edited, never run." where the table says "The macros (VBA project) are shown and edited, never run.") and `bindingWants` (it ends "or skip it and the query will report that the source is missing."). Three `S` sentences still say unit, which request 4 lists: `recipeOutputNotYet`, `planSummary` and `recipeTokensIntro`; and two command strings still say rail (`cmd.prevItem`, `cmd.nextItem`, "in the rail"; request 35 changed `resizeRail`). The `titleWithApp` form is `name — Quoin` where the table says `name · Quoin`. These are yours (`S` is not on loan now); my scan test leaves unit and rail out so it passes.
 
-| Requests | Commit | What changed in the `S` object |
-| --- | --- | --- |
-| 1 | `ca7b22f` | `setTitle` is `N files — Quoin` and `titleWithApp` is `name · Quoin`. |
-| 2 | `ca7b22f` | `Quoin` with a capital in `printNoteDialog`, `printNotePages`, `printNoteBrowser`, `differencesIntro`, `differenceColumns` and `dropType`. `appName` stays `quoin`, the wordmark. |
-| 3 | `ca7b22f` | `matrixNotReleased` is `Not saved`. The other words of request 3 are in `ERRORS`. |
-| 4 | `ca7b22f` | `matrixUnit` is `Sheet or table`; `rowWrites`, `recipeOutputNotYet`, `planSummary` and `recipeTokensIntro` say sheet or table where they said unit. The `ERRORS` sentences are the integrator's. |
-| 5 | `ca7b22f` | `setBadgePending` is `Reading` and `setRunIndexing` is `Reading N of M`. |
-| 6, 7 | `ca7b22f` | `matrixOldHash` and `matrixNewHash` are `Old version ID` and `New version ID`; `matrixCompute` is `Calculated by`. |
-| 12 | `ca7b22f` | `noMacros` and `vbaInfo` say macros (VBA) and the macros (VBA project). |
-| 21 | `ca7b22f` | `bindingWants` reads `The query Q reads F from K, which Quoin cannot open itself. Choose a copy of that file, or skip it.` |
-| 27, 28, 29 | `ca7b22f` | `upstreamLabel`, `timeoutLabel`, `cultureLabel`, `csvGuardLabel`, `printSticky`, `printHeadFoot` and `printNoteOverflow` as the table gives them. |
-| 30, 31, 32, 33, 34, 35, 36 | `ca7b22f` | `recipeKind` (Export, Add or replace code, Make match), `rowDiffOps.align`, `rewireConfirm`, `batch.state.skipped`, `batch.nothing`, `dropRecipeOpen`, `resizeRail`, `bindingTitleWeb`. |
-| 37 | `1740d23` | The Files list badge word follows the reason code: `Skipped` for `file.lockFile` and `file.unsupportedExtension`, `Refused` for every other refused file. The badge kind, the colour and the counts are unchanged (`badgeWord` in `shell.js`, `setBadgeRefused` in `S`). |
+Baseline review: the 57 baselines changed since `1a19530` (the CI images I opened in U8) are the table below. For every file I computed the region that differs from the version in `1a19530` (outside it the pixels are the same as the ones I opened before) and opened the old and the new crop of that region side by side; the empty states, the settings dialogs, the matrix, the recipe-preview and the indexing and ready shots I opened as whole images too.
 
-Left alone as the integrator said: 8 to 11, 13 to 20 and 22 to 26 are `ERRORS`, `reasonWords` and the `reasonWords` rows (request 18 stays as it is).
+Findings, none of them a regression:
 
-Two additions of mine, both the same word as a request: `prevItem` and `nextItem` in the command list said "in the rail" (`in the side panel` now, like request 35), and `bindingWebNote` said "saved copy of this response" next to the new title `Choose a saved copy of the web page` (it says `web page` now).
+1. In the matrix the column title is "Sheet or table" even when the rows are queries or modules: in `fable-shell-recipe-preview` the column holds `StudentResults`, a query. For a recipe that injects a query the old title Unit was less wrong.
+2. The home hint now says "or a folder of workbooks" but the only button is Choose file. A folder can be dropped, and `main.js` has a folder input, but I did not find a button for it on the home screen.
+3. At 390 wide with a file open the topbar shows no file name at all; the other 390 shots show `pq_…`, `lon…`, `csv…`, which does not tell files apart.
 
-Checks: a unit test in `tests/unit/grid-labels.test.js` scans every string in `S` (functions called with sample arguments, 300 strings and more) for lowercase quoin, Fable, hash, released, Indexing, unit, rail, rewire, upstream and VBA alone, and a second one pins the new text of every key above. With the old word put back, one spec per group fails: the title (`fable-shell.spec.js`), Not saved (`fable-matrix.spec.js`), Calculated by (`fable-preview.spec.js`), the binding sentence (`bindings.spec.js`), Reading (`fable-shell.spec.js`), the recipe kinds (`fable-preview.spec.js`), the settings label (`grid.spec.js`), Move and update references (`steps-panel.spec.js`), No queries to run (`run-modes.spec.js`), Quoin in running text (`drop.spec.js`), and the Refused badge (`fable-shell.spec.js` and the new unit test). No spec reads `printNote*`, `differences*`, `noMacros`, `vbaInfo`, `upstreamLabel`, `csvGuardLabel`, `cultureLabel`, `printSticky`, `printHeadFoot`, `printNoteOverflow`, `rowDiffOps.align`, `batch.state.skipped`, `bindingTitleWeb`, `bindingWebNote`, `resizeRail` or `dropRecipeOpen`; only the pinned-text unit test guards them. In `results.spec.js` the word `Function` in `#status` is another label than `batch.state.skipped` and stays.
-
-Specs I changed because they named an old word, all owned by someone else, so `check-ownership lane ui` lists them: `bindings.spec.js`, `drop.spec.js`, `fable-get.spec.js`, `fable-parity.spec.js`, `fable-preview.spec.js`, `fable-recipe-drop.spec.js`, `fable-recipe-files.spec.js`, `fable-recipes.spec.js`, `fable-shell.spec.js`, `fable-transform-combined.spec.js`, `fable-transform.spec.js`, `fable-worked-example.spec.js`, `run-modes.spec.js`, `steps-panel.spec.js` (integrator) and `fable-transform50.spec.js` (beta lane). Each change is one old word to the new one; the diff of `ca7b22f` shows them. Unit: `plan-run.test.js` (ui) has the plan summary in the new words.
-
-Results here: lint 0 findings; unit tests 2149, 2141 pass, 0 fail, 7 skipped; Chromium: the five specs that failed on old words pass again. The visual specs that fail here until the baselines are regenerated, because the words in the images changed: `fable-visual` matrix at 1280 (light, dark) and recipe-preview at 1280 (light, dark) and 390, and `visual.spec.js` `09-settings-dialog` (four, the labels). `visual.spec.js` `08-vba-module` at 390 fails here in both themes; the light one also failed at `96bf230^`, before any U7 work, and I did not check the dark one against the earlier code. The Files list images (`ready`, `done`, `doneWithFailures`, `previewing`, `running`) now show Refused instead of Skipped, which is under the tolerance, so they pass and are stale.
+| Baseline | What I saw |
+| --- | --- |
+| `01-empty-1280x800-dark.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `01-empty-1280x800-light.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `01-empty-390x844-dark.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `01-empty-390x844-light.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `02-empty-drag-1280x800-dark.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `02-empty-drag-1280x800-light.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `02-empty-drag-390x844-dark.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `02-empty-drag-390x844-light.png` | Reads right. The hint is now "Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder." on two lines and the drop box is about 20 px taller; the Choose file button is the only button. The drag image keeps its green tint. |
+| `03-query-selected-390x844-dark.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `03-query-selected-390x844-light.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `04-query-running-1280x800-dark.png` | Reads right. The only change is the note "No macros (VBA) in this workbook." where it said "No VBA in this workbook." |
+| `04-query-running-1280x800-light.png` | Reads right. The only change is the note "No macros (VBA) in this workbook." where it said "No VBA in this workbook." |
+| `04-query-running-390x844-dark.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `04-query-running-390x844-light.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `05-result-10000-rows-1280x800-dark.png` | Reads right. The only change is the note "No macros (VBA) in this workbook." where it said "No VBA in this workbook." |
+| `05-result-10000-rows-1280x800-light.png` | Reads right. The only change is the note "No macros (VBA) in this workbook." where it said "No VBA in this workbook." |
+| `05-result-10000-rows-390x844-dark.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `05-result-10000-rows-390x844-light.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `06-result-differs-1280x800-dark.png` | No visible change: 22 pixels differ from the version in `1a19530` by at most 3 of 765, which is encoder noise, so it is the image I opened in U8. |
+| `06-result-differs-390x844-dark.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `06-result-differs-390x844-light.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `07-parse-error-1280x800-dark.png` | Reads right. The only change is the note "No macros (VBA) in this workbook." where it said "No VBA in this workbook." |
+| `07-parse-error-1280x800-light.png` | Reads right. The only change is the note "No macros (VBA) in this workbook." where it said "No VBA in this workbook." |
+| `07-parse-error-390x844-dark.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `07-parse-error-390x844-light.png` | Reads right. The topbar no longer overlaps: the file name is cut to its first letters and an ellipsis (`pq_…`, `lon…`, `csv…`) and the Ctrl K hint is hidden at this width. |
+| `08-vba-module-1280x800-dark.png` | Reads right. The note is "Macros (VBA) are shown and edited, never run." |
+| `08-vba-module-1280x800-light.png` | Reads right. The note is "Macros (VBA) are shown and edited, never run." |
+| `08-vba-module-390x844-dark.png` | Reads right. New topbar as at the other 390 widths (file name cut to `pq_…`, no Ctrl K) and the note "Macros (VBA) are shown and edited, never run." |
+| `08-vba-module-390x844-light.png` | Reads right. New topbar as at the other 390 widths (file name cut to `pq_…`, no Ctrl K) and the note "Macros (VBA) are shown and edited, never run." |
+| `09-settings-dialog-1280x800-dark.png` | Reads right. Labels are "Language and number format (culture)", "Query time limit (seconds)", "Protect CSV from formulas" and "Use the results of the queries this one depends on, not the saved values"; the note is "Only your theme and the recipes you choose to save are remembered." |
+| `09-settings-dialog-1280x800-light.png` | Reads right. Labels are "Language and number format (culture)", "Query time limit (seconds)", "Protect CSV from formulas" and "Use the results of the queries this one depends on, not the saved values"; the note is "Only your theme and the recipes you choose to save are remembered." |
+| `09-settings-dialog-390x844-dark.png` | Reads right. Labels are "Language and number format (culture)", "Query time limit (seconds)", "Protect CSV from formulas" and "Use the results of the queries this one depends on, not the saved values"; the note is "Only your theme and the recipes you choose to save are remembered." |
+| `09-settings-dialog-390x844-light.png` | Reads right. Labels are "Language and number format (culture)", "Query time limit (seconds)", "Protect CSV from formulas" and "Use the results of the queries this one depends on, not the saved values"; the note is "Only your theme and the recipes you choose to save are remembered." |
+| `fable-shell-done-1280x800-dark.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-done-1280x800-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-done-390x844-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-doneWithFailures-1280x800-dark.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-doneWithFailures-1280x800-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-doneWithFailures-390x844-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-file-open-390x844-light.png` | Reads right. The topbar shows All files, Search, Export, the gear and Download and no file name at this width; the name is on the page under Items. |
+| `fable-shell-indexing-1280x800-dark.png` | Reads right. The three pending badges say Reading and the status line says "Reading 1 of 4". |
+| `fable-shell-indexing-1280x800-light.png` | Reads right. The three pending badges say Reading and the status line says "Reading 1 of 4". |
+| `fable-shell-indexing-390x844-light.png` | Reads right. The three pending badges say Reading and the status line says "Reading 1 of 4". |
+| `fable-shell-matrix-1280x800-dark.png` | Reads right. Headers are File, Sheet or table, Action, Calculated by, Changed and Reason; the last row says Not saved; the encrypted file is badged Refused. The Calculated by column is empty in every row. |
+| `fable-shell-matrix-1280x800-light.png` | Reads right. Headers are File, Sheet or table, Action, Calculated by, Changed and Reason; the last row says Not saved; the encrypted file is badged Refused. The Calculated by column is empty in every row. |
+| `fable-shell-previewing-1280x800-dark.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-previewing-1280x800-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-previewing-390x844-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-ready-1280x800-dark.png` | Reads right. The encrypted file is badged Refused and the counts line says "2 ready · 1 refused · 1 failed". |
+| `fable-shell-ready-1280x800-light.png` | Reads right. The encrypted file is badged Refused and the counts line says "2 ready · 1 refused · 1 failed". |
+| `fable-shell-ready-390x844-light.png` | Reads right. The encrypted file is badged Refused and the counts line says "2 ready · 1 refused · 1 failed". |
+| `fable-shell-recipe-preview-1280x800-dark.png` | Reads right. The recipe line is "Add or replace code · students.quoin-recipe.json" and wraps after the dot; the Sheet or table column holds StudentResults, a query name (see finding below). |
+| `fable-shell-recipe-preview-1280x800-light.png` | Reads right. The recipe line is "Add or replace code · students.quoin-recipe.json" and wraps after the dot; the Sheet or table column holds StudentResults, a query name (see finding below). |
+| `fable-shell-recipe-preview-390x844-light.png` | Reads right. "Add or replace code · students.quoin-recipe.json" fits on one line at this width. |
+| `fable-shell-running-1280x800-dark.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-running-1280x800-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
+| `fable-shell-running-390x844-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
 
 ## Open
 
@@ -143,17 +187,9 @@ Results here: lint 0 findings; unit tests 2149, 2141 pass, 0 fail, 7 skipped; Ch
 
 ## Needed from another owner
 
-- integrator, visual baselines (`tests/__visual__`): `fable-shell-matrix-1280x800-light` and `-dark` change on purpose. A line above the grid reads "1 unchanged row is hidden" with a Show unchanged rows button. I did not touch baselines. U7.2 changes none: the filter keeps the 19 px floor.
-- integrator, `tests/e2e/visual.spec.js` `T-I-04: 08-vba-module at 390x844 in the light theme`: on my local Chromium 141 it differs by 743 pixels, and it differs by the same 743 at 96bf230^, before any U7 work. I do not know whether CI sees it. If CI is green on Chromium it is my environment's fonts.
-- integrator, `tests/lint/checks.js`: I set `NATIVE_CONTROL_DEBT` to `{}` in U7.3, as U7 allows.
-- integrator, `styles/app.css` line 209: at 390 wide with a file open `.file-name` spills over the Search button (finding 1 under U8). A rule that clips it (an inner element with `overflow: hidden; text-overflow: ellipsis`) or hides the name at that width is yours to choose.
-- integrator, `src/ui/strings.js`: `settingsNote` reads "Only the theme is remembered." and should say what the home footer says, that the theme and the recipes you choose to save are remembered (finding 3 under U8). `tests/` has no check for the note.
-- integrator, `tests/__visual__`: `fable-shell-previewing-390x844-light` and `fable-shell-running-390x844-light` show the run bar below the fold. The bar is now sticky, the render differs by less than the tolerance, and the CI job can regenerate them.
-- integrator, `docs/fable/ownership.json`: `tests/e2e/fable-final-walk.spec.js` is named as mine in U8 but is not in the ui lane's `owns`, so `check-ownership lane ui` and `handover-check` report it as `integrator`. Add the path to the ui lane.
-- integrator, merge commit: put `[update-baselines]` in the message when you merge this branch into `fable`; the job reads the head commit of the push to `fable`, and my commit's own marker is not seen there.
-- integrator, `src/app/outputs.js` line 76: the report gives `refused` to every file whose code does not start with `skip.`, which includes `file.lockFile` and `file.unsupportedExtension`. DECIDED 26 says those two are Skipped in the report as well; the Files list says Skipped for them now.
-- integrator, `S.setRunReady` and the counts line: it still reads `N ready · M skipped · K failed`, and a Refused file in the list counts as skipped there. Not in the requests; say if it should read refused.
-- integrator, ownership: U9 changed 14 integrator-owned specs and one beta-owned spec (`fable-transform50.spec.js`) by one old word each, as the brief asks; `check-ownership lane ui` lists them. A merge from the beta lane may conflict on that one line of `fable-transform50.spec.js` (the plan summary words).
-- integrator, merge commit: put `[update-baselines]` in the message again when you merge U9; the words in the matrix, recipe-preview and settings images changed.
+- integrator, `src/ui/strings.js`: three `S` sentences still say unit (`recipeOutputNotYet`, `planSummary` and `recipeTokensIntro`, request 4), two command strings still say rail (`cmd.prevItem` and `cmd.nextItem`, "in the rail"), `vbaInfo` and `bindingWants` read differently from the R6 table (the integrator's wording may be the better one; say if my unit test should pin the table's), and `titleWithApp` is `name — Quoin` where the table says `name · Quoin`. `tests/unit/grid-labels.test.js` scans `S` for the other retired words and would catch unit and rail if you want them on the list; I left them out so it passes.
+- integrator, result column title: in `fable-shell-recipe-preview` the column "Sheet or table" holds `StudentResults`, a query, because that recipe works on queries. The old title Unit was less wrong there. A column title per recipe kind, or a neutral word, is yours to choose.
+- integrator, home screen: the hint says "or a folder of workbooks" but the only button is Choose file. `main.js` has a folder input; a button for it on the home screen is yours to decide.
+- integrator, 390 wide with a file open: the topbar shows no file name, and without one the other shots show `pq_…`, `lon…` and `csv…`, which does not tell files apart. The name is under Items on the page; say if that is enough.
 
-HAND BACK 7bd72a7
+HAND BACK 8e0b7d3

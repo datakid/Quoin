@@ -6,7 +6,15 @@ const VERDICT_CLASS = { changed: 'status-good', unchanged: 'status-neutral', ski
 
 const VERDICT_TEXT = { changed: S.matrixYes, unchanged: S.matrixNo, skipped: S.matrixSkipped, refused: S.matrixRefused, failed: S.matrixFailed, cancelled: S.matrixCancelled, 'not-released': S.matrixNotReleased };
 
-const VERDICT_COLUMN = 4;
+const NARROW = '(max-width: 899px)';
+
+const WIDE_ORDER = [0, 1, 2, 3, 4, 5, 6, 7];
+
+const NARROW_ORDER = [0, 4, 1, 2, 3, 5, 6, 7];
+
+const NARROW_FILE_WIDTH = 150;
+
+const SIZE_SAMPLE = 50;
 
 export class ResultMatrix {
   constructor(host, { mode = 'report', onSelectRow = null, showUnchanged = false, onToggle = null } = {}) {
@@ -22,6 +30,10 @@ export class ResultMatrix {
     this.toggle = h('button', { class: 'btn matrix-filter-toggle', type: 'button', onclick: () => this.flip() });
     this.bar = h('div', { class: 'matrix-filter', hidden: true }, this.count, this.toggle);
     host.append(this.bar);
+    this.narrowQuery = typeof matchMedia === 'function' ? matchMedia(NARROW) : null;
+    this.onNarrowChange = () => this.relayout();
+    if (this.narrowQuery) this.narrowQuery.addEventListener('change', this.onNarrowChange);
+    this.verdictColumn = 4;
     this.grid = new Grid(host, {
       onActive: (r) => {
         const source = this.visible[this.grid.order ? this.grid.order[r] : r];
@@ -29,7 +41,7 @@ export class ResultMatrix {
         this.selected = source;
         if (this.onSelectRow) this.onSelectRow(source);
       },
-      cellClass: (r, c) => (c === VERDICT_COLUMN ? VERDICT_CLASS[this.verdicts[this.visible[r]]] || '' : '')
+      cellClass: (r, c) => (c === this.verdictColumn ? VERDICT_CLASS[this.verdicts[this.visible[r]]] || '' : '')
     });
     this.grid.el.setAttribute('aria-label', S.matrixLabel);
   }
@@ -45,11 +57,27 @@ export class ResultMatrix {
     this.visible = this.verdicts.map((v, i) => i).filter((i) => this.showUnchanged || this.verdicts[i] !== 'unchanged');
     this.selected = -1;
     const text = (name) => ({ name, type: 'text' });
-    const columns = [text(S.matrixFile), text(S.matrixUnit), text(S.matrixAction), text(S.matrixCompute), text(this.mode === 'preview' ? S.matrixWouldChange : S.matrixChanged), text(S.matrixReason), text(S.matrixOldHash), text(S.matrixNewHash)];
-    this.grid.setData({ columns, rowCount: this.visible.length, rows: this.visible.map((i) => this.data[i]) });
+    const narrow = Boolean(this.narrowQuery && this.narrowQuery.matches);
+    const order = narrow ? NARROW_ORDER : WIDE_ORDER;
+    this.verdictColumn = order.indexOf(4);
+    const names = [S.matrixFile, S.matrixUnit, S.matrixAction, S.matrixCompute, this.mode === 'preview' ? S.matrixWouldChange : S.matrixChanged, S.matrixReason, S.matrixOldHash, S.matrixNewHash];
+    const arrange = narrow ? (row) => order.map((k) => row[k]) : (row) => row;
+    this.grid.setData({
+      columns: order.map((k) => text(names[k])),
+      rowCount: this.visible.length,
+      rows: this.visible.map((i) => arrange(this.data[i])),
+      sizeRows: this.data.slice(0, SIZE_SAMPLE).map(arrange),
+      widths: narrow ? [NARROW_FILE_WIDTH] : null
+    });
     this.bar.hidden = unchanged === 0;
     this.count.textContent = this.showUnchanged || unchanged === 0 ? '' : S.matrixHiddenCount(unchanged);
     this.toggle.textContent = this.showUnchanged ? S.matrixHideUnchanged : S.matrixShowUnchanged;
+  }
+
+  relayout() {
+    const hadSelection = this.selected !== -1;
+    this.redraw();
+    if (hadSelection && this.onSelectRow) this.onSelectRow(-1);
   }
 
   flip() {
@@ -61,6 +89,7 @@ export class ResultMatrix {
   }
 
   destroy() {
+    if (this.narrowQuery) this.narrowQuery.removeEventListener('change', this.onNarrowChange);
     this.grid.destroy();
     this.grid.el.remove();
     this.bar.remove();

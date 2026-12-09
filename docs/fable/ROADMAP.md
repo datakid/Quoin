@@ -29,8 +29,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | scope | S9 | independent check of R1 to R4 with six requests (S9-1 to S9-5 went to agent beta as A1, S9-6 is `DECIDED.md` item 23): done (squash `f675099`) | done |
 | scope | S10 | `save.js` `selfCheck` line endings (Writer's request 3), the same class of comparison elsewhere, a table of the reason text of each `vba.*` refusal: done (squash `bd08ab2`, merged in `0fd395c`; the words are in `row-words.js`) | done |
 | scope | S11 | every reason code outside the writer's, from throw to words, a test for each, dead codes named: done (squash `c06c602`; the `[object Object]` reason fixed; requests S11-1 to S11-7 built in `225ccdd`, `DECIDED.md` item 25) | done |
-| scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind: done, built by the integrator at the person's word (`78217b3`, `DECIDED.md` item 30) | done |
-| scope | S16 | read the integrator's S15 as a stranger, then put it under the generated workbooks of S13 with a half damaged, shown to fail by mutation | nothing |
+| scope | S15 | a file whose queries or macros cannot be read is planned as refused for that half, using `ix.pq` and `ix.vba.error`; every case against every recipe kind: done: Scope's build is on `fable` (squash `130ea69`); the integrator built the same change at the same time at the person's word and kept only its matrix test (`DECIDED.md` item 30) | done |
+| scope | S16 | first half done (integrator, `4ff9f7d`: the matrix test, the one edge decided); the generated-workbook half moved to agent beta as S16b on 2026-12-08 (Scope is out of context) | nothing |
 | scope | S12 | every fixture through six kinds of recipe in three output modes, each non-`changed` result judged; the check after a write now watches the style lists: done (squash `0518ced`; the test file is `batch-transform-sweep.test.js`) | done |
 | scope | S13 | 200 seeded generated workbooks: one verdict per unit, determinism, plan equals run, no throw, no placeholder in any words; 2,000 once | nothing |
 | writer | W1 | Excel sitting kit: one zip, one checklist, `RESULTS.csv`, a reader that drafts the observations text | nothing |
@@ -43,6 +43,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo`: done (merged `39f55d6`) |
 | writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed: done (merged after `2ae5476`; the cancelled rows and the F2-02 unit built by the integrator) | done |
 | writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes: done with S15 (`78217b3`, `done 10` is active, no `todo`) | done |
+| writer | W11 | the unreadable half in the real screens: `fable-writer-unreadable.spec.js`, shown to fail without S15: done by the integrator on 2026-12-08 at the person's word (`86c574a`); the Writer reads it and runs it on three browsers | done |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |
 | trunk agent | U1 | Firefox and WebKit to zero failures in a whole-suite `browsers.yml` run: done (run 46229930342, merged `1547515`) | done |
 | trunk agent | U2 | the Preview stall at 2,000 files profiled, fixed, before and after in `performance.md`: done (484 ms to 74 ms, merged `1547515`) | done |
@@ -59,7 +60,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | D4 | prepared replacement text for the Excel sitting outcomes: done (`50e64f4`, in `NOTES-docs.md`) | done |
 | trunk agent | U8 | the whole slice walked at the final head with every screenshot opened, every changed visual baseline opened, one line each: done (merged `60bdfbb`; RV9 fixed with a check; the images regenerate on `561d956`, then trunk opens the changed ones) | done |
 | integrator | U9 | the screen words of R6 (tab title, matrix headers, Reading, option labels, the Files list word of `DECIDED.md` 26), the top bar file name at 390 wide, the Settings note and the home hint, specs in the same push: built (the person gave it to the integrator on 2026-12-06); the changed baseline images are regenerated and opened next | done once the images are read |
-| trunk agent | U10 | the layout and colour findings of U8 (disabled primary button in dark, verdict column off screen at 375, grid column widths when unchanged rows show, faint dark run-bar track, dark tooltip edge), one commit and one failing-without-it spec each | the lines for the regenerated images |
+| integrator | U10 | the layout and colour findings of U8 (disabled primary button in dark, verdict column off screen at 375, grid column widths when unchanged rows show, faint dark run-bar track, dark tooltip edge): done by the integrator on 2026-12-08 because the trunk chat is full (`e98124e`, `20872a9`; eight specs in `tests/e2e/fable-u10.spec.js`; baselines regenerated `25964b6`, merged `a2bd433`); the 30 changed images are opened by the combined beta and review chat | the lines for the regenerated images |
 | review agent | R5 | every visual baseline changed since `1c83b2b` opened by the second pair of eyes, one line each: done (39 images, one cosmetic defect RV9) | done |
 | review agent | R6 | every sentence in `ERRORS` and `S` read as someone who has never seen Quoin, and the damaged-file change of `DECIDED.md` item 25 seen in the browser: done (37 requests; error sentences built `e3928ca`; screen words are U9) | done |
 | review agent | R7 | the sentences changed by `e3928ca` read again as a newcomer, the 13 macro and query codes of W8 row 10 in words in the real screens: done (merged `ecaea3b`; the 8 sentence requests built `15587e6`); R1 on the head is next | R6 done |
@@ -70,8 +71,8 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | integrator | I6 | the MIT licence (`DECIDED.md` item 21): `LICENSE` and `package.json` done (`61786ff`), `tests/unit/licence.test.js` done; the README line is trunk's D1 | done except D1 |
 | integrator | I4 | check `FINAL-GATE.md` rows against the repo; the check is read by someone who did not write the code: now R3 (review agent) and B5 (agent beta), then my verdict in `PROGRESS.md` | D3 and everything above |
 | integrator | I7 | the handover signal: `scripts/handover-check.mjs`, T-HO-1 to T-HO-14, the State block in `AGENTS.md`, every agent ends its reply with the first line: done (`6ea1ec8`, `3f6d6ea`) | done |
-| review agent | R1 | read CI of every branch, say what is red and whose file it is; findings RV1 to RV8 in `lanes/NOTES-review.md` | lanes pushing |
-| review agent | R3 | the final check of `FINAL-GATE.md` against the repo, row by row | D3 |
+| review agent | R1 | read CI of every branch, say what is red and whose file it is; findings RV1 to RV8 in `lanes/NOTES-review.md` | lanes pushing; run again on the final head after U10 by the combined beta and review chat (2026-12-08) |
+| review agent | R3 | the final check of `FINAL-GATE.md` against the repo, row by row | D3; run again on the final head after U10 by the combined beta and review chat (2026-12-08) |
 | agent beta | B1 | pick up: read `lanes/beta.md`, the `beta` line and the `fable` notes, write the State | nothing |
 | agent beta | A1 | the widget defects S9-1 to S9-5 and the press-outside case (`DECIDED.md` item 23) in `src/ui/tip.js` and `src/ui/choice.js`, with specs | B1 |
 | agent beta | B2 | the delta ledger `docs/fable/beta/DELTA.md`: what `beta` has that `fable` lacks and the reverse | B1 |
@@ -79,8 +80,11 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | B4 | `main`'s styled select lists and tooltip read behaviour by behaviour against `fable`'s `choice` and `tip` widgets, in `DELTA.md` "Select lists"; what `fable`'s version lacks is built into `src/ui/choice.js` or `src/ui/tip.js` with a test that fails without it; nothing on `beta` or `main` changes: done, no gap that `DECIDED.md` 23 or the plan asks for, so nothing was built | done |
 | agent beta | B5 | a second look at `FINAL-GATE.md` once D3 exists: done (two wrong rows found and fixed on 2026-12-06: 12 engine-skip sites, and the heap limit is 4% after eight warm-ups) | done |
 | agent beta | B6 | the merge plan `MERGE-PLAN.md` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
-| agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained | B5 |
+| agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained: done, 287 changes tried, 262 caught by the existing tests, 16 more by 17 new tests, 9 not observable and explained (`a3cb9e1`) | done |
 | agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |
+| agent beta | S17 | the S14 pass over the one-word rule (`refusal.js`, `outputs.js`, `set-session.js`, `shell.js`) and S15's unreadable-half code, each missed change pinned or explained | S14 |
+| agent beta | B8 | `README.md` read against the repo, `confirmed` / `wrong` / `cannot check` per claim, the wrong ones to the trunk agent; paths, commands, the limits table and the library count are already checked by the integrator (all confirmed) | S17 |
+| agent beta | S16b | the generated workbooks (own seeded generator, `tests/unit/batch-pins-unreadable-generated.test.js`) with the query data, the macro project or both damaged: one `refused` row per damaged half, the readable half unchanged, plan equals run, mutation-checked | S17 |
 
 ## Decided, and what still needs a person
 

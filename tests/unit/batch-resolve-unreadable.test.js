@@ -6,6 +6,8 @@ import { openWorkbook } from '../../src/core/workbook.js';
 import { readVbaProject } from '../../src/core/vba/vba-project.js';
 import { writeCfb } from '../../src/core/vba/cfb-write.js';
 import { indexWorkbook } from '../../src/batch/index/file-index.js';
+import { buildDataMashup } from '../../src/core/pq/datamashup.js';
+import { executeFilePlan } from '../../src/batch/execute/collect.js';
 import { parseRecipe } from '../../src/batch/recipe/recipe.js';
 import { resolvePlan } from '../../src/batch/resolve/resolve.js';
 import { executeFile } from '../../src/batch/execute/index.js';
@@ -197,4 +199,44 @@ test('S15: the files the cases are made of say what the index says', async () =>
   assert.deepEqual([seen.locked.vba.locked, seen.locked.vba.error], [true, undefined]);
   assert.deepEqual([seen.noqueries.pq.reason, seen.noqueries.vba.present], ['pq.none', true]);
   assert.deepEqual([seen.nomacros.pq.reason, seen.nomacros.vba.present], [null, false]);
+});
+
+const wrapMashup = (bytes) => Uint8Array.from(Buffer.from(`<?xml version="1.0" encoding="utf-16"?><DataMashup xmlns="http://schemas.microsoft.com/DataMashup">${Buffer.from(bytes).toString('base64')}</DataMashup>`, 'utf16le'));
+
+async function warnedMashup(sectionText) {
+  const wb = await openWorkbook(cases.healthy, 'mixed.xlsm');
+  const bin = (await buildDataMashup(wb.mashup.model, sectionText === null ? null : { text: sectionText, bom: false })).slice();
+  bin[0] = 1;
+  return withPart(cases.healthy, 'customXml/item1.xml', () => wrapMashup(bin));
+}
+
+test('S16 recorded: query data that reads with model warnings is not damaged data, and says failed rather than refused when it holds queries', async () => {
+  const withQueries = await warnedMashup(null);
+  const first = await rowsOf(withQueries, RECIPES['query add']);
+  assert.deepEqual([first.ix.pq.reason, first.ix.queries.length, first.ix.warnings.map((w) => w.code)], ['pq.format', 3, ['pq.version']]);
+  const rowsFor = async (bytes, name) => (await rowsOf(bytes, RECIPES[name])).rows.map((r) => R(r.verdict, r.reason_code, r.unit));
+  assert.deepEqual(await rowsFor(withQueries, 'query replace by name'), ['failed:pq.format@RawInput']);
+  assert.deepEqual(await rowsFor(withQueries, 'query add'), ['failed:pq.format@AddedQuery']);
+  assert.deepEqual(await rowsFor(withQueries, 'align query'), ['failed:pq.format@RawInput']);
+  assert.deepEqual(await rowsFor(withQueries, 'code in m'), ['unchanged@fGetNamedRange', 'failed:pq.format@RawInput', 'unchanged@FinalTable']);
+  const none = await warnedMashup('section Section1;\r\n');
+  const empty = await rowsOf(none, RECIPES['query add']);
+  assert.deepEqual([empty.ix.pq.reason, empty.ix.queries.length], ['pq.format', 0]);
+  assert.deepEqual(await rowsFor(none, 'query replace by name'), ['skipped:skip.notApplicable@RawInput']);
+  assert.deepEqual(await rowsFor(none, 'code in m'), ['skipped:skip.notApplicable@(queries)']);
+  assert.deepEqual(await rowsFor(none, 'query add'), ['failed:pq.format@AddedQuery']);
+});
+
+test('S16 recorded: a collect run over a file whose queries or macros cannot be read says nothing about them', async () => {
+  const collect = parseRecipe(JSON.stringify({ recipe: 'collect', v: 1 })).recipe;
+  const out = {};
+  for (const name of ['healthy', 'queries', 'macros', 'both']) {
+    const bytes = cases[name];
+    const meta = { id: 'f0001', name: 'c.xlsm', relPath: 'c.xlsm', size: bytes.length };
+    const ix = await indexWorkbook(bytes, meta);
+    const plan = resolvePlan(collect, [ix], { now: NOW });
+    const res = await executeFilePlan(bytes, meta, plan.files[0], { now: NOW, runId: 'r1', recipe: collect });
+    out[name] = res.rows.map((r) => r.verdict);
+  }
+  assert.deepEqual(out, { healthy: Array(6).fill('unchanged'), queries: Array(3).fill('unchanged'), macros: Array(3).fill('unchanged'), both: ['unchanged'] });
 });

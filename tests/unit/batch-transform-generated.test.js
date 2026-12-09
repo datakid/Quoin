@@ -474,20 +474,20 @@ const inject = (over) => ({ recipe: 'inject', v: 1, scope: { type: 'workbook', m
 const align = (target, name) => ({ recipe: 'align', v: 1, scope: { type: 'workbook', match: 'all', excludeHidden: true }, align: { target, name, hash: ALIGN_HASH } });
 const replaceIn = (list) => ({ recipe: 'replace', v: 1, replace: { in: list, find: 'Source', with: 'Src', kind: 'text', matchCase: true } });
 const KINDS16 = [
-  ['query replace by name', inject({}), ['q'], true, 'RawInput'],
-  ['query replace by pattern', inject({ match: 'pattern', name: 'Raw*' }), ['q'], true, ''],
-  ['query rename', inject({ op: 'rename', name: 'RawInput', newName: 'Raw2' }), ['q'], true, 'RawInput'],
-  ['query remove', inject({ op: 'remove', name: 'RawInput' }), ['q'], true, 'RawInput'],
-  ['query add', inject({ op: 'add', name: 'AddedQuery' }), ['q'], true, 'AddedQuery'],
-  ['align query', align('query', 'RawInput'), ['q'], false, 'RawInput'],
-  ['align module', align('module', 'Module1'), ['m'], false, 'Module1'],
-  ['code in m', replaceIn(['m']), ['q'], true, ''],
-  ['code in vba', replaceIn(['vba']), ['m'], true, ''],
-  ['code in m and vba', replaceIn(['m', 'vba']), ['q', 'm'], true, ''],
-  ['module replace', inject({ target: 'module', name: 'Module1', text: 'Option Explicit\r\n' }), ['m'], true, 'Module1'],
-  ['module replace by pattern', inject({ target: 'module', match: 'pattern', name: 'Module*', text: 'Option Explicit\r\n' }), ['m'], true, ''],
-  ['module add', inject({ target: 'module', op: 'add', name: 'Module9', text: 'Option Explicit\r\n' }), ['m'], true, 'Module9'],
-  ['module remove', inject({ target: 'module', op: 'remove', name: 'Module1' }), ['m'], true, 'Module1']
+  ['query replace by name', inject({}), ['q'], true, { q: 'RawInput' }],
+  ['query replace by pattern', inject({ match: 'pattern', name: 'Raw*' }), ['q'], true, { q: 'Raw*' }],
+  ['query rename', inject({ op: 'rename', name: 'RawInput', newName: 'Raw2' }), ['q'], true, { q: 'RawInput' }],
+  ['query remove', inject({ op: 'remove', name: 'RawInput' }), ['q'], true, { q: 'RawInput' }],
+  ['query add', inject({ op: 'add', name: 'AddedQuery' }), ['q'], true, { q: 'AddedQuery' }],
+  ['align query', align('query', 'RawInput'), ['q'], false, { q: 'RawInput' }],
+  ['align module', align('module', 'Module1'), ['m'], false, { m: 'Module1' }],
+  ['code in m', replaceIn(['m']), ['q'], true, { q: '(queries)' }],
+  ['code in vba', replaceIn(['vba']), ['m'], true, { m: '(macros)' }],
+  ['code in m and vba', replaceIn(['m', 'vba']), ['q', 'm'], true, { q: '(queries)', m: '(macros)' }],
+  ['module replace', inject({ target: 'module', name: 'Module1', text: 'Option Explicit\r\n' }), ['m'], true, { m: 'Module1' }],
+  ['module replace by pattern', inject({ target: 'module', match: 'pattern', name: 'Module*', text: 'Option Explicit\r\n' }), ['m'], true, { m: 'Module*' }],
+  ['module add', inject({ target: 'module', op: 'add', name: 'Module9', text: 'Option Explicit\r\n' }), ['m'], true, { m: 'Module9' }],
+  ['module remove', inject({ target: 'module', op: 'remove', name: 'Module1' }), ['m'], true, { m: 'Module1' }]
 ];
 
 async function withPart(bytes, part, change) {
@@ -495,6 +495,12 @@ async function withPart(bytes, part, change) {
   pkg.set(part, change(new Uint8Array(await pkg.bytes(part))));
   return pkg.write();
 }
+const withTrailingBytes = (b) => {
+  const text = Buffer.from(b).toString('utf16le');
+  const body = /(<DataMashup[^>]*>)([^<]*)(<\/DataMashup>)/.exec(text);
+  const grown = Buffer.concat([Buffer.from(body[2], 'base64'), Buffer.from([0, 0])]).toString('base64');
+  return Uint8Array.from(Buffer.from(text.replace(body[0], `${body[1]}${grown}${body[3]}`), 'utf16le'));
+};
 const flipFirst = (b) => { const c = b.slice(); c[0] ^= 0xff; return c; };
 const cutTo = (n) => (b) => b.slice(0, n);
 const zeroAt = (at) => (b) => { const c = b.slice(); c.fill(0, at, at + 16); return c; };
@@ -525,23 +531,35 @@ async function rowsFor(bytes, spec, canPreview) {
 }
 
 const shape = (r) => [r.verdict, r.reason_code, r.unit];
-const damageStats = { codes: new Set(), seeds: 0, none: 0, queries: 0, macros: 0, both: 0, kinds: 0, refusedRows: 0 };
+const damageStats = { codes: new Set(), seeds: 0, none: 0, queries: 0, macros: 0, both: 0, warned: 0, kinds: 0, refusedRows: 0 };
 
 async function checkDamaged(seed) {
   const rng = rngOf(seed + 900000);
   const { bytes } = buildWorkbook(seed, { graft: true, clean: true });
-  const kind = pick(rng, ['none', 'queries', 'queries', 'macros', 'macros', 'both']);
+  const kind = pick(rng, ['none', 'queries', 'queries', 'macros', 'macros', 'both', 'warned']);
   const qVariant = pick(rng, [() => DAMAGED_MASHUP, () => SHORT_MASHUP]);
   const mVariant = pick(rng, [flipFirst, zeroAt(30), cutTo(512), zeroAt(48), zeroAt(512), zeroAt(1100)]);
   let damaged = bytes;
   if (kind === 'queries' || kind === 'both') damaged = await withPart(damaged, 'customXml/item1.xml', qVariant);
+  if (kind === 'warned') damaged = await withPart(damaged, 'customXml/item1.xml', withTrailingBytes);
   if (kind === 'macros' || kind === 'both') damaged = await withPart(damaged, 'xl/vbaProject.bin', mVariant);
   const tag = `seed=${seed} damage=${kind}`;
   const order = KINDS16.map((k, i) => [k, i]).sort(() => rng() - 0.5).slice(0, 4);
-  for (const [[name, spec, halves, canPreview, refusedUnit]] of order.map((x) => [x[0]])) {
+  for (const [[name, spec, halves, canPreview, refusedUnits]] of order.map((x) => [x[0]])) {
     const label = `${tag} ${name}`;
     const base = await rowsFor(bytes, spec, canPreview);
     const got = await rowsFor(damaged, spec, canPreview);
+    if (kind === 'warned') {
+      assert.deepEqual([got.ix.pq.reason, got.ix.queries.length > 0], ['pq.format', true], `${label}: the warned file is not read-with-warnings`);
+      assert.deepEqual(got.rows.map((r) => r.unit), base.rows.map((r) => r.unit), `${label}: rows the undamaged file does not have`);
+      got.rows.forEach((r, i) => {
+        const was = base.rows[i];
+        const same = r.verdict === was.verdict && r.reason_code === was.reason_code;
+        assert.ok(same || (r.verdict === 'failed' && r.reason_code === 'pq.format' && halves.includes('q') && was.verdict === 'changed'), `${label} row ${i}: ${r.verdict}:${r.reason_code} where the undamaged file has ${was.verdict}:${was.reason_code}`);
+      });
+      damageStats.kinds += 1;
+      continue;
+    }
     const qBad = kind === 'queries' || kind === 'both';
     const mBad = kind === 'macros' || kind === 'both';
     const moduleNames = new Set(base.ix.modules.map((m) => m.name));
@@ -550,11 +568,11 @@ async function checkDamaged(seed) {
     const baseM = both ? base.rows.filter((r) => moduleNames.has(r.unit)) : base.rows;
     const want = [];
     if (halves.includes('q')) {
-      if (qBad) want.push(['refused', 'pq.format', refusedUnit]);
+      if (qBad) want.push(['refused', 'pq.format', refusedUnits.q]);
       else want.push(...baseQ.map(shape));
     }
     if (halves.includes('m')) {
-      if (mBad) want.push(['refused', got.ix.vba.error, refusedUnit]);
+      if (mBad) want.push(['refused', got.ix.vba.error, refusedUnits.m]);
       else want.push(...baseM.map(shape));
     }
     assert.equal(got.rows.length, want.length, `${label}: ${got.rows.map((r) => r.verdict + ':' + r.reason_code).join(' ')} for ${want.map((w) => w[0] + ':' + w[1]).join(' ')}`);
@@ -590,6 +608,7 @@ test('S16: the damaged-half seeds reached each damage and each recipe kind', { s
   assert.ok(damageStats.queries >= 12, `query data damaged ${damageStats.queries}`);
   assert.ok(damageStats.macros >= 12, `macros damaged ${damageStats.macros}`);
   assert.ok(damageStats.both >= 6, `both damaged ${damageStats.both}`);
+  assert.ok(damageStats.warned >= 3, `read with warnings ${damageStats.warned}`);
   assert.ok(damageStats.refusedRows >= 100, `refused rows checked ${damageStats.refusedRows}`);
   assert.ok(damageStats.codes.has('pq.format') && [...damageStats.codes].filter((c) => c.startsWith('cfb.')).length >= 4, `codes ${[...damageStats.codes]}`);
 });

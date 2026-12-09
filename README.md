@@ -54,7 +54,7 @@ Drop two or more workbooks, or a folder, onto the page to build a set. A folder 
 
 ### The set screen
 
-- **Files.** A filter box and one row for each file, with a badge (Ready, Skipped or Failed) and its reason. Each file is indexed in a pool of background workers, up to four, fewer on a machine with few cores or little memory. The top bar shows the number of files and queries. Choosing a file opens it beside the list exactly as a single dropped workbook opens, with an All files button back.
+- **Files.** A filter box and one row for each file, with a badge (Reading, Ready, Edited, Skipped, Refused or Failed) and its reason. Each file is indexed in a pool of background workers, up to four, fewer on a machine with few cores or little memory. The top bar shows the number of files and queries. Choosing a file opens it beside the list exactly as a single dropped workbook opens, with an All files button back.
 - **Recipe.** Load recipe, Preview, Get, and Get into a folder where the browser has a folder picker. Save in this browser, Download recipe file and a Saved recipes list with Use and Delete. A Tokens list names the placeholders a recipe may use.
 - **Versions.** Every query and module grouped by name and content, with how many files hold each version. Choosing a version shows its diff against the most common one.
 - **Result.** After a run, a table with a row for every action. Rows whose verdict is unchanged are hidden: a line above the table says how many, and Show unchanged rows brings them back. The report file still holds every row. Selecting a row shows the text that would change. The table works from the keyboard: the arrow keys, Home and End, PageUp and PageDown, Ctrl+Home and Ctrl+End, Shift with any of them to extend a range, Ctrl+A for every cell, and Ctrl+C to copy the range as tab separated text.
@@ -119,8 +119,8 @@ Preview lists every action in every file with the verdict it would get, and writ
 
 | Run | What you get | What it guarantees |
 | --- | --- | --- |
-| Preview | The result table. Nothing is written. | Every action in every file, with the verdict it would get: changed, unchanged, skipped, refused, failed, cancelled or not released. |
-| Get | `Inject <date>.zip`, `Replace <date>.zip`, `Align <date>.zip` or `Transform <date>.zip`, holding `report.csv` and the workbooks that changed, or the same files in a folder you choose. | A workbook is only released after it has been rebuilt, read back and checked to differ from the original in exactly the parts the recipe names, and it has the same bytes Preview described; if not, the row says not released and the file is not written. Stopping a Get leaves only complete files. When a set holds signed macro projects, Get asks once for the whole set before removing the signatures. |
+| Preview | The result table. Nothing is written. | Every action in every file, with the verdict it would get: changed, unchanged, skipped, refused, failed, cancelled or not saved. |
+| Get | `Inject <date>.zip`, `Replace <date>.zip`, `Align <date>.zip` or `Transform <date>.zip`, holding `report.csv` and the workbooks that changed, or the same files in a folder you choose. | A workbook is only released after it has been rebuilt, read back and checked to differ from the original in exactly the parts the recipe names, and it has the same bytes Preview described; if not, the row says not saved on screen and `not-released` in `report.csv`, and the file is not written. Stopping a Get leaves only complete files. When a set holds signed macro projects, Get asks once for the whole set before removing the signatures. |
 | Export everything | `Collect <date>.zip`: `index.xlsx`, `report.csv`, and a folder for each workbook holding its queries (`queries/`, as `.m` files) and modules (`modules/`, as `.bas`, `.cls` or `.frm` files). | Every query and module of every workbook that could be read, with a hash. A file that was skipped or failed is a row in the report with its reason. |
 
 What a `transform` recipe writes depends on `output.mode`:
@@ -145,13 +145,13 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 
 | Code | What the person sees |
 | --- | --- |
-| `file.tooLarge` | This file is larger than 200 MB. |
+| `file.tooLarge` | This file is too large to open safely. It is over 200 MB, or it holds more data than Quoin can handle once opened. |
 | `file.notWorkbook` | This is not an Excel workbook. |
 | `file.encrypted` | This workbook is encrypted. Remove the password in Excel first. |
 | `file.xls` | Legacy .xls files are not supported. Save as .xlsx or .xlsm in Excel. |
-| `file.xlsb` | Binary workbooks (.xlsb) are not supported. |
+| `file.xlsb` | Binary workbooks (.xlsb) are not supported. Save a copy as .xlsx or .xlsm in Excel. |
 | `file.unsupportedExtension` | Skipped. Quoin opens .xlsx, .xlsm, .xltx and .xltm files. |
-| `file.lockFile` | Skipped. This is an Excel lock file. |
+| `file.lockFile` | Skipped. This is the temporary file Excel keeps while a workbook is open. |
 | `pool.cancelled` | Cancelled. No output was written for this file. |
 | `output.zipTooLarge` | These outputs exceed what one zip can hold. Choose a folder or fewer files. |
 | `recipe.newer` | This recipe is from a newer version of Quoin and was not opened. |
@@ -162,28 +162,28 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 | `recipe.binary` | This is not a text file, so it was not opened as a recipe. |
 | `recipe.name` | Give the recipe a name before saving it. |
 | `recipe.storeFull` | Quoin cannot keep more recipes in this browser. Delete one, or download it as a file. |
-| `pq.none` | This workbook has no queries. |
+| `pq.none` | This workbook has no Power Query queries, and Quoin cannot create the first one. Nothing was changed. |
 | `file.strict` | Strict Open XML workbooks are not supported. |
 | `file.ods` | OpenDocument spreadsheets are not supported. |
-| `xml.doctype` | This file contains XML features Quoin does not open. |
-| `pq.format` | This workbook's query data uses a format Quoin does not write. |
-| `vba.unreadable` | Could not read the VBA project. |
-| `vba.locked` | This VBA project is locked in Excel. Shown read-only. |
-| `vba.codepage` | This character cannot be saved in code page {cp}. |
+| `xml.doctype` | This workbook contains XML features that Quoin does not open. Open it in Excel, save a copy and try that copy. |
+| `pq.format` | The query data in this workbook is damaged or in a form Quoin cannot change. Nothing was changed. |
+| `vba.unreadable` | Could not read the macros (the VBA project). |
+| `vba.locked` | The macros in this workbook are locked in Excel, so Quoin cannot change them. Nothing was changed. |
+| `vba.codepage` | This character is not in the character set (code page {cp}) the macros are stored in, so it cannot be saved. |
 | `vba.nul` | Line {line}, column {col}: a null character cannot be saved in a macro. |
-| `vba.surrogate` | Line {line}, column {col}: this is half of a character pair and cannot be saved. |
-| `vba.encoding` | Line {line}, column {col}: {char} cannot be saved in code page {cp}. Replace or remove it. |
+| `vba.surrogate` | Line {line}, column {col}: this is half of a symbol (such as an emoji), which cannot be saved. Remove it or use the whole symbol. |
+| `vba.encoding` | Line {line}, column {col}: {char} is not in the character set (code page {cp}) the macros are stored in, so it cannot be saved. Replace or remove it. |
 | `vba.lineLength` | Line {line} is {n} characters long. VBA allows {max} on a line. |
 | `vba.attribute` | Line {line} starts with Attribute. Those lines are kept out of the editor; remove this one. |
 | `vba.tooLarge` | This macro is larger than {max} bytes. |
 | `vba.signature` | The VBA project was signed. Editing removes the signature. |
 | `m.parse` | {message} |
-| `m.timeout` | Stopped after {s} s. |
+| `m.timeout` | Stopped: the {s}-second time limit was reached. |
 | `m.rows` | Stopped at {n} rows. |
-| `m.depth` | Stopped: recursion is too deep. |
+| `m.depth` | Stopped: this needed more steps than Quoin allows. If the query calls itself, make sure it ends. If you searched with a pattern, make the pattern simpler. |
 | `zip.eocd`, `zip.central`, `zip.local`, `zip.range`, `zip.size`, `zip.crc`, `zip.inflate`, `zip.name`, `zip.duplicate` | The file is damaged and could not be read. Open it in Excel, save a copy and try that copy. |
-| `zip.method` | This file uses a compression method quoin does not read. Open it in Excel and save a copy. |
-| `zip.zip64` | This file uses ZIP64 storage, which quoin does not read. Open it in Excel and save a copy. |
+| `zip.method` | This file uses a compression method Quoin does not read. Open it in Excel and save a copy. |
+| `zip.zip64` | This file uses ZIP64 storage, which Quoin does not read. Open it in Excel and save a copy. |
 | `zip.encrypted` | This file is password protected. Remove the password in Excel first. |
 | `zip.write` | The workbook could not be assembled. Nothing was downloaded; try again. |
 | `limit.total`, `limit.entry`, `limit.cfb`, `limit.ratio`, `limit.entries` | This file is too large or too deeply compressed to open safely. Remove large parts in Excel and try again. |
@@ -193,8 +193,8 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 | `vba.dir` | The macro project index is damaged and could not be read. |
 | `vba.unknown` | A macro in the project was not found. Reopen the file and try again. |
 | `vba.compress` | The macro code could not be compressed. Nothing was downloaded. |
-| `check.vba`, `check.query`, `check.part` | The saved file did not match the edits, so nothing was downloaded. Copy the details and report them. |
-| `xml.parse` | A part of the workbook is not valid XML and could not be read. |
+| `check.vba`, `check.query`, `check.part` | The saved file did not match the edits, so nothing was downloaded. Use Copy details and report them. |
+| `xml.parse` | A part of the workbook is not valid XML and could not be read. Open the file in Excel, save a copy and try that copy. |
 | `xml.edit` | A part of the workbook could not be edited safely. Nothing was changed. |
 | `pq.unknown`, `pq.section`, `pq.package`, `pq.length` | This workbook's query data could not be read. The queries are not shown. |
 | `opc.contentTypes` | The workbook index is damaged and could not be read. |
@@ -203,41 +203,42 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 | `write.verify` | The saved file did not read back the same as what was written, so it may be damaged. Save it again or download it instead. |
 | `write.selfcheck` | The file could not be written safely. Nothing was downloaded. |
 | `skip.notApplicable` | Nothing in this file matches the recipe. The file was left as it is. |
-| `skip.noMatchingUnit` | No sheet in this file matches the scope. The file was left as it is. |
+| `skip.noMatchingUnit` | No sheet or table in this file matches the scope. The file was left as it is. |
 | `refused.exists` | This name is already used in the file. Nothing was changed. |
 | `refused.name` | This name cannot be used. Nothing was changed. |
 | `refused.duplicate` | The recipe targets the same query or module twice in this file. Nothing was changed. |
-| `refused.moduleKind` | This kind of module is not edited here. Nothing was changed. |
-| `refused.noMacros` | This file has no macro project. Nothing was changed. |
+| `refused.moduleKind` | This module cannot be removed here. Only standard modules and class modules can be removed; the code of a sheet or of ThisWorkbook can be edited but not removed. Nothing was changed. |
+| `refused.noMacros` | This file has no macro project, and Quoin cannot create one. Nothing was changed. |
 | `refused.unsupported` | Renaming a module is not supported. Nothing was changed. |
-| `refused.loaded` | This query loads to the workbook, so it cannot be removed. Nothing was changed. |
+| `refused.loaded` | This query's results are in the workbook (in a table or a connection), so it cannot be removed. Nothing was changed. |
 | `refused.usedBy` | Other queries use this one, so it cannot be removed. Nothing was changed. |
-| `refused.renameLoaded` | This query loads to the workbook, so it cannot be renamed. Nothing was changed. |
+| `refused.renameLoaded` | This query's results are in the workbook (in a table or a connection), so it cannot be renamed. Nothing was changed. |
 | `refused.referenced` | Other queries refer to this name, so it cannot be renamed. Nothing was changed. |
 | `refused.tooLarge` | This table has more rows or columns than a sheet holds. Nothing was written. |
 | `refused.cellTooLong` | A cell holds more text than a sheet cell can. Nothing was written. |
-| `refused.inPlaceHeld` | Writing in place is not released yet. Nothing was written. |
-| `refused.excelComputeHeld` | Letting Excel compute on open is not released yet. Nothing was written. |
-| `skip.missingColumn`, `unit.missingColumn` | A column or field this query reads is not in this unit, so it was skipped. The other units are not affected. |
-| `unit.parse` | The query could not be parsed for this unit. Nothing was written. |
-| `unit.error` | The query failed for this unit. Nothing was written. |
-| `unit.notTable` | The query returned a value of kind {detail}, not a table, so there is nothing to write for this unit. |
-| `unit.binding` | The query needs the source {detail}, which cannot be read in a batch. Nothing was written. |
-| `unit.nameCollision` | The sheet {detail} has the same name as a table or query in the workbook, so it cannot be read as a source. Nothing was written. |
-| `unit.missing` | The sheet or table {detail} is no longer in the file. Nothing was written for this unit. |
-| `scope.headerOnSheets` | The option to use only sheets with a header row applies to tables, not sheets. Turn it off or scope the recipe to tables. |
-| `scope.needsInspect` | Some files must be inspected before the sheets that hold data can be told apart. Preview again once they are inspected. |
+| `refused.cellInvalid` | A cell or a column name holds text that a sheet cannot store. Nothing was written. |
+| `refused.inPlaceHeld` | Writing in place is not available yet. Nothing was written. |
+| `refused.excelComputeHeld` | Letting Excel compute on open is not available yet. Nothing was written. |
+| `skip.missingColumn` | A column or field this query reads is not in this sheet or table, so it was skipped. The other sheets and tables are not affected. |
+| `unit.parse` | The query could not be parsed for this sheet or table. Nothing was written. |
+| `unit.error` | The query failed for this sheet or table. Nothing was written. |
+| `unit.notTable` | The query returned a value of type {detail}, not a table, so there is nothing to write for this sheet or table. |
+| `unit.binding` | The query needs the source {detail}, which Quoin cannot open itself when it runs on many files. Nothing was written. |
+| `unit.nameCollision` | The sheet {detail} has the same name as a table or query in the workbook, so Quoin cannot read it. Nothing was written. |
+| `unit.missing` | The sheet or table {detail} is no longer in the file. Nothing was written for it. |
+| `scope.headerOnSheets` | The option to use only sheets with a header row works on tables, not sheets. Turn it off or scope the recipe to tables. |
+| `scope.needsInspect` | Quoin is still reading some files to find their data sheets. Wait, then preview again. |
 | `scope.pattern` | The pattern {detail} is not a valid regular expression. Correct it in the scope. Nothing was changed. |
-| `output.nameTaken` | This output has the same name as a table in the workbook, so later units cannot read it. This unit was written. |
-| `output.range` | The output range must be text such as A1, or left empty. Nothing was changed. |
-| `align.sourceChanged` | The version this recipe aligns to has changed. Preview again. |
-| `align.unreadable` | The version this recipe aligns to could not be read. Nothing was changed. |
-| `align.noSource` | No file in this set holds the version this recipe aligns to. Add the file that has it. |
-| `verify.readBack` | The result did not read back the same as what was written, so it was not released. |
-| `pool.failed` | The worker stopped while it handled this file. Nothing was written for it. |
+| `output.nameTaken` | This output has the same name as a table in the workbook, so later sheets and tables cannot read it. This one was written. |
+| `output.range` | The output range must be a cell address such as A1, or left empty. Nothing was changed. |
+| `align.sourceChanged` | The version that every file should match has changed. Preview again. |
+| `align.unreadable` | The version that every file should match could not be read. Nothing was changed. |
+| `align.noSource` | No file in this set holds the version that every file should match. Add the file that has it. |
+| `verify.readBack` | The result did not read back the same as what was written, so it was not saved. |
+| `pool.failed` | Quoin stopped working on this file before it finished, so nothing was written for it. Run it again. |
 | `plan.invalid` | This recipe cannot be applied to this set. Nothing was changed. |
 | `plan.stale` | The files or the recipe changed after the preview. Preview again before you run it. |
-| `verify.planDrift` | Not released. The output differs from its preview. Report this file. |
+| `verify.planDrift` | Not saved. The output differs from its preview. Report this file. |
 | `vba.confirmNeeded` | Running removes the signature from {count} signed macro projects. Confirm to continue. |
 | `recipe.patternAdd` | A recipe cannot add a query or module by pattern. Name the one to add. |
 | `output.failed` | The outputs could not be written. Nothing was downloaded. |
@@ -273,11 +274,11 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 - It does not read the data model (`xl/model`).
 - It opens `.xlsx`, `.xlsm`, `.xltx` and `.xltm`. It does not open `.xls`, `.xlsb`, OpenDocument, Strict Open XML and password-protected workbooks, and says so for each file with a message, in the Files list and in `report.csv`: a file skipped by its name (an extension Quoin does not open, an Excel lock file) is `skipped`, a file Quoin refuses to open (damaged, encrypted, too large, a workbook of another kind) is `refused`.
 - A VBA project that is locked for viewing, uses an unsupported code page, or does not parse cleanly is shown read-only. Editing a signed project removes its signature, after you confirm.
-- Real Excel has been tried, but not case by case. On 2026-11-24 a person opened the 13 files of the Excel pack in desktop Excel, and on 2026-12-05 the files of the Excel kit and of a second set on a Windows machine: no file showed a repair message, and the outputs looked right to them. They had little time and did not try everything by hand, no `RESULTS.csv` came back, and the checks in [`docs/observations.md`](docs/observations.md) are still not ticked one by one. Whether in-place output or Excel computing on open keeps macros, queries, pivot tables and charts working was not exercised by hand, which is why neither is built.
+- Real Excel has been tried, but not case by case. On 2026-11-24 a person opened the 13 files of the Excel pack in desktop Excel, and on 2026-12-05 the files of the Excel kit and of a second set on a Windows machine: no file showed a repair message, and the outputs looked right to them on 2026-12-05; on 2026-11-24 the person did not review the contents. They had little time and did not try everything by hand, no `RESULTS.csv` came back, and the checks in [`docs/observations.md`](docs/observations.md) are still not ticked one by one. Whether in-place output or Excel computing on open keeps macros, queries, pivot tables and charts working was not exercised by hand, which is why neither is built.
 - Writing in place and Excel compute are held. A recipe that asks for either is refused row by row until the in-place case X03 of the Excel kit has been run by hand in desktop Excel.
 - The single-file workbench of the `beta` line is not in this version: the navigator, tabs and split editor, step reordering and history, the result dock, the dependency graph, the Problems list, the Sources inventory, and find and replace across queries and macros. [`docs/fable/beta/DELTA.md`](docs/fable/beta/DELTA.md) lists each group.
 - The macro analysis of the `beta` line (outline, structure checks, call graph, links from macros to queries, run plan) and its M completion, signature help and references are not here either.
-- The browser suite runs on Chromium, Firefox and WebKit in continuous integration (`.github/workflows/browsers.yml`). It has not been run in Safari on a Mac or in a browser on a phone. A few tests are skipped on an engine that cannot run them: the PDF test off Chromium, the touch test on Firefox, offline start on WebKit, the real Ctrl+C test on WebKit, and the forced colours test off Chromium. The visual, memory and performance specs run on Chromium only. [`docs/fable/lanes/NOTES-harness.md`](docs/fable/lanes/NOTES-harness.md) lists each skip and why.
+- The browser suite runs on Chromium, Firefox and WebKit in continuous integration (`.github/workflows/browsers.yml`). It has not been run in Safari on a Mac or in a browser on a phone. A few tests are skipped on an engine that cannot run them: the PDF test off Chromium, the touch test on Firefox, offline start on WebKit, the real Ctrl+C test on WebKit, the forced colours test off Chromium, the clear-pseudo-element and scrollbar tests off Chromium, and the catastrophic-pattern stop on WebKit. The visual, memory and performance specs run on Chromium only. [`docs/fable/lanes/NOTES-harness.md`](docs/fable/lanes/NOTES-harness.md) lists each skip and why.
 
 ## Privacy
 

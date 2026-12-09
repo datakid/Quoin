@@ -59,14 +59,19 @@ export async function executeFilePlan(bytes, meta, filePlan, options) {
   const unit = filePlan.units[0] || null;
   const warnings = wb.warnings.map((w) => (w.part ? { code: w.code, part: w.part } : { code: w.code }));
   const stamp = (r) => ({ ...r, run_id: options.runId || '', duration_ms: Math.round(performance.now() - started) });
+  const absent = (a) => {
+    if (a.target.type === 'query') return wb.mashup && wb.mashup.error ? { verdict: 'refused', reason_code: 'pq.format' } : { verdict: 'skipped', reason_code: 'skip.notApplicable' };
+    return wb.vba && wb.vba.error ? { verdict: 'refused', reason_code: wb.vba.error } : { verdict: 'skipped', reason_code: 'skip.notApplicable' };
+  };
   if (!items.length) {
-    return { fileId: filePlan.fileId, bytes: null, sha256: null, changes: [], warnings, rows: [row(meta, unit, stamp({ verified: true }))] };
+    const unread = filePlan.actions.map((a) => row(meta, unit, stamp(absent(a))));
+    return { fileId: filePlan.fileId, bytes: null, sha256: null, changes: [], warnings, rows: unread.length ? unread : [row(meta, unit, stamp({ verified: true }))] };
   }
   const zip = await zipFiles(items.map((i) => i.file), { now: zipClock(options.now) });
   const names = await readBack(zip, items);
   const rows = filePlan.actions.map((a) => {
     const at = items.findIndex((i) => i.type === a.target.type && i.name === a.target.name);
-    if (at < 0) return row(meta, unit, stamp({ verdict: 'skipped', reason_code: 'skip.notApplicable' }));
+    if (at < 0) return row(meta, unit, stamp(absent(a)));
     if (!names) return row(meta, unit, stamp({ verdict: 'not-released', reason_code: 'verify.readBack', old_hash: items[at].hash, new_hash: items[at].hash }));
     return row(meta, unit, stamp({ old_hash: items[at].hash, new_hash: items[at].hash, output: names[at], verified: true }));
   });

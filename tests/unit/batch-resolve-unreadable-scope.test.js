@@ -227,7 +227,7 @@ test('S16 recorded: query data that reads with model warnings is not damaged dat
   assert.deepEqual(await rowsFor(none, 'query add'), ['failed:pq.format@AddedQuery']);
 });
 
-test('S16 recorded: a collect run over a file whose queries or macros cannot be read says nothing about them', async () => {
+test('S16-4: a collect run over a file whose queries or macros cannot be read refuses that half and still collects the other', async () => {
   const collect = parseRecipe(JSON.stringify({ recipe: 'collect', v: 1 })).recipe;
   const out = {};
   for (const name of ['healthy', 'queries', 'macros', 'both']) {
@@ -236,7 +236,12 @@ test('S16 recorded: a collect run over a file whose queries or macros cannot be 
     const ix = await indexWorkbook(bytes, meta);
     const plan = resolvePlan(collect, [ix], { now: NOW });
     const res = await executeFilePlan(bytes, meta, plan.files[0], { now: NOW, runId: 'r1', recipe: collect });
-    out[name] = res.rows.map((r) => r.verdict);
+    out[name] = res.rows.map((r) => r.verdict + (r.reason_code ? `:${r.reason_code}` : ''));
   }
-  assert.deepEqual(out, { healthy: Array(6).fill('unchanged'), queries: Array(3).fill('unchanged'), macros: Array(3).fill('unchanged'), both: ['unchanged'] });
+  assert.deepEqual(out, {
+    healthy: Array(6).fill('unchanged'),
+    queries: ['refused:pq.format', ...Array(3).fill('unchanged')],
+    macros: [...Array(3).fill('unchanged'), 'refused:cfb.header'],
+    both: ['refused:pq.format', 'refused:cfb.header']
+  });
 });

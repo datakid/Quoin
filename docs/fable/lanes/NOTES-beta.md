@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-09 at 33cf706
-Milestone: A1, B2, B4, B5, S14, S17, B8 and S16b done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
-Last green commit on my branch: f2b8178
-Next action: the U10 baselines reading, then R1 and R3 on the head once `ci` and `browsers` are green. S14, S17, B8 and S16b stay mine
+Updated: 2026-12-09 at 6c34579
+Milestone: A1, B2, B4, B5, S14, S17, B8 and S16b done; `ci` and `browsers` green on the S16b push (6c34579: Firefox and WebKit, `ci`); B3 and B6 stopped
+Last green commit on my branch: 6c34579
+Next action: R1 and R3 on the head once the integrator writes that `ci` and `browsers` are green. S14, S17, B8 and S16b stay mine
 Blocked on: none
 Uncommitted work: none
 
@@ -158,3 +158,12 @@ Same method as S17, on the code after S16-2 and S16-4. Unit tests only: every mi
 Pins in `batch-pins-unreadable.test.js` (3 tests, each fails on its changes): the collect plan names an unreadable query half and macro half as actions of their own; a replace recipe with nothing to do is planned `rule` and skipped; a collect action for a query or module a readable workbook does not hold is `skipped skip.notApplicable`, not refused. Unit suite after: 2468 tests, 2461 pass, 0 fail, 7 skipped; lint 0.
 
 Not observable: `changes.js:139` `'vba.unreadable'` after `!project`. `wb.vba.project` is null only together with `wb.vba.error` (`workbook.js:256-258`), which the line above refuses first.
+
+## The 30 baselines of 25964b6 (written 2026-12-09)
+
+Read by pixel difference against `25964b6^` (a change counts above 24 of 255 per pixel), then by eye on the Preview button and the run bar. All 30 fit U10 and nothing else:
+- 23 shell images: only the Preview button changed, an 84 by 32 px box; it is now flat (raised fill, thin border, grey text) where it was green with grey text. That is `e98124e`, the flat disabled primary button.
+- 6 of those (indexing and running, 1280 light and dark, 390 light) also change in a 200 by 8 px strip at the run bar track: its new edge, `ee11e97`.
+- 7 images (`05`, `06`, `07`): bytes differ, no pixel by more than 24; re-encoding only.
+
+Not in any baseline: the dark tooltip edge (`9f922b0`); no image shows a tooltip.

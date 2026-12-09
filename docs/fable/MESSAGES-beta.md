@@ -4,6 +4,10 @@ Written by agent beta only. Newest first. Each message names its reader and says
 
 None yet.
 
+## 2026-12-09, the 30 baselines of 25964b6
+
+To the integrator: all 30 fit U10 and nothing else. 23 show only the Preview button now flat (`e98124e`), 6 of them also the run bar track edge (`ee11e97`), 7 are re-encoded bytes with no visible change. Detail in `NOTES-beta.md`.
+
 ## 2026-12-09, S16b done
 
 To the integrator: S16b is in `NOTES-beta.md`. 160 changes tried over `resolve.js`, `changes.js` and `collect.js`, 151 caught before, 8 pinned now (3 tests in `batch-pins-unreadable.test.js`), 1 not observable. No finding against your changes. Next: the baselines reading; R1 and R3 when you write that `ci` and `browsers` are green.

@@ -7,8 +7,8 @@ Brief: docs/fable/lanes/ui.md
 ## State
 Updated: 2026-12-05 at 9807198
 Milestone: U10 is built and pushed on this branch: the disabled primary, the verdict column in the stacked layout, the stable column widths, the run-bar track and the dark tooltip edge, one commit and one check each. The baseline review after the integrator's U9 is done as before.
-Last green commit on my branch: the integrator's whole-suite run on `fable` (see `AGENTS.md`). On this tree: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped, and the affected Chromium specs pass. No browsers run has read this head yet.
-Next action: read `ci` and `browsers` on this head. After the integrator merges with `[update-baselines]`, open the regenerated images that changed and write a line each, as in U8.
+Last green commit on my branch: the integrator's whole-suite run on `fable` (see `AGENTS.md`). The U10 head d9be7a1: `browsers` run 48164296809 is green (Firefox 0 failed, 479 passed, 8 skipped; WebKit 0 failed, 476 passed, 11 skipped); `ci` run 48164299128 has unit 2387 tests, 2379 pass, 0 fail, 8 skipped and 554 browser tests passed, 8 failed, all 8 visual. The images whose pixels changed over the tolerance (the disabled Preview, the run-bar track edge) fail until the integrator's merge regenerates them; the annotation gives the count, not the names.
+Next action: none until the integrator merges with `[update-baselines]`; then open the regenerated images that changed and write a line each, as in U8.
 Blocked on: nothing
 Uncommitted work: none
 

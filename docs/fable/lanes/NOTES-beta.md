@@ -5,7 +5,7 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-09 at 73e4236
+Updated: 2026-12-09 at 33cf706
 Milestone: A1, B2, B4, B5, S14, S17 and B8 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
 Last green commit on my branch: f2b8178
 Next action: none queued; the integrator gives the next task. S14, S17 and B8 stay mine

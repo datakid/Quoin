@@ -210,21 +210,21 @@ async function warnedMashup(sectionText) {
   return withPart(cases.healthy, 'customXml/item1.xml', () => wrapMashup(bin));
 }
 
-test('S16 recorded: query data that reads with model warnings is not damaged data, and says failed rather than refused when it holds queries', async () => {
+test('S16-2: query data that reads with model warnings is refused for every recipe that would write to it, whether it holds queries or not', async () => {
   const withQueries = await warnedMashup(null);
   const first = await rowsOf(withQueries, RECIPES['query add']);
   assert.deepEqual([first.ix.pq.reason, first.ix.queries.length, first.ix.warnings.map((w) => w.code)], ['pq.format', 3, ['pq.version']]);
   const rowsFor = async (bytes, name) => (await rowsOf(bytes, RECIPES[name])).rows.map((r) => R(r.verdict, r.reason_code, r.unit));
-  assert.deepEqual(await rowsFor(withQueries, 'query replace by name'), ['failed:pq.format@RawInput']);
-  assert.deepEqual(await rowsFor(withQueries, 'query add'), ['failed:pq.format@AddedQuery']);
-  assert.deepEqual(await rowsFor(withQueries, 'align query'), ['failed:pq.format@RawInput']);
-  assert.deepEqual(await rowsFor(withQueries, 'code in m'), ['unchanged@fGetNamedRange', 'failed:pq.format@RawInput', 'unchanged@FinalTable']);
+  assert.deepEqual(await rowsFor(withQueries, 'query replace by name'), ['refused:pq.format@RawInput']);
+  assert.deepEqual(await rowsFor(withQueries, 'query add'), ['refused:pq.format@AddedQuery']);
+  assert.deepEqual(await rowsFor(withQueries, 'align query'), ['refused:pq.format@RawInput']);
+  assert.deepEqual(await rowsFor(withQueries, 'code in m'), ['refused:pq.format@fGetNamedRange', 'refused:pq.format@RawInput', 'refused:pq.format@FinalTable']);
   const none = await warnedMashup('section Section1;\r\n');
   const empty = await rowsOf(none, RECIPES['query add']);
   assert.deepEqual([empty.ix.pq.reason, empty.ix.queries.length], ['pq.format', 0]);
-  assert.deepEqual(await rowsFor(none, 'query replace by name'), ['skipped:skip.notApplicable@RawInput']);
-  assert.deepEqual(await rowsFor(none, 'code in m'), ['skipped:skip.notApplicable@(queries)']);
-  assert.deepEqual(await rowsFor(none, 'query add'), ['failed:pq.format@AddedQuery']);
+  assert.deepEqual(await rowsFor(none, 'query replace by name'), ['refused:pq.format@RawInput']);
+  assert.deepEqual(await rowsFor(none, 'code in m'), ['refused:pq.format@(queries)']);
+  assert.deepEqual(await rowsFor(none, 'query add'), ['refused:pq.format@AddedQuery']);
 });
 
 test('S16-4: a collect run over a file whose queries or macros cannot be read refuses that half and still collects the other', async () => {

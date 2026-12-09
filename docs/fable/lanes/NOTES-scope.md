@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-07 at WIP, see the next commit
+Updated: 2026-12-07 at a6c41b0
 Milestone: S1 to S13 and S15 done and handed back; S16 in progress, not handed back (its status is in the section "S16 status at the stop"); S14 is agent beta's
-Last green commit on my branch: 00ca42c (CI green). Since then: merge 8848102 of origin/fable, then the WIP commit (S16 folded tests, the `warned` kind; one coverage assertion red)
+Last green commit on my branch: 00ca42c (CI green). Since then: merge 8848102 of origin/fable, then the WIP commit a6c41b0 (S16 folded tests, the `warned` kind; one coverage assertion red)
 Next action: (1) a fresh chat asks the user for a GitHub token (AGENTS.md rule 4) and keeps it in a file outside the repo, never in a commit or note; (2) `git fetch origin`, `git merge origin/fable`, read the integrator's State and the new lines of `MESSAGES-scope.md`; (3) in `tests/unit/batch-transform-generated.test.js` the coverage test asserts `macros damaged >= 12`, the run gives 11: lower it to 10, or raise `GEN16` to 80, and check `warned >= 3` once it runs; (4) run lint, `tests/unit/batch-resolve-unreadable.test.js`, `tests/unit/batch-resolve-unreadable-matrix.test.js`, the generated test and the full unit suite; commit; push; `node scripts/handover-check.mjs scope`; then hand S16 back with requests S16-1 to S16-4 (already in `MESSAGES-scope.md`)
 Blocked on: nothing in the repo; the token used in this session returned 200 at the start of 2026-12-07, but a fresh chat's sandbox may not have it
 Uncommitted work: none after the WIP commit

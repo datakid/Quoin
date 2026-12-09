@@ -8,11 +8,6 @@ Brief: docs/fable/lanes/ui.md
 Updated: 2026-12-05 at 24bcff4
 Milestone: U10 is done and pushed on `fable-trunk-handover` (five findings, one commit and one check each, see "U10 layout and colour findings"). The integrator merged it and regenerated the baselines in `25964b6` (merged as `14f39dc`). I am partway through reading those regenerated images and writing one line each in "U10 baseline review". That review is NOT finished.
 Last green commit on my branch: `d9be7a1` (browsers run 48164296809 green: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed. `ci` run 48164299128 failed only on 8 visual images, which the regeneration now covers). No CI run has read the regenerated head yet.
-Review progress (regenerated images, old = `25964b6^`, new = `25964b6`):
-- Opened and read: `fable-shell-done`, `-doneWithFailures`, `-empty`, `-ready` at 1280x800 light and dark; `fable-shell-matrix` and `fable-shell-previewing` at 1280x800 light and dark. The change in each is the disabled Preview button only: the dark one went from a mid-green fill with dark text to the raised surface with muted text; the light one went from pale green to white with grey text. Both read as disabled and not as the accent.
-- Built but NOT yet opened: crop sheets for `fable-shell-indexing`, `fable-shell-running` (1280) and four 390x844 images (`/tmp/bl4/s3.png`..`s5.png` in the old sandbox, which will be gone; recompute with the snippet in the Resume section).
-- NOT yet looked at: the 05-, 06- and 07- regenerated images (I excluded them from the sheets), and the run-bar track edge in the running images.
-- Not yet confirmed: that no 1280 matrix image changed in column widths or the verdict column. The two matrix images I opened show only the Preview button change.
 Blocked on: nothing for my own work.
 Next action: (1) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc`; (2) finish the review above and write one line per image in "U10 baseline review"; (3) read CI on the regenerated head when it is pushed.
 Uncommitted work: none
@@ -196,6 +191,15 @@ One commit per finding, each with a check in `tests/e2e/fable-final-walk.spec.js
 I opened the result at 375 (hidden and shown) and 768 (shown), the run bar in both themes and the disabled Preview in both themes. Left as they were: the home hint's missing folder button, the topbar file name at 390 and the "Sheet or table" title are in Needed.
 
 Results here: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped; the walk, matrix, grid, grid-limits and native-controls specs pass on Chromium. The images that change when you merge with the tag: every state with a disabled Preview (`ready`, `indexing`, `previewing`, `running`, `done`, `doneWithFailures`, the empty and file states at 1280 and 390, both themes), every image with the run bar (the track edge), and none of the matrix images at 1280. I read them as in U8 after that.
+
+## U10 baseline review: where it stopped
+
+Regenerated images (old = `25964b6^`, new = `25964b6`). Read them, then write one line each under the table in this section.
+- Opened and read: `fable-shell-done`, `-doneWithFailures`, `-empty`, `-ready` at 1280x800 light and dark; `fable-shell-matrix` and `fable-shell-previewing` at 1280x800 light and dark. The change in each is the disabled Preview button only: the dark one went from a mid-green fill with dark text to the raised surface with muted text; the light one went from pale green to white with grey text. Both read as disabled and not as the accent.
+- Built but NOT yet opened: crop sheets for `fable-shell-indexing`, `fable-shell-running` (1280) and four 390x844 images (`/tmp/bl4/s3.png`..`s5.png` in the old sandbox, which will be gone; recompute with the snippet in the Resume section).
+- NOT yet looked at: the 05-, 06- and 07- regenerated images (I excluded them from the sheets), and the run-bar track edge in the running images.
+- Not yet confirmed: that no 1280 matrix image changed in column widths or the verdict column. The two matrix images I opened show only the Preview button change.
+
 
 ## Open
 

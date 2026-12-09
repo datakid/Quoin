@@ -2,9 +2,9 @@
 
 ## State
 
-Updated: 2026-12-09 at 9da94b0
-Milestone: W1 to W11 done and pushed; nothing in progress. On the merge 9da94b0 (the integrator's final code head 6c34579 plus notes; the last merge brought agent beta's notes only, no code): lint 0 findings, unit 2468 tests, 2461 pass, 0 fail, 7 skipped, 0 todo; the 29 writer browser specs pass on Chromium here (12 and 17 in two slices); Firefox and WebKit are the integrator's runs on 6c34579 (0 failed). The integrator's `mashupBlocked` in `changes.js` (my file, applied by them for S16-2) is held by S15 and S16-2 of the unit tests: replaced by `() => false` in a scratch copy it fails both
-Last green commit on my branch: 9da94b0
+Updated: 2026-12-09 at c254d50
+Milestone: W1 to W11 done and pushed; nothing in progress. On the head c254d50 of `fable` (the integrator's final verdict is in `PROGRESS.md`): lint 0 findings; unit 2488 tests, 2488 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed (the 7 oracle tests skip on the CI runner until `ci.yml` has the two steps); ownership check clean. Still open and not mine: the `ci.yml` oracle steps (W9 note 3, integrator's file, unchanged on `fable`) and the pack case for `connect` (DECIDED 7 keeps `connect` opt-in)
+Last green commit on my branch: c254d50
 Next action: read the "To Writer" lines of `docs/fable/MESSAGES-integrator.md` after `git fetch origin` and `git merge origin/fable`; the integrator's last word is no job for the Writer unless a merge brings one, so with none, run `node scripts/handover-check.mjs writer` and report READY; owed by the integrator and not by me: the `ci.yml` oracle steps (W9 note 3) and the word on the pack case for `connect`; the Excel sitting is closed on the person's finding of 2026-12-05 and only case X03 stays open
 Blocked on: none
 Uncommitted work: none

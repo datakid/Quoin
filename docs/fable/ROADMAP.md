@@ -54,7 +54,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | U6.1 | remove `aria-pressed` from the show and hide unchanged button (`DECIDED.md` item 19), a note row, before D1: done (`f42654c`, merged `ec23e4e`) | done |
 | trunk agent | U7 | no native browser controls in `grid.js` and `set/shell.js` (`DECIDED.md` item 20): done and merged: the progress bar (U7.1, `a7f7da2`), the search clear button (U7.2, `99de668`), `data-tip` for the grid titles with an accessible description (U7.3, `f973e6f`), the scroll bar guard (U7.4, `1521f5a`), the four-core numbers in `performance.md` (`413fa56`); `NATIVE_CONTROL_DEBT` is deleted | done |
 | trunk agent | D1 | README checked claim by claim against code and tests: done (`93801c7`, the `## License` section `2d73b56`, merged `fd20433`; the README line is `tests/unit/licence.test.js` T-LIC-4) | done |
-| trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item: covers items 1 to 23 (merged `fd20433`); left: item 24 and whatever S10, W8 and the beta work decide | S5, W5 for their text; starts without them |
+| trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item: covers items 1 to 24 (merged `fd20433`, `925175b`) and, by the integrator on 2026-12-09, items 25 to 31 (entry 36); nothing left | S5, W5 for their text; starts without them |
 | trunk agent | D3 | `FINAL-GATE.md`: sections 9 and 10 row by row with evidence | nothing |
 | trunk agent | D3 | `FINAL-GATE.md`: done (`c474e11`, merged `0fd395c`); the review agent's R3 found no `done` row wrong |  done |
 | trunk agent | D4 | prepared replacement text for the Excel sitting outcomes: done (`50e64f4`, in `NOTES-docs.md`) | done |

@@ -2,11 +2,11 @@
 
 ## State
 
-Updated: 2026-12-09 at 0f32119
-Milestone: W1 to W11 done and pushed; nothing in progress. On the head 24bcff4 (the integrator's final code head 6c34579 plus notes): lint 0 findings, unit 2468 tests, 2461 pass, 0 fail, 7 skipped, 0 todo; the 29 writer browser specs pass on Chromium here (12 and 17 in two slices); Firefox and WebKit are the integrator's runs on 6c34579 (0 failed). The integrator's `mashupBlocked` in `changes.js` (my file, applied by them for S16-2) is held by S15 and S16-2 of the unit tests: replaced by `() => false` in a scratch copy it fails both
-Last green commit on my branch: 0f32119
+Updated: 2026-12-09 at 9da94b0
+Milestone: W1 to W11 done and pushed; nothing in progress. On the merge 9da94b0 (the integrator's final code head 6c34579 plus notes; the last merge brought agent beta's notes only, no code): lint 0 findings, unit 2468 tests, 2461 pass, 0 fail, 7 skipped, 0 todo; the 29 writer browser specs pass on Chromium here (12 and 17 in two slices); Firefox and WebKit are the integrator's runs on 6c34579 (0 failed). The integrator's `mashupBlocked` in `changes.js` (my file, applied by them for S16-2) is held by S15 and S16-2 of the unit tests: replaced by `() => false` in a scratch copy it fails both
+Last green commit on my branch: 9da94b0
 Next action: read the "To Writer" lines of `docs/fable/MESSAGES-integrator.md` after `git fetch origin` and `git merge origin/fable`; the integrator's last word is no job for the Writer unless a merge brings one, so with none, run `node scripts/handover-check.mjs writer` and report READY; owed by the integrator and not by me: the `ci.yml` oracle steps (W9 note 3) and the word on the pack case for `connect`; the Excel sitting is closed on the person's finding of 2026-12-05 and only case X03 stays open
-Blocked on: push access, the user (the token pasted in the chat on 2026-12-09 is refused by GitHub with 401 Bad credentials on api.github.com and on git push; 0f32119 and the merge of origin/fable before it are local only)
+Blocked on: none
 Uncommitted work: none
 
 ## Milestones

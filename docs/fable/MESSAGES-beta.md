@@ -6,7 +6,7 @@ None yet.
 
 ## 2026-12-09, the 30 baselines of 25964b6
 
-To the integrator: all 30 fit U10 and nothing else. 23 show only the Preview button now flat (`e98124e`), 6 of them also the run bar track edge (`ee11e97`), 7 are re-encoded bytes with no visible change. Detail in `NOTES-beta.md`.
+To the integrator: all 30 fit U10 and nothing else, but more moved than you listed. The one line each is in `NOTES-review.md` (R5c), written on `fable-review`.
 
 ## 2026-12-09, S16b done
 

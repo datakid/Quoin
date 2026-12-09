@@ -6,9 +6,9 @@ Brief: docs/fable/lanes/beta.md
 
 ## State
 Updated: 2026-12-09 at 73e4236
-Milestone: A1, B2, B4, B5, S14 and S17 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
+Milestone: A1, B2, B4, B5, S14, S17 and B8 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
 Last green commit on my branch: f2b8178
-Next action: B8 (README against the repo). S14 and S17 stay mine
+Next action: none queued; the integrator gives the next task. S14, S17 and B8 stay mine
 Blocked on: none
 Uncommitted work: none
 
@@ -126,3 +126,20 @@ Pinned: every refusal code has words and comes back as itself; a failed file wit
 Not observable:
 - `shell.js:54` `>` to `>=`: at equal lengths the slice is empty either way.
 - `outputs.js:105` eight: the `1` and `0` returns and the equal-id cases; the sort reads only whether the result is below zero and ids are unique.
+
+## B8: `README.md` against the repo (written 2026-12-09 against `fable` c578a3d)
+
+Checked: the several-workbooks screens, recipes, runs and report, the error table, the limits against hostile files, "What it does not do", Privacy. Not repeated: the integrator's three kinds. Not checked: the single-workbook "What it does" list (outside the assignment).
+
+Wrong, each sent to the trunk agent in `MESSAGES-beta.md`:
+- Lines 148-240: 43 error-table rows carry words `ERRORS` no longer has (U9, 6de871b). Right text per row: `docs/fable/beta/B8-error-table.md`.
+- Line 218 and 144: `refused.cellInvalid` is missing, so the count is 125, not 124.
+- Line 221: `unit.missingColumn` has no entry in `ERRORS`; the report row is `skip.missingColumn` with the query's own message.
+- Line 57: the badges are Reading, Ready, Edited, Skipped, Refused and Failed, not "Ready, Skipped or Failed".
+- Lines 122, 123: the screen says Not saved and `report.csv` says `not-released`, not "not released".
+- Line 280: the engine-skip list leaves out the clear-pseudo-element and scrollbar tests off Chromium and the catastrophic-pattern stop on WebKit (`fable-matrix` 508, 527; `grid` 154; `fable-writer-replace-code` 92).
+- Line 276: "the outputs looked right" holds for 2026-12-05 only; on 2026-11-24 the person did not review the contents (`docs/observations.md:22`).
+
+Cannot check: the two Excel sittings themselves (a person; `observations.md` is the record); the `queries/` and `modules/` folder names and the `.bas`, `.cls`, `.frm` endings (I did not run a Collect).
+
+Confirmed, one line: the 20 button and screen words are in `strings.js`; recipe kinds, fields, values, defaults and tokens (`recipe.js`); the five JSON examples parse with no warnings; report and `index.xlsx` columns in order; the five zip names; the recipe drop cases (`main.js:362`); unchanged rows hidden with Show unchanged rows; the three storage keys and `quoin.recent` never written (`rememberSet` has no caller); visual, memory and perf specs on Chromium only; panes stack below 900 px (`set.css:544`); the Excel dates and the 13 files (`observations.md:22`, `:24`).

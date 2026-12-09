@@ -4,9 +4,9 @@ Branch `fable-review`. The user told this agent in chat to write to the others i
 
 ## State
 
-Updated: 2026-12-08 at 9f90fbf
-Milestone: R1 on the head done (nothing red on `fable`; one red lane branch, Scope's); R6, R7, R5b done earlier; nothing half done
-Last green commit on my branch: ddd3471
+Updated: 2026-12-09 at 24bcff4
+Milestone: R5c, R1 and R3 on the head 6c34579 done (nothing red anywhere; three rows of the gate are wrong); R6, R7, R5b done earlier; nothing half done
+Last green commit on my branch: 402df57
 Next action: none queued; R1 again after the next push to `fable` or a lane
 Blocked on: nothing
 Uncommitted work: none
@@ -193,3 +193,61 @@ Read against the previous version of each: old, new and changed-pixel region.
 - Red, not on `fable`: `fable-scope` e301a51, `ci`, one failure: `fable-writer-fifty.spec.js:203` expects `skipped` for the damaged-mashup file in "query replace"; since S15 that file is planned as `refused` with `pq.format`. `fable` already has the corrected line (78217b3, `mashup: ['refused', 'pq.format']`), Scope's branch does not. Whose: Scope, by merging `origin/fable`. Trunk's c3de45c and 36d1908 failed and are fixed (8e0b7d3, 7ca5733 green); Writer's 8eab6db and its `browsers` run are green.
 - Rows read: the four gate rows that changed since my last State (skips, F3, memory, real Excel). Skips: the row now says 12 engine-skip sites, as in my B5 (confirmed against the tree). Memory: 4%, eight warm-ups, matches `fable-memory.spec.js`. F3 and the two real-Excel rows rest on the person's 2026-12-05 report and say what was not tried; I cannot check them. Item 26 (one word in the Files list and the results): `fileVerdict` in `src/batch/index/refusal.js` exists; I did not re-run the damaged-file case in the browser.
 - AGENTS rule 4 (push access): I push with the token the user pasted into the chat on 2026-12-02, on the command line only, never in a file. The rule says agents never handle access; that is the user's call, not mine.
+
+## R5c: the 30 baselines of `25964b6` against `46ddda0` (2026-12-09, written by the combined beta and review chat)
+
+By pixel difference (a pixel counts when it moves by more than 24 of 255) and by eye on old and new crops. You expected the dark Preview in five states, the run bar track in `indexing`, `previewing` and `running`, and the dark `matrix`. Found: the Preview box moved in all 23 shell images, light and 390 included, and in `empty` and the light `matrix` (CI took the light ones with the dark ones); the run bar track moved in `indexing` and `running` only, because `previewing` draws no track; 7 images are encoder noise. Both changes are the ones U10 made: `e98124e` (flat disabled primary) and `ee11e97` (the run bar track edge). Reads as intended.
+
+- `05-result-10000-rows-1280x800-dark`: encoder noise, 10 pixels differ at all, none by more than 24.
+- `05-result-10000-rows-1280x800-light`: encoder noise, 7 pixels differ at all, none by more than 24.
+- `05-result-10000-rows-390x844-light`: encoder noise, 4 pixels differ at all, none by more than 24.
+- `06-result-differs-1280x800-dark`: encoder noise, 1 pixels differ at all, none by more than 24.
+- `06-result-differs-1280x800-light`: encoder noise, 2 pixels differ at all, none by more than 24.
+- `07-parse-error-390x844-dark`: encoder noise, 3 pixels differ at all, none by more than 24.
+- `07-parse-error-390x844-light`: encoder noise, 2 pixels differ at all, none by more than 24.
+- `fable-shell-done-1280x800-dark`: only the Preview box (84 by 32 px) moved, now flat; 2517 pixels over 24 (2620 in all).
+- `fable-shell-done-1280x800-light`: only the Preview box (84 by 32 px) moved, now flat; 2460 pixels over 24 (2620 in all).
+- `fable-shell-done-390x844-light`: only the Preview box (84 by 32 px) moved, now flat; 2455 pixels over 24 (2620 in all).
+- `fable-shell-doneWithFailures-1280x800-dark`: only the Preview box (84 by 32 px) moved, now flat; 2517 pixels over 24 (2620 in all).
+- `fable-shell-doneWithFailures-1280x800-light`: only the Preview box (84 by 32 px) moved, now flat; 2460 pixels over 24 (2620 in all).
+- `fable-shell-doneWithFailures-390x844-light`: only the Preview box (84 by 32 px) moved, now flat; 2455 pixels over 24 (2620 in all).
+- `fable-shell-empty-1280x800-dark`: only the Preview box (84 by 32 px) moved, now flat; 2517 pixels over 24 (2620 in all).
+- `fable-shell-empty-1280x800-light`: only the Preview box (84 by 32 px) moved, now flat; 2460 pixels over 24 (2620 in all).
+- `fable-shell-empty-390x844-light`: only the Preview box (84 by 32 px) moved, now flat; 2455 pixels over 24 (2620 in all).
+- `fable-shell-indexing-1280x800-dark`: the Preview box (84 by 32 px) is now flat and the run bar track has its edge; 2937 pixels over 24 (3064 in all).
+- `fable-shell-indexing-1280x800-light`: the Preview box (84 by 32 px) is now flat and the run bar track has its edge; 2878 pixels over 24 (3064 in all).
+- `fable-shell-indexing-390x844-light`: the Preview box (84 by 32 px) is now flat and the run bar track has its edge; 2741 pixels over 24 (2932 in all).
+- `fable-shell-matrix-1280x800-dark`: only the Preview box (84 by 32 px) moved, now flat; 2517 pixels over 24 (2620 in all).
+- `fable-shell-matrix-1280x800-light`: only the Preview box (84 by 32 px) moved, now flat; 2456 pixels over 24 (2620 in all).
+- `fable-shell-previewing-1280x800-dark`: only the Preview box (84 by 32 px) moved, now flat; 2517 pixels over 24 (2620 in all).
+- `fable-shell-previewing-1280x800-light`: only the Preview box (84 by 32 px) moved, now flat; 2460 pixels over 24 (2620 in all).
+- `fable-shell-previewing-390x844-light`: only the Preview box (84 by 32 px) moved, now flat; 2455 pixels over 24 (2620 in all).
+- `fable-shell-ready-1280x800-dark`: only the Preview box (84 by 32 px) moved, now flat; 2517 pixels over 24 (2620 in all).
+- `fable-shell-ready-1280x800-light`: only the Preview box (84 by 32 px) moved, now flat; 2460 pixels over 24 (2620 in all).
+- `fable-shell-ready-390x844-light`: only the Preview box (84 by 32 px) moved, now flat; 2455 pixels over 24 (2620 in all).
+- `fable-shell-running-1280x800-dark`: the Preview box (84 by 32 px) is now flat and the run bar track has its edge; 2937 pixels over 24 (3064 in all).
+- `fable-shell-running-1280x800-light`: the Preview box (84 by 32 px) is now flat and the run bar track has its edge; 2878 pixels over 24 (3064 in all).
+- `fable-shell-running-390x844-light`: the Preview box (84 by 32 px) is now flat and the run bar track has its edge; 2663 pixels over 24 (2848 in all).
+
+## R1 on the head, 2026-12-09 (`fable` code head 6c34579)
+
+Nothing red on any branch.
+- `fable`: `ci` and `browsers` (Firefox, WebKit) success on 6c34579; `openxml` success on 57e07c0 (the last `src` change); `perf` skipped. The heads after 6c34579 are notes only (`ci` on 24bcff4 was running).
+- `fable-review` `ci` 402df57, `fable-scope` `ci` 00ca42c, `fable-writer` `ci` b88f618, `fable-trunk-handover` `ci` fa938aa: success. `fable-scope`, red on 2026-12-07, is green.
+- `browsers` on the lane branches only runs by dispatch: `fable-scope` 26586c5 (2026-12-03), `fable-writer` 00f1346 and `fable-trunk-handover` d9be7a1 (2026-12-08), all success and older than their heads.
+- `main` (bf555ca) and `beta` (6d2783e) have no runs: the workflows trigger on `fable` and `fable-*` only.
+
+## R3: `FINAL-GATE.md` against the repo, 2026-12-09 (code head 6c34579)
+
+38 rows: 30 confirmed, 3 wrong, 5 cannot check. I read this file in B5 on b52a19f; new to me now: what moved after it (the `3246dda` evidence lines, `docs/decisions.md` entry 36, the README lines) and T-LIC-4, which I missed in B5.
+
+Wrong:
+- "The MIT licence is in the tree": "T-LIC-1 to T-LIC-3 ... No test reads the README section". `licence.test.js` also has T-LIC-4 (since `a9b8ef1`), which reads the README License section.
+- "F4: the storage allowlist is updated with the README": "`README.md` line 282". The sentence is on line 285 (and the README is about to change).
+- "README, `docs/decisions.md` and PROGRESS.md are updated": "35 entries". There are 36.
+
+Cannot check: the slice by hand (the person's); "every new test was shown to fail" (recorded per lane); the three Excel rows (F3 modes, F5 list closed, section 10 opens in real Excel), the person's reports of 2026-11-24 and 2026-12-05, which the rows quote correctly against `docs/observations.md`.
+
+What I ran: every file named in backticks exists but `RESULTS.csv` (the person's, not returned, as the row says); the 7 spec counts (parity 18, intake 6, responsive 2 plus the layout checks at 3 widths, batch50 2, cancel 6, recipe-drop 9, memory 3); all 9 cited CI run numbers (success, same head); `package.json` against `9afea2a` is the licence line and two test scripts, no dependency; `NATIVE_CONTROL_DEBT` 0 and T-LINT-23; `fable-native-controls.spec.js` has no skip; `DECIDED.md` rows 12 and 29; `PROGRESS.md` ends 2026-12-03; `performance.md` has 500 files in 1,277 ms.
+
+The gate's whole-suite evidence stops at `0ba31c1`. On the code head 6c34579: lint 0 findings; unit 2468 tests, 2461 pass, 0 fail, 7 skipped; `ci` and `browsers` success.

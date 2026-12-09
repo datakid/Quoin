@@ -8,17 +8,23 @@ const VERDICT_TEXT = { changed: S.matrixYes, unchanged: S.matrixNo, skipped: S.m
 
 const NARROW = '(max-width: 899px)';
 
-const WIDE_ORDER = [0, 1, 2, 3, 4, 5, 6, 7];
+const PHONE = '(max-width: 599px)';
 
-const NARROW_ORDER = [0, 4, 1, 2, 3, 5, 6, 7];
+const NARROW_FILE_WIDTH = 160;
 
-const NARROW_FILE_WIDTH = 150;
+const COLUMN_ORDER = [0, 1, 2, 3, 4, 5, 6, 7];
 
-const SIZE_SAMPLE = 50;
+const NARROW_ORDER = [0, 4, 5, 1, 2, 3, 6, 7];
 
 export class ResultMatrix {
   constructor(host, { mode = 'report', onSelectRow = null, showUnchanged = false, onToggle = null } = {}) {
     this.mode = mode;
+    this.narrow = window.matchMedia(NARROW);
+    this.phone = window.matchMedia(PHONE);
+    this.verdictColumn = 4;
+    this.onNarrowChange = () => this.redraw();
+    this.narrow.addEventListener('change', this.onNarrowChange);
+    this.phone.addEventListener('change', this.onNarrowChange);
     this.verdicts = [];
     this.data = [];
     this.visible = [];
@@ -30,10 +36,6 @@ export class ResultMatrix {
     this.toggle = h('button', { class: 'btn matrix-filter-toggle', type: 'button', onclick: () => this.flip() });
     this.bar = h('div', { class: 'matrix-filter', hidden: true }, this.count, this.toggle);
     host.append(this.bar);
-    this.narrowQuery = typeof matchMedia === 'function' ? matchMedia(NARROW) : null;
-    this.onNarrowChange = () => this.relayout();
-    if (this.narrowQuery) this.narrowQuery.addEventListener('change', this.onNarrowChange);
-    this.verdictColumn = 4;
     this.grid = new Grid(host, {
       onActive: (r) => {
         const source = this.visible[this.grid.order ? this.grid.order[r] : r];
@@ -56,28 +58,17 @@ export class ResultMatrix {
     const unchanged = this.verdicts.filter((v) => v === 'unchanged').length;
     this.visible = this.verdicts.map((v, i) => i).filter((i) => this.showUnchanged || this.verdicts[i] !== 'unchanged');
     this.selected = -1;
-    const text = (name) => ({ name, type: 'text' });
-    const narrow = Boolean(this.narrowQuery && this.narrowQuery.matches);
-    const order = narrow ? NARROW_ORDER : WIDE_ORDER;
+    const text = (name, maxWidth) => ({ name, type: 'text', maxWidth });
+    const narrow = this.narrow.matches;
+    const order = narrow ? NARROW_ORDER : COLUMN_ORDER;
+    const all = [text(S.matrixFile, this.phone.matches ? NARROW_FILE_WIDTH : undefined), text(S.matrixUnit), text(S.matrixAction), text(S.matrixCompute), text(this.mode === 'preview' ? S.matrixWouldChange : S.matrixChanged), text(S.matrixReason), text(S.matrixOldHash), text(S.matrixNewHash)];
+    const columns = order.map((i) => all[i]);
+    const arrange = (row) => order.map((i) => row[i]);
     this.verdictColumn = order.indexOf(4);
-    const names = [S.matrixFile, S.matrixUnit, S.matrixAction, S.matrixCompute, this.mode === 'preview' ? S.matrixWouldChange : S.matrixChanged, S.matrixReason, S.matrixOldHash, S.matrixNewHash];
-    const arrange = narrow ? (row) => order.map((k) => row[k]) : (row) => row;
-    this.grid.setData({
-      columns: order.map((k) => text(names[k])),
-      rowCount: this.visible.length,
-      rows: this.visible.map((i) => arrange(this.data[i])),
-      sizeRows: this.data.slice(0, SIZE_SAMPLE).map(arrange),
-      widths: narrow ? [NARROW_FILE_WIDTH] : null
-    });
+    this.grid.setData({ columns, rowCount: this.visible.length, rows: this.visible.map((i) => arrange(this.data[i])), measureRows: this.data.map(arrange) });
     this.bar.hidden = unchanged === 0;
     this.count.textContent = this.showUnchanged || unchanged === 0 ? '' : S.matrixHiddenCount(unchanged);
     this.toggle.textContent = this.showUnchanged ? S.matrixHideUnchanged : S.matrixShowUnchanged;
-  }
-
-  relayout() {
-    const hadSelection = this.selected !== -1;
-    this.redraw();
-    if (hadSelection && this.onSelectRow) this.onSelectRow(-1);
   }
 
   flip() {
@@ -89,7 +80,8 @@ export class ResultMatrix {
   }
 
   destroy() {
-    if (this.narrowQuery) this.narrowQuery.removeEventListener('change', this.onNarrowChange);
+    this.narrow.removeEventListener('change', this.onNarrowChange);
+    this.phone.removeEventListener('change', this.onNarrowChange);
     this.grid.destroy();
     this.grid.el.remove();
     this.bar.remove();

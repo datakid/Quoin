@@ -465,7 +465,7 @@ test('S13: the generator reached what the brief lists', { skip: ONLY !== null ||
   for (const m of MODES) assert.ok((c.modes[m.mode] || 0) >= 40, `mode ${m.mode} ${c.modes[m.mode]}`);
 });
 
-const GEN16 = Number(process.env.GEN16 || 60);
+const GEN16 = Number(process.env.GEN16 || 80);
 const ALIGN_M = 'let\n    Source = 2\nin\n    Source';
 const ALIGN_HASH = await sha256Text(ALIGN_M);
 const DAMAGED_MASHUP = Uint8Array.from(Buffer.from('<?xml version="1.0" encoding="utf-16"?><DataMashup xmlns="http://schemas.microsoft.com/DataMashup">***</DataMashup>', 'utf16le'));
@@ -554,8 +554,9 @@ async function checkDamaged(seed) {
       assert.deepEqual(got.rows.map((r) => r.unit), base.rows.map((r) => r.unit), `${label}: rows the undamaged file does not have`);
       got.rows.forEach((r, i) => {
         const was = base.rows[i];
-        const same = r.verdict === was.verdict && r.reason_code === was.reason_code;
-        assert.ok(same || (r.verdict === 'failed' && r.reason_code === 'pq.format' && halves.includes('q') && was.verdict === 'changed'), `${label} row ${i}: ${r.verdict}:${r.reason_code} where the undamaged file has ${was.verdict}:${was.reason_code}`);
+        const queryRow = halves.includes('q') && !base.ix.modules.some((m) => m.name === r.unit) && was.verdict !== 'skipped';
+        const want = queryRow ? ['refused', 'pq.format'] : [was.verdict, was.reason_code];
+        assert.deepEqual([r.verdict, r.reason_code], want, `${label} row ${i}: ${r.verdict}:${r.reason_code} where the undamaged file has ${was.verdict}:${was.reason_code}`);
       });
       damageStats.kinds += 1;
       continue;

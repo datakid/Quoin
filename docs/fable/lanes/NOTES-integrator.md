@@ -3,10 +3,10 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-08 at ce12ecd
+Updated: 2026-12-09 at 845944f
 Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `7ca5733` (U8, RV9, U9, the 57 regenerated baselines read; merge `aef2a51`), Scope through S15 (squash `130ea69`; I built the same change at the same time, dropped my `resolve.js`, kept my matrix test; DECIDED 30), Writer through `f899759` (W9, the handover files) and W10 done by me (`78217b3`), the review lane through `be8e870` (R7, R5b), agent beta through S14 (pushed to `fable`; B4 found nothing to build; S14 287 tried, 16 more caught by 17 new tests, 9 not observable); my own: R6 error sentences `e3928ca`, the eight sentence requests `15587e6`, U9 built next to the ui lane's (`fileVerdict` in `refusal.js`, the Refused badge and count, the narrow top bar, Settings note, home hint), the released-name order (S13-2), DECIDED 25 to 29; `strings.js` is the ui lane's again (the `S` loan ended), `ERRORS` and `row-words.js` are mine
-Last green commit on my branch: 46ddda0, the code head with U10 (`e98124e`, `20872a9`): lint 0, unit 2387 tests 2380 pass 0 fail 7 skipped; `ci` run 48164795976 554 browser specs passed, 8 failed (the dark 1280x800 `fable-visual` scenes, the baselines moved on purpose); `openxml` run 48164796210 success; `browsers` run 48164796010 Firefox 0 failed, 479 passed, WebKit 0 failed, 476 passed; the 30 regenerated baselines are `25964b6` (merged `a2bd433`); the push after it is the first `ci` to read them
-Next action: wait for the combined beta and review chat (S17, S16b, B8, the 30 changed U10 baselines opened, then R1 and R3 on the final head); merge what it and the Writer push (the Writer's three-browser read of W11); read `ci` and `browsers` on each code head; when R1 and R3 are in, write the `FINAL-GATE.md` verdict in `PROGRESS.md`
+Last green commit on my branch: 6c34579 (beta's S16b pins on top of 57e07c0; `src`, `styles` and the manifest unchanged since 57e07c0): `ci` run 48336086403 success, 2468 unit tests 2460 pass 0 fail 7 skipped; `browsers` run 48336086420 Firefox 0 failed 485 passed, WebKit 0 failed 482 passed; `openxml` run 48234451441 success on 57e07c0
+Next action: wait for the combined beta and review chat (the 30 baselines read against `46ddda0`, R1 and R3 on `6c34579`); merge its push; then write the `FINAL-GATE.md` verdict in `PROGRESS.md`. Scope, Writer and the trunk agent have nothing queued
 Blocked on: none
 Uncommitted work: none
 

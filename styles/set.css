@@ -311,6 +311,7 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
   background: var(--track);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
   overflow: hidden;
 }
 
@@ -641,4 +642,22 @@
 
 .recipe-token-status {
   margin: var(--s-1) 0 0;
+}
+
+.btn.btn-primary[disabled],
+.btn.btn-primary[aria-disabled="true"] {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tooltip {
+    border: 1px solid var(--line-strong);
+  }
+}
+
+:root[data-theme="dark"] .tooltip {
+  border: 1px solid var(--line-strong);
 }

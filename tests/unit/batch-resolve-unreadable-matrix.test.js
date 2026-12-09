@@ -107,20 +107,20 @@ async function recipes() {
 
 const EXPECTED = {
   trailing: {
-    'query replace name': 'replace/RawInput#2=failed/pq.format',
-    'query replace pattern': 'replace/RawInput#2=failed/pq.format',
-    'query remove': 'remove/RawInput#2=refused/refused.loaded',
-    'query rename': 'rename/RawInput#2=refused/refused.renameLoaded',
-    'query add': 'add/Extra#4=failed/pq.format',
+    'query replace name': 'replace/RawInput#2=refused/pq.format',
+    'query replace pattern': 'replace/RawInput#2=refused/pq.format',
+    'query remove': 'remove/RawInput#2=refused/pq.format',
+    'query rename': 'rename/RawInput#2=refused/pq.format',
+    'query add': 'add/Extra#4=refused/pq.format',
     'module replace name': 'replace/Module1#1=changed/',
     'module replace pattern': 'replace/Module1#1=changed/',
     'module remove': 'remove/Module1#1=changed/',
     'module rename': 'rename/Module1#1=refused/refused.unsupported',
     'module add': 'add/Module2#4=changed/',
-    'code m': 'replaceText/fGetNamedRange#1=unchanged/ | replaceText/RawInput#2=failed/pq.format | replaceText/FinalTable#3=unchanged/',
+    'code m': 'replaceText/fGetNamedRange#1=refused/pq.format | replaceText/RawInput#2=refused/pq.format | replaceText/FinalTable#3=refused/pq.format',
     'code vba': 'replaceText/Module1#1=unchanged/ | replaceText/ThisWorkbook#2=unchanged/ | replaceText/Sheet1#3=unchanged/',
-    'code both': 'replaceText/fGetNamedRange#1=unchanged/ | replaceText/RawInput#2=failed/pq.format | replaceText/FinalTable#3=unchanged/ | replaceText/Module1#1=unchanged/ | replaceText/ThisWorkbook#2=unchanged/ | replaceText/Sheet1#3=unchanged/',
-    'align query': 'align/RawInput#2=failed/pq.format'
+    'code both': 'replaceText/fGetNamedRange#1=refused/pq.format | replaceText/RawInput#2=refused/pq.format | replaceText/FinalTable#3=refused/pq.format | replaceText/Module1#1=unchanged/ | replaceText/ThisWorkbook#2=unchanged/ | replaceText/Sheet1#3=unchanged/',
+    'align query': 'align/RawInput#2=refused/pq.format'
   },
   locked: {
     'query replace name': 'replace/RawInput#2=changed/',

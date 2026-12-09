@@ -65,6 +65,7 @@ const withTexts = (change, before, after) => ({ ...change, texts: { before, afte
 const skipped = (code) => ({ verdict: 'skipped', reason_code: code, old_hash: '', new_hash: '', change: null });
 
 const absentQuery = (wb) => (wb.mashup && wb.mashup.error ? refused('pq.format') : skipped('skip.notApplicable'));
+const mashupBlocked = (wb) => Boolean(wb.mashup && !wb.mashup.error && (wb.mashup.model.warnings.length || wb.mashup.split.errors.length));
 const refused = (code, oldHash = '', newHash = '') => ({ verdict: 'refused', reason_code: code, old_hash: oldHash, new_hash: newHash, change: null });
 
 async function renameQuery(wb, action, recipe, changeSet) {
@@ -269,7 +270,8 @@ export async function planChanges(wb, filePlan, recipe, { acknowledgeSignature =
       continue;
     }
     claimed.add(claim);
-    if (action.op === 'replace' && action.target.type === 'query') outcomes.push(await replaceQuery(wb, action, recipe, changeSet));
+    if (action.target.type === 'query' && mashupBlocked(wb)) outcomes.push(refused('pq.format'));
+    else if (action.op === 'replace' && action.target.type === 'query') outcomes.push(await replaceQuery(wb, action, recipe, changeSet));
     else if (action.op === 'replace' && action.target.type === 'module') outcomes.push(await replaceModule(wb, action, recipe, changeSet, { acknowledgeSignature }));
     else if (action.op === 'replaceText' && (action.target.type === 'query' || action.target.type === 'module')) outcomes.push(await replaceText(wb, action, recipe, changeSet, { acknowledgeSignature, shouldStop }));
     else if (action.op === 'align') outcomes.push(await alignTarget(wb, action, recipe, changeSet, source, { acknowledgeSignature }));

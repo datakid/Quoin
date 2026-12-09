@@ -54,7 +54,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | trunk agent | U6.1 | remove `aria-pressed` from the show and hide unchanged button (`DECIDED.md` item 19), a note row, before D1: done (`f42654c`, merged `ec23e4e`) | done |
 | trunk agent | U7 | no native browser controls in `grid.js` and `set/shell.js` (`DECIDED.md` item 20): done and merged: the progress bar (U7.1, `a7f7da2`), the search clear button (U7.2, `99de668`), `data-tip` for the grid titles with an accessible description (U7.3, `f973e6f`), the scroll bar guard (U7.4, `1521f5a`), the four-core numbers in `performance.md` (`413fa56`); `NATIVE_CONTROL_DEBT` is deleted | done |
 | trunk agent | D1 | README checked claim by claim against code and tests: done (`93801c7`, the `## License` section `2d73b56`, merged `fd20433`; the README line is `tests/unit/licence.test.js` T-LIC-4) | done |
-| trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item: covers items 1 to 23 (merged `fd20433`); left: item 24 and whatever S10, W8 and the beta work decide | S5, W5 for their text; starts without them |
+| trunk agent | D2 | `docs/decisions.md`: every deviation, decision and Blocked item: covers items 1 to 24 (merged `fd20433`, `925175b`) and, by the integrator on 2026-12-09, items 25 to 31 (entry 36); nothing left | S5, W5 for their text; starts without them |
 | trunk agent | D3 | `FINAL-GATE.md`: sections 9 and 10 row by row with evidence | nothing |
 | trunk agent | D3 | `FINAL-GATE.md`: done (`c474e11`, merged `0fd395c`); the review agent's R3 found no `done` row wrong |  done |
 | trunk agent | D4 | prepared replacement text for the Excel sitting outcomes: done (`50e64f4`, in `NOTES-docs.md`) | done |
@@ -82,9 +82,9 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | agent beta | B6 | the merge plan `MERGE-PLAN.md` | deferred by the user on 2026-12-05 (`DECIDED.md` item 28) |
 | agent beta | S14 | moved from Scope on 2026-12-05: the changes the tests do not notice in five files, each pinned by a new test in `tests/unit/batch-pins-*.test.js` or explained: done, 287 changes tried, 262 caught by the existing tests, 16 more by 17 new tests, 9 not observable and explained (`a3cb9e1`) | done |
 | agent beta | B7 | sizing a port of the workbench | withdrawn by the user on 2026-12-05 (`DECIDED.md` item 28): finish the Fable plan first, a port would need a full plan |
-| agent beta | S17 | the S14 pass over the one-word rule (`refusal.js`, `outputs.js`, `set-session.js`, `shell.js`) and S15's unreadable-half code, each missed change pinned or explained | S14 |
-| agent beta | B8 | `README.md` read against the repo, `confirmed` / `wrong` / `cannot check` per claim, the wrong ones to the trunk agent; paths, commands, the limits table and the library count are already checked by the integrator (all confirmed) | S17 |
-| agent beta | S16b | the generated workbooks (own seeded generator, `tests/unit/batch-pins-unreadable-generated.test.js`) with the query data, the macro project or both damaged: one `refused` row per damaged half, the readable half unchanged, plan equals run, mutation-checked | S17 |
+| agent beta | S17 | the S14 pass over the one-word rule (`refusal.js`, `outputs.js`, `set-session.js`, `shell.js`) and S15's unreadable-half code, each missed change pinned or explained; done on 2026-12-09 (185 changes tried, 161 caught, 15 pinned, 9 not observable) | S14 |
+| agent beta | B8 | `README.md` read against the repo, `confirmed` / `wrong` / `cannot check` per claim, the wrong ones to the trunk agent; paths, commands, the limits table and the library count are already checked by the integrator (all confirmed); done on 2026-12-09 (seven wrong; the README rows applied by the integrator `25d187e`) | S17 |
+| agent beta | S16b | mutation pass over the unreadable-half code after S16-2, S16-4 and the unit names (`resolve.js`, `changes.js`, `collect.js`) against Scope's two files, the matrix test, the done test and the Writer's two e2e specs; pins in `tests/unit/batch-pins-unreadable.test.js` (changed on 2026-12-09: Scope had already done the generated half) | S17 |
 
 ## Decided, and what still needs a person
 

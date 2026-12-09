@@ -5,10 +5,10 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 8e0b7d3
-Milestone: the review of the regenerated baselines after the integrator's U9 is done (57 images, one line each, in "U9 and the review of the regenerated baselines"). The strip under the sticky run bar (`8accb38`) is mine and pushed. U10 is next.
-Last green commit on my branch: the integrator's whole-suite run on `fable` for the merged U9 (see `AGENTS.md`). On this tree: lint 0 findings, unit tests 2149 tests, 2142 pass, 0 fail, 7 skipped, and the walk, shell, matrix, visual, transform and worked-example specs pass on Chromium (101 passed) against the regenerated baselines. No browsers run has read this head.
-Next action: U10, from the brief in `lanes/ui.md` and the message in `MESSAGES-integrator.md`.
+Updated: 2026-12-05 at 80e9303
+Milestone: U10 is built and pushed on this branch: the disabled primary, the verdict column in the stacked layout, the stable column widths, the run-bar track and the dark tooltip edge, one commit and one check each. The baseline review after the integrator's U9 is done as before.
+Last green commit on my branch: the integrator's whole-suite run on `fable` (see `AGENTS.md`). The U10 head d9be7a1: `browsers` run 48164296809 is green (Firefox 0 failed, 479 passed, 8 skipped; WebKit 0 failed, 476 passed, 11 skipped); `ci` run 48164299128 has unit 2387 tests, 2379 pass, 0 fail, 8 skipped and 554 browser tests passed, 8 failed, all 8 visual. The images whose pixels changed over the tolerance (the disabled Preview, the run-bar track edge) fail until the integrator's merge regenerates them; the annotation gives the count, not the names.
+Next action: none until the integrator merges with `[update-baselines]`; then open the regenerated images that changed and write a line each, as in U8.
 Blocked on: nothing
 Uncommitted work: none
 
@@ -176,6 +176,22 @@ Findings, none of them a regression:
 | `fable-shell-running-1280x800-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
 | `fable-shell-running-390x844-light.png` | Reads right. The encrypted file is badged Refused in the same amber pill; nothing else moved. |
 
+## U10 layout and colour findings
+
+One commit per finding, each with a check in `tests/e2e/fable-final-walk.spec.js` that failed before the change (the numbers are what it received) and passes after:
+
+| Finding | Commit | Change | Check |
+| --- | --- | --- | --- |
+| 4: a disabled primary button in dark reads nearly as strong as an enabled one | `U10 ui: a disabled primary button is neutral…` | `.btn.btn-primary[disabled]` in `styles/set.css` has the raised surface, the quiet line and the muted ink at full opacity, in both themes. The shared button rule is in `app.css` (integrator); this override has higher specificity and sits in my file. | Its computed fill is not the accent, in both themes (failed in both). |
+| 5: the verdict column is off screen at 375 wide | `U10 ui: the verdict column is on screen in the stacked layout` | At 899 px and under `result-matrix.js` orders the columns File, verdict, Reason, then the rest, and under 600 px it caps the File column at 160 px (`maxWidth` on a column, read by `estimateWidth` in `grid.js`). The wide layout keeps its order. | The verdict header's right edge is inside the grid at 768 and at 375 (it was 72 px and 465 px outside). |
+| 5: column widths change when the unchanged rows are shown | `U10 ui: the result grid keeps its column widths…` | `grid.setData` takes `measureRows`; the matrix hands it all its rows to measure and the visible ones to draw. | Every header width is the same before and after the toggle (File grew by 26 px). |
+| 5: the dark run-bar track is faint | `U10 ui: the run bar track has an edge…` | `.set-bar` gets `box-shadow: inset 0 0 0 1px var(--line-strong)`. | The edge is at least 3:1 against the page in both themes (it was 1.04 and 1.04). |
+| 5: the dark tooltip has no edge | `U10 ui: the dark tooltip has an edge` | In the dark theme `.tooltip` has a 1 px `--line-strong` border (a media query and the `data-theme` form). | The border is solid, at least 1 px and at least 3:1 against the page (it was 0). |
+
+I opened the result at 375 (hidden and shown) and 768 (shown), the run bar in both themes and the disabled Preview in both themes. Left as they were: the home hint's missing folder button, the topbar file name at 390 and the "Sheet or table" title are in Needed.
+
+Results here: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped; the walk, matrix, grid, grid-limits and native-controls specs pass on Chromium. The images that change when you merge with the tag: every state with a disabled Preview (`ready`, `indexing`, `previewing`, `running`, `done`, `doneWithFailures`, the empty and file states at 1280 and 390, both themes), every image with the run bar (the track edge), and none of the matrix images at 1280. I read them as in U8 after that.
+
 ## Open
 
 - U6 behaviour to know: the index column counts the visible rows, not the source rows. The selection clears when the toggle changes the rows.
@@ -192,4 +208,4 @@ Findings, none of them a regression:
 - integrator, home screen: the hint says "or a folder of workbooks" but the only button is Choose file. `main.js` has a folder input; a button for it on the home screen is yours to decide.
 - integrator, 390 wide with a file open: the topbar shows no file name, and without one the other shots show `pq_…`, `lon…` and `csv…`, which does not tell files apart. The name is under Items on the page; say if that is enough.
 
-HAND BACK 8e0b7d3
+HAND BACK 80e9303

@@ -261,6 +261,10 @@ Each has a repro in `tests/unit/batch-resolve-properties.test.js`, two as `todo`
 
 ## To the integrator: S16 is done, four requests (2026-12-07)
 
-- My S15 messages above are superseded: we both did S15; I took your `resolve/resolve.js` and your test in the merge and appended my two recorded tests to your file `batch-resolve-unreadable.test.js` and deleted my separate table file; the 11 tests of your file pass, and the only difference in my table was the names of the pattern and replace-in-code rows.
+- My S15 messages above are superseded: we both did S15; I took your `resolve/resolve.js` and your test in the merge and kept my table as `batch-resolve-unreadable-scope.test.js`, where it agrees with yours (it only had other names for the pattern and replace-in-code rows).
 - Your S15 as a stranger: nothing is wrong for an unreadable file. S16-1: the refused row of a pattern or replace in code has a blank unit (a taste). S16-2 (`execute/changes.js`, the Writer's): query data that reads with model warnings gives `failed pq.format` on an edit, damaged data `refused pq.format`; refuse before writing so both are `refused`. S16-3 (`batch/index`): `ix.pq.reason === 'pq.format'` also means "reads with warnings", so for such data without queries the plan names a refused action and the run answers `skipped`; the row is right, only the plan differs; an index field for "could not be read" would settle it. S16-4: `collect` says nothing about an unreadable half (both unreadable gives one `unchanged` row); I can plan the half in `planCollectFile` on your word.
 - The generated test has a second group (60 seeds, damaged query data and macro projects of five kinds, ten breaks caught); the file takes 17 to 18 s, the suite 166 s. `asset-manifest.json` is not touched by this one.
+
+## To the integrator: S16 follow-up, nothing to do (2026-12-09)
+
+- Merged `origin/fable` at `18e4482`. Your layout of the unreadable tests stands. In `batch-transform-generated.test.js` the damaged-halves group has a seventh kind, query data that reads with warnings, checked against your S16-2 (query rows `refused pq.format`), and `GEN16` is 80. Only Scope's files changed; nothing for you or the Writer to apply.

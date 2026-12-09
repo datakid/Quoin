@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-08 at eeb9c06
-Milestone: A1, B2, B4, B5 and S14 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
-Last green commit on my branch: f2b8178
-Next action: none queued; the integrator gives the next task. S14 stays mine, nothing changed
+Updated: 2026-12-09 at 6c34579
+Milestone: A1, B2, B4, B5, S14, S17, B8 and S16b done; the baselines, R1 and R3 on `fable-review`; `ci` and `browsers` green on the S16b push (6c34579: Firefox and WebKit, `ci`); B3 and B6 stopped
+Last green commit on my branch: 6c34579
+Next action: none queued; the integrator gives the next task. S14, S17, B8 and S16b stay mine
 Blocked on: none
 Uncommitted work: none
 
@@ -105,3 +105,60 @@ Not observable, each with its reason:
 - `transform.js:110` `durationMs: 0` of a not-started unit: the rows take their duration from the clock, not from that field (3 ms in a cancelled run).
 - `resolve.js:17` two `1` to `2`: the comparator is read only for its sign.
 - `save.js:117`, `170`, `171`, `181` (second ternary): they choose the text of a message the wrapper at line 214 throws away; the caller sees only the code and the part.
+
+## S17: what the tests do not notice, second pass
+
+Same method as S14, plus a string, a dropped array entry and an `&&`/`||` swap. `shell.js` lines 12-55 ran against the unit tests and five Chromium specs.
+
+| File (scope) | Tried | Caught before | Pinned now | Not observable |
+|---|---|---|---|---|
+| `refusal.js` | 47 | 44 | 3 (`batch-pins-refusal`) | 0 |
+| `set-session.js` (`badgeOf`, `counts`) | 30 | 29 | 1 (`batch-pins-session`) | 0 |
+| `shell.js` (badge, run bar, note) | 32 | 24 | 7 (3 `batch-pins-shell`, 4 in specs) | 1 |
+| `outputs.js` (verdict, path order) | 30 | 18 | 4 (`batch-pins-outputs`) | 8 |
+| `resolve.js` (unreadable half) | 46 | 46 | 0 | 0 |
+| | 185 | 161 | 15 | 9 |
+
+Each new test fails on its change. 6 unit tests in 4 files, 2 expectations in my specs (`fable-cancel`: Cancel shows and Preview is disabled while previewing; `fable-failures`: a skipped or refused row carries its reason, the others no note). Unit suite after: 2393 tests, 2386 pass, 0 fail, 7 skipped, lint 0; the two specs 11 passed on Chromium.
+
+Pinned: every refusal code has words and comes back as itself; a failed file with no error object is Failed; the run bar says Running 0 of 0 before progress and has a value only while reading or running with progress; released files come out in path order and equal paths by id.
+
+Not observable:
+- `shell.js:54` `>` to `>=`: at equal lengths the slice is empty either way.
+- `outputs.js:105` eight: the `1` and `0` returns and the equal-id cases; the sort reads only whether the result is below zero and ids are unique.
+
+## B8: `README.md` against the repo (written 2026-12-09 against `fable` c578a3d)
+
+Checked: the several-workbooks screens, recipes, runs and report, the error table, the limits against hostile files, "What it does not do", Privacy. Not repeated: the integrator's three kinds. Not checked: the single-workbook "What it does" list (outside the assignment).
+
+Wrong, each sent to the trunk agent in `MESSAGES-beta.md`:
+- Lines 148-240: 43 error-table rows carry words `ERRORS` no longer has (U9, 6de871b). Right text per row: `docs/fable/beta/B8-error-table.md`.
+- Line 218 and 144: `refused.cellInvalid` is missing, so the count is 125, not 124.
+- Line 221: `unit.missingColumn` has no entry in `ERRORS`; the report row is `skip.missingColumn` with the query's own message.
+- Line 57: the badges are Reading, Ready, Edited, Skipped, Refused and Failed, not "Ready, Skipped or Failed".
+- Lines 122, 123: the screen says Not saved and `report.csv` says `not-released`, not "not released".
+- Line 280: the engine-skip list leaves out the clear-pseudo-element and scrollbar tests off Chromium and the catastrophic-pattern stop on WebKit (`fable-matrix` 508, 527; `grid` 154; `fable-writer-replace-code` 92).
+- Line 276: "the outputs looked right" holds for 2026-12-05 only; on 2026-11-24 the person did not review the contents (`docs/observations.md:22`).
+
+Cannot check: the two Excel sittings themselves (a person; `observations.md` is the record). The `queries/` and `modules/` folders and the `.m`, `.bas`, `.cls` endings are confirmed by `batch-collect.test.js` (the zip entries test), `.frm` by `files.js:28`.
+
+Confirmed, one line: the 20 button and screen words are in `strings.js`; recipe kinds, fields, values, defaults and tokens (`recipe.js`); the five JSON examples parse with no warnings; report and `index.xlsx` columns in order; the five zip names; the recipe drop cases (`main.js:362`); unchanged rows hidden with Show unchanged rows; the three storage keys and `quoin.recent` never written (`rememberSet` has no caller); visual, memory and perf specs on Chromium only; panes stack below 900 px (`set.css:544`); the Excel dates and the 13 files (`observations.md:22`, `:24`).
+
+## S16b: the unreadable-half code, mutation pass (written 2026-12-09 against `fable` 1c0a030)
+
+Same method as S17, on the code after S16-2 and S16-4. Unit tests only: every miss was pinned or explained, so the Writer's e2e specs were not needed.
+
+| File (scope) | Tried | Caught before | Pinned now | Not observable |
+|---|---|---|---|---|
+| `resolve.js` 23-86 (predicates, `injectNames`, replace members, `planCollectFile`) | 68 | 66 | 2 | 0 |
+| `changes.js` (`absentQuery`, `mashupBlocked`, `moduleTarget`, the `if (!query)` lines, `planChanges`) | 71 | 70 | 0 | 1 |
+| `collect.js` 62-69, 74 (`absent`, the empty-items branch) | 21 | 15 | 6 | 0 |
+| | 160 | 151 | 8 | 1 |
+
+Pins in `batch-pins-unreadable.test.js` (3 tests, each fails on its changes): the collect plan names an unreadable query half and macro half as actions of their own; a replace recipe with nothing to do is planned `rule` and skipped; a collect action for a query or module a readable workbook does not hold is `skipped skip.notApplicable`, not refused. Unit suite after: 2468 tests, 2461 pass, 0 fail, 7 skipped; lint 0.
+
+Not observable: `changes.js:139` `'vba.unreadable'` after `!project`. `wb.vba.project` is null only together with `wb.vba.error` (`workbook.js:256-258`), which the line above refuses first.
+
+## The 30 baselines of 25964b6
+
+Read against `46ddda0`, one line each, in `NOTES-review.md` (R5c). More moved than the integrator listed; both causes are U10's.

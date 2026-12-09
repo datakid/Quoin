@@ -162,7 +162,7 @@ export class Grid {
     this.repaintAll();
   }
 
-  setData({ columns, rowCount, rows = null, loader = null, diffs = null, sizeRows = null, widths = null }) {
+  setData({ columns, rowCount, rows = null, loader = null, diffs = null, measureRows = null }) {
     syncMetrics();
     this.columns = columns;
     this.rowCount = rowCount;
@@ -174,7 +174,7 @@ export class Grid {
     this.sel = null;
     this.active = null;
     if (rows) rows.forEach((r, i) => this.cache.set(i, r));
-    this.widths = columns.map((c, i) => (widths && widths[i]) || this.estimateWidth(c, i, sizeRows || rows));
+    this.widths = columns.map((c, i) => this.estimateWidth(c, i, measureRows || rows));
     this.xs = [];
     let x = INDEX_W;
     for (const w of this.widths) {
@@ -211,7 +211,7 @@ export class Grid {
         chars = Math.max(chars, Math.min(d.text.length, 40));
       }
     }
-    return Math.max(80, Math.min(320, Math.round(chars * 8.2 + 24)));
+    return Math.max(80, Math.min(col.maxWidth || 320, Math.round(chars * 8.2 + 24)));
   }
 
   rowAt(visual) {

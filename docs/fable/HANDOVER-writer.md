@@ -1,6 +1,6 @@
 # Writer hand-over
 
-Updated: 2026-12-05 at `bf7d83e`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
+Updated: 2026-12-05 at `9c0f458`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
 
 ## Start line (paste into the new chat)
 
@@ -37,13 +37,15 @@ Not mine, and so a request: `src/batch/execute/index.js`, `run-file.js`, `collec
 | W7 locked and signed projects | `3201734`, `1f30c54`, `ccc5ab5`, `69f944a` | real locked fixtures (CMG and DPB written with the MS-OVBA encryption), any non-zero or unreadable protection state is locked, every signature part removed with its relationships, oracles with olefile, olevba, openpyxl and LibreOffice, 3 browser specs |
 | W8 the path at 50 files | `25805dc`, `bf53458`, `ae65166` | the plan-section-10 table in NOTES-writer.md; 50 files, ten operations, an oracle by construction; 34 reason codes reached; the writer path through the real screens; a query operation on unreadable query data is pq.format, not skipped |
 | W9 rows name their target | `f20d07b`, `8f75ca5` | unit is the query or module name, unit_index its place (DECIDED 27); the real pool with files damaged after indexing |
+| W10 the rows S15 changes | Scope's `78217b3` | S15 changed my expected rows and removed my held `done 10` test in its own commit; I checked the rows, the test and the 50-file spec by hand |
+| W11 the unreadable half in the real screens | `bd13a0a`, `fa7d972` | the integrator's `fable-writer-unreadable.spec.js` (`86c574a`) stays as it is; mine is `fable-writer-unreadable-detail.spec.js` (Files list, the plan the pool ran, unit_index, a macro replace by name, the damaged macro project byte for byte); what the integrator's spec misses is in NOTES-writer.md |
 
-Numbers at the last run: lint 0 findings; unit 2387 tests, 2380 pass, 0 failures, 0 todo, 7 skipped (7 oracle tests skip on a machine without the Python tools); whole-suite browsers run 47922246464 on fa5c609: Firefox 468 pass, 8 skipped, WebKit 465 pass, 11 skipped, 0 failed.
+Numbers at the last run: lint 0 findings; unit 2387 tests, 0 failures, 0 todo (7 oracle tests skip on a machine without the Python tools, and `ci.yml` still does not install them); the writer specs on the head, browsers run 48163301952: Firefox 29 pass, WebKit 28 pass and 1 skipped by design; the integrator's whole-suite run 47922246464 on fa5c609: Firefox 468 pass, 8 skipped, WebKit 465 pass, 11 skipped, 0 failed.
 
 ## Open
 
-- **Push access**: the chat that wrote this file had none at its end. The next push needs the user to attach the repo (`AGENTS.md` rule 4).
-- **W10**: done (by the integrator, `78217b3`, with Scope's S15, squash `130ea69`): `done 10` is active, the `EXPECTED` rows and `fable-writer-fifty.spec.js` follow Scope's plan rows. W11 is next, in `lanes/writer.md`.
+- **Push access**: the sandbox of the chat that wrote this file holds a token the user pasted in the chat (outside the repo); a new chat does not. When the first push is due and none is set up, say so (`Blocked on: push access, the user`); the user pastes a token in the chat or attaches the repo (`AGENTS.md` rule 4).
+- **W10 and W11**: done. S15 is on `fable` (`78217b3`, Scope changed my expected rows in the same commit and I verified them); `tests/e2e/fable-writer-unreadable.spec.js` holds the unreadable half in the real screens.
 - **For the integrator** (`MESSAGES-writer.md`, W9 note 3): two steps in `.github/workflows/ci.yml` so the 7 oracle tests run on a push.
 - **The pack case for the `connect` element** (would be case 24): waits on the integrator's word. See "One more pack case" in NOTES-writer.md.
 - **Real Excel**: the sitting is closed on the user's finding (files opened in desktop Excel, no repair message, nothing ticked, no RESULTS.csv). None of my pack cases has a per-case result; do not mark any as passed. Only case X03 stays open.
@@ -63,6 +65,8 @@ Numbers at the last run: lint 0 findings; unit 2387 tests, 2380 pass, 0 failures
 - A notes script written as a heredoc that escapes its newlines twice puts a backslash and the letter n into the file. Use real newlines, and read the file back after writing it.
 - `fable-visual`, and `T-HO-9` in `handover-check.test.js` under a loaded full run, are not caused by my changes.
 - I started the chat from the user's message, not from AGENTS.md. Read AGENTS.md first.
+
+- Before starting a package, read `MESSAGES-integrator.md` for a line saying the integrator has taken it: W11 was built twice (the integrator's spec reached `fable` first, mine became `fable-writer-unreadable-detail.spec.js`).
 
 ## Memory
 

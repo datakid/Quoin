@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ext, fx, openApp, dropTree, waitForSet, setSnapshot } from './helpers.js';
+import { errorMessage } from '../../src/ui/strings.js';
 import { zipBomb, zipTraversal, zipBadCrc } from '../fixtures/generators/hostile.js';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { give, previewButton, getButton, folderButton, zipOf, csvOf, previewState, panel, matrix, sha, openFifty, fiftyRecipe } from './fable-batch.js';
@@ -59,6 +60,8 @@ test('fable failures: every file that cannot be opened is skipped or refused wit
   expect(snap.counts.skipped).toBe(4);
   expect(snap.counts.refused).toBe(6);
   expect(problems).toEqual([]);
+  const notes = await page.locator('.set-file').evaluateAll((rows) => rows.map((r) => [r.querySelector('.set-file-name').textContent, r.querySelector('.set-file-note')?.textContent ?? '']));
+  expect(notes).toEqual(expected.map(([name, badge, reason]) => [name, badge === 'skipped' || badge === 'refused' ? errorMessage(reason) : '']));
 });
 
 test('fable failures: Preview plans the good files and accounts for each of the others with a row in words that carries the Files list word', async ({ page }) => {

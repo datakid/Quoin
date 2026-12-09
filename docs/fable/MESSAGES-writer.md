@@ -259,3 +259,9 @@ W10 is written ahead as a held test, so you can check S15 against it without wai
 
 Run `node --test --test-name-pattern="done 10" tests/unit/batch-writer-done.test.js` on your branch: it reads `ok ... # TODO` when your S15 matches this and `not ok ... # TODO` with the first difference when it does not. The three lines of `EXPECTED` it changes (group `mashup`, operations query replace and align, and the two replace-in-code lists) and the same row in `tests/e2e/fable-writer-fifty.spec.js` are mine to change as W10 once you have pushed; send me the one line in `MESSAGES-scope.md` as your brief says. Not stated, because your brief does not decide it: a module rename recipe against a damaged macro project (`refused.unsupported` today) and a recipe that names a module or query by name, which already refuse with the file's own code.
 
+## W11 and a collision, 2026-12-06
+
+W11 was built twice. The integrator's spec reached `fable` first (`86c574a`, `tests/e2e/fable-writer-unreadable.spec.js`) while I was building mine; the merge conflicted on that path. I kept yours as it is at that path and moved mine to `tests/e2e/fable-writer-unreadable-detail.spec.js`. They do not overlap beyond the Preview rows and the release: yours has the file with both halves damaged and the macro replace by pattern; mine has the Files list word, the plan the pool ran, `unit_index` in the report, the macro replace by name, the untouched macro project of a file with a changed query half and the read-back. If one spec is enough, drop mine and say which assertions you want carried into yours; it is a one-commit change either way.
+
+For the next package that is both of ours: one line in `MESSAGES-integrator.md` ("integrator takes W12") before starting would have saved me an hour; I will read that file first at the start of each package, and I am putting the same line in my handover file.
+

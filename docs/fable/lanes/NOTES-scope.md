@@ -1,12 +1,15 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-07 at a6c41b0
-Milestone: S1 to S13 and S15 done and handed back; S16 in progress, not handed back (its status is in the section "S16 status at the stop"); S14 is agent beta's
-Last green commit on my branch: 00ca42c (CI green). Since then: merge 8848102 of origin/fable, then the WIP commit a6c41b0 (S16 folded tests, the `warned` kind; one coverage assertion red)
-Next action: (1) a fresh chat asks the user for a GitHub token (AGENTS.md rule 4) and keeps it in a file outside the repo, never in a commit or note; (2) `git fetch origin`, `git merge origin/fable`, read the integrator's State and the new lines of `MESSAGES-scope.md`; (3) in `tests/unit/batch-transform-generated.test.js` the coverage test asserts `macros damaged >= 12`, the run gives 11: lower it to 10, or raise `GEN16` to 80, and check `warned >= 3` once it runs; (4) run lint, `tests/unit/batch-resolve-unreadable.test.js`, `tests/unit/batch-resolve-unreadable-matrix.test.js`, the generated test and the full unit suite; commit; push; `node scripts/handover-check.mjs scope`; then hand S16 back with requests S16-1 to S16-4 (already in `MESSAGES-scope.md`)
-Blocked on: nothing in the repo; the token used in this session returned 200 at the start of 2026-12-07, but a fresh chat's sandbox may not have it
-Uncommitted work: none after the WIP commit
+Updated: 2026-12-07 at d611b0e
+Milestone: S1 to S13, S15, S16, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S16 is handed back (the integrator's S15 read as a stranger, damaged halves in the generated test, requests S16-1 to S16-4); S14 is agent beta's
+Last green commit on my branch: 7ce03be (CI green on S13); the S16 commit merges origin/fable d72c8a0 (S15 and W10 by the integrator and the Writer) and is on top: lint 0 findings, unit 2433 tests, 0 fail, 7 skipped, 0 todo; `check-ownership lane scope` all owned
+Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
+Blocked on: real Excel for the packs
+Uncommitted work: none
+
+Scope's side of the hand-over: what was done and how it was checked, and what belongs to another owner as exact requests. `HAND BACK` is the last line.
+
 ## Milestones (docs/fable/lanes/scope.md)
 
 | Id | Commit | How it was checked |
@@ -404,7 +407,7 @@ Command: `node --test tests/unit/batch-transform-generated.test.js`. Result: 201
 
 ## S15: a file whose queries or macros cannot be read says so in the plan (2026-12-06)
 
-Scope and the integrator both did S15 at the same time. The integrator's version (`78217b3`, with the oracle rows of W10) is the one on `fable`; in the merge I took their `resolve/resolve.js` and `batch-resolve-unreadable.test.js` and kept my own table as a second, independent test (`batch-resolve-unreadable.test.js`, see S16). What follows describes my version; it differs from theirs only in what the refused row is called (see S16, point 1).
+Scope and the integrator both did S15 at the same time. The integrator's version (`78217b3`, with the oracle rows of W10) is the one on `fable`; in the merge I took their `resolve/resolve.js` and `batch-resolve-unreadable.test.js` and kept my own table as a second, independent test (`batch-resolve-unreadable-scope.test.js`, see S16). What follows describes my version; it differs from theirs only in what the refused row is called (see S16, point 1).
 
 What changed, in `resolve/resolve.js` only: `queriesUnreadable` is `ix.pq.reason === 'pq.format'` (the query data is there and cannot be read; `pq.none`, a workbook without queries, is not that) and `macrosUnreadable` is `ix.vba.error` (the macro project is there and cannot be read; `vba.locked` stays what the executor says per module). A recipe that names its target by pattern (`query` or `module` inject with `match: pattern`, any op but add) plans one action named by the pattern when nothing could be matched because that half is unreadable; `align` plans its one action by the name; `replace` over code plans one action named `(queries)` or `(macros)` for each unreadable half it is asked to read. The executor already turns each of these into the refused row of its own code (`pq.format`, or the macro project's code such as `cfb.header`), so nothing outside Scope's files changed and nothing was planned as skipped for a half that could not be read.
 
@@ -418,12 +421,12 @@ The Writer's oracle, as the roadmap says: `batch-writer-done.test.js` tests "don
 
 ## S16: the integrator's S15 read as a stranger, and S13 with damaged halves (2026-12-07)
 
-What I read: `resolve/resolve.js` at `78217b3` (`unreadableHalf` on lines 43, 57, 68 and 77), their test `batch-resolve-unreadable.test.js`, and the oracle rows of the Writer's W10. My own table of the same job (7 files by 14 recipe kinds, from before I saw theirs) agrees with theirs on every verdict, every code and every row of the readable half; the only difference was the name of the refused row, and my table now has theirs. It was folded into `tests/unit/batch-resolve-unreadable.test.js`: the two recorded tests are appended to the integrator's file, which now has 11 tests and all pass; the separate file is deleted, so the suite keeps one file for this rule.
+What I read: `resolve/resolve.js` at `78217b3` (`unreadableHalf` on lines 43, 57, 68 and 77), their test `batch-resolve-unreadable.test.js`, and the oracle rows of the Writer's W10. My own table of the same job (7 files by 14 recipe kinds, from before I saw theirs) agrees with theirs on every verdict, every code and every row of the readable half; the only difference was the name of the refused row, and my table now has theirs. It stays as `tests/unit/batch-resolve-unreadable-scope.test.js` (11 tests) so that two separate readings of the same rule are in the suite.
 
 ### Where I disagree, as a stranger (all measured, none is a wrong verdict for an unreadable file)
 
 1. A refused row for a pattern recipe or for replace in code has a blank unit (`refused pq.format` with nothing in the unit column), because the action is named by `''`. It is right but says nothing about what the recipe meant; my version named it `Raw*`, `(queries)`, `(macros)` and `Module*`. A taste, not a defect (S16-1).
-2. The same code gets two verdicts. Query data that reads but carries model warnings (a version other than 0, trailing bytes, a wrong length) is `pq.format` in the index and has its queries, so a replace, an add, an align and a replace in code end `failed pq.format` (the executor throws when it tries to write), while damaged data ends `refused pq.format`. Request S16-2 (`execute/changes.js`, the Writer's): refuse before writing when the index says `pq.format`, so both are `refused`. Recorded in `batch-resolve-unreadable.test.js` with the exact rows.
+2. The same code gets two verdicts. Query data that reads but carries model warnings (a version other than 0, trailing bytes, a wrong length) is `pq.format` in the index and has its queries, so a replace, an add, an align and a replace in code end `failed pq.format` (the executor throws when it tries to write), while damaged data ends `refused pq.format`. Request S16-2 (`execute/changes.js`, the Writer's): refuse before writing when the index says `pq.format`, so both are `refused`. Recorded in `batch-resolve-unreadable-scope.test.js` with the exact rows.
 3. `unreadableHalf` asks for `ix.pq.reason === 'pq.format'` and no queries. That reason also means "reads with warnings", so query data with warnings and no queries plans a refused action while the run, which looks at `wb.mashup.error`, answers `skipped skip.notApplicable` (every recipe but add). The row is the right one (there is nothing to replace) and no wrong row appears, but plan and row disagree in kind. The index cannot tell "could not be read" from "reads with warnings"; if that matters, `ix.pq` needs a field for it (S16-3, `batch/index`, not mine). Recorded in the same file.
 4. Not covered by S15 and the same silent fault: `collect` over a file whose queries or macros cannot be read. The plan has actions for the half that reads and nothing for the half that does not: unreadable queries give three `unchanged` module rows, unreadable macros three query rows, both give one `unchanged` row for the workbook, and nothing says that something could not be read. Request S16-4: plan an action for an unreadable half in `planCollectFile` (`resolve/resolve.js`, mine; I will do it on your word) and let `execute/collect.js` give it the refused row of its code. Recorded in the same file.
 5. Recipe kinds the integrator's test does not run and mine does: align a module on a damaged project, module replace by pattern on a damaged project, and the two control files (macros without queries: `skip.notApplicable` for the queries, a normal run for the modules; queries without macros: `refused.noMacros` for an add, `skip.notApplicable` for the rest). All agree.
@@ -434,11 +437,13 @@ What I read: `resolve/resolve.js` at `78217b3` (`unreadableHalf` on lines 43, 57
 
 Results: the file has 262 tests, all pass, 17.2 to 18.2 s here (S13 14 s, this group 3.5 s). Lint 0 findings, whole unit suite 2433 tests, 0 failures, 166 s. Ten breaks in the integrator's `resolve.js`, each restored, all caught by this group: the extra action of an inject recipe removed, of replace in code removed, align planning nothing for an unreadable target, the pattern row carrying a name, replace in code naming its row, `unreadableHalf` returning false, the macro half never unreadable, the query half never unreadable, the two halves swapped, and an unreadable half planning the skip instead. The seeds that find them: 20 to 43 of the 60 fail with each, the first being seed 1 to 6 in each case.
 
-## S16 status at the stop (2026-12-07)
+## S16 follow-up: the read-with-warnings kind (2026-12-09)
 
-Stopped by the user to start a fresh chat. Done and pushed before the stop: `00ca42c` (S16 notes, the generated test's first damaged-halves group), then the merge `8848102` of `origin/fable` (conflicts in the notes and messages resolved to Scope's text). Done after that, in the WIP commit: my table of the S15 rows was folded into `tests/unit/batch-resolve-unreadable.test.js` (the file's tests pass: 11), and the generated test has a seventh damage kind `warned` (query data that reads with model warnings: a trailing pair of bytes is appended to the decoded DataMashup), with its own per-seed check (the index says `pq.format` and queries are present; the rows keep the undamaged file's units; an edit is `failed pq.format`, everything else as the undamaged file). All 60 damaged-halves seeds pass with that kind. Red at the stop: the group's coverage test asserts `macros damaged >= 12` and the run gives 11 (the new kind takes seeds from the others). `warned >= 3` is not reached yet and not checked.
+The merge of `origin/fable` brought the integrator's S16-2 (`2bd83ed`) and S16-4 (`e6dd915`) and the squash `a4eeeac` of my S16. I kept the integrator's layout of the unreadable tests (`batch-resolve-unreadable-scope.test.js` stays, with its rows as the integrator recorded them) and dropped the folding of its two recorded tests into `batch-resolve-unreadable.test.js`, which asserted the rows before S16-2 and S16-4.
 
-What a fresh chat does, in order: see the State block's "Next action".
+`tests/unit/batch-transform-generated.test.js`: the damaged-halves group has a seventh damage kind `warned` (query data that reads with model warnings: two bytes appended to the decoded DataMashup). Its check follows S16-2: the index says `pq.format` and lists the queries, the rows are the undamaged file's units, a row of the query half that the undamaged file did not skip is `refused pq.format`, the module half is as the undamaged file. `GEN16` is 80 (it was 60; the coverage test needed 12 seeds with damaged macros and the 60 seeds gave 11). Counts of the 80 seeds: 12 undamaged, 24 query data, 17 macros, 11 both, 16 warned, 137 refused rows checked, codes `pq.format`, `cfb.header`, `cfb.type`, `cfb.chain`, `cfb.loop`, `cfb.range`.
+
+Break: `mashupBlocked` in `execute/changes.js` returning false in a scratch copy (restored) fails seeds 6, 7, 17, 18, 31 and 33 among others. The file has 282 tests, all pass, 27.8 s on this container today (17 to 18 s on 2026-12-07, the same code with 60 seeds; the container is slower now). Lint 0 findings, whole unit suite 2488 tests, 0 failures, 7 skipped, 0 todo, 243 s.
 
 ## Requests for other owners (exact)
 

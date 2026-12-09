@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-07 at d611b0e
-Milestone: S1 to S13, S15, S16, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S16 is handed back (the integrator's S15 read as a stranger, damaged halves in the generated test, requests S16-1 to S16-4); S14 is agent beta's
-Last green commit on my branch: 7ce03be (CI green on S13); the S16 commit merges origin/fable d72c8a0 (S15 and W10 by the integrator and the Writer) and is on top: lint 0 findings, unit 2433 tests, 0 fail, 7 skipped, 0 todo; `check-ownership lane scope` all owned
+Updated: 2026-12-09 at a21388c
+Milestone: S1 to S13, S15, S16, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S16 is handed back with its follow-up (the read-with-warnings kind in the generated test, `GEN16` 80); S14 is agent beta's
+Last green commit on my branch: a21388c, the merge of origin/fable 18e4482 with the S16 follow-up (local run: lint 0 findings, unit 2488 tests, 0 fail, 7 skipped, 0 todo; `check-ownership lane scope` all owned; CI not yet read)
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none
@@ -624,4 +624,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK S16
+HAND BACK a21388c

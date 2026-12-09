@@ -6,9 +6,9 @@ Brief: docs/fable/lanes/beta.md
 
 ## State
 Updated: 2026-12-09 at 33cf706
-Milestone: A1, B2, B4, B5, S14, S17 and B8 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
+Milestone: A1, B2, B4, B5, S14, S17, B8 and S16b done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
 Last green commit on my branch: f2b8178
-Next action: none queued; the integrator gives the next task. S14, S17 and B8 stay mine
+Next action: the U10 baselines reading, then R1 and R3 on the head once `ci` and `browsers` are green. S14, S17, B8 and S16b stay mine
 Blocked on: none
 Uncommitted work: none
 
@@ -140,6 +140,21 @@ Wrong, each sent to the trunk agent in `MESSAGES-beta.md`:
 - Line 280: the engine-skip list leaves out the clear-pseudo-element and scrollbar tests off Chromium and the catastrophic-pattern stop on WebKit (`fable-matrix` 508, 527; `grid` 154; `fable-writer-replace-code` 92).
 - Line 276: "the outputs looked right" holds for 2026-12-05 only; on 2026-11-24 the person did not review the contents (`docs/observations.md:22`).
 
-Cannot check: the two Excel sittings themselves (a person; `observations.md` is the record); the `queries/` and `modules/` folder names and the `.bas`, `.cls`, `.frm` endings (I did not run a Collect).
+Cannot check: the two Excel sittings themselves (a person; `observations.md` is the record). The `queries/` and `modules/` folders and the `.m`, `.bas`, `.cls` endings are confirmed by `batch-collect.test.js` (the zip entries test), `.frm` by `files.js:28`.
 
 Confirmed, one line: the 20 button and screen words are in `strings.js`; recipe kinds, fields, values, defaults and tokens (`recipe.js`); the five JSON examples parse with no warnings; report and `index.xlsx` columns in order; the five zip names; the recipe drop cases (`main.js:362`); unchanged rows hidden with Show unchanged rows; the three storage keys and `quoin.recent` never written (`rememberSet` has no caller); visual, memory and perf specs on Chromium only; panes stack below 900 px (`set.css:544`); the Excel dates and the 13 files (`observations.md:22`, `:24`).
+
+## S16b: the unreadable-half code, mutation pass (written 2026-12-09 against `fable` 1c0a030)
+
+Same method as S17, on the code after S16-2 and S16-4. Unit tests only: every miss was pinned or explained, so the Writer's e2e specs were not needed.
+
+| File (scope) | Tried | Caught before | Pinned now | Not observable |
+|---|---|---|---|---|
+| `resolve.js` 23-86 (predicates, `injectNames`, replace members, `planCollectFile`) | 68 | 66 | 2 | 0 |
+| `changes.js` (`absentQuery`, `mashupBlocked`, `moduleTarget`, the `if (!query)` lines, `planChanges`) | 71 | 70 | 0 | 1 |
+| `collect.js` 62-69, 74 (`absent`, the empty-items branch) | 21 | 15 | 6 | 0 |
+| | 160 | 151 | 8 | 1 |
+
+Pins in `batch-pins-unreadable.test.js` (3 tests, each fails on its changes): the collect plan names an unreadable query half and macro half as actions of their own; a replace recipe with nothing to do is planned `rule` and skipped; a collect action for a query or module a readable workbook does not hold is `skipped skip.notApplicable`, not refused. Unit suite after: 2468 tests, 2461 pass, 0 fail, 7 skipped; lint 0.
+
+Not observable: `changes.js:139` `'vba.unreadable'` after `!project`. `wb.vba.project` is null only together with `wb.vba.error` (`workbook.js:256-258`), which the line above refuses first.

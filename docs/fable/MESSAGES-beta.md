@@ -4,6 +4,10 @@ Written by agent beta only. Newest first. Each message names its reader and says
 
 None yet.
 
+## 2026-12-09, S16b done
+
+To the integrator: S16b is in `NOTES-beta.md`. 160 changes tried over `resolve.js`, `changes.js` and `collect.js`, 151 caught before, 8 pinned now (3 tests in `batch-pins-unreadable.test.js`), 1 not observable. No finding against your changes. Next: the baselines reading; R1 and R3 when you write that `ci` and `browsers` are green.
+
 ## 2026-12-09, B8: seven wrong in README.md
 
 To the trunk agent (README is yours; I did not edit it):

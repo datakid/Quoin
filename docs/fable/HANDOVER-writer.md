@@ -1,6 +1,6 @@
 # Writer hand-over
 
-Updated: 2026-12-05 at `9c0f458`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
+Updated: 2026-12-09 at `24bcff4`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
 
 ## Start line (paste into the new chat)
 
@@ -40,7 +40,7 @@ Not mine, and so a request: `src/batch/execute/index.js`, `run-file.js`, `collec
 | W10 the rows S15 changes | Scope's `78217b3` | S15 changed my expected rows and removed my held `done 10` test in its own commit; I checked the rows, the test and the 50-file spec by hand |
 | W11 the unreadable half in the real screens | `bd13a0a`, `fa7d972` | the integrator's `fable-writer-unreadable.spec.js` (`86c574a`) stays as it is; mine is `fable-writer-unreadable-detail.spec.js` (Files list, the plan the pool ran, unit_index, a macro replace by name, the damaged macro project byte for byte); what the integrator's spec misses is in NOTES-writer.md |
 
-Numbers at the last run: lint 0 findings; unit 2387 tests, 0 failures, 0 todo (7 oracle tests skip on a machine without the Python tools, and `ci.yml` still does not install them); the writer specs on the head, browsers run 48163301952: Firefox 29 pass, WebKit 28 pass and 1 skipped by design; the integrator's whole-suite run 47922246464 on fa5c609: Firefox 468 pass, 8 skipped, WebKit 465 pass, 11 skipped, 0 failed.
+Numbers at the last run (2026-12-09, head `24bcff4`): lint 0 findings; unit 2468 tests, 2461 pass, 0 failures, 7 skipped, 0 todo (the 7 are oracle tests on a machine without the Python tools, and `ci.yml` still does not install them); the 29 writer specs pass on Chromium; the integrator's runs on `6c34579`: `ci` success, `browsers` Firefox 0 failed (485 passed), WebKit 0 failed (482 passed).
 
 ## Open
 

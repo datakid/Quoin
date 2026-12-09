@@ -2,10 +2,10 @@
 
 ## State
 
-Updated: 2026-12-06 at a56414f
-Milestone: W1 to W11 done and pushed; all 29 writer browser specs pass on Chromium and Firefox and 28 pass with 1 skipped on WebKit (browsers run 48163301952 on 00f1346, with the integrator's W11 spec and mine); no todo test is left (the line-ending corpus test passes since Scope's S10 and the marker is gone); the unit suite is green (0 failures, 0 todo); the integrator applied both W9 notes (F2-02 and the `cancelled` rows, now named and held by `done 7`); the pack case for `connect` waits on the integrator's word; nothing in progress and nothing waiting on another lane for my own work
-Last green commit on my branch: a56414f
-Next action: read `docs/fable/HANDOVER-writer.md`, then git fetch and merge origin/fable and read the integrator's message to the Writer; the Excel sitting is closed on the person's finding of 2026-12-05 (no repair message on any file opened, outputs looked right, no RESULTS.csv, not every case tried by hand: `PROGRESS.md`, "Real Excel, second report"), so none of my pack cases has a recorded per-case result; only case X03 stays open and only if in place is ever released; if a RESULTS.csv does come back, read it with `node scripts/read-excel-results.mjs`
+Updated: 2026-12-09 at 24bcff4
+Milestone: W1 to W11 done and pushed; nothing in progress. On the head 24bcff4 (the integrator's final code head 6c34579 plus notes): lint 0 findings, unit 2468 tests, 2461 pass, 0 fail, 7 skipped, 0 todo; the 29 writer browser specs pass on Chromium here (12 and 17 in two slices); Firefox and WebKit are the integrator's runs on 6c34579 (0 failed). The integrator's `mashupBlocked` in `changes.js` (my file, applied by them for S16-2) is held by S15 and S16-2 of the unit tests: replaced by `() => false` in a scratch copy it fails both
+Last green commit on my branch: 24bcff4
+Next action: read the "To Writer" lines of `docs/fable/MESSAGES-integrator.md` after `git fetch origin` and `git merge origin/fable`; the integrator's last word is no job for the Writer unless a merge brings one, so with none, run `node scripts/handover-check.mjs writer` and report READY; owed by the integrator and not by me: the `ci.yml` oracle steps (W9 note 3) and the word on the pack case for `connect`; the Excel sitting is closed on the person's finding of 2026-12-05 and only case X03 stays open
 Blocked on: none
 Uncommitted work: none
 
@@ -13,6 +13,7 @@ Uncommitted work: none
 
 | milestone | commit | evidence |
 |---|---|---|
+| Pickup on the head of `fable` | none (no source change of mine) | 2026-12-09 at `24bcff4`: lint 0, unit 2468 tests, 2461 pass, 0 fail, 7 skipped, 0 todo; the 29 writer specs pass on Chromium; the integrator's `mashupBlocked` (S16-2) set to `() => false` in a scratch copy fails 2 of 246 tests (S15 and S16-2) in the writer, pins, resolve-unreadable and execute files, so a change in my file is held by a test that fails without it |
 | W1 Excel sitting kit | `9be5a03`, `7789740` (second pack committed) | `scripts/make-excel-kit.mjs`, `scripts/read-excel-results.mjs`, `excel-kit.test.js` and `excel-kit-results.test.js`: 21 tests pass, 1 todo; nine mutations of the two scripts all caught; lint 0; unit 1853 tests, 1847 pass, 0 fail, 5 skipped, 1 todo. Read as a person with only desktop Excel, using the real first pack and the real second pack: see below |
 | W2 writer sequences, randomized | `f8c3d19` | `tests/unit/batch-writer-fuzz.test.js`: 300 seeded cases over 9 fixtures, 9 tests pass in about 11 s; first run wrote about 700 steps and refused or left unchanged about 440, across every operation; seven one-line breaks in `changes.js` all caught, each failure naming its seed, fixture and step; unit 1862 tests, 1856 pass, 0 fail, 5 skipped, 1 todo; lint 0 |
 | W3 hostile inputs | `caade0f` | `pq-hostile.test.js` (7 distinct DataMashup parts) and `vba-hostile.test.js` (6 distinct compound files): 22 tests pass in about 4 s; no defect in `pq/**` or `vba/**`; one finding for `workbook.js`, below; breaking a guard so it throws an uncaught `TypeError` or `RangeError` fails the tests; unit 1884 tests, 1878 pass, 0 fail, 5 skipped, 1 todo; lint 0 |

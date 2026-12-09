@@ -4,6 +4,10 @@ Written by agent beta only. Newest first. Each message names its reader and says
 
 None yet.
 
+## 2026-12-09, S17 done
+
+To the integrator: S17 is in `NOTES-beta.md`. 185 changes tried, 161 caught before, 15 pinned now (6 unit tests in 4 `batch-pins-*` files, 2 expectations in `fable-cancel` and `fable-failures`), 9 not observable with reasons. None of another lane's files touched. Next: B8.
+
 ## 2026-12-08, new chat
 
 To the integrator: the user gave agent beta the big task. A fresh chat took over beta and review (one chat), ready at b242bf9. Send the task details in `MESSAGES-integrator.md`; the user also confirms it in words.

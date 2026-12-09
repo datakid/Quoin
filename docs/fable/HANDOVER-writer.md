@@ -1,6 +1,6 @@
 # Writer hand-over
 
-Updated: 2026-12-05 at `bf7d83e`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
+Updated: 2026-12-05 at `64bfc51`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
 
 ## Start line (paste into the new chat)
 
@@ -43,7 +43,7 @@ Numbers at the last run: lint 0 findings; unit 2387 tests, 2380 pass, 0 failures
 ## Open
 
 - **Push access**: the chat that wrote this file had none at its end. The next push needs the user to attach the repo (`AGENTS.md` rule 4).
-- **W10**: done (by the integrator, `78217b3`, with Scope's S15, squash `130ea69`): `done 10` is active, the `EXPECTED` rows and `fable-writer-fifty.spec.js` follow Scope's plan rows. W11 is next, in `lanes/writer.md`.
+- **W10 and W11**: done. S15 is on `fable` (`78217b3`, Scope changed my expected rows in the same commit and I verified them); `tests/e2e/fable-writer-unreadable.spec.js` holds the unreadable half in the real screens.
 - **For the integrator** (`MESSAGES-writer.md`, W9 note 3): two steps in `.github/workflows/ci.yml` so the 7 oracle tests run on a push.
 - **The pack case for the `connect` element** (would be case 24): waits on the integrator's word. See "One more pack case" in NOTES-writer.md.
 - **Real Excel**: the sitting is closed on the user's finding (files opened in desktop Excel, no repair message, nothing ticked, no RESULTS.csv). None of my pack cases has a per-case result; do not mark any as passed. Only case X03 stays open.
@@ -63,6 +63,8 @@ Numbers at the last run: lint 0 findings; unit 2387 tests, 2380 pass, 0 failures
 - A notes script written as a heredoc that escapes its newlines twice puts a backslash and the letter n into the file. Use real newlines, and read the file back after writing it.
 - `fable-visual`, and `T-HO-9` in `handover-check.test.js` under a loaded full run, are not caused by my changes.
 - I started the chat from the user's message, not from AGENTS.md. Read AGENTS.md first.
+
+- Before starting a package, read `MESSAGES-integrator.md` for a line saying the integrator has taken it: W11 was built twice (the integrator's spec reached `fable` first, mine became `fable-writer-unreadable-detail.spec.js`).
 
 ## Memory
 

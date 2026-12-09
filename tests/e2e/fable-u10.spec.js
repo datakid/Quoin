@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test';
+import { openApp } from './helpers.js';
+
+const matrix = (page) => page.getByRole('grid', { name: 'Run results' });
+const headerNames = (page) => matrix(page).locator('.grid-hcell .hname');
+
+const VERDICTS = ['changed', 'unchanged', 'skipped', 'failed', 'refused', 'cancelled', 'not-released'];
+
+const rowsFor = (n) =>
+  Array.from({ length: n }, (_, i) => ({
+    run_id: 'r1',
+    file: i === 0 ? 'a-workbook-with-a-long-name-that-goes-on-and-on.xlsx' : `book${i}.xlsx`,
+    folder: i === 0 ? 'quarter-end/regional/' : '',
+    unit: i === 0 ? 'A sheet with a long name too' : 'S',
+    unit_index: 1,
+    recipe: 'collect',
+    action: i === 0 ? 'replace in formulas' : 'collect',
+    compute: '',
+    verdict: i === 0 ? 'unchanged' : VERDICTS[i % VERDICTS.length],
+    reason_code: '',
+    reason: i === 0 ? 'Nothing matched, so the file is left as it was and no copy is made.' : '',
+    old_hash: 'a'.repeat(64),
+    new_hash: 'b'.repeat(64),
+    output: '',
+    verified: true,
+    signature_removed: false,
+    duration_ms: 1
+  }));
+
+async function showResult(page, rows) {
+  await page.evaluate((r) => {
+    window.__quoin.set.addFiles([{ name: 'a.xlsx', relPath: 'a.xlsx', size: 1, lastModified: 1, file: new Blob([new Uint8Array(1)]) }]);
+    window.__quoin.shell.showResult(r, 'report');
+  }, rows);
+  await expect(matrix(page)).toBeVisible();
+}
+
+test('fable u10: showing the unchanged rows does not move the column widths of the result grid', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openApp(page);
+  await showResult(page, rowsFor(8));
+  const widths = () => matrix(page).locator('.grid-hcell').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+  const hidden = await widths();
+  await page.getByRole('button', { name: 'Show unchanged rows' }).click();
+  await expect(page.getByRole('button', { name: 'Hide unchanged rows' })).toBeVisible();
+  expect(await widths()).toEqual(hidden);
+  await page.getByRole('button', { name: 'Hide unchanged rows' }).click();
+  expect(await widths()).toEqual(hidden);
+});
+
+test('fable u10: at 375 wide the verdict and the reason come right after the file and the verdict is on screen, and the columns go back when the window grows', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openApp(page);
+  await showResult(page, rowsFor(8));
+  await expect(headerNames(page)).toHaveText(['File', 'Changed', 'Reason', 'Sheet or table', 'Action', 'Calculated by', 'Old version ID', 'New version ID']);
+  const inside = await page.evaluate(() => {
+    const grid = document.querySelector('[role=grid][aria-label="Run results"]').getBoundingClientRect();
+    const head = document.querySelectorAll('[role=grid][aria-label="Run results"] .grid-hcell')[1].getBoundingClientRect();
+    return head.left >= grid.left && head.right <= grid.right;
+  });
+  expect(inside).toBe(true);
+  const verdict = matrix(page).locator('.grid-row .grid-cell:not(.grid-index)').nth(1);
+  await expect(verdict).toHaveClass(/status-(good|neutral|bad)/);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(headerNames(page)).toHaveText(['File', 'Sheet or table', 'Action', 'Calculated by', 'Changed', 'Reason', 'Old version ID', 'New version ID']);
+  await expect(matrix(page).locator('.grid-row .grid-cell:not(.grid-index)').nth(4)).toHaveClass(/status-(good|neutral|bad)/);
+});
+
+test('fable u10: at 375 wide the second column still carries the verdict words and the row still opens its own source row', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openApp(page);
+  await showResult(page, rowsFor(8));
+  await expect(matrix(page).locator('.grid-row .grid-cell:not(.grid-index):nth-child(3)')).toHaveText(['Skipped', 'Failed', 'Refused', 'Cancelled', 'Not saved', 'Yes']);
+  await matrix(page).locator('.grid-row .grid-cell:not(.grid-index)').nth(1).click();
+  expect(await page.evaluate(() => window.__quoin.shell.matrix.selected)).toBe(2);
+});

@@ -28,7 +28,12 @@ function planCollectFile(index) {
     fileId: index.id,
     source: 'rule',
     units: [unit],
-    actions: [...index.queries.map((q) => action('query', q.name)), ...index.modules.map((m) => action('module', m.name))],
+    actions: [
+      ...(queriesUnreadable(index) ? [action('query', UNREADABLE_LABEL.query)] : []),
+      ...index.queries.map((q) => action('query', q.name)),
+      ...index.modules.map((m) => action('module', m.name)),
+      ...(macrosUnreadable(index) ? [action('module', UNREADABLE_LABEL.module)] : [])
+    ],
     skipped: null
   };
 }

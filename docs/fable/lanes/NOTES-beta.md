@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-08 at eeb9c06
-Milestone: A1, B2, B4, B5 and S14 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
+Updated: 2026-12-09 at 73e4236
+Milestone: A1, B2, B4, B5, S14 and S17 done; `ci` and `browsers` green on the S14 push (fa5c609: Firefox and WebKit, `ci`); B3 and B6 stopped
 Last green commit on my branch: f2b8178
-Next action: none queued; the integrator gives the next task. S14 stays mine, nothing changed
+Next action: B8 (README against the repo). S14 and S17 stay mine
 Blocked on: none
 Uncommitted work: none
 
@@ -105,3 +105,24 @@ Not observable, each with its reason:
 - `transform.js:110` `durationMs: 0` of a not-started unit: the rows take their duration from the clock, not from that field (3 ms in a cancelled run).
 - `resolve.js:17` two `1` to `2`: the comparator is read only for its sign.
 - `save.js:117`, `170`, `171`, `181` (second ternary): they choose the text of a message the wrapper at line 214 throws away; the caller sees only the code and the part.
+
+## S17: what the tests do not notice, second pass
+
+Same method as S14, plus a string, a dropped array entry and an `&&`/`||` swap. `shell.js` lines 12-55 ran against the unit tests and five Chromium specs.
+
+| File (scope) | Tried | Caught before | Pinned now | Not observable |
+|---|---|---|---|---|
+| `refusal.js` | 47 | 44 | 3 (`batch-pins-refusal`) | 0 |
+| `set-session.js` (`badgeOf`, `counts`) | 30 | 29 | 1 (`batch-pins-session`) | 0 |
+| `shell.js` (badge, run bar, note) | 32 | 24 | 7 (3 `batch-pins-shell`, 4 in specs) | 1 |
+| `outputs.js` (verdict, path order) | 30 | 18 | 4 (`batch-pins-outputs`) | 8 |
+| `resolve.js` (unreadable half) | 46 | 46 | 0 | 0 |
+| | 185 | 161 | 15 | 9 |
+
+Each new test fails on its change. 6 unit tests in 4 files, 2 expectations in my specs (`fable-cancel`: Cancel shows and Preview is disabled while previewing; `fable-failures`: a skipped or refused row carries its reason, the others no note). Unit suite after: 2393 tests, 2386 pass, 0 fail, 7 skipped, lint 0; the two specs 11 passed on Chromium.
+
+Pinned: every refusal code has words and comes back as itself; a failed file with no error object is Failed; the run bar says Running 0 of 0 before progress and has a value only while reading or running with progress; released files come out in path order and equal paths by id.
+
+Not observable:
+- `shell.js:54` `>` to `>=`: at equal lengths the slice is empty either way.
+- `outputs.js:105` eight: the `1` and `0` returns and the equal-id cases; the sort reads only whether the result is below zero and ids are unique.

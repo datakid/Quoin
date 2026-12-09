@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ext } from './helpers.js';
-import { NEW_M, inject, give, openSet, openFifty, fiftyRecipe, previewButton, getButton, folderButton, matrix, panel, zipOf, sha, b64 } from './fable-batch.js';
+import { NEW_M, inject, give, openSet, openFifty, fiftyRecipe, previewButton, getButton, folderButton, cancelButton, matrix, panel, zipOf, sha, b64 } from './fable-batch.js';
 
 const recipe = inject({ target: 'query', op: 'replace', name: 'StudentResults', text: NEW_M });
 const many = (n) => Array.from({ length: n }, (_, i) => [`f${String(i).padStart(2, '0')}.xlsx`, null, b64(ext('pq_simple.xlsx'))]);
@@ -158,6 +158,8 @@ test('fable cancel: stopping the 50-file Transform Preview in the middle leaves 
   await give(page, fiftyRecipe());
   await previewButton(page).click();
   await page.waitForFunction(() => window.__quoin.set.state === 'previewing');
+  await expect(cancelButton(page)).toBeVisible();
+  await expect(previewButton(page)).toBeDisabled();
   const asked = Date.now();
   await page.evaluate(() => window.__quoin.cancelSetRun());
   await page.waitForFunction(() => window.__quoin.set.state === 'ready');

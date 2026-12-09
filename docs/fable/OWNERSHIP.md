@@ -23,6 +23,7 @@ Shared files and who changes them:
 |---|---|---|
 | `asset-manifest.json`, `dist/` | integrator, after the merge | never commit them; run `node scripts/build-manifest.mjs` to test, then `git checkout -- asset-manifest.json` before committing |
 | `src/ui/strings.js` | integrator; the `S` loan to the ui lane ended on 2026-12-06 when the integrator took U9; `ERRORS`, `reasonWords` and everything else in the file stay the integrator's | write the keys and text into the notes file; the ui lane writes the keys and text into its notes file |
+| `src/ui/grid.js`, `src/ui/set/result-matrix.js`, `styles/set.css` | ui lane; the integrator changed them for U10 on 2026-12-08 (`e98124e`, `20872a9`) because the trunk chat is full | merge `origin/fable` before touching them; a change you need goes into the notes file |
 | `src/ui/row-words.js` | integrator | write the keys and text into the notes file |
 | `src/app/main.js`, `src/app/**` | integrator | write the call or field the lane needs into the notes file |
 | `tests/__visual__/**` | CI only | never regenerate by hand |

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { rawZip, enc } from '../fixtures/generators/hostile.js';
+import { generated } from './helpers.js';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readZip } from '../../src/core/zip-read.js';
 import { readUsedGrid, parseRange } from '../../src/core/cells.js';
@@ -11,11 +12,16 @@ import { runFilePlan } from '../../src/batch/execute/run-file.js';
 import { appliedMessage } from '../../src/batch/protocol.js';
 import { parseRecipe } from '../../src/batch/recipe/recipe.js';
 import { splitSheetOutput } from '../../src/batch/execute/changes.js';
-import { buildPlanOutput } from '../../src/app/outputs.js';
+import { buildPlanOutput, reportRows } from '../../src/app/outputs.js';
 import { sha256Bytes } from '../../src/batch/index/hash.js';
-import { S } from '../../src/ui/strings.js';
+import { Package } from '../../src/core/opc.js';
+import { resolvePlan } from '../../src/batch/resolve/resolve.js';
+import { executeFile } from '../../src/batch/execute/index.js';
+import { sha256Text } from '../../src/batch/index/hash.js';
+import { S, errorMessage } from '../../src/ui/strings.js';
 
 const NOW = '2026-11-14T10:00:00.000Z';
+const MIXED = new Map(await Promise.all(readZip(generated('mixed.xlsm')).entries.map(async (e) => [e.name, await e.read()])));
 const SRC = 'Excel.CurrentWorkbook(){[Name="{unit.name}"]}[Content]';
 const GEN = Number(process.env.GEN || 200);
 const ONLY = process.env.SEED ? Number(process.env.SEED) : null;
@@ -81,7 +87,7 @@ function sheetSpec(rng, withTables) {
   return { tables, free, merges };
 }
 
-function buildWorkbook(seed) {
+function buildWorkbook(seed, { graft = false, clean = false } = {}) {
   const rng = rngOf(seed);
   const nSheets = between(rng, 1, 6);
   const names = [];
@@ -153,10 +159,15 @@ function buildWorkbook(seed) {
   entries.push({ name: 'xl/workbook.xml', data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}"${hidden[i] ? ' state="hidden"' : ''} r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`) });
   entries.push({ name: 'xl/_rels/workbook.xml.rels', data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((n, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${names.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId${names.length + 2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>`) });
   entries.push({ name: '_rels/.rels', data: enc('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') });
-  entries.push({ name: '[Content_Types].xml', data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>${overrides.join('')}</Types>`) });
+  if (graft) {
+    for (const name of ['xl/vbaProject.bin', 'customXml/item1.xml']) entries.push({ name, data: MIXED.get(name) });
+    const rels = entries.find((e) => e.name === 'xl/_rels/workbook.xml.rels');
+    rels.data = enc(new TextDecoder().decode(rels.data).replace('</Relationships>', `<Relationship Id="rId${names.length + 3}" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>`));
+  }
+  entries.push({ name: '[Content_Types].xml', data: enc(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${graft ? '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/>' : ''}<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>${overrides.join('')}</Types>`) });
   let bytes = rawZip(entries);
   let damage = null;
-  const d = rng();
+  const d = clean ? 1 : rng();
   if (d < 0.05) { damage = 'truncated'; bytes = bytes.slice(0, Math.floor(bytes.length * 0.7)); }
   else if (d < 0.08) { damage = 'flipped'; bytes = bytes.slice(); bytes[Math.floor(bytes.length / 3)] ^= 0xff; }
   else if (d < 0.1) { damage = 'no-workbook'; bytes = rawZip(entries.filter((e) => e.name !== 'xl/workbook.xml')); }
@@ -453,3 +464,134 @@ test('S13: the generator reached what the brief lists', { skip: ONLY !== null ||
   for (const [name] of RECIPES) assert.ok((c.recipes[name] || 0) >= 15, `recipe ${name} ${c.recipes[name]}`);
   for (const m of MODES) assert.ok((c.modes[m.mode] || 0) >= 40, `mode ${m.mode} ${c.modes[m.mode]}`);
 });
+
+const GEN16 = Number(process.env.GEN16 || 60);
+const ALIGN_M = 'let\n    Source = 2\nin\n    Source';
+const ALIGN_HASH = await sha256Text(ALIGN_M);
+const DAMAGED_MASHUP = Uint8Array.from(Buffer.from('<?xml version="1.0" encoding="utf-16"?><DataMashup xmlns="http://schemas.microsoft.com/DataMashup">***</DataMashup>', 'utf16le'));
+const SHORT_MASHUP = Uint8Array.from(Buffer.from('<?xml version="1.0" encoding="utf-16"?><DataMashup xmlns="http://schemas.microsoft.com/DataMashup">AAAA</DataMashup>', 'utf16le'));
+const inject = (over) => ({ recipe: 'inject', v: 1, scope: { type: 'workbook', match: 'all', excludeHidden: true }, inject: { target: 'query', op: 'replace', match: 'name', name: 'RawInput', newName: null, source: 'inline', text: 'let\n    Source = 1\nin\n    Source', refreshOnLoad: true, ...over } });
+const align = (target, name) => ({ recipe: 'align', v: 1, scope: { type: 'workbook', match: 'all', excludeHidden: true }, align: { target, name, hash: ALIGN_HASH } });
+const replaceIn = (list) => ({ recipe: 'replace', v: 1, replace: { in: list, find: 'Source', with: 'Src', kind: 'text', matchCase: true } });
+const CODE_UNITS = { q: '(queries)', m: '(macros)' };
+const KINDS16 = [
+  ['query replace by name', inject({}), ['q'], true, 'RawInput'],
+  ['query replace by pattern', inject({ match: 'pattern', name: 'Raw*' }), ['q'], true, 'Raw*'],
+  ['query rename', inject({ op: 'rename', name: 'RawInput', newName: 'Raw2' }), ['q'], true, 'RawInput'],
+  ['query remove', inject({ op: 'remove', name: 'RawInput' }), ['q'], true, 'RawInput'],
+  ['query add', inject({ op: 'add', name: 'AddedQuery' }), ['q'], true, 'AddedQuery'],
+  ['align query', align('query', 'RawInput'), ['q'], false, 'RawInput'],
+  ['align module', align('module', 'Module1'), ['m'], false, 'Module1'],
+  ['code in m', replaceIn(['m']), ['q'], true, CODE_UNITS],
+  ['code in vba', replaceIn(['vba']), ['m'], true, CODE_UNITS],
+  ['code in m and vba', replaceIn(['m', 'vba']), ['q', 'm'], true, CODE_UNITS],
+  ['module replace', inject({ target: 'module', name: 'Module1', text: 'Option Explicit\r\n' }), ['m'], true, 'Module1'],
+  ['module replace by pattern', inject({ target: 'module', match: 'pattern', name: 'Module*', text: 'Option Explicit\r\n' }), ['m'], true, 'Module*'],
+  ['module add', inject({ target: 'module', op: 'add', name: 'Module9', text: 'Option Explicit\r\n' }), ['m'], true, 'Module9'],
+  ['module remove', inject({ target: 'module', op: 'remove', name: 'Module1' }), ['m'], true, 'Module1']
+];
+
+async function withPart(bytes, part, change) {
+  const pkg = new Package(readZip(bytes));
+  pkg.set(part, change(new Uint8Array(await pkg.bytes(part))));
+  return pkg.write();
+}
+const flipFirst = (b) => { const c = b.slice(); c[0] ^= 0xff; return c; };
+const cutTo = (n) => (b) => b.slice(0, n);
+const zeroAt = (at) => (b) => { const c = b.slice(); c.fill(0, at, at + 16); return c; };
+
+async function lowLevelRows(bytes, spec) {
+  const recipe = parseRecipe(JSON.stringify(spec)).recipe;
+  const meta = { id: 'f0001', name: 'gen.xlsx', relPath: 'gen.xlsx', size: bytes.length };
+  const ix = await indexWorkbook(bytes, meta);
+  const plan = resolvePlan(recipe, [ix], { now: NOW });
+  const results = new Map();
+  for (const fp of plan.files) {
+    if (fp.skipped) continue;
+    results.set(fp.fileId, await executeFile(await openWorkbook(bytes, 'gen.xlsx'), fp, { now: NOW, recipe, meta: ix, runId: 'r1', acknowledgeSignature: true, alignText: ALIGN_M }));
+  }
+  return { ix, rows: reportRows(plan, [ix], results, 'r1') };
+}
+
+async function rowsFor(bytes, spec, canPreview) {
+  if (!canPreview) {
+    const { ix, rows } = await lowLevelRows(bytes, spec);
+    return { ix, rows };
+  }
+  const recipe = parseRecipe(JSON.stringify(spec)).recipe;
+  const { previewed, ran } = await runOnce([{ relPath: 'gen.xlsx', bytes }], recipe, new Map());
+  assert.equal(ran.defect, false, 'the run found a plan that did not equal its preview');
+  assert.deepEqual(stable(ran.rows), stable(previewed.rows), 'plan and run disagree');
+  return { ix: ran.indexes[0], rows: ran.rows };
+}
+
+const shape = (r) => [r.verdict, r.reason_code, r.unit];
+const damageStats = { codes: new Set(), seeds: 0, none: 0, queries: 0, macros: 0, both: 0, kinds: 0, refusedRows: 0 };
+
+async function checkDamaged(seed) {
+  const rng = rngOf(seed + 900000);
+  const { bytes } = buildWorkbook(seed, { graft: true, clean: true });
+  const kind = pick(rng, ['none', 'queries', 'queries', 'macros', 'macros', 'both']);
+  const qVariant = pick(rng, [() => DAMAGED_MASHUP, () => SHORT_MASHUP]);
+  const mVariant = pick(rng, [flipFirst, zeroAt(30), cutTo(512), zeroAt(48), zeroAt(512), zeroAt(1100)]);
+  let damaged = bytes;
+  if (kind === 'queries' || kind === 'both') damaged = await withPart(damaged, 'customXml/item1.xml', qVariant);
+  if (kind === 'macros' || kind === 'both') damaged = await withPart(damaged, 'xl/vbaProject.bin', mVariant);
+  const tag = `seed=${seed} damage=${kind}`;
+  const order = KINDS16.map((k, i) => [k, i]).sort(() => rng() - 0.5).slice(0, 4);
+  for (const [[name, spec, halves, canPreview, refusedUnit]] of order.map((x) => [x[0]])) {
+    const label = `${tag} ${name}`;
+    const base = await rowsFor(bytes, spec, canPreview);
+    const got = await rowsFor(damaged, spec, canPreview);
+    const qBad = kind === 'queries' || kind === 'both';
+    const mBad = kind === 'macros' || kind === 'both';
+    const moduleNames = new Set(base.ix.modules.map((m) => m.name));
+    const both = halves.length === 2;
+    const baseQ = both ? base.rows.filter((r) => !moduleNames.has(r.unit)) : base.rows;
+    const baseM = both ? base.rows.filter((r) => moduleNames.has(r.unit)) : base.rows;
+    const want = [];
+    if (halves.includes('q')) {
+      if (qBad) want.push(['refused', 'pq.format', typeof refusedUnit === 'object' ? refusedUnit.q : refusedUnit]);
+      else want.push(...baseQ.map(shape));
+    }
+    if (halves.includes('m')) {
+      if (mBad) want.push(['refused', got.ix.vba.error, typeof refusedUnit === 'object' ? refusedUnit.m : refusedUnit]);
+      else want.push(...baseM.map(shape));
+    }
+    assert.equal(got.rows.length, want.length, `${label}: ${got.rows.map((r) => r.verdict + ':' + r.reason_code).join(' ')} for ${want.map((w) => w[0] + ':' + w[1]).join(' ')}`);
+    got.rows.forEach((r, i) => {
+      assert.notEqual(r.verdict, 'skipped', `${label}: a damaged half is skipped (${r.reason_code})`);
+      assert.equal(r.verdict, want[i][0], `${label} row ${i}`);
+      assert.equal(r.reason_code, want[i][1], `${label} row ${i}`);
+      if (want[i][2] !== null) assert.equal(r.unit, want[i][2], `${label} row ${i}`);
+      if (r.verdict === 'refused' && ['pq.format', got.ix.vba.error].includes(r.reason_code)) {
+        assert.equal(r.reason, errorMessage(r.reason_code), `${label} row ${i}: the words`);
+        assert.notEqual(r.reason, S.readFailed, `${label} row ${i}: generic words`);
+        assert.equal(/[{}]|\[object|undefined|NaN/.test(r.reason), false, `${label} row ${i}: a placeholder in the words`);
+        damageStats.refusedRows += 1;
+        damageStats.codes.add(r.reason_code);
+      }
+    });
+    if (kind === 'none') assert.deepEqual(got.rows.map(shape), base.rows.map(shape), `${label}: an undamaged file changed`);
+    damageStats.kinds += 1;
+  }
+  damageStats.seeds += 1;
+  damageStats[kind] += 1;
+}
+
+const seeds16 = ONLY ? [] : Array.from({ length: GEN16 }, (_, i) => i + 1);
+for (const seed of seeds16) {
+  test(`S16: generated workbook with damaged query data or macros, seed ${seed} of ${GEN16}`, async () => {
+    await checkDamaged(seed);
+  });
+}
+
+test('S16: the damaged-half seeds reached each damage and each recipe kind', { skip: ONLY !== null || GEN16 < 60 }, () => {
+  assert.ok(damageStats.none >= 5, `undamaged ${damageStats.none}`);
+  assert.ok(damageStats.queries >= 12, `query data damaged ${damageStats.queries}`);
+  assert.ok(damageStats.macros >= 12, `macros damaged ${damageStats.macros}`);
+  assert.ok(damageStats.both >= 6, `both damaged ${damageStats.both}`);
+  assert.ok(damageStats.refusedRows >= 100, `refused rows checked ${damageStats.refusedRows}`);
+  assert.ok(damageStats.codes.has('pq.format') && [...damageStats.codes].filter((c) => c.startsWith('cfb.')).length >= 4, `codes ${[...damageStats.codes]}`);
+});
+

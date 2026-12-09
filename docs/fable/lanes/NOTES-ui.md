@@ -5,11 +5,11 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 80e9303
-Milestone: U10 is built and pushed on this branch: the disabled primary, the verdict column in the stacked layout, the stable column widths, the run-bar track and the dark tooltip edge, one commit and one check each. The baseline review after the integrator's U9 is done as before.
-Last green commit on my branch: the integrator's whole-suite run on `fable` (see `AGENTS.md`). The U10 head d9be7a1: `browsers` run 48164296809 is green (Firefox 0 failed, 479 passed, 8 skipped; WebKit 0 failed, 476 passed, 11 skipped); `ci` run 48164299128 has unit 2387 tests, 2379 pass, 0 fail, 8 skipped and 554 browser tests passed, 8 failed, all 8 visual. The images whose pixels changed over the tolerance (the disabled Preview, the run-bar track edge) fail until the integrator's merge regenerates them; the annotation gives the count, not the names.
-Next action: none until the integrator merges with `[update-baselines]`; then open the regenerated images that changed and write a line each, as in U8.
-Blocked on: nothing
+Updated: 2026-12-05 at 24bcff4
+Milestone: U10 is done and pushed on `fable-trunk-handover` (five findings, one commit and one check each, see "U10 layout and colour findings"). The integrator merged it and regenerated the baselines in `25964b6` (merged as `14f39dc`). I am partway through reading those regenerated images and writing one line each in "U10 baseline review". That review is NOT finished.
+Last green commit on my branch: `d9be7a1` (browsers run 48164296809 green: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed. `ci` run 48164299128 failed only on 8 visual images, which the regeneration now covers). No CI run has read the regenerated head yet.
+Blocked on: nothing for my own work.
+Next action: (1) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc`; (2) finish the review above and write one line per image in "U10 baseline review"; (3) read CI on the regenerated head when it is pushed.
 Uncommitted work: none
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
@@ -192,6 +192,15 @@ I opened the result at 375 (hidden and shown) and 768 (shown), the run bar in bo
 
 Results here: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped; the walk, matrix, grid, grid-limits and native-controls specs pass on Chromium. The images that change when you merge with the tag: every state with a disabled Preview (`ready`, `indexing`, `previewing`, `running`, `done`, `doneWithFailures`, the empty and file states at 1280 and 390, both themes), every image with the run bar (the track edge), and none of the matrix images at 1280. I read them as in U8 after that.
 
+## U10 baseline review: where it stopped
+
+Regenerated images (old = `25964b6^`, new = `25964b6`). Read them, then write one line each under the table in this section.
+- Opened and read: `fable-shell-done`, `-doneWithFailures`, `-empty`, `-ready` at 1280x800 light and dark; `fable-shell-matrix` and `fable-shell-previewing` at 1280x800 light and dark. The change in each is the disabled Preview button only: the dark one went from a mid-green fill with dark text to the raised surface with muted text; the light one went from pale green to white with grey text. Both read as disabled and not as the accent.
+- Built but NOT yet opened: crop sheets for `fable-shell-indexing`, `fable-shell-running` (1280) and four 390x844 images (`/tmp/bl4/s3.png`..`s5.png` in the old sandbox, which will be gone; recompute with the snippet in the Resume section).
+- NOT yet looked at: the 05-, 06- and 07- regenerated images (I excluded them from the sheets), and the run-bar track edge in the running images.
+- Not yet confirmed: that no 1280 matrix image changed in column widths or the verdict column. The two matrix images I opened show only the Preview button change.
+
+
 ## Open
 
 - U6 behaviour to know: the index column counts the visible rows, not the source rows. The selection clears when the toggle changes the rows.
@@ -208,4 +217,4 @@ Results here: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped; th
 - integrator, home screen: the hint says "or a folder of workbooks" but the only button is Choose file. `main.js` has a folder input; a button for it on the home screen is yours to decide.
 - integrator, 390 wide with a file open: the topbar shows no file name, and without one the other shots show `pq_…`, `lon…` and `csv…`, which does not tell files apart. The name is under Items on the page; say if that is enough.
 
-HAND BACK 80e9303
+HAND BACK 24bcff4

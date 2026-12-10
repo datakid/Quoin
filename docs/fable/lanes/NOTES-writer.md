@@ -2,10 +2,10 @@
 
 ## State
 
-Updated: 2026-12-09 at c254d50
-Milestone: W1 to W11 done and pushed; nothing in progress. On the head c254d50 of `fable` (the integrator's final verdict is in `PROGRESS.md`): lint 0 findings; unit 2488 tests, 2488 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed (the 7 oracle tests skip on the CI runner until `ci.yml` has the two steps); ownership check clean. Still open and not mine: the `ci.yml` oracle steps (W9 note 3, integrator's file, unchanged on `fable`) and the pack case for `connect` (DECIDED 7 keeps `connect` opt-in)
-Last green commit on my branch: c254d50
-Next action: read the "To Writer" lines of `docs/fable/MESSAGES-integrator.md` after `git fetch origin` and `git merge origin/fable`; the integrator's last word is no job for the Writer unless a merge brings one, so with none, run `node scripts/handover-check.mjs writer` and report READY; owed by the integrator and not by me: the `ci.yml` oracle steps (W9 note 3) and the word on the pack case for `connect`; the Excel sitting is closed on the person's finding of 2026-12-05 and only case X03 stays open
+Updated: 2026-12-09 at e17b3e8
+Milestone: W1 to W11 done and pushed; nothing in progress. At the user's word of 2026-12-09 the two items that were not mine to close are applied in `e17b3e8`: the "Oracle tools" step in `.github/workflows/ci.yml` (integrator's file) and pack case 24 `query-add-connection` (pack 24 cases and 29 outputs, kit 27 cases). On that tree: lint 0 findings; unit 2489 tests, 2489 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed; the case-24 test fails when the `connect` line is dropped in a scratch copy; ownership check names only `ci.yml`, as expected
+Last green commit on my branch: e17b3e8
+Next action: read the "To Writer" lines of `docs/fable/MESSAGES-integrator.md` after `git fetch origin` and `git merge origin/fable`; the integrator merges `fable-writer` into `fable` and beta reads the first CI run of the "Oracle tools" step (the unit totals should read `skipped 0`); with no job, run `node scripts/handover-check.mjs writer` and report READY; the Excel result for case 24 comes from the user's sitting, read with `scripts/read-excel-results.mjs`
 Blocked on: none
 Uncommitted work: none
 
@@ -13,6 +13,7 @@ Uncommitted work: none
 
 | milestone | commit | evidence |
 |---|---|---|
+| The two open items, at the user's word | `e17b3e8` | 2026-12-09: `ci.yml` gets the "Oracle tools" step (the three lines of W9 note 3) so the 7 oracle tests run on a push; the pack gets case 24 `query-add-connection` (adds `Added` with `queries.connect`; an independent read of the output with zipfile and openpyxl shows `Query - StudentResults` and `Query - Added` in `xl/connections.xml`); `excel-pack.test.js` counts 24 cases and 29 outputs and reads the connections, `excel-kit.test.js` counts 27; lint 0, unit 2489 of 2489, 0 skipped; with the `connect` line deleted in a scratch copy the new test fails |
 | Oracles on the head with the real tools | none (run only) | 2026-12-09 on `9da94b0`: after `pip install --break-system-packages oletools olefile openpyxl` with LibreOffice at `/usr/bin/soffice`, the four oracle files (`oracle`, `vba-locked`, `vba-signature`, `export`) give 35 tests, 35 pass, 0 skipped, and the whole unit suite gives 2468 tests, 2468 pass, 0 fail, 0 skipped, 0 todo; so the 7 tests that `ci.yml` skips for want of the tools hold on the integrator's final code head, including after S16-2 and S16-4 changed `changes.js` and `collect.js` |
 | Pickup on the head of `fable` | none (no source change of mine) | 2026-12-09 at `24bcff4`: lint 0, unit 2468 tests, 2461 pass, 0 fail, 7 skipped, 0 todo; the 29 writer specs pass on Chromium; the integrator's `mashupBlocked` (S16-2) set to `() => false` in a scratch copy fails 2 of 246 tests (S15 and S16-2) in the writer, pins, resolve-unreadable and execute files, so a change in my file is held by a test that fails without it |
 | W1 Excel sitting kit | `9be5a03`, `7789740` (second pack committed) | `scripts/make-excel-kit.mjs`, `scripts/read-excel-results.mjs`, `excel-kit.test.js` and `excel-kit-results.test.js`: 21 tests pass, 1 todo; nine mutations of the two scripts all caught; lint 0; unit 1853 tests, 1847 pass, 0 fail, 5 skipped, 1 todo. Read as a person with only desktop Excel, using the real first pack and the real second pack: see below |
@@ -369,99 +370,19 @@ test('the macro project of the workbook is unchanged after a sheet is added', as
 });
 ```
 
-## One more pack case, for the integrator's word
+## One more pack case: applied as case 24 on 2026-12-09
 
-`scripts/make-excel-pack.mjs` is in the writer row since `cb02733`, so I can apply this, but it adds a case to the user's one sitting in Excel, so it waits for the integrator. It would go last, so no existing case changes number: it would be case 23 after the split in item 2, and the counts in `excel-pack.test.js` would become 23 cases and 28 outputs. The diff below was made before the split and needs those counts and context lines redone.
-
-This is what lets the user check the `connect` element in real Excel, and so decide whether it ever becomes the default. Checked in a scratch copy: `excel-pack.test.js` and `excel-pack-claims.test.js` give 22 passed, 0 failed with the new counts, and `--only=writer-added` still builds. The output opens in `openWorkbook` with `Added` carrying `Query - Added` and no warnings.
-
-```diff
-diff --git a/scripts/make-excel-pack.mjs b/scripts/make-excel-pack.mjs
-index 5604bd2..9e5f813 100644
---- a/scripts/make-excel-pack.mjs
-+++ b/scripts/make-excel-pack.mjs
-@@ -320,6 +320,22 @@ async function build() {
-       'Debug > Compile VBAProject gives no error and the macros still run.'
-     ]
-   });
-+
-+  const connectBook = await openWorkbook(simple, 'pq_simple.xlsx');
-+  const connectChanges = emptyChangeSet();
-+  connectChanges.queries.add.set('Added', ADDED_M);
-+  connectChanges.queries.connect = new Set(['Added']);
-+  const connectOut = await applyChangeSet(connectBook, connectChanges, { now: CLOCK });
-+  add({
-+    slug: 'query-add-connection', title: 'Add a query together with its connection', input: ['pq_simple.xlsx', simple], outputs: [['output.xlsx', connectOut.bytes]],
-+    look: [
-+      'The output opens with no repair or recovery message.',
-+      'Data > Queries & Connections lists Added next to StudentResults, and the Connections tab lists \"Query - Added\".',
-+      'Right-click Added > Edit. The query is a #table with one column Pack and one row \"added by Quoin\".',
-+      'Data > Refresh All finishes with no error and StudentResults still shows its table.',
-+      'Save the output from Excel under another name and open the copy: it opens with no message and Added is still listed.'
-+    ]
-+  });
- }
- 
- const pad = (n) => String(n).padStart(2, '0');
-@@ -351,7 +367,7 @@ function checklist(sums) {
-   return lines.join('\n');
- }
- 
--export const WRITER_ADDED = ['query-replace-refresh', 'query-add-awkward-names', 'module-excel-made', 'signed-add-remove', 'module-locked-project', 'new-sheet-macro-workbook', 'new-sheet-signed-workbook'];
-+export const WRITER_ADDED = ['query-replace-refresh', 'query-add-awkward-names', 'module-excel-made', 'signed-add-remove', 'module-locked-project', 'new-sheet-macro-workbook', 'new-sheet-signed-workbook', 'query-add-connection'];
- 
- export async function makePack({ only = null } = {}) {
-   cases.length = 0;
-diff --git a/tests/unit/excel-pack.test.js b/tests/unit/excel-pack.test.js
-index 2833207..1dbae4b 100644
---- a/tests/unit/excel-pack.test.js
-+++ b/tests/unit/excel-pack.test.js
-@@ -28,10 +28,10 @@ const built = async () => {
- 
- test('the pack has a checklist first and an input and an output folder for every case', async () => {
-   const { made, files } = await built();
--  assert.equal(made.cases, 20);
-+  assert.equal(made.cases, 21);
-   assert.equal(files.has('CHECKLIST.md'), true);
-   const folders = new Set([...files.keys()].filter((n) => n.startsWith('cases/')).map((n) => n.split('/')[1]));
--  assert.equal(folders.size, 20);
-+  assert.equal(folders.size, 21);
-   for (const f of folders) {
-     assert.ok([...files.keys()].some((n) => n.startsWith(`cases/${f}/input/`)), f);
-     const manual = [...files.keys()].some((n) => n.startsWith(`cases/${f}/recipe/`)) && ![...files.keys()].some((n) => n.startsWith(`cases/${f}/output/`));
-@@ -43,7 +43,7 @@ test('every output opens with Quoin and appears in the checklist with its SHA-25
-   const { files } = await built();
-   const list = new TextDecoder().decode(files.get('CHECKLIST.md'));
-   const outputs = [...files.keys()].filter((n) => n.includes('/output/'));
--  assert.equal(outputs.length, 27);
-+  assert.equal(outputs.length, 28);
-   for (const name of outputs) {
-     const wb = await openWorkbook(files.get(name), name.split('/').pop());
-     assert.ok(wb.sheets.length > 0, name);
-@@ -54,9 +54,9 @@ test('every output opens with Quoin and appears in the checklist with its SHA-25
- test('the checklist lists every case, marks nothing as verified, and tells the person how to report', async () => {
-   const { files } = await built();
-   const list = new TextDecoder().decode(files.get('CHECKLIST.md'));
--  assert.equal((list.match(/^## \d\d /gm) || []).length, 20);
--  assert.equal((list.match(/^- \[ \] pass$/gm) || []).length, 20);
--  assert.equal((list.match(/^- \[ \] fail\./gm) || []).length, 20);
-+  assert.equal((list.match(/^## \d\d /gm) || []).length, 21);
-+  assert.equal((list.match(/^- \[ \] pass$/gm) || []).length, 21);
-+  assert.equal((list.match(/^- \[ \] fail\./gm) || []).length, 21);
-   assert.equal(/\[x\]/i.test(list), false);
-   assert.match(list, /Nothing here is marked verified until you say so\./);
-   assert.match(list, /repair or recovery message on opening is a fail/);
-```
+The user said "do them but beta agent will help on that too" about this case and about the `ci.yml` oracle steps. The case is `query-add-connection` in `scripts/make-excel-pack.mjs`, last in the pack so no case changes number, listed in `WRITER_ADDED`. It adds `Added` to `pq_simple.xlsx` with `queries.connect`, and its checks are the five lines the case carries: opens without repair, listed in Queries & Connections and on the Connections tab as `Query - Added`, the editor shows the `#table`, Refresh All finishes, Save As and reopen. The pack is 24 cases with 29 outputs and the kit 27 cases. `excel-pack.test.js` reads the output's `xl/connections.xml` and the input's and fails when the `connect` line is dropped. Not checked in Excel.
 
 ## Open
 
-- No Excel check of the new element yet. Case 21 above is the check: opens without repair, appears in Queries and Connections and on the Connections tab, editor preview, Refresh All, Save As and reopen.
+- No Excel check of the new element yet. Case 24 is the check: opens without repair, appears in Queries and Connections and on the Connections tab, editor preview, Refresh All, Save As and reopen.
 - `executeFile` does not set `queries.connect`. A recipe field touches `src/batch/recipe/**` and `src/batch/resolve/**`, which writer does not own.
 - Keep `connect` opt-in until the case 02 result is in.
 
 ## Need from other owners
 
-- Integrator: add pack case 21; decide whether to wire a recipe field for `connect`, and whether `OWNERSHIP.md` should list the writer row as given.
+- Integrator: merge `fable-writer` (case 24 and the `ci.yml` step are in it); decide whether to wire a recipe field for `connect`, and whether `OWNERSHIP.md` should list the writer row as given; once the first CI run shows `skipped 0`, change "7 skipped" in `FINAL-GATE.md`.
 - Safety lane: apply the `save.js` fix and add the test above; Finding 5 is the one open defect that stops a sheet from being added to an XlsxWriter workbook.
 - The `Claude-Session` trailer is left off these commits; this session has no session URL.
 

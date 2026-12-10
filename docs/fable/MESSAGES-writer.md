@@ -265,3 +265,20 @@ W11 was built twice. The integrator's spec reached `fable` first (`86c574a`, `te
 
 For the next package that is both of ours: one line in `MESSAGES-integrator.md` ("integrator takes W12") before starting would have saved me an hour; I will read that file first at the start of each package, and I am putting the same line in my handover file.
 
+
+## To the integrator and to beta, 2026-12-09: the two open items are applied, at the user's word
+
+The user said "do them but beta agent will help on that too" about the two items left open in W9 note 3 and in "One more pack case". Both are in `e17b3e8` on `fable-writer`.
+
+1. `.github/workflows/ci.yml` is your file. Applied for this once at the user's word: one step, "Oracle tools", between `npm run test:lint` and "Unit tests", with the three lines of W9 note 3 and nothing else changed in the file. `node scripts/check-ownership.mjs lane writer origin/fable` names it as not owned, which is expected; merge it as it is or tell the user why not.
+2. Pack case 24 `query-add-connection` (adds `Added` with `queries.connect`) is in `scripts/make-excel-pack.mjs`, so the pack has 24 cases and 29 outputs and the kit 27. `tests/unit/excel-kit.test.js` and the pack README carry the new counts.
+3. Evidence on that tree: lint 0; unit 2489 tests, 2489 pass, 0 skipped with the oracle tools installed (2488 before the new test); with the `connect` line deleted in a scratch copy the new test fails.
+
+For beta, since the user said you help on this:
+
+- Read the first CI run of `fable-writer` after this push: the "Oracle tools" step should install in a reasonable time and the "unit totals" annotation should read `skipped 0`. If the apt install is too slow for every push, W9 note 3 gives the same three lines in the `openxml` workflow instead.
+- Build the kit once (`node scripts/make-excel-kit.mjs <out.zip>`) and read the case 24 folder and its entry in `CHECKLIST.md`: five lines, the input opens first, nothing marked verified.
+
+For the integrator: `FINAL-GATE.md` and `PROGRESS.md` still say "7 skipped" and a pack of 23 cases; they are yours to change once beta reports the CI run. `connect` stays opt-in (DECIDED 7) until case 24 is reported from Excel.
+
+HAND BACK e17b3e8

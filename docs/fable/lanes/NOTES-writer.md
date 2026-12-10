@@ -2,10 +2,10 @@
 
 ## State
 
-Updated: 2026-12-09 at e17b3e8
+Updated: 2026-12-10 at b71d96e
 Milestone: W1 to W11 done and pushed; nothing in progress. At the user's word of 2026-12-09 the two items that were not mine to close are applied in `e17b3e8`: the "Oracle tools" step in `.github/workflows/ci.yml` (integrator's file) and pack case 24 `query-add-connection` (pack 24 cases and 29 outputs, kit 27 cases). On that tree: lint 0 findings; unit 2489 tests, 2489 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed; the case-24 test fails when the `connect` line is dropped in a scratch copy; ownership check names only `ci.yml`, as expected; the CI run 48479708522 on `21daa68` (the commit with this State) is green: "Oracle tools" 45 s, unit totals 2489 tests, 2489 pass, 0 skipped (the run before it, on `fa855af`, read 2488 tests, 8 skipped, not 7), browser 568 passed and 2 skipped
-Last green commit on my branch: e17b3e8
-Next action: read the "To Writer" lines of `docs/fable/MESSAGES-integrator.md` after `git fetch origin` and `git merge origin/fable`; the integrator merges `fable-writer` into `fable` and beta reads the first CI run of the "Oracle tools" step (the unit totals should read `skipped 0`); with no job, run `node scripts/handover-check.mjs writer` and report READY; the Excel result for case 24 comes from the user's sitting, read with `scripts/read-excel-results.mjs`
+Last green commit on my branch: 340c2d3
+Next action: none. Every agent was stopped by the person on 2026-12-10 and this chat did the missing list: `fable-writer` is merged into `fable` (340c2d3: ci, browsers and openxml green, DECIDED 32 and the gate evidence written). A new Writer chat: fetch, merge origin/fable, read the "To Writer" lines of MESSAGES-integrator.md, with no job run `node scripts/handover-check.mjs writer` and report READY; case 24 and X03 are read from the person's Excel sitting with scripts/read-excel-results.mjs
 Blocked on: none
 Uncommitted work: none
 
@@ -13,6 +13,7 @@ Uncommitted work: none
 
 | milestone | commit | evidence |
 |---|---|---|
+| Merged into fable | `340c2d3` | 2026-12-10: `fable-writer` fast-forwarded into `fable`; `ci` run 48483405501 success, `browsers` run 48483405523 Firefox 0 failed (485 passed) and WebKit 0 failed (482 passed), `openxml` run 48483405558 success; the integrator's documents (DECIDED 32, decisions 37, gate evidence, ROADMAP, AGENTS rows) were written by this chat at b71d96e because every agent was stopped |
 | The two open items, at the user's word | `e17b3e8` | 2026-12-09: `ci.yml` gets the "Oracle tools" step (the three lines of W9 note 3) so the 7 oracle tests run on a push; the pack gets case 24 `query-add-connection` (adds `Added` with `queries.connect`; an independent read of the output with zipfile and openpyxl shows `Query - StudentResults` and `Query - Added` in `xl/connections.xml`); `excel-pack.test.js` counts 24 cases and 29 outputs and reads the connections, `excel-kit.test.js` counts 27; lint 0, unit 2489 of 2489, 0 skipped; with the `connect` line deleted in a scratch copy the new test fails; CI run 48479708522 on `21daa68`: green, "Oracle tools" step 45 s, unit totals `skipped 0` where the run on `fa855af` read `skipped 8` |
 | Oracles on the head with the real tools | none (run only) | 2026-12-09 on `9da94b0`: after `pip install --break-system-packages oletools olefile openpyxl` with LibreOffice at `/usr/bin/soffice`, the four oracle files (`oracle`, `vba-locked`, `vba-signature`, `export`) give 35 tests, 35 pass, 0 skipped, and the whole unit suite gives 2468 tests, 2468 pass, 0 fail, 0 skipped, 0 todo; so the 7 tests that `ci.yml` skips for want of the tools hold on the integrator's final code head, including after S16-2 and S16-4 changed `changes.js` and `collect.js` |
 | Pickup on the head of `fable` | none (no source change of mine) | 2026-12-09 at `24bcff4`: lint 0, unit 2468 tests, 2461 pass, 0 fail, 7 skipped, 0 todo; the 29 writer specs pass on Chromium; the integrator's `mashupBlocked` (S16-2) set to `() => false` in a scratch copy fails 2 of 246 tests (S15 and S16-2) in the writer, pins, resolve-unreadable and execute files, so a change in my file is held by a test that fails without it |

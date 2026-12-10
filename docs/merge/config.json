@@ -1,0 +1,58 @@
+{
+ "main": {
+  "timeout": 60000,
+  "expectTimeout": 5000,
+  "retries": 0,
+  "testDir": "tests",
+  "testMatch": [
+   "a11y/**/*.spec.js",
+   "e2e/**/*.spec.js"
+  ],
+  "testIgnore": [],
+  "projects": [
+   {
+    "name": "chromium",
+    "testIgnore": [],
+    "timeout": null
+   }
+  ],
+  "lintChecks": 16
+ },
+ "fable": {
+  "timeout": 60000,
+  "expectTimeout": 5000,
+  "retries": 0,
+  "testDir": "tests",
+  "testMatch": [
+   "a11y/**/*.spec.js",
+   "e2e/**/*.spec.js"
+  ],
+  "testIgnore": [],
+  "projects": [
+   {
+    "name": "chromium",
+    "testIgnore": [],
+    "timeout": null
+   },
+   {
+    "name": "firefox",
+    "testIgnore": [
+     "**/*visual.spec.js",
+     "**/fable-memory.spec.js",
+     "**/fable-perf.spec.js"
+    ],
+    "timeout": null
+   },
+   {
+    "name": "webkit",
+    "testIgnore": [
+     "**/*visual.spec.js",
+     "**/fable-memory.spec.js",
+     "**/fable-perf.spec.js"
+    ],
+    "timeout": null
+   }
+  ],
+  "lintChecks": 22
+ }
+}

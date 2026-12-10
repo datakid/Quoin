@@ -1,0 +1,27 @@
+{
+ "main": [
+  "tests/unit/export.test.js\u0000test('XLSX: openpyxl reads the file we wrote', { skip: spawnSync('python3', ['-c', 'import openpyxl']).status !== 0 }, async () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: LibreOffice opens a saved workbook and exports its cells', { skip: !(havePython && haveSoffice), timeout: 180000 }, async () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: Python zipfile and openpyxl accept saved workbooks', { skip: !havePython }, async () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: olefile opens every compound file we write', { skip: !havePython }, () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: oletools decompresses what our OVBA compressor writes', { skip: !havePython }, () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: olevba extracts edited source from a rewritten project', { skip: !havePython }, () => {"
+ ],
+ "fable": [
+  "tests/e2e/fable-matrix.spec.js\u0000test.skip(browserName !== 'chromium', 'Playwright reports scrollbar-width as none on Firefox, T-NC-11 reads the rules there');",
+  "tests/e2e/fable-matrix.spec.js\u0000test.skip(browserName !== 'chromium', 'only Chromium draws a clear pseudo-element that a screenshot can compare');",
+  "tests/e2e/fable-perf.spec.js\u0000test.skip(!process.env.QUOIN_PERF, 'measurement, run with QUOIN_PERF=1');",
+  "tests/e2e/fable-writer-replace-code.spec.js\u0000test.skip(browserName === 'webkit', 'JavaScriptCore ends this pattern with no match in under a second, so there is nothing to stop');",
+  "tests/e2e/grid.spec.js\u0000test.skip(browserName !== 'chromium', 'Playwright reports scrollbar-width as none on Firefox, T-NC-11 reads the rules there');",
+  "tests/unit/batch-transform-generated.test.js\u0000test('S13: the generator reached what the brief lists', { skip: ONLY !== null || GEN < 200 }, () => {",
+  "tests/unit/batch-transform-generated.test.js\u0000test('S16: the damaged-half seeds reached each damage and each recipe kind', { skip: ONLY !== null || GEN16 < 60 }, () => {",
+  "tests/unit/export.test.js\u0000test('XLSX: openpyxl reads the file we wrote', { skip: spawnSync('python3', ['-c', 'import openpyxl']).status !== 0 }, async () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: LibreOffice opens a saved workbook and exports its cells', { skip: !(havePython && haveSoffice), timeout: 180000 }, async () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: Python zipfile and openpyxl accept saved workbooks', { skip: !havePython }, async () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: olefile opens every compound file we write', { skip: !havePython }, () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: oletools decompresses what our OVBA compressor writes', { skip: !havePython }, () => {",
+  "tests/unit/oracle.test.js\u0000test('oracle: olevba extracts edited source from a rewritten project', { skip: !havePython }, () => {",
+  "tests/unit/vba-locked.test.js\u0000test('oracle: olefile and olevba read a locked project as it is, and an independent decryption of CMG and DPB gives back what was written', { skip: !havePython }, async () => {",
+  "tests/unit/vba-signature.test.js\u0000test('oracle: a workbook that lost its signatures is a valid package for zipfile, openpyxl, olevba and LibreOffice', { skip: !havePython, timeout: 200000 }, async () => {"
+ ]
+}

@@ -1,0 +1,1630 @@
+pw	[chromium] a11y/a11y.spec.js › T-A11Y-1: no axe violations across the main screens in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-A11Y-1: no axe violations across the main screens in the light theme
+pw	[chromium] a11y/a11y.spec.js › T-A11Y-2: tab order reaches the main regions and every control shows a visible focus ring
+pw	[chromium] a11y/a11y.spec.js › T-A11Y-4: the rail, grid and editor expose roles and accessible names
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 01-empty in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 01-empty in the light theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 03-query-selected in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 03-query-selected in the light theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 05-result-10000-rows in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 05-result-10000-rows in the light theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 08-vba-module in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 08-vba-module in the light theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 09-settings-dialog in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 09-settings-dialog in the light theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 19-select-open in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-I-03: axe is clean on 19-select-open in the light theme
+pw	[chromium] a11y/a11y.spec.js › T-P-14d: axe is clean on the print preview in the dark theme
+pw	[chromium] a11y/a11y.spec.js › T-P-14d: axe is clean on the print preview in the light theme
+pw	[chromium] a11y/a11y.spec.js › reduced motion removes the progress animation
+pw	[chromium] a11y/a11y.spec.js › the editor reports a syntax error through aria-describedby
+pw	[chromium] e2e/acceptance.spec.js › T-WB-28: the acceptance story
+pw	[chromium] e2e/app.spec.js › CSV formula-injection guard prefixes risky text
+pw	[chromium] e2e/app.spec.js › T-E2E-10: Esc cancels a long run
+pw	[chromium] e2e/app.spec.js › T-E2E-11: exports match their golden content
+pw	[chromium] e2e/app.spec.js › T-E2E-13: the unload prompt appears only with unsaved edits
+pw	[chromium] e2e/app.spec.js › T-E2E-14: the run and edit flows work from the keyboard alone
+pw	[chromium] e2e/app.spec.js › T-E2E-16: the theme persists across a reload and the system theme follows the emulated preference
+pw	[chromium] e2e/app.spec.js › T-E2E-17: the mobile layout offers a code and result switch and still downloads
+pw	[chromium] e2e/app.spec.js › T-E2E-18: a refused file shows its message in the drop zone and the drop zone stays usable
+pw	[chromium] e2e/app.spec.js › T-E2E-19: a post-write self-check failure refuses the download
+pw	[chromium] e2e/app.spec.js › T-E2E-1: the empty state shows the mark, tagline, drop zone and privacy line without console errors
+pw	[chromium] e2e/app.spec.js › T-E2E-2: dropping a workbook fills the rail and the status line
+pw	[chromium] e2e/app.spec.js › T-E2E-3: select, run and compare a query
+pw	[chromium] e2e/app.spec.js › T-E2E-4: clicking a step previews the intermediate result
+pw	[chromium] e2e/app.spec.js › T-E2E-5 and T-E2E-12: edit, run, differ, download, reopen, revert
+pw	[chromium] e2e/app.spec.js › T-E2E-6: a VBA module edit survives download, and the export keeps the attribute lines
+pw	[chromium] e2e/app.spec.js › T-E2E-7: a signed VBA project gates the download behind an acknowledgement
+pw	[chromium] e2e/app.spec.js › T-E2E-8: a CSV source asks for a file, lists the mapping, and asks again after clearing
+pw	[chromium] e2e/app.spec.js › T-E2E-9: an unsupported function is named inline and marked in the editor
+pw	[chromium] e2e/app.spec.js › editor: find, undo, tab and bracket behaviours
+pw	[chromium] e2e/app.spec.js › the self-check flag is ignored on non-local hosts
+pw	[chromium] e2e/bindings.spec.js › T-E-06: Skip ends the run with the source error named, and the next run can ask again
+pw	[chromium] e2e/bindings.spec.js › T-E-06: a binding is asked for once, remembered for the session, and never persisted
+pw	[chromium] e2e/bindings.spec.js › T-E-06: cancelling a run that waits for a binding leaves nothing pending
+pw	[chromium] e2e/budgets.spec.js › T-WB-27: Run all reports its first member and ends with counts
+pw	[chromium] e2e/budgets.spec.js › T-WB-27: a keystroke in the navigator search updates the 320-item list within 50 ms
+pw	[chromium] e2e/budgets.spec.js › T-WB-27: a step click with stored results shows the step quickly and the graph of 320 nodes opens
+pw	[chromium] e2e/budgets.spec.js › T-WB-27: evaluating the steps of a 12-step query costs no more than 1.3 times a plain run
+pw	[chromium] e2e/budgets.spec.js › T-WB-27: open a 320-query workbook, the problems scan, and selecting a query
+pw	[chromium] e2e/change-summary.spec.js › T-WB-26: a changed macro lists its procedures and an error in a changed query is shown at the top
+pw	[chromium] e2e/change-summary.spec.js › T-WB-26: after reorder, insert and bypass the summary lists exactly those three
+pw	[chromium] e2e/changes-tab.spec.js › T-WB-16: Revert all in the Changes tab asks first, and reverting restores the text and empties the tab
+pw	[chromium] e2e/changes-tab.spec.js › T-WB-16: the Changes dialog from the Download popover still opens and lists the same edit
+pw	[chromium] e2e/changes-tab.spec.js › T-WB-16: the Changes tab says nothing has changed, then lists an edited query with its diff
+pw	[chromium] e2e/changes.spec.js › T-E-02: cancelling the confirmation keeps the edits
+pw	[chromium] e2e/changes.spec.js › T-E-02: revert at all three scopes restores the original text
+pw	[chromium] e2e/changes.spec.js › T-E-03b: the Changes dialog lists exactly the changed items with their diffs
+pw	[chromium] e2e/changes.spec.js › T-E-11: opening another file with unsaved changes asks in the page, not in a browser box
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: Add as a step shows the exact M, inserts it after the shown step, reruns, and the new step equals the view
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: Add as steps is not offered for a result that is not a let query
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: Add as steps turns the view into a filter step and a remove columns step, and the result equals the view
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: Enter on a focused column header opens its menu, and Escape closes it and returns focus to the header
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: a result that is not a query step has no Add as a step entry, and the column menu keeps its sort and copy entries
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: a second filter narrows the view, a filter on the same column replaces the first, and numbers compare as numbers
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: applying a values filter with nothing ticked says so and keeps the dialog open
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: filtering a column from its header shows a view-only chip, leaves the query alone, and Clear restores the result
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: hiding a column in the view drops it from the grid and the chip counts it
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: rename and change type generate the right M
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: the generated M can be edited before it is inserted, and a step name that already exists is refused
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: the profile of a number column reports fixed figures, and picking a top value filters the view
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: the profile of a text column reports its length range and kinds
+pw	[chromium] e2e/column-tools.spec.js › T-WB-16: the values list searches, remembers ticks while searching, and filters to the ticked values
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: Ctrl+Space lists names, the arrows move the choice and Enter inserts it
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: Ctrl+click on a name goes to its definition
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: Escape closes the list and keeps the text, and a string literal never opens one
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: F12 on a step name jumps to its binding, and on a query name opens that query
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: F2 renames a step and its readers, and on a query name explains why not
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: Shift+F12 on a step lists its references, none from comments or strings
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: Shift+F12 shows the References tab even when the dock was collapsed
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: a step is not offered inside its own definition or before it
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: columns are offered inside brackets after a run and still after an edit below the steps they come from, but not after an edit above them
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: signature help marks optional parameters and follows the argument
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: steps before the caret are offered and a name with a space is inserted quoted
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: the references of a step are the references inside its own query only
+pw	[chromium] e2e/completion-cross.spec.js › T-WB-20x: typing a library prefix opens the list, Tab inserts the first and closes it
+pw	[chromium] e2e/completion.spec.js › T-WB-20: F12 jumps to the binding of the name under the caret
+pw	[chromium] e2e/completion.spec.js › T-WB-20: F12 on a query name opens its tab and the signature of a library function
+pw	[chromium] e2e/completion.spec.js › T-WB-20: F2 in the editor renames the step under the caret and rewrites its readers
+pw	[chromium] e2e/completion.spec.js › T-WB-20: Shift+F12 lists the exact references and F2 on a query name explains itself
+pw	[chromium] e2e/completion.spec.js › T-WB-20: a quoted identifier in progress inserts closed quotes around the step name
+pw	[chromium] e2e/completion.spec.js › T-WB-20: completion inside the record brackets offers the input step columns once a run put them in the store
+pw	[chromium] e2e/completion.spec.js › T-WB-20: library names complete after a dot in a category prefix
+pw	[chromium] e2e/completion.spec.js › T-WB-20: typing an opening paren shows the signature with the current parameter
+pw	[chromium] e2e/completion.spec.js › T-WB-20: typing opens the popup, it is announced, Escape dismisses it and Enter accepts
+pw	[chromium] e2e/contract.spec.js › T-V-03: hover-revealed step actions are equally visible on focus-within and under touch
+pw	[chromium] e2e/contract.spec.js › T-V-07: the no-loss contract - every listed control exists on its surface
+pw	[chromium] e2e/culture.spec.js › T-B-18: one culture formats the row count and the cells, and a change re-renders without a re-run
+pw	[chromium] e2e/dialogs.spec.js › T-B-14: every dialog gets focus inside it on open and has an accessible name
+pw	[chromium] e2e/dialogs.spec.js › T-B-14: focus stays on a visible control when a run starts from the keyboard
+pw	[chromium] e2e/dialogs.spec.js › T-B-14: the binding dialog returns focus and the keyboard stays on the Run and Cancel buttons
+pw	[chromium] e2e/dialogs.spec.js › T-B-14: the file details dialog returns focus to the More button
+pw	[chromium] e2e/dialogs.spec.js › T-B-14: the settings dialog returns focus to the More button on Escape and on Close
+pw	[chromium] e2e/dialogs.spec.js › T-B-14: the shortcuts dialog opened with the question mark returns focus to where it was
+pw	[chromium] e2e/dirty.spec.js › T-E-01: on a clean workbook the Download menu disables Review and Download, and Ctrl+S opens nothing
+pw	[chromium] e2e/dirty.spec.js › T-E-01: the Download button follows one dirty model, including a hand revert with a trailing newline
+pw	[chromium] e2e/dock-reveal.spec.js › T-WB-20y: Find and Replace open the dock when the Write preset had collapsed it, with the cursor in the find field
+pw	[chromium] e2e/dock-reveal.spec.js › T-WB-20y: References opens the dock when it was collapsed and the dock toggle reports it expanded
+pw	[chromium] e2e/dock.spec.js › T-WB-16: Problems and Graph are tabs, the status counter opens the first and a collapsed dock expands for it
+pw	[chromium] e2e/dock.spec.js › T-WB-16: compare asks for a second result when there is only one
+pw	[chromium] e2e/dock.spec.js › T-WB-16: compare can show the two results side by side, marks the differing cell in both and scrolls them together
+pw	[chromium] e2e/dock.spec.js › T-WB-16: compare lists the schema difference, the row count change and the cells that differ
+pw	[chromium] e2e/dock.spec.js › T-WB-16: pinning a result keeps it, says when the query has changed since, shows it again and unpins
+pw	[chromium] e2e/dock.spec.js › T-WB-16: the dock is a tablist with Result, Pinned, Compare, Find, Problems, References, Queue, Graph and Changes that the arrows walk
+pw	[chromium] e2e/dock.spec.js › T-WB-16: the dock opens for a macro so Problems stays reachable, and hides again when Result is chosen
+pw	[chromium] e2e/dock.spec.js › T-WB-16: the queue lists the batch with a status and a time for every query
+pw	[chromium] e2e/dom.spec.js › T-B-07: h() keeps false and true as the strings "false" and "true" on state attributes
+pw	[chromium] e2e/dom.spec.js › T-B-07: other attributes still skip false, null and undefined
+pw	[chromium] e2e/drop.spec.js › T-B-16: a bad drop while a workbook is open keeps the session and reports in the alert region
+pw	[chromium] e2e/drop.spec.js › T-B-16: a drop outside the drop zone is prevented and the page does not navigate
+pw	[chromium] e2e/drop.spec.js › T-B-16: a dropped folder is named as a folder
+pw	[chromium] e2e/drop.spec.js › T-B-16: a normal single-file drop still opens the workbook
+pw	[chromium] e2e/drop.spec.js › T-B-16: a zero-byte workbook and a non-zip file show the normal open error
+pw	[chromium] e2e/drop.spec.js › T-B-16: an unsupported extension names the supported ones
+pw	[chromium] e2e/drop.spec.js › T-B-16: the highlight does not flicker when the pointer crosses child elements
+pw	[chromium] e2e/drop.spec.js › T-B-16: two files dropped open nothing and say so
+pw	[chromium] e2e/editor-overlay.spec.js › T-B-12: Escape leaves the find bar, returns focus to the editor and keeps the selection
+pw	[chromium] e2e/editor-overlay.spec.js › T-B-12: the highlight layer stays aligned with the caret line at line 1,500 of 2,000
+pw	[chromium] e2e/editor-overlay.spec.js › T-B-12: the match count is announced once per search term, not per keystroke
+pw	[chromium] e2e/editor-overlay.spec.js › T-B-12: the shared text layers disable ligatures and kerning
+pw	[chromium] e2e/empty-menu.spec.js › T-V-07: Open file from the empty state opens the chooser, and shortcuts and About open their dialogs
+pw	[chromium] e2e/empty-menu.spec.js › T-V-07: Settings opens from the empty state and the theme choice there applies at once
+pw	[chromium] e2e/empty-menu.spec.js › T-V-07: before a workbook is open the overflow menu offers what needs no workbook
+pw	[chromium] e2e/empty-menu.spec.js › T-V-07: once a workbook is open the full menu replaces the short one
+pw	[chromium] e2e/find.spec.js › T-WB-21: an invalid regular expression shows its error under the field and nothing is listed
+pw	[chromium] e2e/find.spec.js › T-WB-21: code only skips the hit inside a comment
+pw	[chromium] e2e/find.spec.js › T-WB-21: find lists matches grouped by item with line previews and opens one at its position
+pw	[chromium] e2e/find.spec.js › T-WB-21: replace in three of five matches changes exactly those three
+pw	[chromium] e2e/find.spec.js › T-WB-21: replacing works across queries and macros and the palette offers both commands
+pw	[chromium] e2e/find.spec.js › T-WB-21: the selection scope limits find to the navigator selection
+pw	[chromium] e2e/graph.spec.js › T-WB-17: the graph is a labelled application region, node colours do not depend on colour alone and the edge highlights follow the selection
+pw	[chromium] e2e/graph.spec.js › T-WB-17: the graph opens on the current query, the keyboard walks along edges and Enter opens the node
+pw	[chromium] e2e/graph.spec.js › T-WB-17: the inspector lists what a query depends on and what uses it, with an impact line
+pw	[chromium] e2e/grid-limits.spec.js › T-B-11: Enter on an error cell opens its detail and Escape returns focus to the grid
+pw	[chromium] e2e/grid-limits.spec.js › T-B-11: a result at or below the limit still sorts
+pw	[chromium] e2e/grid-limits.spec.js › T-B-11: above 200,000 rows sorting is disabled with a reason, and the cell cursor still works
+pw	[chromium] e2e/grid.spec.js › a result with many columns renders only the visible ones
+pw	[chromium] e2e/grid.spec.js › a syntax error blocks the run, marks the editor and gives line and column
+pw	[chromium] e2e/grid.spec.js › arrow keys move the active cell and the grid exposes it
+pw	[chromium] e2e/grid.spec.js › error cells show their reason and message in a popover
+pw	[chromium] e2e/grid.spec.js › lists and records appear as tables, scalars as plain text
+pw	[chromium] e2e/grid.spec.js › nested values drill in and out through the breadcrumb
+pw	[chromium] e2e/grid.spec.js › selection and the copy event produce tab-separated text
+pw	[chromium] e2e/grid.spec.js › the column menu sorts the view and copies the column name
+pw	[chromium] e2e/grid.spec.js › the row cap stops a run at the configured size
+pw	[chromium] e2e/grid.spec.js › the timeout stops a run and says so
+pw	[chromium] e2e/group-cleanup.spec.js › T-WB-12b: closing a split group takes its completion list, its live region and its signature tip out of the page
+pw	[chromium] e2e/identity.spec.js › T-I-05: every control that takes focus from the keyboard shows an outline wider than zero
+pw	[chromium] e2e/identity.spec.js › T-I-06: with reduced motion requested no element has a transition or animation duration
+pw	[chromium] e2e/identity.spec.js › T-I-06: without the preference the interface animates only colour, opacity and transform
+pw	[chromium] e2e/keyboard.spec.js › T-E-12: open, select, edit, run and save without touching the mouse, focus never on the body
+pw	[chromium] e2e/keyboard.spec.js › T-E-12: shortcuts are ignored while a dialog is open, except Escape
+pw	[chromium] e2e/keyboard.spec.js › T-E-12: the shortcut sheet lists every shortcut and F3 steps through matches
+pw	[chromium] e2e/layout-presets.spec.js › T-WB-10: Debug collapses the navigator and shows the steps and the Result tab at half height
+pw	[chromium] e2e/layout-presets.spec.js › T-WB-10: Review opens the dock on Changes at 70 percent, and choosing Write afterwards restores the other panes
+pw	[chromium] e2e/layout-presets.spec.js › T-WB-10: Write shows the navigator and the editor only
+pw	[chromium] e2e/layout-presets.spec.js › T-WB-10: on a narrow window the layouts are disabled and the palette command says why
+pw	[chromium] e2e/layout-presets.spec.js › T-WB-10: the More menu offers only what needs no workbook until one is open, then lists the file and view entries, the layouts and the changes actions
+pw	[chromium] e2e/layout-presets.spec.js › T-WB-10: the layouts are palette commands too
+pw	[chromium] e2e/layout-presets.spec.js › T-WB-10: with edits, the Changes button opens the Changes tab and Revert all asks and then reverts
+pw	[chromium] e2e/layout.spec.js › T-WB-10: F6 and Shift+F6 cycle navigator, editor, inspector, dock and readout and focus is never lost
+pw	[chromium] e2e/layout.spec.js › T-WB-10: F6 lands on the expand button of a collapsed pane
+pw	[chromium] e2e/layout.spec.js › T-WB-10: at 390 by 844 the bottom bar switches Items, Code, Steps and Result and nothing overflows sideways
+pw	[chromium] e2e/layout.spec.js › T-WB-10: every pane resizes by keyboard and by pointer
+pw	[chromium] e2e/layout.spec.js › T-WB-10: the inspector collapses to a rail and is restored
+pw	[chromium] e2e/layout.spec.js › T-WB-10: the navigator collapses to a 32 px rail and is restored by key and by pointer
+pw	[chromium] e2e/layout.spec.js › T-WB-10: the result dock collapses to a rail and is restored
+pw	[chromium] e2e/layout.spec.js › T-WB-10: the run menu lists the batch modes and runs the selected queries
+pw	[chromium] e2e/lifecycle.spec.js › T-E-05: done, error, parse error, cancelled and timeout each end idle with the right status, and a new run works
+pw	[chromium] e2e/lifecycle.spec.js › T-E-05: the primary button is never both Run and Cancel
+pw	[chromium] e2e/macro-links.spec.js › T-WB-25: Run these queries runs exactly the resolved queries and says that the rest of the macro does not run
+pw	[chromium] e2e/macro-links.spec.js › T-WB-25: a procedure with links lists the queries it refreshes, what it cannot resolve, and nothing for the others
+pw	[chromium] e2e/macro-links.spec.js › T-WB-25: a query shows which macro procedures refresh it
+pw	[chromium] e2e/nav-bypass.spec.js › T-WB-11b: a navigator row counts the bypassed steps of its query, says so to a screen reader, and loses the count when the text is repaired
+pw	[chromium] e2e/nav-bypass.spec.js › T-WB-11b: bypassing a step with the B key adds the count to the row and putting it back removes it
+pw	[chromium] e2e/nav-bypass.spec.js › T-WB-11b: the count is only drawn for queries, not for macro modules, and a query that is not a let has none
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: Run with downstream adds the queries that depend on the selection
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: chips filter, combine and show their counts; more chips appear once active
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: code: counts matches inside the code and Enter opens the first match
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: copy names puts the selected names on the clipboard in list order
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: five selected queries run, and exactly those five get results
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: fuzzy search finds Sales_Clean first for sclean
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: group by layer gives Sources, Staging and Outputs with counts, and a group collapses
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: keyboard selection: Space toggles, Shift+Arrow extends, Ctrl+A selects all visible, Escape clears
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: sort by name orders the list and the sort is off while searching
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: step: finds queries that have a step of that name
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: the edited chip lists edited queries and the count follows the edit
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: the list is virtualised, positions are real, and the last row is reachable
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: the palette offers the five selection actions on the current selection
+pw	[chromium] e2e/navigator.spec.js › T-WB-11: the row menu reverts the selected edited queries
+pw	[chromium] e2e/outline.spec.js › T-WB-22: a removed procedure is listed and can be put back
+pw	[chromium] e2e/outline.spec.js › T-WB-22: reverting one of two edited procedures leaves the other edited
+pw	[chromium] e2e/outline.spec.js › T-WB-22: the outline lists procedures with kind, signature, entry points and follows the caret in the title area
+pw	[chromium] e2e/overlays.spec.js › T-B-13: Escape closes the download popover and returns focus to the Download button
+pw	[chromium] e2e/overlays.spec.js › T-B-13: a menu opened near the bottom edge flips above the trigger and stays inside the viewport
+pw	[chromium] e2e/overlays.spec.js › T-B-13: at 390 by 844 the export menu sits inside the viewport and Escape returns focus to its trigger
+pw	[chromium] e2e/overlays.spec.js › T-B-13: clicking outside a menu closes it and returns focus to the trigger
+pw	[chromium] e2e/palette.spec.js › T-WB-13: # lists the steps of the current query and jumps to the one chosen
+pw	[chromium] e2e/palette.spec.js › T-WB-13: > lists commands, a disabled one says why, an enabled one runs
+pw	[chromium] e2e/palette.spec.js › T-WB-13: @ jumps into a module at the procedure and : goes to a line
+pw	[chromium] e2e/palette.spec.js › T-WB-13: Ctrl+K opens the palette, a name selects the item, focus returns to the editor area
+pw	[chromium] e2e/palette.spec.js › T-WB-13: the browser save dialog never appears and Ctrl+S without a file does nothing
+pw	[chromium] e2e/palette.spec.js › T-WB-13: the combobox exposes the active option and the result count to assistive technology
+pw	[chromium] e2e/palette.spec.js › T-WB-13: the shortcut sheet is generated from the registry and lists the palette
+pw	[chromium] e2e/perf.spec.js › T-PERF-1: first load transfers under 400 KB with gzip, fonts included
+pw	[chromium] e2e/perf.spec.js › T-PERF-2: a 20 MB workbook shows its rail within two seconds
+pw	[chromium] e2e/perf.spec.js › T-PERF-3: scrolling a 1,000,000 by 12 result stays smooth
+pw	[chromium] e2e/perf.spec.js › T-PERF-5: typing in the editor does not drop input events
+pw	[chromium] e2e/print.spec.js › T-P-04: a very large result asks first, names the row and page counts, and a huge one is refused
+pw	[chromium] e2e/print.spec.js › T-P-05b: repeated top and bottom rows appear on every page with true row numbers
+pw	[chromium] e2e/print.spec.js › T-P-09: on a phone the Print command lives in the Export menu
+pw	[chromium] e2e/print.spec.js › T-P-09: the preview is reachable from the keyboard, announces its pages and returns focus on Escape
+pw	[chromium] e2e/print.spec.js › T-P-10: printing without the preview prints the code, or the loaded result when there is one
+pw	[chromium] e2e/print.spec.js › T-P-11b: printed code keeps true line numbers across wrapped lines and blanks the gutter on continuations
+pw	[chromium] e2e/print.spec.js › T-P-12: changes print as a unified diff with glyphs and numbers from both sides
+pw	[chromium] e2e/print.spec.js › T-P-14a: 1,000 rows at 25 per page give 40 pages and page 7 starts at row 151
+pw	[chromium] e2e/print.spec.js › T-P-14b: letter portrait gives a letter-sized PDF
+pw	[chromium] e2e/print.spec.js › T-P-14b: the generated PDF has the preview page count and A4 landscape paper
+pw	[chromium] e2e/print.spec.js › T-P-14c: a 30-column table is split into bands that each repeat the index column
+pw	[chromium] e2e/print.spec.js › T-P-14e: a row count that cannot fit at full size is shrunk and says so, with nothing clipped
+pw	[chromium] e2e/print.spec.js › T-P-15: opening, changing every setting and closing the preview raises no console message and no policy violation
+pw	[chromium] e2e/privacy.spec.js › T-B-23: offline reload with a query string and with index.html still renders
+pw	[chromium] e2e/privacy.spec.js › T-PRIV-1: every request is same-origin and listed in the asset manifest
+pw	[chromium] e2e/privacy.spec.js › T-PRIV-2: with network primitives disabled after load, every core flow still works
+pw	[chromium] e2e/privacy.spec.js › T-PRIV-3: no cookies, no web storage except the theme, no IndexedDB databases
+pw	[chromium] e2e/privacy.spec.js › T-PRIV-4: the page sets the strict policy and the dialog refuses inline script
+pw	[chromium] e2e/privacy.spec.js › T-PRIV-5: file names are rendered as text, never as markup
+pw	[chromium] e2e/privacy.spec.js › offline: after the first load the app starts without a network
+pw	[chromium] e2e/problems.spec.js › T-WB-18: computing the problems never blocks the page for more than 50 ms in one task
+pw	[chromium] e2e/problems.spec.js › T-WB-18: fixing the mistake removes the row within 500 ms
+pw	[chromium] e2e/problems.spec.js › T-WB-18: the counter appears with the workbook and the Problems tab lists a typed mistake at its position
+pw	[chromium] e2e/problems.spec.js › T-WB-18: the filters narrow the list and a parse error is an error row with its line
+pw	[chromium] e2e/rail.spec.js › T-B-10: selecting an item by click keeps the rail scroll position
+pw	[chromium] e2e/rail.spec.js › T-B-10: the rail has one tab stop, arrows move selection and focus, and nothing is rebuilt
+pw	[chromium] e2e/rail.spec.js › T-B-10: type-ahead jumps to the next item starting with the letter
+pw	[chromium] e2e/refinement.spec.js › T-V-04: each layer carries at most one filled primary button, with the Run split counted once
+pw	[chromium] e2e/refinement.spec.js › T-V-05: interactive targets are at least 24 px tall on a desktop pointer
+pw	[chromium] e2e/refinement.spec.js › T-V-05: on touch the rail rows and controls reach 44 px
+pw	[chromium] e2e/refinement.spec.js › T-V-06: panes float on the ground with a gutter and the page never scrolls sideways
+pw	[chromium] e2e/refinement.spec.js › T-V-08: comfortable density is the default and compact tightens rows for the session
+pw	[chromium] e2e/result-head.spec.js › T-WB-16: Export from the Result tab saves the shown result, and with a view filter on it saves only the view
+pw	[chromium] e2e/result-head.spec.js › T-WB-16: a query that is not a let block shows the line without a step, and a list shows no line
+pw	[chromium] e2e/result-head.spec.js › T-WB-16: exporting a view with a hidden column leaves that column out
+pw	[chromium] e2e/result-head.spec.js › T-WB-16: the result header line gives rows, columns, time and the step, and follows the step cursor
+pw	[chromium] e2e/result-head.spec.js › T-WB-16: the verdict chip says when the result matches the last Excel refresh and when it differs
+pw	[chromium] e2e/results.spec.js › T-E-07: a function is described and not run
+pw	[chromium] e2e/results.spec.js › T-E-07: a list longer than the display limit says how many rows are shown
+pw	[chromium] e2e/results.spec.js › T-E-07: a run that reaches the row cap stops, names the cap and shows no half grid
+pw	[chromium] e2e/results.spec.js › T-E-07: a scalar value shows in a card
+pw	[chromium] e2e/results.spec.js › T-E-07: an empty table keeps its header and says it has no rows
+pw	[chromium] e2e/results.spec.js › T-E-07: an error shows its message and a link that puts the caret at the error
+pw	[chromium] e2e/results.spec.js › T-E-08: a matching result offers no differences view
+pw	[chromium] e2e/results.spec.js › T-E-08: the Differences view lists the differing cell with both values
+pw	[chromium] e2e/run-modes.spec.js › T-WB-09: cancelling a batch returns to idle and marks the rest cancelled
+pw	[chromium] e2e/run-modes.spec.js › T-WB-09: editing a staging query turns it and its downstream out of date, and run stale runs exactly those
+pw	[chromium] e2e/run-modes.spec.js › T-WB-09: run all fills every status, a function is left alone, and the result of any query opens without a run
+pw	[chromium] e2e/run-modes.spec.js › T-WB-09: the palette lists the run modes and runs one
+pw	[chromium] e2e/runner.spec.js › T-B-08: a worker crash resolves the run, clears the running state and the next run works
+pw	[chromium] e2e/runner.spec.js › T-B-08: a worker crash while rows are requested does not leave the request hanging
+pw	[chromium] e2e/runner.spec.js › T-B-09: the main thread stops a run that never answers and the runner stays usable
+pw	[chromium] e2e/safety.spec.js › T-B-05: a clean session reloads without a prompt, also after reverting by hand
+pw	[chromium] e2e/safety.spec.js › T-B-05: a dirty session asks before the page is reloaded
+pw	[chromium] e2e/save.spec.js › T-E-09: a file that reads back differently is reported as a failure, never as saved
+pw	[chromium] e2e/save.spec.js › T-E-09: cancelling the picker keeps the popover open and says nothing
+pw	[chromium] e2e/save.spec.js › T-E-09: choosing the file that was opened asks before replacing it
+pw	[chromium] e2e/save.spec.js › T-E-09: with a file picker the file is written, read back, and only then reported as saved
+pw	[chromium] e2e/save.spec.js › T-E-09: without a file picker the download path writes the right name and says only that it was downloaded
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: a click opens our own list with the options of the select, marks the current one and a click on an option changes the value once
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: a click outside closes the list without a change and a click on the select while it is open closes it
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: at 390 px the list fits inside the screen and its rows are tall enough to tap
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: hovering an option highlights it, a disabled option cannot be chosen, and a disabled select does not open
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: inside a dialog the list is part of the dialog, Escape closes only the list, a choice applies and the dialog stays open
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: opening a second select closes the first and leaves one list in the page
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: programmatic selection still works on the native select and never opens the list
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: the keyboard opens the list with Enter, Space or Alt+Down, moves with the arrows, Home and End, and Enter chooses
+pw	[chromium] e2e/select-menu.spec.js › T-I-05: typing jumps to the option that starts with the typed letters, and Tab keeps the highlighted option and moves on
+pw	[chromium] e2e/select-style.spec.js › T-I-05b: every select that is on screen in the visual states has our arrow and room for it
+pw	[chromium] e2e/select-style.spec.js › T-I-05b: the selects of the column filter dialog and of the print preview have our arrow too
+pw	[chromium] e2e/sources.spec.js › T-WB-19: Bind them now opens Sources, and after the files are bound the run goes ahead without more questions
+pw	[chromium] e2e/sources.spec.js › T-WB-19: Run all with unbound files asks once, up front, and Cancel leaves everything as it was
+pw	[chromium] e2e/sources.spec.js › T-WB-19: Run anyway runs the batch and the queries that lack a file end with the source error
+pw	[chromium] e2e/sources.spec.js › T-WB-19: a computed path and a database are listed with what happens, and offer no file to choose
+pw	[chromium] e2e/sources.spec.js › T-WB-19: a file read only by an upstream query is asked for up front too
+pw	[chromium] e2e/sources.spec.js › T-WB-19: a query with no file sources shows an empty list, and the palette opens Sources too
+pw	[chromium] e2e/sources.spec.js › T-WB-19: the Sources dialog lists each file with the query that uses it and binds and clears them
+pw	[chromium] e2e/sources.spec.js › T-WB-19: with three files bound up front, Run all asks no questions
+pw	[chromium] e2e/status-fit.spec.js › T-I-04b: the compare verdict is a small pill with an 8 px dot inside the status line at 390 px and at 1280 px
+pw	[chromium] e2e/status-fit.spec.js › T-I-04b: the full status text stays in the page for a screen reader even where the line is clamped
+pw	[chromium] e2e/status-fit.spec.js › T-I-04b: the status line of 05-result-10000-rows fits its box at 390 px and the bar does not grow
+pw	[chromium] e2e/status-fit.spec.js › T-I-04b: the status line of 06-result-differs fits its box at 390 px and the bar does not grow
+pw	[chromium] e2e/status-fit.spec.js › T-I-04b: the status line of 16-queue-run-all fits its box at 390 px and the bar does not grow
+pw	[chromium] e2e/status.spec.js › T-B-15: a run produces no duplicate consecutive announcements and at most one update per 500 ms
+pw	[chromium] e2e/status.spec.js › T-B-15: an identical message sent twice is announced twice
+pw	[chromium] e2e/status.spec.js › T-B-15: state goes to a polite status region and errors to a separate alert region
+pw	[chromium] e2e/step-body-reads.spec.js › T-WB-15c: a step that the in expression reads is not shown as bypassed, in the steps panel or in the rail
+pw	[chromium] e2e/step-body-reads.spec.js › T-WB-15c: deleting that step points the in expression at the step before it and the query still runs
+pw	[chromium] e2e/step-body-reads.spec.js › T-WB-15c: renaming a step in the panel renames its reader in the in expression and the query still runs
+pw	[chromium] e2e/step-cursor.spec.js › T-WB-14: a function query gets an Invoke form and keeps its arguments
+pw	[chromium] e2e/step-cursor.spec.js › T-WB-14: the caret moves the shown step after 600 ms with Follow caret on
+pw	[chromium] e2e/step-cursor.spec.js › T-WB-14: the gutter band follows the step cursor and a gutter click moves it
+pw	[chromium] e2e/step-delta.spec.js › T-WB-14: Pin this result in a step menu pins that step, not the one shown
+pw	[chromium] e2e/step-delta.spec.js › T-WB-14: Pin this result is disabled for a step with no table result
+pw	[chromium] e2e/step-delta.spec.js › T-WB-14: a step that changes rows and columns shows both, and the title carries a third change
+pw	[chromium] e2e/step-delta.spec.js › T-WB-14: every step shows what it changed: rows, columns, renames, types, schema same, and the kind of a list
+pw	[chromium] e2e/step-delta.spec.js › T-WB-14: focusing a step peeks at it too, Escape closes the peek, and a list step has none
+pw	[chromium] e2e/step-delta.spec.js › T-WB-14: hovering a step for a moment peeks at its schema and first five rows without moving the cursor
+pw	[chromium] e2e/step-delta.spec.js › T-WB-14: with Count rows for every step off, the chips say rows are not counted and report only schema changes
+pw	[chromium] e2e/step-delta.spec.js › T-WB-15: with Auto-run on, a structural edit, its Undo and a restore run the steps again by themselves
+pw	[chromium] e2e/step-delta.spec.js › T-WB-15: without Auto-run the result stays as it was after a structural edit, and a manual run brings it up to date
+pw	[chromium] e2e/step-history.spec.js › T-WB-15: Ctrl+Z with the steps panel focused undoes the operation
+pw	[chromium] e2e/step-history.spec.js › T-WB-15: History appears once a query has an operation, and each query keeps its own
+pw	[chromium] e2e/step-history.spec.js › T-WB-15: Undo appears after a step operation and puts the text back exactly
+pw	[chromium] e2e/step-history.spec.js › T-WB-15: Undo refuses when the text was edited by hand after the operation and says so
+pw	[chromium] e2e/step-history.spec.js › T-WB-15: the History popover lists the operations newest first and restores the third of five exactly
+pw	[chromium] e2e/step-ops.spec.js › T-WB-14: between 640 and 1099 px the Steps button opens the inspector as a sheet that Escape closes
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: Escape cancels an insert and a name that already exists is refused with the reason
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: F10 and Shift+F10 move the step cursor from the editor, show the step result without a new run, and stop at the ends
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: Insert opens an inline editor, adds the step after the current one and rewires the next step
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: J and K walk the steps when the panel has focus, and a step with no result says so
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: Shift+F10 outside the editor and the panel is left to the browser
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: dragging a step by its grip moves it, with the drop position checked while dragging
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: the Insert step after entry is in the step menu
+pw	[chromium] e2e/step-ops.spec.js › T-WB-15: while dragging, a position that cannot be used is marked and refused with the reason
+pw	[chromium] e2e/step-preview-guard.spec.js › T-WB-15b: a step preview closes when another tab becomes the item, so Apply cannot rewrite the wrong query
+pw	[chromium] e2e/step-preview-guard.spec.js › T-WB-15b: a step preview closes when the text changes under it, and cancelling then moving again still works
+pw	[chromium] e2e/step-preview-guard.spec.js › T-WB-20z: the F2 rename box closes when another tab becomes the item and does not come back with it
+pw	[chromium] e2e/steps-panel.spec.js › T-WB-14: Evaluate steps shows a status and row count for every step and a step click shows its own result
+pw	[chromium] e2e/steps-panel.spec.js › T-WB-14: a refused edit says why and changes nothing
+pw	[chromium] e2e/steps-panel.spec.js › T-WB-14: delete, bypass and restore, duplicate change the query text and the dirty state
+pw	[chromium] e2e/steps-panel.spec.js › T-WB-14: rename from the keyboard rewrites the definition and its reader, and undo restores it
+pw	[chromium] e2e/steps-panel.spec.js › T-WB-14: the panel lists the steps with kinds, follows the caret and jumps on click
+pw	[chromium] e2e/steps-panel.spec.js › T-WB-14: the panel swaps for the outline on a macro and the toggle shortcut collapses and restores it
+pw	[chromium] e2e/steps-panel.spec.js › T-WB-15: moving a linear step previews the rewiring, and cancelling changes nothing
+pw	[chromium] e2e/store.spec.js › T-WB-08: cancelling a batch drops the store, old results report as evicted and a new run works
+pw	[chromium] e2e/store.spec.js › T-WB-08: run-many streams a result per member then done, each kept in the store
+pw	[chromium] e2e/store.spec.js › T-WB-08: run-steps streams every step with its own result and a final
+pw	[chromium] e2e/store.spec.js › T-WB-08: two pinned results keep paging rows after many more runs while the oldest unpinned one is evicted
+pw	[chromium] e2e/structure.spec.js › T-WB-23: structure checks mark the gutter lines after the debounce
+pw	[chromium] e2e/structure.spec.js › T-WB-23: the Download tooltip lists the structure checks without blocking the save
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: Alt+] and Alt+[ cycle, Alt+number jumps, Alt+W closes, and the only tab cannot be closed
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: Ctrl+\ joins the groups again and a narrow window cannot split
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: a preview tab is italic and the strip is a tablist with the active tab as the one tab stop
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: a single click opens a preview tab that the next click replaces, and a double click keeps it
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: dragging a tab onto the split zone and between groups moves it
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: each tab remembers its caret and scroll position
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: every drag has a menu equivalent and the keyboard can reach it
+pw	[chromium] e2e/tabs.spec.js › T-WB-12: open six items, split, edit in both groups, close an edited tab, reopen it and the edit is still there
+pw	[chromium] e2e/theme.spec.js › T-B-17: an explicit theme choice still wins over the system scheme
+pw	[chromium] e2e/theme.spec.js › T-B-17: the dark page background equals the declared theme colour
+pw	[chromium] e2e/theme.spec.js › T-B-17: the light page background equals the declared theme colour
+pw	[chromium] e2e/vba-refs.spec.js › T-WB-24: F12 goes to the definition and Shift+F12 lists the callers
+pw	[chromium] e2e/vba-refs.spec.js › T-WB-24: the Graph tab shows the VBA call graph without run buttons
+pw	[chromium] e2e/vba-refs.spec.js › T-WB-24: the editor context menu offers definition and references
+pw	[chromium] e2e/vba-refs.spec.js › T-WB-24: the outline lists Calls and Called by, with the honest no-callers note
+pw	[chromium] e2e/vba-validate.spec.js › T-E-04b: a character outside the code page blocks the save with a specific message
+pw	[chromium] e2e/vba-validate.spec.js › T-E-04b: a typed Attribute line and an over-long line are named
+pw	[chromium] e2e/view-sort.spec.js › T-WB-16c: Add as steps puts a sort step between the filter and the hidden columns, and the evaluated result equals the sorted view
+pw	[chromium] e2e/view-sort.spec.js › T-WB-16c: Sort ascending in a header menu sorts the view in the worker, says so in the chip, leaves the query alone and Clear view restores the order
+pw	[chromium] e2e/view-sort.spec.js › T-WB-16c: a second sort replaces the first, descending puts empty values last, and a filter and a hidden column keep working with the sort
+pw	[chromium] e2e/view-sort.spec.js › T-WB-16c: a sort that came from the menu does not stay behind when the item is switched and the result is shown again
+pw	[chromium] e2e/visual.spec.js › T-I-04: 01-empty at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 01-empty at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 01-empty at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 01-empty at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 02-empty-drag at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 02-empty-drag at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 02-empty-drag at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 02-empty-drag at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 03-query-selected at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 03-query-selected at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 03-query-selected at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 03-query-selected at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 04-query-running at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 04-query-running at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 04-query-running at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 04-query-running at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 05-result-10000-rows at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 05-result-10000-rows at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 05-result-10000-rows at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 05-result-10000-rows at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 06-result-differs at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 06-result-differs at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 06-result-differs at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 06-result-differs at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 07-parse-error at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 07-parse-error at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 07-parse-error at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 07-parse-error at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 08-vba-module at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 08-vba-module at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 08-vba-module at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 08-vba-module at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 09-settings-dialog at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 09-settings-dialog at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 09-settings-dialog at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 09-settings-dialog at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 10-print-preview at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 10-print-preview at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 10-print-preview at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 10-print-preview at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 11-nav-layer-search at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 11-nav-layer-search at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 11-nav-layer-search at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 11-nav-layer-search at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 12-steps-peek at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 12-steps-peek at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 12-steps-peek at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 12-steps-peek at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 13-view-chip-add-step at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 13-view-chip-add-step at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 13-view-chip-add-step at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 13-view-chip-add-step at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 14-graph-staging at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 14-graph-staging at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 14-graph-staging at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 14-graph-staging at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 15-problems-4 at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 15-problems-4 at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 15-problems-4 at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 15-problems-4 at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 16-queue-run-all at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 16-queue-run-all at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 16-queue-run-all at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 16-queue-run-all at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 17-vba-structure-error at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 17-vba-structure-error at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 17-vba-structure-error at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 17-vba-structure-error at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 18-palette-run at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 18-palette-run at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 18-palette-run at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 18-palette-run at 390x844 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 19-select-open at 1280x800 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 19-select-open at 1280x800 in the light theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 19-select-open at 390x844 in the dark theme
+pw	[chromium] e2e/visual.spec.js › T-I-04: 19-select-open at 390x844 in the light theme
+unit	CFB writer builds DIFAT for files above 109 FAT sectors
+unit	CFB writer handles stream sizes around the mini cutoff and large streams
+unit	CSV: error cells export as Error and durations as text
+unit	CSV: quoting, nulls, dates and the injection guard
+unit	Excel.Workbook reads a bound workbook through the binding snapshot
+unit	JSON: records keep types, order and nested structures
+unit	M: "#(0041)"
+unit	M: "a" & "b" & "c"
+unit	M: "a" & null
+unit	M: "a" < "b"
+unit	M: "a" = "A"
+unit	M: "a" = "a"
+unit	M: "a" as number
+unit	M: "a" is number
+unit	M: "a#(tab)b"
+unit	M: "b" > "a"
+unit	M: "q""r"
+unit	M: "x#(cr,lf)y"
+unit	M: #"a b" = 1 meta [x=1]
+unit	M: #date(2020,1,1) & #time(1,2,3)
+unit	M: #date(2020,1,1) + #duration(2,0,0,0)
+unit	M: #date(2020,1,1) = #date(2020,1,1)
+unit	M: #date(2020,3,1) - #date(2020,2,1)
+unit	M: #datetime(2020,1,1,0,0,0) + #duration(0,1,30,0)
+unit	M: #datetime(2020,1,2,0,0,0) - #datetime(2020,1,1,12,0,0)
+unit	M: #duration(1,0,0,0) * 2
+unit	M: #duration(1,0,0,0) / #duration(0,12,0,0)
+unit	M: #infinity
+unit	M: #nan <> #nan
+unit	M: #nan = #nan
+unit	M: #table({"A"},{{1}}) is table
+unit	M: #time(23,0,0) + #duration(0,2,0,0)
+unit	M: ((x, optional y) => if y = null then x else x + y)(1)
+unit	M: ((x, optional y) => if y = null then x else x + y)(1, 2)
+unit	M: ((x, y) => x - y)(10, 3)
+unit	M: (1 + 2) * 3
+unit	M: (each _ + 1)(2)
+unit	M: (try error [Reason="Custom.Reason", Message="m", Detail="d"])[Error][Reason]
+unit	M: (x) => x * 2
+unit	M: -#infinity
+unit	M: -1 / 0
+unit	M: .5
+unit	M: 0 / 0
+unit	M: 0x1F
+unit	M: 1 + 2 * 3
+unit	M: 1 + null
+unit	M: 1 / 0
+unit	M: 1 = "1"
+unit	M: 1 as number
+unit	M: 1 is any
+unit	M: 1 is number
+unit	M: 1 meta [a=1] + 1
+unit	M: 1.5e-1
+unit	M: 10 / 4
+unit	M: 1e3
+unit	M: 2 = 2.0
+unit	M: List.Count({1, error "x", 3})
+unit	M: Record.FieldCount(#shared) > 100
+unit	M: Record.FieldNames(#sections)
+unit	M: Record.HasFields(#shared, "Table.AddColumn")
+unit	M: Section1!Other
+unit	M: Value.Is(1, type number)
+unit	M: Value.Is(1, type text)
+unit	M: Value.Is([A="x"], type [A=number])
+unit	M: Value.Is([A=1], type [A=number])
+unit	M: Value.Is({1,"a"}, type {number})
+unit	M: Value.Is({1,2}, type {number})
+unit	M: Value.Metadata(1 meta [m=5])
+unit	M: Value.Metadata([a=1] meta [m=5])[m]
+unit	M: [#"x y"=5][x y]
+unit	M: [a=1, b=a+1, c=b+1][c]
+unit	M: [a=1, b=error "x", c=3][c]
+unit	M: [a=1,b=2,c=3][[a],[c]]
+unit	M: [a=1,b=2] & [b=3]
+unit	M: [a=1,b=2] = [b=2,a=1]
+unit	M: [a=1] & [b=2]
+unit	M: [a=1] = [a=1]
+unit	M: [a=1] is record
+unit	M: [a=1][a]
+unit	M: [a=1][b]
+unit	M: [a=1][b]?
+unit	M: [a=[b=[c=7]]][a][b][c]
+unit	M: error "boom"
+unit	M: error [Reason="R", Message="M", Detail=1]
+unit	M: false and error "x"
+unit	M: false and null
+unit	M: if 1 = 2 then "a" else "b"
+unit	M: if null then 1 else 2
+unit	M: if true then 1 else 2
+unit	M: let a = 1, b = error "never used" in a
+unit	M: let a = error "boom" in 1
+unit	M: let f = (n) => if n <= 1 then 1 else n * @f(n - 1) in f(5)
+unit	M: let x = 1 in let x = 2 in x
+unit	M: let x = 1, y = let x = 5 in x + 1 in {x, y}
+unit	M: not null
+unit	M: not true
+unit	M: null & "a"
+unit	M: null + 1
+unit	M: null < 1
+unit	M: null = 1
+unit	M: null = null
+unit	M: null and false
+unit	M: null and true
+unit	M: null as nullable number
+unit	M: null as number
+unit	M: null is nullable number
+unit	M: null is number
+unit	M: null or true
+unit	M: true = true
+unit	M: true or error "x"
+unit	M: try 1
+unit	M: try error "x"
+unit	M: try error "x" catch (e) => e[Message]
+unit	M: try error "x" otherwise 5
+unit	M: type nullable text
+unit	M: type number
+unit	M: type {number}
+unit	M: {"a".."e"}
+unit	M: {1, 3..5, 9}
+unit	M: {1, error "x", 3}{2}
+unit	M: {1,2,3}{-1}?
+unit	M: {1,2,3}{0}
+unit	M: {1,2,3}{2}
+unit	M: {1,2,3}{3}?
+unit	M: {1,2} = {1,2}
+unit	M: {1,2} = {2,1}
+unit	M: {1,2} is list
+unit	M: {1..5}
+unit	M: {1} & {2,3}
+unit	M: {}
+unit	OPC helpers resolve targets and relationship part names
+unit	Package replaces, adds, removes and keeps untouched parts byte-identical
+unit	S-1: saving without edits keeps every part byte-identical
+unit	T-A11Y-3: dark --celadon-edge on --ground meets 3:1
+unit	T-A11Y-3: dark --celadon-edge on --surface meets 3:1
+unit	T-A11Y-3: dark --celadon-ink on --celadon-soft meets 4.5:1
+unit	T-A11Y-3: dark --celadon-ink on --raised meets 4.5:1
+unit	T-A11Y-3: dark --celadon-ink on --surface meets 4.5:1
+unit	T-A11Y-3: dark --celadon-mark on --ground meets 3:1
+unit	T-A11Y-3: dark --celadon-mark on --surface meets 3:1
+unit	T-A11Y-3: dark --ink on --ground meets 4.5:1
+unit	T-A11Y-3: dark --ink on --press meets 4.5:1
+unit	T-A11Y-3: dark --ink on --raised meets 4.5:1
+unit	T-A11Y-3: dark --ink on --sunk meets 4.5:1
+unit	T-A11Y-3: dark --ink on --surface meets 4.5:1
+unit	T-A11Y-3: dark --ink-2 on --ground meets 4.5:1
+unit	T-A11Y-3: dark --ink-2 on --hover meets 4.5:1
+unit	T-A11Y-3: dark --ink-2 on --raised meets 4.5:1
+unit	T-A11Y-3: dark --ink-2 on --raised meets 4.5:1
+unit	T-A11Y-3: dark --ink-2 on --sunk meets 4.5:1
+unit	T-A11Y-3: dark --ink-2 on --surface meets 4.5:1
+unit	T-A11Y-3: dark --ink-3 on --ground meets 4.5:1
+unit	T-A11Y-3: dark --ink-3 on --raised meets 4.5:1
+unit	T-A11Y-3: dark --ink-3 on --sunk meets 4.5:1
+unit	T-A11Y-3: dark --ink-3 on --surface meets 4.5:1
+unit	T-A11Y-3: dark --ink-3 on --track meets 4.5:1
+unit	T-A11Y-3: dark --line-strong on --ground meets 3:1
+unit	T-A11Y-3: dark --line-strong on --surface meets 3:1
+unit	T-A11Y-3: dark --madder on --surface meets 3:1
+unit	T-A11Y-3: dark --madder-ink on --madder-soft meets 4.5:1
+unit	T-A11Y-3: dark --madder-ink on --raised meets 4.5:1
+unit	T-A11Y-3: dark --madder-ink on --surface meets 4.5:1
+unit	T-A11Y-3: dark --ochre on --surface meets 3:1
+unit	T-A11Y-3: dark --ochre-ink on --ochre-soft meets 4.5:1
+unit	T-A11Y-3: dark --ochre-ink on --raised meets 4.5:1
+unit	T-A11Y-3: dark --ochre-ink on --surface meets 4.5:1
+unit	T-A11Y-3: dark --on-celadon on --celadon meets 4.5:1
+unit	T-A11Y-3: dark --on-celadon on --celadon-hover meets 4.5:1
+unit	T-A11Y-3: dark --on-readout on --readout meets 4.5:1
+unit	T-A11Y-3: dark --on-readout-2 on --readout meets 4.5:1
+unit	T-A11Y-3: dark --on-slate on --slate meets 4.5:1
+unit	T-A11Y-3: dark --print-ink on --print-paper meets 4.5:1
+unit	T-A11Y-3: dark --print-rule on --print-paper meets 3:1
+unit	T-A11Y-3: dark --slate on --ground meets 4.5:1
+unit	T-A11Y-3: dark --slate on --hover meets 3:1
+unit	T-A11Y-3: dark --slate on --raised meets 4.5:1
+unit	T-A11Y-3: dark --slate on --surface meets 4.5:1
+unit	T-A11Y-3: dark --slate-ink on --slate-soft meets 4.5:1
+unit	T-A11Y-3: dark --slate-ink on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-com on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-fn on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-kw on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-num on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-op on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-qid on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-str on --surface meets 4.5:1
+unit	T-A11Y-3: dark --syn-type on --surface meets 4.5:1
+unit	T-A11Y-3: dark --thistle on --surface meets 3:1
+unit	T-A11Y-3: dark --thistle-ink on --surface meets 4.5:1
+unit	T-A11Y-3: dark --thistle-ink on --thistle-soft meets 4.5:1
+unit	T-A11Y-3: light --celadon-edge on --ground meets 3:1
+unit	T-A11Y-3: light --celadon-edge on --surface meets 3:1
+unit	T-A11Y-3: light --celadon-ink on --celadon-soft meets 4.5:1
+unit	T-A11Y-3: light --celadon-ink on --raised meets 4.5:1
+unit	T-A11Y-3: light --celadon-ink on --surface meets 4.5:1
+unit	T-A11Y-3: light --celadon-mark on --ground meets 3:1
+unit	T-A11Y-3: light --celadon-mark on --surface meets 3:1
+unit	T-A11Y-3: light --ink on --ground meets 4.5:1
+unit	T-A11Y-3: light --ink on --press meets 4.5:1
+unit	T-A11Y-3: light --ink on --raised meets 4.5:1
+unit	T-A11Y-3: light --ink on --sunk meets 4.5:1
+unit	T-A11Y-3: light --ink on --surface meets 4.5:1
+unit	T-A11Y-3: light --ink-2 on --ground meets 4.5:1
+unit	T-A11Y-3: light --ink-2 on --hover meets 4.5:1
+unit	T-A11Y-3: light --ink-2 on --raised meets 4.5:1
+unit	T-A11Y-3: light --ink-2 on --raised meets 4.5:1
+unit	T-A11Y-3: light --ink-2 on --sunk meets 4.5:1
+unit	T-A11Y-3: light --ink-2 on --surface meets 4.5:1
+unit	T-A11Y-3: light --ink-3 on --ground meets 4.5:1
+unit	T-A11Y-3: light --ink-3 on --raised meets 4.5:1
+unit	T-A11Y-3: light --ink-3 on --sunk meets 4.5:1
+unit	T-A11Y-3: light --ink-3 on --surface meets 4.5:1
+unit	T-A11Y-3: light --ink-3 on --track meets 4.5:1
+unit	T-A11Y-3: light --line-strong on --ground meets 3:1
+unit	T-A11Y-3: light --line-strong on --surface meets 3:1
+unit	T-A11Y-3: light --madder on --surface meets 3:1
+unit	T-A11Y-3: light --madder-ink on --madder-soft meets 4.5:1
+unit	T-A11Y-3: light --madder-ink on --raised meets 4.5:1
+unit	T-A11Y-3: light --madder-ink on --surface meets 4.5:1
+unit	T-A11Y-3: light --ochre on --surface meets 3:1
+unit	T-A11Y-3: light --ochre-ink on --ochre-soft meets 4.5:1
+unit	T-A11Y-3: light --ochre-ink on --raised meets 4.5:1
+unit	T-A11Y-3: light --ochre-ink on --surface meets 4.5:1
+unit	T-A11Y-3: light --on-celadon on --celadon meets 4.5:1
+unit	T-A11Y-3: light --on-celadon on --celadon-hover meets 4.5:1
+unit	T-A11Y-3: light --on-readout on --readout meets 4.5:1
+unit	T-A11Y-3: light --on-readout-2 on --readout meets 4.5:1
+unit	T-A11Y-3: light --on-slate on --slate meets 4.5:1
+unit	T-A11Y-3: light --print-ink on --print-paper meets 4.5:1
+unit	T-A11Y-3: light --print-rule on --print-paper meets 3:1
+unit	T-A11Y-3: light --slate on --ground meets 4.5:1
+unit	T-A11Y-3: light --slate on --hover meets 3:1
+unit	T-A11Y-3: light --slate on --raised meets 4.5:1
+unit	T-A11Y-3: light --slate on --surface meets 4.5:1
+unit	T-A11Y-3: light --slate-ink on --slate-soft meets 4.5:1
+unit	T-A11Y-3: light --slate-ink on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-com on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-fn on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-kw on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-num on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-op on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-qid on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-str on --surface meets 4.5:1
+unit	T-A11Y-3: light --syn-type on --surface meets 4.5:1
+unit	T-A11Y-3: light --thistle on --surface meets 3:1
+unit	T-A11Y-3: light --thistle-ink on --surface meets 4.5:1
+unit	T-A11Y-3: light --thistle-ink on --thistle-soft meets 4.5:1
+unit	T-B-01: a macro-enabled template keeps its template extension
+unit	T-B-01: an unknown format keeps the original extension
+unit	T-B-01: xlsm with vba=false is saved as .xlsm
+unit	T-B-01: xlsm with vba=true is saved as .xlsm
+unit	T-B-01: xlsx with vba=false is saved as .xlsx
+unit	T-B-01: xlsx with vba=true is saved as .xlsm
+unit	T-B-01: xltm with vba=false is saved as .xltm
+unit	T-B-01: xltm with vba=true is saved as .xltm
+unit	T-B-01: xltx with vba=false is saved as .xltx
+unit	T-B-01: xltx with vba=true is saved as .xltm
+unit	T-B-02: Windows reserved device names are prefixed
+unit	T-B-02: a 400-character name fits and keeps the extension
+unit	T-B-02: a name of only banned characters is never empty
+unit	T-B-02: the existing behaviour is kept
+unit	T-B-02: the extension is stripped case-insensitively
+unit	T-B-02: trailing dots and spaces are removed
+unit	T-B-02: truncation inside a run of astral characters is clean
+unit	T-B-02: truncation never leaves half a surrogate pair
+unit	T-B-03: a real change is a change in both places
+unit	T-B-03: a trailing newline is not a change in the session or in the writer
+unit	T-B-03: normalizeQueryText trims both ends and nothing else
+unit	T-B-03: the query-text trimming expression exists in exactly one source file
+unit	T-B-04: a self-check failure rejects the save and returns no bytes
+unit	T-B-05: the service worker does not take over open tabs on install
+unit	T-B-06 and T-E-10: big-grid.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: csv-query.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: encrypted.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: long-run.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: mixed.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: ms_template_query.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: plain_table.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: pq_simple.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: pq_vba_complex.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: signed.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: unsupported.xlsx saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: xw_button07.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: xw_macro01.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: xw_macro02.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: xw_macro03.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06 and T-E-10: xw_macro04.xlsm saves, re-opens, keeps entry order and index parts, and saves again byte-identically
+unit	T-B-06: the fixtures exercise query edits, module edits and no-edit saves
+unit	T-B-19: cell text for booleans and line breaks comes from strings.js
+unit	T-B-19: every other M primitive type falls through to its own name
+unit	T-B-19: typeLabel takes the four short labels from strings.js
+unit	T-B-20: editing only sw.js changes the manifest version
+unit	T-B-20: removing a shipped file changes the version
+unit	T-B-20: the service worker is hashed but never pre-cached
+unit	T-B-21: an exempt entry needs a reason and must name a real token that is not also paired
+unit	T-B-21: dropping a pair makes its tokens uncovered instead of greener
+unit	T-B-21: every token named in pairs.json exists, every colour token is covered or exempt, nothing is not plain hex
+unit	T-B-21: shorthand hex is read, other colour syntax is rejected unless exempt with a reason
+unit	T-B-21: the checker passes a complete palette
+unit	T-B-21: the checker reports a pair whose token is missing from a theme
+unit	T-B-21: the checker reports a token that no pair covers
+unit	T-B-22: apple-touch-icon.png is 180 by 180
+unit	T-B-22: icon-192.png is 192 by 192
+unit	T-B-22: icon-512.png is 512 by 512
+unit	T-B-22: icon-maskable-192.png fills every corner and edge midpoint with the readout ground
+unit	T-B-22: icon-maskable-192.png is 192 by 192
+unit	T-B-22: icon-maskable-192.png keeps the artwork inside the circular safe zone
+unit	T-B-22: icon-maskable-512.png fills every corner and edge midpoint with the readout ground
+unit	T-B-22: icon-maskable-512.png is 512 by 512
+unit	T-B-22: icon-maskable-512.png keeps the artwork inside the circular safe zone
+unit	T-B-22: the apple touch icon is opaque and the any icons show the mark
+unit	T-B-22: the manifest lists any and maskable icons separately and the files exist
+unit	T-CFB-2: hostile compound files are rejected
+unit	T-CFB-RB-1: written directories are valid red-black trees
+unit	T-CFB-RT-1: real VBA projects survive read/write/read
+unit	T-E-03: CRLF against LF is not a change
+unit	T-E-03: a large pair of inputs still returns
+unit	T-E-03: a moved block shows as a delete and an add, never as unchanged
+unit	T-E-03: all new and all removed
+unit	T-E-03: empty against empty is empty
+unit	T-E-03: hunks keep three lines of context and name the lines they hide
+unit	T-E-03: identical text is all unchanged with line numbers on both sides
+unit	T-E-03: interleaved changes keep order and numbering
+unit	T-E-03: nothing changed gives a single gap, and a change at the edge has no leading gap
+unit	T-E-04: a NUL is reported with its line and column
+unit	T-E-04: a character outside the code page names the character, line, column and page
+unit	T-E-04: a line longer than 1023 characters is reported with its length
+unit	T-E-04: a lone surrogate is reported, a valid pair is not a surrogate problem
+unit	T-E-04: a module over the size limit is reported once
+unit	T-E-04: an Attribute line typed into the visible text is reported
+unit	T-E-04: clean text has no problems
+unit	T-E-04: offsets point at the offending character across CRLF
+unit	T-E-04: only the first unencodable character on a line is reported
+unit	T-E-11: an unknown code gets the generic message, never the code
+unit	T-E-11: every message names what happened and what to do or what was kept, without banned words
+unit	T-E-11: no key in the error table is unused
+unit	T-E-11: placeholders in a message are filled from the values given
+unit	T-FMT-*: unsupported and non-workbook files are classified with specific codes
+unit	T-I-07: favicon.svg parses, has no script, no external reference and no comment
+unit	T-I-07: icon-maskable.svg parses, has no script, no external reference and no comment
+unit	T-I-07: mark-dark.svg parses, has no script, no external reference and no comment
+unit	T-I-07: mark.svg parses, has no script, no external reference and no comment
+unit	T-I-07: only the favicon carries a style element, and it follows the colour scheme
+unit	T-I-08: no dark colour token has OKLCH chroma above 0.12
+unit	T-I-08: no light colour token has OKLCH chroma above 0.12
+unit	T-I-08: the old palette names resolve nowhere
+unit	T-I-09: the dark mark ring reaches 3:1 on the dark ground and the light mark ring on the light ground
+unit	T-I-09: the favicon ring reaches 3:1 on its own ground in both colour schemes
+unit	T-I-09: the maskable icon ring reaches 3:1 on its readout ground
+unit	T-LINT-16: every registered command has a name, a surface and no hover-only surface, and no key is bound twice
+unit	T-LINT: the shipped source passes every lint rule
+unit	T-M-COVER-1: docs/m-coverage.md is in sync with the library
+unit	T-M-LAZY-1: errors in unused bindings do not surface
+unit	T-OVBA-1: the three official vectors, both directions
+unit	T-OVBA-2: round trip across boundary sizes and data shapes
+unit	T-OVBA-3: invalid containers are rejected
+unit	T-OVBA-4: compressed size is within 110% of Excel for real modules
+unit	T-P-01: a number given by the user wins and marks the mode as fixed
+unit	T-P-01: a page too small for one row clamps to one row and reports it
+unit	T-P-01: fit mode computes whole rows from the available height
+unit	T-P-01: pages are contiguous, never padded and the last one is short
+unit	T-P-01: repeated rows come out of the row budget and are echoed on every page
+unit	T-P-01: row counts are whole numbers and zero rows still print one page
+unit	T-P-01: the boundary cases 0, 1, per-1, per, per+1 and 10,000 rows
+unit	T-P-02: a column wider than the page gets a band of its own and is marked
+unit	T-P-02: an exact fit stays together and one unit more splits
+unit	T-P-02: everything that fits stays in one band
+unit	T-P-02: more sticky columns than the page can hold are dropped instead of printing nothing
+unit	T-P-02: sticky columns repeat in every band and order follows the columns
+unit	T-P-02: the minimum column width is applied and no column is ever split
+unit	T-P-02: zero columns gives one band with only the index column
+unit	T-P-05: the repeated-row budget changes the page count by the right amount
+unit	T-P-11: CRLF, CR and LF all split lines, and numbers stay true across wraps
+unit	T-P-11: a 5,000 character token is hard-broken and loses nothing
+unit	T-P-11: a line of exactly the column count is not wrapped
+unit	T-P-11: an empty file has no lines and an empty line is kept
+unit	T-P-11: it breaks after a space or operator in the last fifth of the line when there is one
+unit	T-P-11: one character more wraps once and marks the continuation
+unit	T-P-11: tabs expand to the next tab stop
+unit	T-PQ-1: real DataMashup parses with version 0 and no warnings
+unit	T-PQ-2: load badges come from connections, queryTables and metadata
+unit	T-PQ-4/5: bad length, trailing bytes and version are reported
+unit	T-PQ-RT-1: unedited DataMashup rebuilds byte-identically
+unit	T-PQ-SEC-3/4/5: editing one member leaves every other byte untouched and keeps EOL
+unit	T-PQ-SEC-5: a query that does not parse is refused before anything is written
+unit	T-PQ-WB-1/2: query edit changes only the mashup item and connections, and reopens
+unit	T-RUN-1: real queries evaluate and agree with the results cached in the workbook
+unit	T-SEC-1: a workbook with a DOCTYPE part is refused with xml.doctype
+unit	T-SEC-2: bomb and ratio files are refused within 2 seconds
+unit	T-SEC-3: a DataMashup with trailing bytes opens for reading but cannot be written
+unit	T-VBA-1: real projects read: code page, modules, kinds and source
+unit	T-VBA-ATTR: attribute lines are hidden and re-inserted at their original positions
+unit	T-VBA-CP-1/2: code page encoders reject unmappable text and honour DBCS rules
+unit	T-VBA-DIR: dir stream parses with the PROJECTVERSION quirk and re-serializes exactly
+unit	T-VBA-LOCK: protection decoding recognises locked projects
+unit	T-VBA-WB-1: edited module is saved, compressed, and everything else is preserved
+unit	T-VBA-WB-2/3: signed projects require acknowledgement and lose their signature parts
+unit	T-WB-01: #shared and #sections mark a member dynamic and depend on everything
+unit	T-WB-01: a function parameter shadows a query and a nested let shadows only inside
+unit	T-WB-01: a member that fails to parse at first is unknown, not an edge
+unit	T-WB-01: a member that stops parsing keeps its old edges until it parses again
+unit	T-WB-01: a self-reference without @ is a cycle, with @ it is recursion
+unit	T-WB-01: a step named like a query shadows it
+unit	T-WB-01: a thousand members index in under 300 ms
+unit	T-WB-01: a three-cycle is reported once with its members in section order
+unit	T-WB-01: an incremental update adds and removes edges and keeps later spans right
+unit	T-WB-01: functions are flagged, including a let that returns one
+unit	T-WB-01: layers count the longest path and the order is stable
+unit	T-WB-01: quoted identifiers resolve to members
+unit	T-WB-01: unresolved identifiers are recorded, library names and intrinsics are not
+unit	T-WB-01: upstream and downstream, direct and transitive
+unit	T-WB-02: CRLF line endings are handled
+unit	T-WB-02: UI-generated M has linear steps, kinds, quoted names and a body reference
+unit	T-WB-02: a body that is not a step name has no reference
+unit	T-WB-02: a bypassed step is recognised and the next step is linear against the step before it
+unit	T-WB-02: a forward reference is reported on the step that makes it
+unit	T-WB-02: a nested let inside a step is not flattened and does not leak its names
+unit	T-WB-02: a plain expression has no steps and a broken query reports its error
+unit	T-WB-02: a step that reads an earlier step through each is not mistaken for a reference to a field
+unit	T-WB-02: a step that reads two steps, or reads its predecessor twice, is not linear
+unit	T-WB-02: comments before a step belong to it, a comment on the same line after it too
+unit	T-WB-02: function queries are shown, not run
+unit	T-WB-02: queries a step refers to are listed when the member names are given
+unit	T-WB-02b: a step read by an in expression that is not a bare name is read, not bypassed, and the body lists its references
+unit	T-WB-03: a plain move of independent steps changes only the swapped text
+unit	T-WB-03: a refusal names the blocking step
+unit	T-WB-03: a single step can be inserted after and cannot be deleted
+unit	T-WB-03: bypass then un-bypass restores the exact text
+unit	T-WB-03: bypassing the last step points the body at its input
+unit	T-WB-03: comma-first formatting and function queries are refused with a reason
+unit	T-WB-03: comments travel with the step they belong to when it moves
+unit	T-WB-03: duplicate adds a copy that reads the original, without copying comments
+unit	T-WB-03: every operation keeps the query sound — CRLF comments linear
+unit	T-WB-03: every operation keeps the query sound — CRLF comments non-linear
+unit	T-WB-03: every operation keeps the query sound — CRLF plain linear
+unit	T-WB-03: every operation keeps the query sound — CRLF plain non-linear
+unit	T-WB-03: every operation keeps the query sound — LF comments linear
+unit	T-WB-03: every operation keeps the query sound — LF comments non-linear
+unit	T-WB-03: every operation keeps the query sound — LF plain linear
+unit	T-WB-03: every operation keeps the query sound — LF plain non-linear
+unit	T-WB-03: insert after the last step rewires the body, and rejects duplicate names
+unit	T-WB-03: moving the last step up moves the comma, not the formatting
+unit	T-WB-03: rename rewrites the definition, every reader and the body, quoting as needed
+unit	T-WB-03: the source stays first and cannot be bypassed or deleted while read
+unit	T-WB-03: untouched bytes stay identical, asserted on the change list
+unit	T-WB-03b: a name that an inner function or each shadows inside the in expression is not a reference to the step
+unit	T-WB-03b: an in expression that reads two steps is rewired only where it reads the step that goes away
+unit	T-WB-03b: bypass rewires the in expression and putting the step back restores the text byte for byte
+unit	T-WB-03b: deleting a step that an in expression reads rewires that expression to the step before, and a source step is refused
+unit	T-WB-03b: duplicate and insert with rewiring move the references of an in expression to the new last step
+unit	T-WB-03b: renaming a step updates the references inside an in expression, quoted or not
+unit	T-WB-04: CRLF, tabs and an empty module
+unit	T-WB-04: Declare statements are declarations, not procedures
+unit	T-WB-04: a Property Get, Let and Set with one name stay separate entries
+unit	T-WB-04: a module with only declarations has options, variables, constants, types and enums
+unit	T-WB-04: a signature continued over several lines keeps its start and end lines
+unit	T-WB-04: a string containing End Sub and a comment containing Sub X() do not change the structure
+unit	T-WB-04: entry points are public subs without required parameters in a standard module
+unit	T-WB-04: event handlers are recognised in document, class and form modules only
+unit	T-WB-04: every module in the fixtures outlines without exceptions and stays inside its own lines
+unit	T-WB-04: every procedure kind, scope and static
+unit	T-WB-04: locals inside a procedure are not module declarations
+unit	T-WB-04: statement separators and labels are understood
+unit	T-WB-04: structural problems carry a line, a column and a code
+unit	T-WB-05: CJK and right-to-left names match
+unit	T-WB-05: a quoted step name is matched by its word starts
+unit	T-WB-05: an empty query keeps the original order
+unit	T-WB-05: camel humps and boundaries beat scattered letters
+unit	T-WB-05: consecutive runs score higher and exact case gets a bonus
+unit	T-WB-05: diacritics do not matter and ranges point into the original text
+unit	T-WB-05: no subsequence, no match; empty query matches everything with no ranges
+unit	T-WB-05: rank takes a key function and a limit
+unit	T-WB-05: ranking is deterministic
+unit	T-WB-05: sc ranks Sales_Clean above Discount
+unit	T-WB-05: ten thousand items are ranked in under 30 ms
+unit	T-WB-05: ties break by shorter text, then by original order
+unit	T-WB-06: a text value with a newline, a quote and a hash round-trips
+unit	T-WB-06: awkward column names are quoted and still work
+unit	T-WB-06: bad requests are refused with a sentence
+unit	T-WB-06: change type uses culture-free types
+unit	T-WB-06: every filter operation produces the expected rows
+unit	T-WB-06: filtering on a date uses a culture-free literal
+unit	T-WB-06: literals are culture-independent
+unit	T-WB-06: remove duplicates, keep first rows and replace value
+unit	T-WB-06: remove, keep and rename columns
+unit	T-WB-06: sorting by several columns
+unit	T-WB-06: step names come from the strings and are made unique
+unit	T-WB-07: a binding asked for in a batch is supplied through next() and the member resumes
+unit	T-WB-07: a query that is not a let has no steps and still returns its result
+unit	T-WB-07: a step that stops at the time limit is marked stopped
+unit	T-WB-07: a timeout in one member does not stop the next, and the deadline is per member
+unit	T-WB-07: a twelve-step chain evaluates every step exactly once
+unit	T-WB-07: an error in a middle step skips only its dependants
+unit	T-WB-07: an error in one member does not stop the batch and flags are reported per member
+unit	T-WB-07: evaluateMany evaluates a shared upstream once for a diamond
+unit	T-WB-07: every step of every fixture query equals the old per-step run
+unit	T-WB-07: functions are skipped and a missing name is an error
+unit	T-WB-07: results equal runOnce for every member of every fixture
+unit	T-WB-07: table steps report their rows and columns
+unit	T-WB-08: a group keeps its pinned member when the rest is evicted
+unit	T-WB-08: cells are estimated from rows times columns, one for anything else
+unit	T-WB-08: ids are unique and the defaults are 32 results and six million cells
+unit	T-WB-08: least recently used results are evicted first once the count limit is hit
+unit	T-WB-08: pinned results are evicted last
+unit	T-WB-08: pinned results are evicted, oldest first, only when nothing else can go
+unit	T-WB-08: release removes one result, clear removes all, unknown ids are refused
+unit	T-WB-08: step results of one evaluation share a group and go together
+unit	T-WB-08: the cell budget evicts too, and the newest result is never evicted by its own arrival
+unit	T-WB-08: two pinned results survive eight more runs and both still read back
+unit	T-WB-09: a cycle gets a fingerprint without looping and fnv1a is stable
+unit	T-WB-09: a query whose final result fails is an error, not ok
+unit	T-WB-09: a second run while one is running is refused and cancel reaches the runner
+unit	T-WB-09: editing a staging query turns exactly its downstream stale, and run stale runs exactly those
+unit	T-WB-09: editing one staging query turns exactly its downstream stale and run stale runs exactly those
+unit	T-WB-09: fingerprints change exactly for the edited query and everything downstream of it
+unit	T-WB-09: history keeps ten runs and reports the row difference with the previous run
+unit	T-WB-09: nothing to run is reported, not silently accepted
+unit	T-WB-09: run all reports every query, skips the function and records statuses and rows
+unit	T-WB-09: run all skips functions and keeps dependency order
+unit	T-WB-09: run and run-to-here address one query, functions are refused
+unit	T-WB-09: run on one query runs all its steps, run to here stops at the step
+unit	T-WB-09: run selected in the given order keeps a macro order that is not dependency order
+unit	T-WB-09: run selected orders topologically, dedupes, skips functions and ignores unknown names
+unit	T-WB-09: run stale picks only the stale queries and carries the stop-at-first-error option
+unit	T-WB-09: run with downstream is the query and everything that uses it, in dependency order
+unit	T-WB-09: statuses follow the life of a run
+unit	T-WB-09: stop at first error cancels the rest and marks them cancelled
+unit	T-WB-09: surrounding whitespace does not change a fingerprint, other edits do
+unit	T-WB-09: the culture and a used binding key are part of the fingerprint
+unit	T-WB-10: Write collapses the dock, Debug opens it at half on Result, Review opens it at 70 percent on Changes
+unit	T-WB-10: the dock share is kept within 15 and 85 percent and the editor gets the rest
+unit	T-WB-10: the three presets exist in order and describe every pane
+unit	T-WB-11: chips combine with AND and the counts follow the search
+unit	T-WB-11: code: counts occurrences inside the code of each query
+unit	T-WB-11: group headers carry per-status counts and a collapsed group hides its rows
+unit	T-WB-11: grouping by layer gives Sources, Staging and Outputs in that order with counts
+unit	T-WB-11: grouping by load target separates tables, connection only and functions
+unit	T-WB-11: multi-select with click, shift range, ctrl toggle, space, extend and select all
+unit	T-WB-11: sclean finds Sales_Clean first, and the matched ranges are reported
+unit	T-WB-11: sort by name, rows, and keep the section order by default
+unit	T-WB-11: step: finds queries that have a matching step name
+unit	T-WB-11: the window renders only the visible rows plus overscan and keeps the total height
+unit	T-WB-11: three thousand items build and window in well under 100 ms
+unit	T-WB-11: unknown chips are ignored and an empty search keeps everything
+unit	T-WB-12: a new permanent tab opens after the active one
+unit	T-WB-12: a preview tab is replaced by the next preview and kept by a permanent open
+unit	T-WB-12: an item lives in one group, opening it from the other group activates that group
+unit	T-WB-12: closing a tab that is not active keeps the active one
+unit	T-WB-12: closing the active tab activates its neighbour and closing the last leaves nothing
+unit	T-WB-12: closing the last tab of the first group leaves the second group as the only group
+unit	T-WB-12: cycling wraps inside the active group and goTo picks the nth tab
+unit	T-WB-12: moving a tab to the other group, and closing the last tab of a group removes the group
+unit	T-WB-12: new tabs open in the active group
+unit	T-WB-12: opening an item makes it the active tab and opening it again does not duplicate it
+unit	T-WB-12: scroll and caret are remembered per tab and dropped when the tab closes or is replaced
+unit	T-WB-12: split needs two tabs, moves the active tab to a second group, and join puts them back
+unit	T-WB-13: Alt combinations match on the physical key, not the character a layout produces
+unit	T-WB-13: a shortcut the browser keeps is refused at registration
+unit	T-WB-13: commands report why they are unavailable instead of hiding
+unit	T-WB-13: dispatch finds the command, honours when(), and the sheet is generated from the registry
+unit	T-WB-13: prefixes switch the list: > commands, @ procedures, # steps, : line
+unit	T-WB-13: shortcuts parse and match with the right modifiers
+unit	T-WB-13: the palette searches items first and commands only when something is typed
+unit	T-WB-14: a column renamed in place is a rename, not one removed and one added
+unit	T-WB-14: a step whose rows are not counted reports only its schema change
+unit	T-WB-14: an added or removed column is counted
+unit	T-WB-14: an unchanged table is schema same, the first table step has a row count, other kinds have their kind
+unit	T-WB-14: changed column types are counted by column
+unit	T-WB-14: rows are counted only when the setting is on and the count is within the limit
+unit	T-WB-14: rows that go away or arrive are reported with their sign
+unit	T-WB-14: several changes are listed rows first, then columns, renames and types
+unit	T-WB-14: the shape of a table result keeps its row count and column names and types, other kinds keep their kind
+unit	T-WB-15: each operation is recorded with its label, before and after text, and an unchanged text is not
+unit	T-WB-15: the history keeps the last 50 operations and drops the oldest
+unit	T-WB-15: the versions list runs newest first and ends with the text before the first operation
+unit	T-WB-15: undo is offered only while the text is still the result of the last operation
+unit	T-WB-16: 1 and "1" are different values, and so are true and "true"
+unit	T-WB-16: a filter and a sort together keep the filtered rows in sorted order
+unit	T-WB-16: a filter that compares a column of numbers with text fails in the view as it does in the engine
+unit	T-WB-16: a numeric column reports count, nulls, errors, distinct, min, max and mean
+unit	T-WB-16: a text column reports its length range and has no numeric statistics
+unit	T-WB-16: a values filter with a null, a text filter that ignores case and a date filter all carry over
+unit	T-WB-16: a view becomes one step per filter and one for the hidden columns, in that order
+unit	T-WB-16: an empty column and an all-null column profile without dividing by zero
+unit	T-WB-16: an empty view and an unknown position are refused with a reason
+unit	T-WB-16: an empty view is recognised
+unit	T-WB-16: an unknown column and an unknown filter are reported, not thrown
+unit	T-WB-16: cells are compared by position, type matters, and null equals null
+unit	T-WB-16: dates report earliest and latest by their ISO text
+unit	T-WB-16: hiding columns keeps the rest in order and refuses to hide them all
+unit	T-WB-16: literals for dates and date-times are checked
+unit	T-WB-16: numbers and text in one column are reported as mixed with a count for each kind
+unit	T-WB-16: only the first 200 differing cells are listed but all of them are counted, and uneven tables compare their overlap
+unit	T-WB-16: profiling a million rows stays well under a second
+unit	T-WB-16: special numbers count as numbers but stay out of min, max and mean
+unit	T-WB-16: steps inserted in the middle of a chain rewire the step after them
+unit	T-WB-16: the distinct count stops at the cap and says so
+unit	T-WB-16: the row delta is second minus first
+unit	T-WB-16: the schema diff lists added, removed and retyped columns and says when nothing differs
+unit	T-WB-16: the steps added for a view give exactly the rows and columns the view showed
+unit	T-WB-16: the top values are ranked by count, ties keep first-seen order, and carry their share
+unit	T-WB-16: two filters on one query get different step names
+unit	T-WB-16: view filter "at least" returns the rows the generated step returns
+unit	T-WB-16: view filter "at most" returns the rows the generated step returns
+unit	T-WB-16: view filter "begins with ignoring case" returns the rows the generated step returns
+unit	T-WB-16: view filter "begins with" returns the rows the generated step returns
+unit	T-WB-16: view filter "contains ignoring case" returns the rows the generated step returns
+unit	T-WB-16: view filter "contains" returns the rows the generated step returns
+unit	T-WB-16: view filter "date after" returns the rows the generated step returns
+unit	T-WB-16: view filter "date equals" returns the rows the generated step returns
+unit	T-WB-16: view filter "empty text contains" returns the rows the generated step returns
+unit	T-WB-16: view filter "ends with ignoring case" returns the rows the generated step returns
+unit	T-WB-16: view filter "ends with" returns the rows the generated step returns
+unit	T-WB-16: view filter "equals a number" returns the rows the generated step returns
+unit	T-WB-16: view filter "equals null" returns the rows the generated step returns
+unit	T-WB-16: view filter "greater than" returns the rows the generated step returns
+unit	T-WB-16: view filter "in a list" returns the rows the generated step returns
+unit	T-WB-16: view filter "is not null" returns the rows the generated step returns
+unit	T-WB-16: view filter "is null" returns the rows the generated step returns
+unit	T-WB-16: view filter "less than" returns the rows the generated step returns
+unit	T-WB-16: view filter "logical equals" returns the rows the generated step returns
+unit	T-WB-16: view filter "not equals a number" returns the rows the generated step returns
+unit	T-WB-16: view sort "dates ascending" returns the rows the generated step returns, ties in original order
+unit	T-WB-16: view sort "numbers ascending" returns the rows the generated step returns, ties in original order
+unit	T-WB-16: view sort "numbers descending" returns the rows the generated step returns, ties in original order
+unit	T-WB-16: view sort "text ascending" returns the rows the generated step returns, ties in original order
+unit	T-WB-16: view sort "text descending" returns the rows the generated step returns, ties in original order
+unit	T-WB-16: view sort "two columns" returns the rows the generated step returns, ties in original order
+unit	T-WB-16b: a sort-only view is not empty, so it can be added as a step
+unit	T-WB-16b: a view with a sort becomes filter steps, then one sort step, then the hidden columns
+unit	T-WB-16b: the steps added for a sorted view give the rows the view showed, ties in source order and nulls last when descending
+unit	T-WB-17: a cycle is laid out without looping and its closing edge is marked cyclic
+unit	T-WB-17: a tree lays out with no crossings and the layers are centred on the tallest one
+unit	T-WB-17: an edge path runs from the right of the source to the left of the target
+unit	T-WB-17: barycentric sweeps remove a crossing that the input order creates
+unit	T-WB-17: longest-path layering puts sources left and outputs right
+unit	T-WB-17: the impact count says how many queries and how many are loaded to sheets
+unit	T-WB-17: the layout is deterministic and the coordinates are integers
+unit	T-WB-17: the neighbourhood is two levels each way by default and can be widened
+unit	T-WB-17: three hundred and twenty nodes lay out in under 200 ms
+unit	T-WB-17: unknown endpoints and duplicate edges are ignored, an empty graph is empty
+unit	T-WB-17: upstream and downstream paths are separate sets
+unit	T-WB-18: VBA structure, duplicate names, a wrong Exit and a missing Option Explicit
+unit	T-WB-18: a clean query reports nothing
+unit	T-WB-18: a cycle is reported on each member with the whole cycle
+unit	T-WB-18: a library function the engine lacks is a warning, once per name
+unit	T-WB-18: a literal file the user has not bound is an info row, a bound one is not
+unit	T-WB-18: a parse error carries its line and column inside the query
+unit	T-WB-18: a step that reads a later step is a warning naming both
+unit	T-WB-18: an unresolved identifier is an error at its position
+unit	T-WB-18: encoding problems from the validator are carried through with their position
+unit	T-WB-18: lineCol counts every kind of line ending
+unit	T-WB-18: rows sort by severity, then by item order, then by position, and can be filtered and counted
+unit	T-WB-18: the last failed run is an error until it is cleared
+unit	T-WB-18: three hundred queries are checked in well under a second
+unit	T-WB-19: File.Contents under Excel.Workbook and Csv.Document yields a bindable file source with its literal key
+unit	T-WB-19: a computed argument is dynamic and has no key
+unit	T-WB-19: a member that does not parse has no sources and does not stop the others
+unit	T-WB-19: a web source and its options
+unit	T-WB-19: folders and databases are listed but cannot be bound
+unit	T-WB-19: only the unbound literal sources of the queries about to run are reported, with just those queries
+unit	T-WB-19: several sources in one query and sources inside a function body are found
+unit	T-WB-19: text and comments that mention a connector are not sources
+unit	T-WB-19: the inventory merges equal sources across queries and lists who uses each
+unit	T-WB-19: the key shown is the key the engine asks for
+unit	T-WB-19: unbound lists literal bindable sources that have no binding, and dynamic ones are left to run time
+unit	T-WB-20a: optional parameters are a subset of the parameters, and the unsupported names are exactly those of the library
+unit	T-WB-20a: the generated name list equals the library, name for name and parameter for parameter
+unit	T-WB-20a: the list runs on its own, with a category per entry and no import of the engine
+unit	T-WB-20b: CRLF text, unicode names and function bodies work
+unit	T-WB-20b: a nested let sees the outer steps but not its siblings later names
+unit	T-WB-20b: a prefix match on a query beats an equally scored keyword, and tiers hold otherwise
+unit	T-WB-20b: a quoted identifier in progress offers steps and queries and inserts closed quotes
+unit	T-WB-20b: after a dot in a library prefix the category members complete by their tail
+unit	T-WB-20b: analyze reports binding spans a parser could not give on half-typed text
+unit	T-WB-20b: each step sees the columns of its own input step
+unit	T-WB-20b: field access after a step name offers that step columns, unknown heads offer nothing
+unit	T-WB-20b: hash literals complete from the lexer keywords
+unit	T-WB-20b: inside a record bracket the columns of the input step come first
+unit	T-WB-20b: library names without a dot are fuzzy-ranked over the full name
+unit	T-WB-20b: nothing is offered inside strings and comments, after numbers, or in a binding name
+unit	T-WB-20b: query names are offered, the current query is not, a step shadows a query
+unit	T-WB-20b: steps in scope are offered with quoting, later steps and the current one are not
+unit	T-WB-20b: the body of in keeps every step in scope
+unit	T-WB-20b: the contextual keywords are offered and never inside a record bracket
+unit	T-WB-20b: the list is capped and the auto flag follows the plan rules
+unit	T-WB-20b: the replace range covers the whole word, including the part after the caret
+unit	T-WB-20c: a shadowing step wins over the query of the same name
+unit	T-WB-20c: references are case-insensitive and skip string literals and comments
+unit	T-WB-20c: references list every token occurrence across queries, with the definition tagged
+unit	T-WB-20c: signature help finds the innermost call and the current parameter
+unit	T-WB-20c: signature help is null outside a call and for non-function callees
+unit	T-WB-20c: the name resolves to a step, a query, a library function or nothing
+unit	T-WB-20c: the name under the caret is found token-accurately, dotted and quoted
+unit	T-WB-20d: columns stay valid for the steps whose text did not change and drop from the first changed step on
+unit	T-WB-20d: completion inside the record brackets reads the columns that are still valid after an edit
+unit	T-WB-20d: no snapshot, an empty one and a text with no top-level steps give no columns
+unit	T-WB-20d: stepColumnsOf keeps the ok steps, reads both result shapes and names object columns
+unit	T-WB-20d: typing right at the end of a step expression invalidates that step and a rename invalidates it too
+unit	T-WB-20e: a query scope lists the uses of the query and skips tokens a step of the same name shadows
+unit	T-WB-20e: a step scope lists only the references that resolve to that binding, inside its own query
+unit	T-WB-20e: a step scope skips a shadowing binding of a nested let and keeps the outer uses
+unit	T-WB-21: a long search yields between chunks when the budget is spent
+unit	T-WB-21: a match that straddles a string boundary is not code
+unit	T-WB-21: a regular expression with groups, and an invalid one reports its error
+unit	T-WB-21: a replacement preview shows the line before and after
+unit	T-WB-21: an invalid regular expression stops the whole search with its message
+unit	T-WB-21: code only skips VBA comments, Rem lines and strings with doubled quotes
+unit	T-WB-21: code only skips comments and string literals in M
+unit	T-WB-21: code only uses the macro scanner for modules and the lexer for queries
+unit	T-WB-21: matches carry line, column and the line text for a preview, across line endings
+unit	T-WB-21: plain search is case-insensitive by default and exact with match case
+unit	T-WB-21: regex metacharacters in a plain query are literal
+unit	T-WB-21: replace applies chosen matches only, from the end, and expands groups
+unit	T-WB-21: scopes restrict the items searched, read-only items are listed with their reason
+unit	T-WB-21: the asynchronous search gives the same results, yields between items and can be cancelled
+unit	T-WB-21: the code mask marks only non-comment non-string characters
+unit	T-WB-21: whole word respects letters, digits and underscore, including non-ASCII
+unit	T-WB-21: zero-length regex matches are ignored and the cap stops a runaway search
+unit	T-WB-22: a Property Get and Let with one name are tracked separately
+unit	T-WB-22: an unknown key is refused with a sentence
+unit	T-WB-22: an untouched module has every procedure marked same
+unit	T-WB-22: edited, added and removed procedures are told apart by kind and name
+unit	T-WB-22: reverting a removed procedure puts it back after the one that preceded it
+unit	T-WB-22: reverting an added procedure removes it with its separating blank line
+unit	T-WB-22: reverting keeps the line ending of the current text and works when the procedure grew
+unit	T-WB-22: reverting one of two edited procedures leaves the other edited
+unit	T-WB-22: trailing whitespace and line endings alone are not an edit
+unit	T-WB-22: two procedures with the same name and kind get distinct keys
+unit	T-WB-23: Exit Function inside a Sub and Exit Sub inside a Function are reported
+unit	T-WB-23: Next with several counters closes several For blocks
+unit	T-WB-23: a Declare is not a Sub and Exit Sub is not an opener
+unit	T-WB-23: a block closed by the wrong word names both lines
+unit	T-WB-23: a duplicate procedure name is reported, a Property Get and Let pair is not
+unit	T-WB-23: a single-line If is not a block, even with an Else or a colon
+unit	T-WB-23: an End If with no If is stray, and an If with no End If is unclosed at the end of the module
+unit	T-WB-23: balanced blocks of every kind report nothing
+unit	T-WB-23: every module of the fixtures is checked without throwing and well-formed ones report nothing structural
+unit	T-WB-23: nested blocks close inside out and a crossing is reported once
+unit	T-WB-23: one-line procedures balance
+unit	T-WB-23: positions come from the first physical line of a continued statement, CRLF included
+unit	T-WB-23: strings, comments, labels, colons and Open ... For do not look like blocks
+unit	T-WB-24: Application.Run accepts a bare name, a workbook prefix and a doubled quote
+unit	T-WB-24: Call X, bare X arg, X(arg) in an expression, Module.X and Application.Run are all calls
+unit	T-WB-24: Option Private Module hides public procedures from other modules
+unit	T-WB-24: a function assigning its own name is not a recursive call
+unit	T-WB-24: a local variable with the name of a procedure is not a call
+unit	T-WB-24: a member access with the name of a procedure is not a call
+unit	T-WB-24: a private procedure is only visible inside its own module, and the nearest one wins
+unit	T-WB-24: a property pair is one procedure with several kinds
+unit	T-WB-24: go to definition prefers the module itself, then a public one
+unit	T-WB-24: procedures nobody calls are listed, event handlers are not, with the lines of every reference
+unit	T-WB-24: strings and comments never create a call
+unit	T-WB-25: Connections("Query - Name").Refresh resolves to the query Name
+unit	T-WB-25: ListObjects(...).QueryTable.Refresh names a table
+unit	T-WB-25: Queries("Name") is a read or modify link, not a refresh
+unit	T-WB-25: RefreshAll in the middle puts every loaded query in loaded order at that point
+unit	T-WB-25: RefreshAll links every loaded query
+unit	T-WB-25: a With block expands leading-dot members
+unit	T-WB-25: a doubled quote inside the name is read as one quote
+unit	T-WB-25: a module is scanned per procedure with file line numbers
+unit	T-WB-25: a non-literal argument is dynamic
+unit	T-WB-25: comments and strings that only mention a pattern are ignored, and the match is case-insensitive
+unit	T-WB-25: line continuations and colon separators are joined and split
+unit	T-WB-25: links resolve against the queries, tables map through the load target, unknown names are flagged
+unit	T-WB-25: nested With blocks use the innermost expression
+unit	T-WB-25: refreshedBy lists which procedures refresh a query
+unit	T-WB-25: the run plan lists refreshed queries in the macro order without duplicates, and reports the rest
+unit	T-WB-26: a deleted step is listed as removed and a restored bypass as restored
+unit	T-WB-26: a single move is one reordered row naming the step it now sits above
+unit	T-WB-26: an edited expression is a change, a renamed reference alone is not
+unit	T-WB-26: identical queries have no differences
+unit	T-WB-26: modules summarise procedures, and a change set maps every item
+unit	T-WB-26: moving the last step up and moving it to the end read the same way
+unit	T-WB-26: procedures are summarised as edited, added and removed
+unit	T-WB-26: queries that are not let blocks are not comparable
+unit	T-WB-26: reorder, insert and bypass give exactly those three rows and no rewire noise
+unit	T-WB-26: the last step moved to the end and an unchanged query
+unit	T-WB-26: the summary reads in the words of the plan
+unit	T-WB-27: outlining 60 modules and about 900 procedures finds every procedure and stays within budget
+unit	T-WB-27: the call analysis over 60 modules links the procedures and stays within budget
+unit	T-WB-27: the structure check over every module reports the one broken block (a mismatch and its stray End If) and the one duplicate, within budget
+unit	T-WB-27: the synthetic VBA project has the size the budget describes
+unit	T-XML-1: minimal edits leave every other byte alone
+unit	T-XML-2: DOCTYPE and ENTITY are rejected
+unit	T-ZIP-1: real Excel files read and every entry verifies
+unit	T-ZIP-2/3/4/5: hostile archives are rejected with the right codes
+unit	T-ZIP-RT-1: raw copy preserves names, CRCs, methods and compressed bytes
+unit	VBA edits on a real xlsm leave non-VBA parts byte-identical
+unit	XLSX: a new workbook round-trips values, dates and booleans through our reader
+unit	XLSX: openpyxl reads the file we wrote
+unit	XML reader handles entities, CDATA, namespaces and prefixes
+unit	a CRLF pasted view of a query round-trips through the workbook write
+unit	base64 round trips and rejects garbage
+unit	cache comparison tolerates float noise and one-second time drift
+unit	cell reference helpers
+unit	code files use CRLF and the project code page
+unit	connection strings parse quoted and unquoted values
+unit	cp437 table has 128 high characters
+unit	crc32 matches known values
+unit	current-workbook sources list tables and workbook-level names
+unit	cyclic references raise an error
+unit	deep recursion is stopped cleanly
+unit	empty and extra inputs to metadata parse do not throw
+unit	every Tier A name listed in the spec exists in the library
+unit	file names are sanitised and made unique inside zips
+unit	fromViewText round-trips any line endings a pasted view can carry
+unit	function queries are reported as functions
+unit	inflate enforces maxBytes
+unit	item1.xml is UTF-16 with BOM and survives decode/encode
+unit	large modules (more than 25 chunks) round-trip through writeback
+unit	lib: #date(2020,2,30)
+unit	lib: #table(2, {{1,2}})
+unit	lib: #table(type table [A=number], {{1}})
+unit	lib: #table({"A","B"}, {{1,2},{3,4}})
+unit	lib: #table({"A","B"}, {{1}})
+unit	lib: #table({"A"}, {{1,2}})
+unit	lib: #table({"A"}, {{1},{1}}){[A=1]}
+unit	lib: #table({"A"}, {{1},{2}})[A]
+unit	lib: #table({"A"}, {{1},{2}}){1}[A]
+unit	lib: #table({"A"}, {{1},{2}}){[A=2]}[A]
+unit	lib: #table({"A"}, {{1},{2}}){[A=9]}?
+unit	lib: #time(25,0,0)
+unit	lib: Binary.Length(#binary({1,2,3}))
+unit	lib: Character.FromNumber(66)
+unit	lib: Character.ToNumber("A")
+unit	lib: Combiner.CombineTextByDelimiter("-")({"a","b"})
+unit	lib: Comparer.Ordinal("a", "b")
+unit	lib: Comparer.OrdinalIgnoreCase("a", "A")
+unit	lib: Csv.Document(Binary.FromText("YSxiDQoxLCJ4LHkiDQosMw0K", BinaryEncoding.Base64), [Delimiter=",", Columns=3])
+unit	lib: Csv.Document(Binary.FromText("YSxiDQoxLCJ4LHkiDQosMw0K", BinaryEncoding.Base64), [Delimiter=","])
+unit	lib: Date.AddDays(#date(2020,2,28), 2)
+unit	lib: Date.AddMonths(#date(2020,1,31), 1)
+unit	lib: Date.AddMonths(#date(2020,3,31), -1)
+unit	lib: Date.AddYears(#date(2020,2,29), 1)
+unit	lib: Date.Day(#date(2020,5,17))
+unit	lib: Date.DayOfWeek(#date(2026,10,30))
+unit	lib: Date.DayOfWeek(#date(2026,10,30), Day.Monday)
+unit	lib: Date.DayOfWeekName(#date(2026,10,30))
+unit	lib: Date.DayOfYear(#date(2020,12,31))
+unit	lib: Date.EndOfMonth(#date(2020,2,10))
+unit	lib: Date.EndOfWeek(#date(2026,10,30))
+unit	lib: Date.EndOfYear(#date(2020,6,10))
+unit	lib: Date.From("2020-02-03")
+unit	lib: Date.From(43831)
+unit	lib: Date.FromText("1/15/2020")
+unit	lib: Date.FromText("15 Jan 2020")
+unit	lib: Date.FromText("15/1/2020")
+unit	lib: Date.FromText("15/1/2020", "de-DE")
+unit	lib: Date.FromText("2020-01-15")
+unit	lib: Date.FromText("January 15, 2020")
+unit	lib: Date.FromText("nonsense")
+unit	lib: Date.IsInPreviousNDays(#date(2026,10,28), 3)
+unit	lib: Date.IsInPreviousNDays(#date(2026,10,30), 3)
+unit	lib: Date.Month(#datetime(2020,5,1,3,4,5))
+unit	lib: Date.MonthName(#date(2020,3,1))
+unit	lib: Date.QuarterOfYear(#date(2020,5,1))
+unit	lib: Date.StartOfMonth(#date(2020,2,10))
+unit	lib: Date.StartOfQuarter(#date(2020,5,10))
+unit	lib: Date.StartOfWeek(#date(2026,10,30))
+unit	lib: Date.StartOfWeek(#date(2026,10,30), Day.Monday)
+unit	lib: Date.StartOfYear(#date(2020,6,10))
+unit	lib: Date.ToText(#date(2020,1,5), "MMM d, yyyy")
+unit	lib: Date.ToText(#date(2020,1,5), "dddd")
+unit	lib: Date.ToText(#date(2020,1,5), "yyyy-MM-dd")
+unit	lib: Date.ToText(#date(2020,1,5), [Format="dd/MM/yyyy"])
+unit	lib: Date.WeekOfYear(#date(2020,1,1))
+unit	lib: Date.Year(#date(2020,5,1))
+unit	lib: DateTime.Date(#datetime(2020,1,5,13,4,5))
+unit	lib: DateTime.Date(DateTime.LocalNow())
+unit	lib: DateTime.From(43831.5)
+unit	lib: DateTime.FromText("1/15/2020 3:45 PM")
+unit	lib: DateTime.FromText("2020-01-15T13:45:00")
+unit	lib: DateTime.Time(#datetime(2020,1,5,13,4,5))
+unit	lib: DateTime.ToText(#datetime(2020,1,5,13,4,5), "HH:mm:ss")
+unit	lib: DateTime.ToText(#datetime(2020,1,5,13,4,5), "h:mm tt")
+unit	lib: DateTimeZone.UtcNow()
+unit	lib: Duration.Days(#duration(1,2,3,4))
+unit	lib: Duration.From(1.5)
+unit	lib: Duration.Hours(#duration(1,2,3,4))
+unit	lib: Duration.Minutes(#duration(1,2,3,4))
+unit	lib: Duration.Seconds(#duration(1,2,3,4))
+unit	lib: Duration.TotalDays(#duration(36,0,0,0))
+unit	lib: Duration.TotalHours(#duration(1,2,0,0))
+unit	lib: Excel.CurrentWorkbook()
+unit	lib: Int64.From("4")
+unit	lib: Int64.From(2.5)
+unit	lib: Int64.From(3.5)
+unit	lib: Int64.From(4.5, null, RoundingMode.AwayFromZero)
+unit	lib: Int64.From(null)
+unit	lib: Json.Document("[1,2]")
+unit	lib: Json.Document("{bad")
+unit	lib: Json.Document(Binary.FromText("eyJhIjpbMSwyLHsiYiI6bnVsbH1dLCJjIjoiZCIsImUiOnRydWUsImYiOjEuNX0=", BinaryEnc...
+unit	lib: Lines.FromBinary(Binary.FromText("YQpiDWM=", BinaryEncoding.Base64))
+unit	lib: List.Accumulate({1,2,3}, 0, (s, c) => s + c)
+unit	lib: List.Average({1,2,3,4})
+unit	lib: List.Combine({{1,2},{3}})
+unit	lib: List.Contains({1,2}, 2)
+unit	lib: List.ContainsAll({1,2}, {1,2})
+unit	lib: List.ContainsAny({1,2}, {5,2})
+unit	lib: List.Count({1,null})
+unit	lib: List.Dates(#date(2020,1,1), 3, #duration(1,0,0,0))
+unit	lib: List.Difference({1,2,2,3}, {2})
+unit	lib: List.Distinct({"a","A"})
+unit	lib: List.Distinct({1,2,2,3,1})
+unit	lib: List.First({5,6})
+unit	lib: List.First({}, 9)
+unit	lib: List.FirstN({1,2,3}, 2)
+unit	lib: List.Generate(() => 1, each _ <= 5, each _ + 1)
+unit	lib: List.Generate(() => [i=0], each [i] < 3, each [i=[i]+1], each [i])
+unit	lib: List.Intersect({{1,2,3},{2,3,4}})
+unit	lib: List.IsEmpty({})
+unit	lib: List.Last({5,6})
+unit	lib: List.LastN({1,2,3}, 2)
+unit	lib: List.MatchesAll({2,4}, each Number.IsEven(_))
+unit	lib: List.MatchesAny({1,4}, each Number.IsEven(_))
+unit	lib: List.Max({3,1,2})
+unit	lib: List.Max({}, -1)
+unit	lib: List.Median({1,3,2,10})
+unit	lib: List.Min({3,1,2})
+unit	lib: List.Mode({1,2,2,3})
+unit	lib: List.Modes({1,1,2,2,3})
+unit	lib: List.NonNullCount({1,null})
+unit	lib: List.Numbers(1, 3, 2)
+unit	lib: List.PositionOf({"a","b","a"}, "a")
+unit	lib: List.PositionOf({"a","b","a"}, "a", Occurrence.All)
+unit	lib: List.PositionOf({"a"}, "z")
+unit	lib: List.Positions({"a","b"})
+unit	lib: List.Product({2,3,4})
+unit	lib: List.Range({1,2,3,4}, 1, 2)
+unit	lib: List.RemoveItems({1,2,3,2}, {2})
+unit	lib: List.RemoveNulls({1,null,2})
+unit	lib: List.ReplaceValue({1,2,1}, 1, 9, Replacer.ReplaceValue)
+unit	lib: List.Reverse({1,2,3})
+unit	lib: List.Select({1,2,3,4}, each _ > 2)
+unit	lib: List.Single({1,2})
+unit	lib: List.Single({7})
+unit	lib: List.SingleOrDefault({}, 9)
+unit	lib: List.Skip({1,2,3}, 1)
+unit	lib: List.Sort({"b","a","C"})
+unit	lib: List.Sort({3,1,2})
+unit	lib: List.Sort({3,1,2}, Order.Descending)
+unit	lib: List.Split({1,2,3,4,5}, 2)
+unit	lib: List.StandardDeviation({1,2,3,4})
+unit	lib: List.Sum({1,2,3})
+unit	lib: List.Sum({})
+unit	lib: List.Transform({1,2,3}, each _ * 2)
+unit	lib: List.Union({{1,2},{2,3}})
+unit	lib: List.Zip({{1,2},{3,4}})
+unit	lib: Logical.From(1)
+unit	lib: Logical.FromText("false")
+unit	lib: Logical.ToText(true)
+unit	lib: Number.Abs(-3)
+unit	lib: Number.From("1,234.5")
+unit	lib: Number.From("5%")
+unit	lib: Number.From(#date(2020,1,1))
+unit	lib: Number.From(true)
+unit	lib: Number.FromText("-12.5")
+unit	lib: Number.FromText("1.234,5", "de-DE")
+unit	lib: Number.FromText("abc")
+unit	lib: Number.IntegerDivide(7, 2)
+unit	lib: Number.IsEven(4)
+unit	lib: Number.IsNaN(0/0)
+unit	lib: Number.IsOdd(3)
+unit	lib: Number.Mod(5, 3)
+unit	lib: Number.Power(2, 10)
+unit	lib: Number.Random() < 1
+unit	lib: Number.Round(-2.5)
+unit	lib: Number.Round(-2.5, 0, RoundingMode.AwayFromZero)
+unit	lib: Number.Round(-2.5, 0, RoundingMode.Down)
+unit	lib: Number.Round(-2.5, 0, RoundingMode.TowardZero)
+unit	lib: Number.Round(1.2345, 3)
+unit	lib: Number.Round(1268, -2)
+unit	lib: Number.Round(2.5)
+unit	lib: Number.Round(2.5, 0, RoundingMode.AwayFromZero)
+unit	lib: Number.Round(2.5, 0, RoundingMode.Down)
+unit	lib: Number.Round(2.5, 0, RoundingMode.Up)
+unit	lib: Number.Round(3.5)
+unit	lib: Number.Round(83.4567, 2)
+unit	lib: Number.RoundAwayFromZero(-1.1)
+unit	lib: Number.RoundDown(1.239, 2)
+unit	lib: Number.RoundTowardZero(-1.9)
+unit	lib: Number.RoundUp(1.234, 2)
+unit	lib: Number.Sign(-3)
+unit	lib: Number.Sqrt(16)
+unit	lib: Number.ToText(0.1 + 0.2)
+unit	lib: Number.ToText(0.256, "P1")
+unit	lib: Number.ToText(100)
+unit	lib: Number.ToText(1234.5, "#,##0.00")
+unit	lib: Number.ToText(1234.5, "N1", "de-DE")
+unit	lib: Number.ToText(1234.567, "F1")
+unit	lib: Number.ToText(1234.567, "N2")
+unit	lib: Number.ToText(255, "X")
+unit	lib: Number.ToText(5, "D3")
+unit	lib: Record.AddField([a=1], "b", 2)
+unit	lib: Record.Combine({[a=1],[b=2],[a=3]})
+unit	lib: Record.Field([a=1], "a")
+unit	lib: Record.FieldNames([a=1,b=2])
+unit	lib: Record.FieldOrDefault([a=1], "z", 5)
+unit	lib: Record.FieldValues([a=1,b=2])
+unit	lib: Record.FromList({1,2}, {"x","y"})
+unit	lib: Record.FromTable(#table({"Name","Value"}, {{"x",1}}))
+unit	lib: Record.HasFields([a=1,b=2], {"a","b"})
+unit	lib: Record.HasFields([a=1], {"a","z"})
+unit	lib: Record.RemoveFields([a=1,b=2], "a")
+unit	lib: Record.RemoveFields([a=1], "z")
+unit	lib: Record.RemoveFields([a=1], "z", MissingField.Ignore)
+unit	lib: Record.RenameFields([a=1,b=2], {{"a","x"}})
+unit	lib: Record.SelectFields([a=1,b=2,c=3], {"c","a"})
+unit	lib: Record.ToList([a=1,b=2])
+unit	lib: Record.ToTable([a=1])
+unit	lib: Record.TransformFields([a=1,b=2], {{"a", each _ + 10}})
+unit	lib: Splitter.SplitTextByAnyDelimiter({",",";"})("a,b;c")
+unit	lib: Splitter.SplitTextByCharacterTransition({"0".."9"}, {"A".."Z"})("12AB34")
+unit	lib: Splitter.SplitTextByDelimiter(",")("a,""b,c"",d")
+unit	lib: Splitter.SplitTextByDelimiter(",")("a,b,c")
+unit	lib: Splitter.SplitTextByDelimiter(",", QuoteStyle.None)("a,""b,c"",d")
+unit	lib: Splitter.SplitTextByLengths({1,2})("abcdef")
+unit	lib: Splitter.SplitTextByPositions({0,2,4})("abcdef")
+unit	lib: Sql.Database("s", "d")
+unit	lib: Table.AddColumn(#table({"A"}, {{1},{2}}), "B", each [A] * 10)
+unit	lib: Table.AddIndexColumn(#table({"A"}, {{"x"},{"y"}}), "I", 1, 1)
+unit	lib: Table.AddKey(#table({"A"}, {{1}}), {"A"}, true)
+unit	lib: Table.Column(#table({"A"}, {{1},{2}}), "A")
+unit	lib: Table.ColumnCount(#table({"A","B"}, {}))
+unit	lib: Table.ColumnNames(#table({"A","B"}, {}))
+unit	lib: Table.Combine({#table({"A"}, {{1}}), #table({"A","B"}, {{2,3}})})
+unit	lib: Table.CombineColumns(#table({"A","B"}, {{"x","y"}}), {"A","B"}, Combiner.CombineTextByDelimiter("-"), "AB")
+unit	lib: Table.Contains(#table({"A"}, {{1}}), [A=1])
+unit	lib: Table.DemoteHeaders(#table({"a","b"}, {{1,2}}))
+unit	lib: Table.Distinct(#table({"A","B"}, {{1,1},{1,2}}), {"A"})
+unit	lib: Table.Distinct(#table({"A"}, {{1},{1},{2}}))
+unit	lib: Table.DuplicateColumn(#table({"A"}, {{1}}), "A", "B")
+unit	lib: Table.ExpandListColumn(#table({"K","L"}, {{1, {"a","b"}}}), "L")
+unit	lib: Table.ExpandRecordColumn(#table({"K","R"}, {{1, [x=5,y=6]}}), "R", {"x","y"}, {"X","Y"})
+unit	lib: Table.ExpandTableColumn(#table({"K","T"}, {{1, #table({"X"}, {{"p"},{"q"}})}}), "T", {"X"})
+unit	lib: Table.FillDown(#table({"A"}, {{1},{null},{null},{2}}), {"A"})
+unit	lib: Table.FillUp(#table({"A"}, {{null},{1},{null}}), {"A"})
+unit	lib: Table.First(#table({"A"}, {{7}}))
+unit	lib: Table.FirstN(#table({"A"}, {{1},{2},{3}}), 2)
+unit	lib: Table.FromColumns({{1,2},{3,4}}, {"A","B"})
+unit	lib: Table.FromList({"a,b","c,d"}, Splitter.SplitTextByDelimiter(","), {"X","Y"})
+unit	lib: Table.FromList({1,2})
+unit	lib: Table.FromRecords({[a=1,b=2],[a=3]})
+unit	lib: Table.FromRows({{1,2},{3,4}}, {"A","B"})
+unit	lib: Table.FuzzyNestedJoin(1)
+unit	lib: Table.Group(#table({"K","V"}, {{"a",1},{"a",2},{"b",3},{"a",4}}), {"K"}, {{"N", each Table.RowCount(_)}}, G...
+unit	lib: Table.Group(#table({"K","V"}, {{"a",1},{"b",2},{"a",3}}), {"K"}, {{"S", each List.Sum([V]), type number}})
+unit	lib: Table.InsertRows(#table({"A"}, {{1},{3}}), 1, {[A=2]})
+unit	lib: Table.IsEmpty(#table({"A"}, {}))
+unit	lib: Table.Join(#table({"K","A"}, {{1,"a"},{2,"b"}}), {"K"}, #table({"K2","B"}, {{1,"x"},{3,"y"}}), {"K2"}, Join...
+unit	lib: Table.Join(#table({"K","A"}, {{1,"a"},{2,"b"}}), {"K"}, #table({"K2","B"}, {{1,"x"},{3,"y"}}), {"K2"}, Join...
+unit	lib: Table.Join(#table({"K","A"}, {{1,"a"},{2,"b"}}), {"K"}, #table({"K2","B"}, {{1,"x"},{3,"y"}}), {"K2"}, Join...
+unit	lib: Table.Join(#table({"K","A"}, {{1,"a"},{2,"b"}}), {"K"}, #table({"K2","B"}, {{1,"x"},{3,"y"}}), {"K2"}, Join...
+unit	lib: Table.Join(#table({"K"}, {{1}}), {"K"}, #table({"K"}, {{1}}), {"K"})
+unit	lib: Table.Last(#table({"A"}, {{7},{8}}))
+unit	lib: Table.LastN(#table({"A"}, {{1},{2},{3}}), 2)
+unit	lib: Table.MatchesAllRows(#table({"A"}, {{1},{2}}), each [A] > 0)
+unit	lib: Table.MatchesAnyRows(#table({"A"}, {{1},{2}}), each [A] = 2)
+unit	lib: Table.Max(#table({"A"}, {{7},{9},{8}}), "A")
+unit	lib: Table.Min(#table({"A"}, {{7},{9},{8}}), "A")
+unit	lib: Table.NestedJoin(#table({"K"}, {{1},{2}}), {"K"}, #table({"K","V"}, {{1,"x"}}), {"K"}, "J", JoinKind.LeftOu...
+unit	lib: Table.Pivot(#table({"id","attr","val"}, {{1,"x",10},{1,"y",20},{2,"x",30}}), {"x","y"}, "attr", "val")
+unit	lib: Table.Profile(#table({"A"}, {{1},{3},{null}})){0}[NullCount]
+unit	lib: Table.PromoteHeaders(#table({"C1","C2"}, {{"a","a"},{1,2}}))
+unit	lib: Table.PromoteHeaders(#table({"Column1","Column2"}, {{"a","b"},{1,2}}))
+unit	lib: Table.PromoteHeaders(Csv.Document(Binary.FromText("YSxiDQoxLCJ4LHkiDQosMw0K", BinaryEncoding.Base64)))
+unit	lib: Table.Range(#table({"A"}, {{1},{2},{3}}), 1, 1)
+unit	lib: Table.RemoveColumns(#table({"A","B"}, {{1,2}}), {"A"})
+unit	lib: Table.RemoveFirstN(#table({"A"}, {{1},{2},{3}}), 2)
+unit	lib: Table.RemoveLastN(#table({"A"}, {{1},{2},{3}}), 1)
+unit	lib: Table.RemoveMatchingRows(#table({"A"}, {{1},{2}}), {[A=1]})
+unit	lib: Table.RemoveRowsWithErrors(Table.TransformColumnTypes(#table({"A"}, {{"1"},{"x"}}), {{"A", type number}}))
+unit	lib: Table.RenameColumns(#table({"A","B"}, {{1,2}}), {{"A","X"}})
+unit	lib: Table.ReorderColumns(#table({"A","B","C"}, {{1,2,3}}), {"C","A"})
+unit	lib: Table.ReplaceErrorValues(Table.TransformColumnTypes(#table({"A"}, {{"1"},{"x"}}), {{"A", type number}}), {{...
+unit	lib: Table.ReplaceValue(#table({"A"}, {{"a"},{"b"}}), "a", "z", Replacer.ReplaceText, {"A"})
+unit	lib: Table.RowCount(#table({"A"}, {{1},{2}}))
+unit	lib: Table.RowCount(Table.NestedJoin(#table({"K"}, {{1},{2}}), {"K"}, #table({"K","V"}, {{1,"x"}}), {"K"}, "J", ...
+unit	lib: Table.Schema(#table(type table [A=number, B=nullable text], {})){1}[IsNullable]
+unit	lib: Table.SelectColumns(#table({"A","B","C"}, {{1,2,3}}), {"C","A"})
+unit	lib: Table.SelectColumns(#table({"A"}, {{1}}), {"Z"})
+unit	lib: Table.SelectColumns(#table({"A"}, {{1}}), {"Z"}, MissingField.UseNull)
+unit	lib: Table.Skip(#table({"A"}, {{1},{2},{3}}), 1)
+unit	lib: Table.Sort(#table({"A","B"}, {{1,"b"},{1,"a"},{0,"z"}}), {"A","B"})
+unit	lib: Table.Sort(#table({"A"}, {{3},{1},{2}}), {{"A", Order.Ascending}})
+unit	lib: Table.Sort(#table({"A"}, {{3},{1},{2}}), {{"A", Order.Descending}})
+unit	lib: Table.SplitColumn(#table({"A"}, {{"a-b"},{"c-d"}}), "A", Splitter.SplitTextByDelimiter("-"), {"A1","A2"})
+unit	lib: Table.ToColumns(#table({"A","B"}, {{1,2},{3,4}}))
+unit	lib: Table.ToRecords(#table({"A"}, {{1}}))
+unit	lib: Table.ToRows(#table({"A","B"}, {{1,2}}))
+unit	lib: Table.TransformColumnTypes(#table({"A"}, {{"1"},{"2.5"}}), {{"A", type number}})
+unit	lib: Table.TransformColumnTypes(#table({"A"}, {{"2020-01-02"}}), {{"A", type date}})
+unit	lib: Table.TransformColumnTypes(#table({"A"}, {{"x"}}), {{"A", type number}}){0}[A]
+unit	lib: Table.TransformColumnTypes(#table({"A"}, {{1}}), {{"A", type text}})
+unit	lib: Table.TransformColumnTypes(#table({"A"}, {{2.5}}), {{"A", Int64.Type}})
+unit	lib: Table.TransformColumns(#table({"A","B"}, {{1,2}}), {{"A", each _ + 1}})
+unit	lib: Table.TransformRows(#table({"A"}, {{1},{2}}), each [A] * 2)
+unit	lib: Table.Transpose(#table({"A","B"}, {{1,2},{3,4}}))
+unit	lib: Table.Unpivot(#table({"id","x","y"}, {{1,10,20}}), {"x","y"}, "attr", "val")
+unit	lib: Table.UnpivotOtherColumns(#table({"id","x","y"}, {{1,10,20}}), {"id"}, "attr", "val")
+unit	lib: Text.AfterDelimiter("a.b.c", ".")
+unit	lib: Text.BeforeDelimiter("a.b.c", ".")
+unit	lib: Text.BetweenDelimiters("a[b]c", "[", "]")
+unit	lib: Text.Clean("a#(tab)b#(lf)c")
+unit	lib: Text.Combine({"a","b",null,"c"}, "-")
+unit	lib: Text.Contains("Hello", "ELL")
+unit	lib: Text.Contains("Hello", "ELL", Comparer.OrdinalIgnoreCase)
+unit	lib: Text.Contains("Hello", "ell")
+unit	lib: Text.End("Hello", 2)
+unit	lib: Text.EndsWith("Hello", "lo")
+unit	lib: Text.Format("#{0}-#{1}", {"a","b"})
+unit	lib: Text.Format("#{x} and #{y}", [x=1, y="b"])
+unit	lib: Text.From(#date(2020,1,15))
+unit	lib: Text.From(1.5)
+unit	lib: Text.From(null)
+unit	lib: Text.From(true)
+unit	lib: Text.FromBinary(Binary.FromText("aGk=", BinaryEncoding.Base64))
+unit	lib: Text.Insert("ac", 1, "b")
+unit	lib: Text.Length("héllo")
+unit	lib: Text.Lower("ABC")
+unit	lib: Text.Middle("Hello", 1, 3)
+unit	lib: Text.PadEnd("5", 3, "0")
+unit	lib: Text.PadStart("5", 3, "0")
+unit	lib: Text.PositionOf("Hello", "l")
+unit	lib: Text.PositionOf("Hello", "l", Occurrence.All)
+unit	lib: Text.PositionOf("Hello", "l", Occurrence.Last)
+unit	lib: Text.PositionOf("Hello", "z")
+unit	lib: Text.Proper("the QUICK brown fox")
+unit	lib: Text.Range("Hello", 1, 3)
+unit	lib: Text.Remove("a1b2", {"1","2"})
+unit	lib: Text.Repeat("ab", 3)
+unit	lib: Text.Replace("a-b-c", "-", "+")
+unit	lib: Text.Reverse("abc")
+unit	lib: Text.Select("a1b2", {"0".."9"})
+unit	lib: Text.Split("a,b,c", ",")
+unit	lib: Text.Start("Hello", 2)
+unit	lib: Text.StartsWith("Hello", "He")
+unit	lib: Text.ToList("abc")
+unit	lib: Text.Trim("  a b  ")
+unit	lib: Text.Trim("xxaxx", "x")
+unit	lib: Text.TrimEnd("  a ")
+unit	lib: Text.TrimStart("  a ")
+unit	lib: Text.Upper("abc")
+unit	lib: Time.FromText("1:04 PM")
+unit	lib: Time.Hour(#time(13,4,5))
+unit	lib: Time.Minute(#time(13,4,5))
+unit	lib: Time.Second(#time(13,4,5))
+unit	lib: Value.Compare(1, 2)
+unit	lib: Value.Equals(1, 1)
+unit	lib: Value.FromText("12")
+unit	lib: Value.FromText("abc")
+unit	lib: Value.FromText("true")
+unit	lib: Value.Type(1) = type number
+unit	lib: Web.Page(1)
+unit	metadata entries decode by type prefix
+unit	need-binding round trip: File.Contents asks for the file and then continues
+unit	number-format classification for dates, durations and plain numbers
+unit	oracle: LibreOffice opens a saved workbook and exports its cells
+unit	oracle: Python zipfile and openpyxl accept saved workbooks
+unit	oracle: olefile opens every compound file we write
+unit	oracle: oletools decompresses what our OVBA compressor writes
+unit	oracle: olevba extracts edited source from a rewritten project
+unit	oversized input is refused before parsing
+unit	page geometry swaps for landscape and subtracts margins
+unit	parse errors carry line and column
+unit	plain workbook without queries opens cleanly
+unit	real tables read with typed cells
+unit	refreshOnLoad can be switched off
+unit	row limit stops List.Numbers
+unit	section members reference each other
+unit	section splitter handles attributes, quoted names, comments and strings
+unit	serialization marks specials and nested values
+unit	sheet cell streaming reads values, shared strings and inline strings
+unit	suggested file name keeps the base and adds a marker
+unit	text codecs detect and preserve BOMs
+unit	the media-query dark block matches the explicit dark theme tokens
+unit	timeout stops an endless generator
+unit	unknown module edits are rejected
+unit	unknown query edits are rejected
+unit	whitespace-only differences at the ends of a query are not edits
+unit	writing without edits keeps module text identical and drops p-code
+unit	written ZIP is accepted by the system unzip
+unit	zip rewrite of a workbook with changed VBA still unzips cleanly
+unit	zip64 EOCD locator is honoured

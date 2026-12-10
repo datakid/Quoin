@@ -1,0 +1,343 @@
+{
+ "groups": [
+  {
+   "id": "M1",
+   "name": "Queue and run modes, stale, Run stale",
+   "line": "main",
+   "e2e": [
+    "e2e/run-modes.spec.js",
+    "e2e/budgets.spec.js"
+   ],
+   "unit": [
+    "T-WB-09"
+   ]
+  },
+  {
+   "id": "M2",
+   "name": "Navigator",
+   "line": "main",
+   "e2e": [
+    "e2e/navigator.spec.js",
+    "e2e/nav-bypass.spec.js",
+    "e2e/view-sort.spec.js",
+    "e2e/group-cleanup.spec.js"
+   ],
+   "unit": [
+    "T-WB-11"
+   ]
+  },
+  {
+   "id": "M3",
+   "name": "Tabs and split editor",
+   "line": "main",
+   "e2e": [
+    "e2e/tabs.spec.js"
+   ],
+   "unit": [
+    "T-WB-12"
+   ]
+  },
+  {
+   "id": "M4",
+   "name": "Layout, rails, top bar, presets, status line, empty menu",
+   "line": "main",
+   "e2e": [
+    "e2e/layout.spec.js",
+    "e2e/layout-presets.spec.js",
+    "e2e/status-fit.spec.js",
+    "e2e/empty-menu.spec.js"
+   ],
+   "unit": [
+    "T-WB-10"
+   ]
+  },
+  {
+   "id": "M5",
+   "name": "Steps panel, cursor, operations, history",
+   "line": "main",
+   "e2e": [
+    "e2e/steps-panel.spec.js",
+    "e2e/step-cursor.spec.js",
+    "e2e/step-delta.spec.js",
+    "e2e/step-history.spec.js",
+    "e2e/step-ops.spec.js",
+    "e2e/step-preview-guard.spec.js",
+    "e2e/step-body-reads.spec.js"
+   ],
+   "unit": [
+    "T-WB-14",
+    "T-WB-15"
+   ]
+  },
+  {
+   "id": "M6",
+   "name": "Result dock, pin, compare, column menu and tools, result head",
+   "line": "main",
+   "e2e": [
+    "e2e/dock.spec.js",
+    "e2e/dock-reveal.spec.js",
+    "e2e/column-tools.spec.js",
+    "e2e/result-head.spec.js"
+   ],
+   "unit": [
+    "T-WB-16"
+   ]
+  },
+  {
+   "id": "M7",
+   "name": "Dependency lists and graph",
+   "line": "main",
+   "e2e": [
+    "e2e/graph.spec.js"
+   ],
+   "unit": [
+    "T-WB-17"
+   ]
+  },
+  {
+   "id": "M8",
+   "name": "Problems and Sources",
+   "line": "main",
+   "e2e": [
+    "e2e/problems.spec.js",
+    "e2e/sources.spec.js"
+   ],
+   "unit": [
+    "T-WB-18",
+    "T-WB-19"
+   ]
+  },
+  {
+   "id": "M9",
+   "name": "M completion, signature help, references",
+   "line": "main",
+   "e2e": [
+    "e2e/completion.spec.js",
+    "e2e/completion-cross.spec.js"
+   ],
+   "unit": [
+    "T-WB-20"
+   ]
+  },
+  {
+   "id": "M10",
+   "name": "Find and replace across queries and macros",
+   "line": "main",
+   "e2e": [
+    "e2e/find.spec.js"
+   ],
+   "unit": [
+    "T-WB-21"
+   ]
+  },
+  {
+   "id": "M11",
+   "name": "Macro outline, structure checks, call graph",
+   "line": "main",
+   "e2e": [
+    "e2e/outline.spec.js",
+    "e2e/structure.spec.js",
+    "e2e/vba-refs.spec.js"
+   ],
+   "unit": [
+    "T-WB-22",
+    "T-WB-23",
+    "T-WB-24"
+   ]
+  },
+  {
+   "id": "M12",
+   "name": "Macro links, run plan, change summary, Changes tab",
+   "line": "main",
+   "e2e": [
+    "e2e/macro-links.spec.js",
+    "e2e/change-summary.spec.js",
+    "e2e/changes-tab.spec.js"
+   ],
+   "unit": [
+    "T-WB-25",
+    "T-WB-26"
+   ]
+  },
+  {
+   "id": "M13",
+   "name": "Styled select lists",
+   "line": "main",
+   "e2e": [
+    "e2e/select-menu.spec.js",
+    "e2e/select-style.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "M14",
+   "name": "Print preview, settings, dialogs, palette, culture, privacy, store",
+   "line": "main",
+   "e2e": [
+    "e2e/print.spec.js",
+    "e2e/palette.spec.js",
+    "e2e/culture.spec.js",
+    "e2e/privacy.spec.js",
+    "e2e/store.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "M15",
+   "name": "Acceptance story, workbench baselines, budgets",
+   "line": "main",
+   "e2e": [
+    "e2e/acceptance.spec.js",
+    "e2e/visual.spec.js"
+   ],
+   "unit": [
+    "T-WB-27",
+    "T-WB-28"
+   ]
+  },
+  {
+   "id": "F1",
+   "name": "Set screen, intake, Files list",
+   "line": "fable",
+   "e2e": [
+    "a11y/fable-shell.spec.js",
+    "e2e/fable-intake.spec.js",
+    "e2e/fable-parity.spec.js",
+    "e2e/fable-readonly.spec.js",
+    "e2e/fable-recipe-drop.spec.js",
+    "e2e/fable-responsive.spec.js",
+    "e2e/fable-shell.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "F2",
+   "name": "Recipes: collect, inject, replace, align, transform",
+   "line": "fable",
+   "e2e": [
+    "e2e/batch-worker.spec.js",
+    "e2e/fable-apply-worker.spec.js",
+    "e2e/fable-collect-worker.spec.js",
+    "e2e/fable-collect.spec.js",
+    "e2e/fable-inject.spec.js",
+    "e2e/fable-recipe-files.spec.js",
+    "e2e/fable-recipe-tokens.spec.js",
+    "e2e/fable-recipes.spec.js",
+    "e2e/fable-transform-combined.spec.js",
+    "e2e/fable-transform-sheet.spec.js",
+    "e2e/fable-transform.spec.js",
+    "e2e/fable-transform50.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "F3",
+   "name": "Preview, Get, Export, report",
+   "line": "fable",
+   "e2e": [
+    "e2e/fable-get.spec.js",
+    "e2e/fable-matrix.spec.js",
+    "e2e/fable-plan-equals-run.spec.js",
+    "e2e/fable-preview.spec.js",
+    "e2e/fable-row-diff.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "F4",
+   "name": "Scale, memory, cancel, failures",
+   "line": "fable",
+   "e2e": [
+    "e2e/fable-batch50.spec.js",
+    "e2e/fable-cancel.spec.js",
+    "e2e/fable-failures.spec.js",
+    "e2e/fable-memory.spec.js",
+    "e2e/fable-perf.spec.js",
+    "e2e/fable-scale.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "F5",
+   "name": "Writer hardening",
+   "line": "fable",
+   "e2e": [
+    "e2e/fable-writer-align.spec.js",
+    "e2e/fable-writer-damaged.spec.js",
+    "e2e/fable-writer-fifty.spec.js",
+    "e2e/fable-writer-locked-signed.spec.js",
+    "e2e/fable-writer-module-replace.spec.js",
+    "e2e/fable-writer-query-remove.spec.js",
+    "e2e/fable-writer-query-rename.spec.js",
+    "e2e/fable-writer-replace-code.spec.js",
+    "e2e/fable-writer-unreadable-detail.spec.js",
+    "e2e/fable-writer-unreadable.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "F6",
+   "name": "Drawn controls and final walk",
+   "line": "fable",
+   "e2e": [
+    "e2e/fable-final-walk.spec.js",
+    "e2e/fable-native-controls.spec.js",
+    "e2e/fable-visual.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "S",
+   "name": "Shared app (both lines edit these)",
+   "line": "both",
+   "e2e": [
+    "a11y/a11y.spec.js",
+    "e2e/app.spec.js",
+    "e2e/bindings.spec.js",
+    "e2e/changes.spec.js",
+    "e2e/dialogs.spec.js",
+    "e2e/dirty.spec.js",
+    "e2e/dom.spec.js",
+    "e2e/drop.spec.js",
+    "e2e/editor-overlay.spec.js",
+    "e2e/grid-limits.spec.js",
+    "e2e/grid.spec.js",
+    "e2e/identity.spec.js",
+    "e2e/keyboard.spec.js",
+    "e2e/lifecycle.spec.js",
+    "e2e/overlays.spec.js",
+    "e2e/perf.spec.js",
+    "e2e/rail.spec.js",
+    "e2e/refinement.spec.js",
+    "e2e/results.spec.js",
+    "e2e/runner.spec.js",
+    "e2e/safety.spec.js",
+    "e2e/save.spec.js",
+    "e2e/status.spec.js",
+    "e2e/theme.spec.js",
+    "e2e/vba-validate.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "M0",
+   "name": "Other main-only specs",
+   "line": "main",
+   "e2e": [
+    "e2e/contract.spec.js"
+   ],
+   "unit": []
+  },
+  {
+   "id": "F0",
+   "name": "Other fable-only specs",
+   "line": "fable",
+   "e2e": [
+    "e2e/fable-u10.spec.js",
+    "e2e/fable-variants.spec.js",
+    "e2e/fable-worked-example.spec.js"
+   ],
+   "unit": []
+  }
+ ]
+}

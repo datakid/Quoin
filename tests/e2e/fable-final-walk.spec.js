@@ -181,10 +181,10 @@ for (const theme of THEMES) {
       expect(fill).not.toBe(accent);
     });
 
-    test('the run bar track has an edge with at least 3:1 contrast against the page', async ({ page }) => {
+    test('the run bar track has one 1 px edge with at least 3:1 contrast against the page', async ({ page }) => {
       await openApp(page);
       await setUpSetState(page, 'running');
-      const ratio = await page.evaluate(() => {
+      const found = await page.evaluate(() => {
         const channels = (css) => css.match(/rgba?\(([^)]+)\)/)[1].split(',').slice(0, 3).map((v) => parseFloat(v));
         const luminance = (rgb) => {
           const [r, g, b] = rgb.map((v) => {
@@ -194,12 +194,14 @@ for (const theme of THEMES) {
           return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         };
         const track = getComputedStyle(document.querySelector('.set-bar'));
-        const edge = track.boxShadow !== 'none' ? channels(track.boxShadow) : channels(track.backgroundColor);
+        const edge = channels(track.borderTopColor);
         const ground = channels(getComputedStyle(document.body).backgroundColor);
         const [hi, lo] = [luminance(edge), luminance(ground)].sort((a, b) => b - a);
-        return (hi + 0.05) / (lo + 0.05);
+        return { ratio: (hi + 0.05) / (lo + 0.05), width: track.borderTopWidth, shadow: track.boxShadow };
       });
-      expect(ratio).toBeGreaterThanOrEqual(3);
+      expect(found.width).toBe('1px');
+      expect(found.shadow).toBe('none');
+      expect(found.ratio).toBeGreaterThanOrEqual(3);
     });
   });
 }

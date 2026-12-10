@@ -5,11 +5,11 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 24bcff4
-Milestone: U10 is done and pushed on `fable-trunk-handover` (five findings, one commit and one check each, see "U10 layout and colour findings"). The integrator merged it and regenerated the baselines in `25964b6` (merged as `14f39dc`). I am partway through reading those regenerated images and writing one line each in "U10 baseline review". That review is NOT finished.
-Last green commit on my branch: `d9be7a1` (browsers run 48164296809 green: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed. `ci` run 48164299128 failed only on 8 visual images, which the regeneration now covers). No CI run has read the regenerated head yet.
-Blocked on: nothing for my own work.
-Next action: (1) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc`; (2) finish the review above and write one line per image in "U10 baseline review"; (3) read CI on the regenerated head when it is pushed.
+Updated: 2026-12-10 at eb1cb69
+Milestone: U10 and its baseline review are done. The review of the 30 regenerated images of `25964b6` is written in "U10 baseline review" (one line per image) and found one defect: the merged code drew a second edge on the run bar track that the baselines do not show. `U10.1` (`4cd0031`) removed it; six track renders match the baselines at 0 px, so no baseline needs regenerating. `U10.1` changes `styles/set.css` and `fable-final-walk.spec.js`, so it comes after the final code head `6c34579` the integrator named.
+Last green commit on my branch: `d9be7a1` (browsers run 48164296809: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed). `U10.1` ran on Chromium only (the new check passes in light and dark and fails without the change). On the merged head `eb1cb69`: lint 0 findings, unit 2488 tests, 2481 pass, 0 fail, 7 skipped. No `ci` or browsers run has read the head after `U10.1` yet.
+Blocked on: nothing.
+Next action: (1) read `ci` and a browsers run on the pushed head, expecting the run bar images to match; (2) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc` (none was waiting on 2026-12-10, the newer ones are to the beta and review chat); (3) the docs lane queue in `NOTES-docs.md`.
 Uncommitted work: none
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
@@ -185,21 +185,54 @@ One commit per finding, each with a check in `tests/e2e/fable-final-walk.spec.js
 | 4: a disabled primary button in dark reads nearly as strong as an enabled one | `U10 ui: a disabled primary button is neutral…` | `.btn.btn-primary[disabled]` in `styles/set.css` has the raised surface, the quiet line and the muted ink at full opacity, in both themes. The shared button rule is in `app.css` (integrator); this override has higher specificity and sits in my file. | Its computed fill is not the accent, in both themes (failed in both). |
 | 5: the verdict column is off screen at 375 wide | `U10 ui: the verdict column is on screen in the stacked layout` | At 899 px and under `result-matrix.js` orders the columns File, verdict, Reason, then the rest, and under 600 px it caps the File column at 160 px (`maxWidth` on a column, read by `estimateWidth` in `grid.js`). The wide layout keeps its order. | The verdict header's right edge is inside the grid at 768 and at 375 (it was 72 px and 465 px outside). |
 | 5: column widths change when the unchanged rows are shown | `U10 ui: the result grid keeps its column widths…` | `grid.setData` takes `measureRows`; the matrix hands it all its rows to measure and the visible ones to draw. | Every header width is the same before and after the toggle (File grew by 26 px). |
-| 5: the dark run-bar track is faint | `U10 ui: the run bar track has an edge…` | `.set-bar` gets `box-shadow: inset 0 0 0 1px var(--line-strong)`. | The edge is at least 3:1 against the page in both themes (it was 1.04 and 1.04). |
+| 5: the dark run-bar track is faint | `U10 ui: the run bar track has an edge…`, then `U10.1 ui: the run bar track has one 1 px edge…` | The track has one 1 px `--line-strong` edge: the `border` of `.set-bar`. `U10` added an inset shadow on top of it, which drew a second edge after the merge; `U10.1` removed it. | The border is 1 px, there is no box shadow, and the edge is at least 3:1 against the page in both themes (without `U10.1` the check fails on the inset shadow, in light and in dark). |
 | 5: the dark tooltip has no edge | `U10 ui: the dark tooltip has an edge` | In the dark theme `.tooltip` has a 1 px `--line-strong` border (a media query and the `data-theme` form). | The border is solid, at least 1 px and at least 3:1 against the page (it was 0). |
 
 I opened the result at 375 (hidden and shown) and 768 (shown), the run bar in both themes and the disabled Preview in both themes. Left as they were: the home hint's missing folder button, the topbar file name at 390 and the "Sheet or table" title are in Needed.
 
 Results here: lint 0 findings, unit tests 2370, 2363 pass, 0 fail, 7 skipped; the walk, matrix, grid, grid-limits and native-controls specs pass on Chromium. The images that change when you merge with the tag: every state with a disabled Preview (`ready`, `indexing`, `previewing`, `running`, `done`, `doneWithFailures`, the empty and file states at 1280 and 390, both themes), every image with the run bar (the track edge), and none of the matrix images at 1280. I read them as in U8 after that.
 
-## U10 baseline review: where it stopped
+## U10 baseline review
 
-Regenerated images (old = `25964b6^`, new = `25964b6`). Read them, then write one line each under the table in this section.
-- Opened and read: `fable-shell-done`, `-doneWithFailures`, `-empty`, `-ready` at 1280x800 light and dark; `fable-shell-matrix` and `fable-shell-previewing` at 1280x800 light and dark. The change in each is the disabled Preview button only: the dark one went from a mid-green fill with dark text to the raised surface with muted text; the light one went from pale green to white with grey text. Both read as disabled and not as the accent.
-- Built but NOT yet opened: crop sheets for `fable-shell-indexing`, `fable-shell-running` (1280) and four 390x844 images (`/tmp/bl4/s3.png`..`s5.png` in the old sandbox, which will be gone; recompute with the snippet in the Resume section).
-- NOT yet looked at: the 05-, 06- and 07- regenerated images (I excluded them from the sheets), and the run-bar track edge in the running images.
-- Not yet confirmed: that no 1280 matrix image changed in column widths or the verdict column. The two matrix images I opened show only the Preview button change.
+Regenerated images (old = `25964b6^`, which has the same images as `46ddda0`; new = `25964b6`). All 30 compared pixel by pixel and every one read. The changed pixels fall in three groups: the disabled Preview button (23 images, 2620 px each, always the 84x32 button box), the run bar track edge (the 5 `indexing` and `running` images, 228 to 444 px more), and encoder noise (the 7 `05-`, `06-` and `07-` images, 2 to 16 px, at most 4 per channel). No image changed in a layout, a column width or the verdict column.
 
+| Image | Changed px | Reading |
+| --- | --- | --- |
+| `fable-shell-empty-1280x800-light` | 2620 | home: "Drop workbooks or a folder", Recipe card with Load recipe and a disabled Preview, empty Result; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected, reads disabled and not as the accent. |
+| `fable-shell-empty-1280x800-dark` | 2620 | home: "Drop workbooks or a folder", Recipe card with Load recipe and a disabled Preview, empty Result; the Preview button box only: mid-green fill with dark ink became the raised dark surface with muted ink. Expected, reads disabled and not as the accent. |
+| `fable-shell-empty-390x844-light` | 2620 | home: "Drop workbooks or a folder", Recipe card with Load recipe and a disabled Preview, empty Result; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected. |
+| `fable-shell-ready-1280x800-light` | 2620 | four files (Ready, Ready, Refused, Failed), no recipe loaded, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected, reads disabled and not as the accent. |
+| `fable-shell-ready-1280x800-dark` | 2620 | four files (Ready, Ready, Refused, Failed), no recipe loaded, Preview disabled; the Preview button box only: mid-green fill with dark ink became the raised dark surface with muted ink. Expected, reads disabled and not as the accent. |
+| `fable-shell-ready-390x844-light` | 2620 | four files (Ready, Ready, Refused, Failed), no recipe loaded, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected. |
+| `fable-shell-done-1280x800-light` | 2620 | files list after a finished run, no run bar, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected, reads disabled and not as the accent. |
+| `fable-shell-done-1280x800-dark` | 2620 | files list after a finished run, no run bar, Preview disabled; the Preview button box only: mid-green fill with dark ink became the raised dark surface with muted ink. Expected, reads disabled and not as the accent. |
+| `fable-shell-done-390x844-light` | 2620 | files list after a finished run, no run bar, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Pixel-identical to `ready` at 390 in the old and the new version. Expected. |
+| `fable-shell-doneWithFailures-1280x800-light` | 2620 | files list with book1 Failed after a finished run, no run bar, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected, reads disabled and not as the accent. |
+| `fable-shell-doneWithFailures-1280x800-dark` | 2620 | files list with book1 Failed after a finished run, no run bar, Preview disabled; the Preview button box only: mid-green fill with dark ink became the raised dark surface with muted ink. Expected, reads disabled and not as the accent. |
+| `fable-shell-doneWithFailures-390x844-light` | 2620 | files list with book1 Failed after a finished run, no run bar, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected. |
+| `fable-shell-previewing-1280x800-light` | 2620 | "Previewing" and Cancel at the foot, Load recipe greyed, no run bar track in the image, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected, reads disabled and not as the accent. |
+| `fable-shell-previewing-1280x800-dark` | 2620 | "Previewing" and Cancel at the foot, Load recipe greyed, no run bar track in the image, Preview disabled; the Preview button box only: mid-green fill with dark ink became the raised dark surface with muted ink. Expected, reads disabled and not as the accent. |
+| `fable-shell-previewing-390x844-light` | 2620 | "Previewing" and Cancel at the foot, Load recipe greyed, no run bar track in the image, Preview disabled; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Expected. |
+| `fable-shell-matrix-1280x800-light` | 2620 | result matrix; the Preview button box only: pale green fill with grey ink became white with grey ink and a light edge. Nothing else moved: no column width and no verdict column changed. Expected. |
+| `fable-shell-matrix-1280x800-dark` | 2620 | result matrix; the Preview button box only: mid-green fill with dark ink became the raised dark surface with muted ink. Nothing else moved. Expected. |
+| `fable-shell-indexing-1280x800-light` | 3064 | "Reading 1 of 4", files Reading; 2620 px are the disabled Preview, 444 px are the run bar track (one 1 px edge in the strong line colour around the 200x8 track, fill unchanged in length, 1 px inside the edge). Expected. |
+| `fable-shell-running-1280x800-light` | 3064 | "Running 1 of 4"; 2620 px Preview, 444 px the run bar track edge, as in `indexing`. Expected. |
+| `fable-shell-indexing-1280x800-dark` | 3064 | "Reading 1 of 4", files Reading; 2620 px are the disabled Preview, 444 px are the run bar track (one 1 px edge in the strong line colour around the 200x8 track, fill unchanged in length, 1 px inside the edge). Expected. |
+| `fable-shell-running-1280x800-dark` | 3064 | "Running 1 of 4"; 2620 px Preview, 444 px the run bar track edge, as in `indexing`. Expected. |
+| `fable-shell-indexing-390x844-light` | 2932 | 2620 px Preview, 312 px the run bar track edge (the track is narrower here). Expected. |
+| `fable-shell-running-390x844-light` | 2848 | 2620 px Preview, 228 px the run bar track edge. Expected. |
+| `05-result-10000-rows-1280x800-dark` | 14 | editor, csv-query.xlsx, StudentResults result table "Showing the first 200 rows". Encoder noise: at most 4 per channel, nothing outside a few text edges, not the shell and not U10. The magenta bar is Playwright's mask. |
+| `05-result-10000-rows-1280x800-light` | 7 | the same screen in light. Encoder noise: at most 4 per channel, nothing outside a few text edges, not the shell and not U10. The magenta bar is Playwright's mask. |
+| `05-result-10000-rows-390x844-light` | 11 | the same result at 390. Encoder noise: at most 4 per channel, nothing outside a few text edges, not the shell and not U10. The magenta bar is Playwright's mask. |
+| `06-result-differs-1280x800-dark` | 16 | editor, pq_vba_complex.xlsm, RawInput with "The table has no rows". Encoder noise: at most 4 per channel, nothing outside a few text edges, not the shell and not U10. The magenta bar is Playwright's mask. |
+| `06-result-differs-1280x800-light` | 2 | the same screen in light. Encoder noise: at most 4 per channel, nothing outside a few text edges, not the shell and not U10. The magenta bar is Playwright's mask. |
+| `07-parse-error-390x844-dark` | 6 | parse error "Expected an expression. Line 3, column 1." at 390. Encoder noise: at most 4 per channel, nothing outside a few text edges, not the shell and not U10. The magenta bar is Playwright's mask. |
+| `07-parse-error-390x844-light` | 2 | the same error in light. Encoder noise: at most 4 per channel, nothing outside a few text edges, not the shell and not U10. The magenta bar is Playwright's mask. |
+
+Findings of the reading:
+- The integrator expected a run bar track change in `previewing`. The image has no track (it shows "Previewing" and Cancel), so it differs in the button only.
+- The committed images have one 1 px edge on the track, drawn by the integrator's `border` (8 px box, 6 px body). The merged code also had my inset shadow, which drew a second edge: a local Chromium 141 render of the head differed from the baselines by 224 to 384 px in the track alone, under the 0.2 percent tolerance (2,048 px), so `ci` stayed green. `U10.1` removes the shadow; six track renders now match the baselines at 0 px. No baseline needs regenerating.
+- A local Chromium differs from the CI images in text edges over the whole page, so only the track crops, which hold no text, could be compared.
 
 ## Open
 
@@ -216,5 +249,6 @@ Regenerated images (old = `25964b6^`, new = `25964b6`). Read them, then write on
 - integrator, result column title: in `fable-shell-recipe-preview` the column "Sheet or table" holds `StudentResults`, a query, because that recipe works on queries. The old title Unit was less wrong there. A column title per recipe kind, or a neutral word, is yours to choose.
 - integrator, home screen: the hint says "or a folder of workbooks" but the only button is Choose file. `main.js` has a folder input; a button for it on the home screen is yours to decide.
 - integrator, 390 wide with a file open: the topbar shows no file name, and without one the other shots show `pq_…`, `lon…` and `csv…`, which does not tell files apart. The name is under Items on the page; say if that is enough.
+- integrator, final code head: `U10.1` (`4cd0031`) changes `styles/set.css` (one line, the inset shadow on `.set-bar`) and the run bar edge check in `fable-final-walk.spec.js`, after the final code head `6c34579` you named. The visual baselines need no change: the render with `U10.1` matches the committed track at 0 px. Please let `ci` and `browsers` read the new head, and say if `FINAL-GATE.md` should name it as the final code head.
 
-HAND BACK 24bcff4
+HAND BACK eb1cb69

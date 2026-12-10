@@ -5,11 +5,11 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-05 at 24bcff4
-Milestone: U10 is done and pushed on `fable-trunk-handover` (five findings, one commit and one check each, see "U10 layout and colour findings"). The integrator merged it and regenerated the baselines in `25964b6` (merged as `14f39dc`). I am partway through reading those regenerated images and writing one line each in "U10 baseline review". That review is NOT finished.
-Last green commit on my branch: `d9be7a1` (browsers run 48164296809 green: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed. `ci` run 48164299128 failed only on 8 visual images, which the regeneration now covers). No CI run has read the regenerated head yet.
-Blocked on: nothing for my own work.
-Next action: (1) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc`; (2) finish the review above and write one line per image in "U10 baseline review"; (3) read CI on the regenerated head when it is pushed.
+Updated: 2026-12-10 at 04e0961
+Milestone: U10 and its baseline review are done. The review of the 30 regenerated images of `25964b6` is written in "U10 baseline review" (one line per image) and found one defect: the merged code drew a second edge on the run bar track that the baselines do not show. `U10.1` (`4cd0031`) removed it; six track renders match the baselines at 0 px, so no baseline needs regenerating.
+Last green commit on my branch: `d9be7a1` (browsers run 48164296809: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed). `U10.1` ran on Chromium only (the new check passes in light and dark, fails without the change; lint 0 findings, unit 2468 tests with 0 failed). No `ci` or browsers run has read the head after `U10.1` yet.
+Blocked on: nothing.
+Next action: (1) read `ci` and a browsers run on the pushed head, expecting the run bar images to match; (2) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc` (none was waiting on 2026-12-10); (3) the docs lane queue in `NOTES-docs.md`.
 Uncommitted work: none
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.

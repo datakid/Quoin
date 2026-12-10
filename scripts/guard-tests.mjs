@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { join, resolve, sep } from 'node:path';
+import { join, resolve, sep, posix } from 'node:path';
 
 const DOCS = 'docs/merge';
 const TEST_FILE = /\.(spec|test)\.m?js$/;
@@ -116,6 +116,67 @@ const configSummary = async (root) => {
   };
 };
 
+const IMPORT_RE = /(?:\bfrom\s*|\bimport\s*\(?\s*|new URL\(\s*)(['"])(\.{0,2}\/[^'"]+)\1/g;
+const CSS_IMPORT_RE = /@import\s+(?:url\()?\s*['"]?([^'")\s;]+)/g;
+const STORAGE_ALLOWED = new Set(['quoin.theme', 'quoin.recipes', 'quoin.recent']);
+
+const reachable = (root) => {
+  const seen = new Set();
+  const queue = [];
+  const push = (r) => {
+    if (!seen.has(r) && existsSync(join(root, r))) {
+      seen.add(r);
+      queue.push(r);
+    }
+  };
+  const htmlPath = join(root, 'index.html');
+  const html = existsSync(htmlPath) ? readFileSync(htmlPath, 'utf8') : '';
+  for (const m of html.matchAll(/(?:src|href)="([^"#?]+)"/g)) if (!/^(https?:)?\/\//.test(m[1])) push(posix.normalize(m[1].replace(/^\.?\//, '')));
+  for (const f of walk(join(root, 'src', 'workers'))) push(rel(root, f));
+  push('sw.js');
+  while (queue.length) {
+    const cur = queue.pop();
+    const css = cur.endsWith('.css');
+    if (!css && !/\.m?js$/.test(cur)) continue;
+    const dir = cur.includes('/') ? cur.slice(0, cur.lastIndexOf('/')) : '';
+    for (const m of readFileSync(join(root, cur), 'utf8').matchAll(css ? CSS_IMPORT_RE : IMPORT_RE)) {
+      const spec = css ? m[1] : m[2];
+      if (/^(https?:)?\/\//.test(spec) || spec.startsWith('data:')) continue;
+      push(spec.startsWith('/') ? spec.slice(1) : posix.normalize(posix.join(dir, spec)));
+    }
+  }
+  return seen;
+};
+
+const srcStyleFiles = (root) => [...walk(join(root, 'src')), ...walk(join(root, 'styles'))].map((p) => rel(root, p)).filter((r) => /\.(m?js|css)$/.test(r));
+
+const KEYS_PROBE = `
+import { pathToFileURL } from 'node:url';
+const S = (await import(pathToFileURL(process.argv[1]).href)).S;
+const out = [];
+const walk = (o, p) => { for (const [k, v] of Object.entries(o)) { const q = p ? p + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, q); else out.push(q); } };
+walk(S, '');
+process.stdout.write(JSON.stringify(out));
+`;
+
+const stringKeys = (root) => {
+  const p = join(root, 'src/ui/strings.js');
+  if (!existsSync(p)) return [];
+  const res = spawnSync(process.execPath, ['--input-type=module', '-e', KEYS_PROBE, p], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+  return res.status === 0 ? JSON.parse(res.stdout) : [];
+};
+
+const storageProblems = (root) => {
+  const bad = [];
+  const files = [...walk(join(root, 'src')).map((p) => rel(root, p)), 'index.html', 'sw.js'].filter((f) => existsSync(join(root, f)));
+  for (const f of files) {
+    const t = readFileSync(join(root, f), 'utf8');
+    for (const m of t.matchAll(/['"`](quoin\.[A-Za-z0-9_.-]+)['"`]/g)) if (!STORAGE_ALLOWED.has(m[1])) bad.push(`${f}: storage-like key ${m[1]}`);
+    if (/\bindexedDB\b|\bsessionStorage\b/.test(t)) bad.push(`${f}: indexedDB or sessionStorage`);
+  }
+  return bad;
+};
+
 const counts = (arr) => {
   const m = new Map();
   for (const x of arr) m.set(x, (m.get(x) || 0) + 1);
@@ -147,8 +208,19 @@ const freeze = async (a) => {
   writeFileSync(join(dir, 'frozen.json'), JSON.stringify(frozen, null, 1) + '\n');
   writeFileSync(join(dir, 'markers.json'), JSON.stringify({ main: snaps.main.markers, fable: snaps.fable.markers }, null, 1) + '\n');
   writeFileSync(join(dir, 'config.json'), JSON.stringify({ main: snaps.main.config, fable: snaps.fable.config }, null, 1) + '\n');
+  const inv = {};
+  const filesOf = (label) => new Set(srcStyleFiles(resolve(a[label])));
+  const fm = filesOf('main');
+  const ff = filesOf('fable');
+  inv.mainOnly = [...fm].filter((f) => !ff.has(f)).sort();
+  inv.fableOnly = [...ff].filter((f) => !fm.has(f)).sort();
+  const lic = join(resolve(a.main), 'LICENSE');
+  inv.licenseSha256 = existsSync(lic) ? sha(lic) : null;
+  inv.stringKeys = [...new Set([...stringKeys(resolve(a.main)), ...stringKeys(resolve(a.fable))])].sort();
+  writeFileSync(join(dir, 'inventory.json'), JSON.stringify(inv, null, 1) + '\n');
   const approved = join(dir, 'approved-changes.txt');
   if (!existsSync(approved)) writeFileSync(approved, '');
+  console.log(`inventory: main-only=${inv.mainOnly.length} fable-only=${inv.fableOnly.length} string keys=${inv.stringKeys.length}`);
   console.log(`frozen: main pw=${snaps.main.pw.length} unit=${snaps.main.unit.length}; fable pw=${snaps.fable.pw.length} unit=${snaps.fable.unit.length}; frozen files=${Object.keys(frozen).length}`);
 };
 
@@ -213,12 +285,90 @@ const check = async (root) => {
     const lintMax = Math.max(...bs.map((b) => b.lintChecks));
     if (now.lintChecks < lintMax) bad.push(`lint checks fell: ${now.lintChecks} < ${lintMax}`);
   }
+
+  const invPath = join(dir, 'inventory.json');
+  if (!existsSync(invPath)) bad.push(`missing baseline file ${DOCS}/inventory.json`);
+  else {
+    const inv = readJson(invPath);
+    const reach = reachable(root);
+    for (const f of [...inv.mainOnly, ...inv.fableOnly]) {
+      if (!existsSync(join(root, f))) bad.push(`feature file missing: ${f}`);
+      else if (!reach.has(f)) bad.push(`feature file not reachable from the entry points: ${f}`);
+    }
+    const keys = new Set(stringKeys(root));
+    for (const k of inv.stringKeys) if (!keys.has(k)) bad.push(`string key missing: ${k}`);
+    const lic = join(root, 'LICENSE');
+    if (!existsSync(lic)) bad.push('LICENSE missing');
+    else if (inv.licenseSha256 && sha(lic) !== inv.licenseSha256) bad.push('LICENSE differs from the file on main');
+    const pkgPath = join(root, 'package.json');
+    if (!existsSync(pkgPath) || readJson(pkgPath).license !== 'MIT') bad.push('package.json license is not MIT');
+    for (const b of storageProblems(root)) bad.push(`storage: ${b}`);
+    const manPath = join(root, 'asset-manifest.json');
+    if (existsSync(manPath)) {
+      const listed = new Set(readJson(manPath).files);
+      for (const f of reach) if (/^(src|styles)\//.test(f) && /\.(m?js|css)$/.test(f) && !listed.has(f)) bad.push(`asset-manifest.json lacks ${f}`);
+    }
+  }
   const summary = `playwright ${[...havePw.values()].reduce((s, v) => s + v, 0)}/${[...wantPw.values()].reduce((s, v) => s + v, 0)} unit ${[...haveUnit.values()].reduce((s, v) => s + v, 0)}/${[...wantUnit.values()].reduce((s, v) => s + v, 0)} (have/union baseline)`;
   return { bad, summary };
 };
 
+const featureReport = (a) => {
+  const groups = readJson(join(DOCS, 'features.json')).groups;
+  const baseUnit = lines(readFileSync(join(DOCS, 'baseline-main.txt'), 'utf8')).filter((l) => l.startsWith('unit\t')).map((l) => l.slice(5));
+  const tests = new Map();
+  const visit = (suite) => {
+    for (const sp of suite.specs || []) {
+      for (const t of sp.tests || []) {
+        const last = (t.results || []).at(-1);
+        const status = t.status && t.status !== 'unknown' ? t.status : last ? last.status : 'notrun';
+        const key = sp.file.replace(/^.*?(e2e|a11y)\//, '$1/');
+        if (!tests.has(key)) tests.set(key, []);
+        tests.get(key).push({ project: t.projectName, status });
+      }
+    }
+    for (const sub of suite.suites || []) visit(sub);
+  };
+  for (const s of readJson(a.pw).suites || []) visit(s);
+  const unitText = readFileSync(a.unit, 'utf8').split(/^ℹ tests \d+/m)[0].split('\n');
+  let failed = 0;
+  for (const g of groups) {
+    const rows = g.e2e.flatMap((f) => tests.get(f) || []);
+    const bad = rows.filter((r) => r.status !== 'expected' && r.status !== 'passed').length;
+    const missing = g.e2e.filter((f) => !tests.has(f));
+    let uTotal = 0;
+    let uBad = 0;
+    let uMiss = 0;
+    for (const id of g.unit) {
+      const want = baseUnit.filter((n) => n.startsWith(id)).length;
+      const got = unitText.filter((l) => new RegExp(`^\\s*(?:✔|✖|﹣)\\s+${id}`).test(l));
+      uTotal += got.length;
+      uBad += got.filter((l) => !/^\s*✔/.test(l)).length;
+      if (got.length < want) uMiss += want - got.length;
+    }
+    const ok = bad === 0 && missing.length === 0 && uBad === 0 && uMiss === 0 && rows.length > 0;
+    if (!ok) failed += 1;
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${g.id.padEnd(3)} ${g.name} | e2e ${rows.length - bad}/${rows.length}${missing.length ? ` not run: ${missing.join(' ')}` : ''} | unit ${uTotal - uBad}/${uTotal}${uMiss ? ` missing ${uMiss}` : ''}`);
+  }
+  console.log(`${failed ? 'FEATURES FAIL' : 'FEATURES OK'} | ${groups.length - failed}/${groups.length} groups`);
+  process.exit(failed ? 1 : 0);
+};
+
 const args = process.argv.slice(2);
-if (args[0] === 'freeze') {
+if (args[0] === 'features') {
+  const a = {};
+  for (let i = 1; i < args.length; i += 2) a[args[i].replace(/^--/, '')] = args[i + 1];
+  featureReport(a);
+} else if (args[0] === 'inspect') {
+  const root = resolve(args[1] || '.');
+  const reach = reachable(root);
+  const dead = srcStyleFiles(root).filter((f) => !reach.has(f));
+  console.log(`reachable=${reach.size} unreachable src/styles files=${dead.length}`);
+  for (const f of dead) console.log(`  ${f}`);
+  console.log(`storage problems=${storageProblems(root).length}`);
+  for (const b of storageProblems(root)) console.log(`  ${b}`);
+  console.log(`string keys=${stringKeys(root).length}`);
+} else if (args[0] === 'freeze') {
   const a = {};
   for (let i = 1; i < args.length; i += 2) a[args[i].replace(/^--/, '')] = args[i + 1];
   await freeze(a);

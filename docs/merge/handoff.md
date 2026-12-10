@@ -13,3 +13,5 @@ Found while writing the specs:
 - fable-trunk-handover's U10.1 is already in fable.
 
 Asks (owner applies): `docs/fable/ownership.json` give beta `scripts/guard-tests.mjs`, `docs/merge/**` except `decisions`, `tests/e2e/integration-v3.spec.js`.
+
+Phase 1 taken (2026-12-10, 21:50 UTC): the Writer chat acts as the integrator on `fable-review` and runs `git merge origin/main --no-ff`, then the X1 port and X8 join, one commit per directory group. Nobody else writes to `fable-review` until the State at the end of this file says the merge is pushed. Notes for the integrator go in this file; the Writer's own work stays in `NOTES-writer.md`.

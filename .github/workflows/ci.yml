@@ -19,6 +19,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:lint
+      - name: Oracle tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-calc python3-pip
+          pip install --break-system-packages oletools olefile openpyxl
       - name: Unit tests
         if: ${{ !cancelled() }}
         run: |

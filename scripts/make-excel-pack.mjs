@@ -352,6 +352,22 @@ async function build() {
       'Close the file without saving the rename.'
     ]
   });
+
+  const connectBook = await openWorkbook(simple, 'pq_simple.xlsx');
+  const connectChanges = emptyChangeSet();
+  connectChanges.queries.add.set('Added', ADDED_M);
+  connectChanges.queries.connect = new Set(['Added']);
+  const connectOut = await applyChangeSet(connectBook, connectChanges, { now: CLOCK });
+  add({
+    slug: 'query-add-connection', title: 'Add a query together with its connection', input: ['pq_simple.xlsx', simple], outputs: [['output.xlsx', connectOut.bytes]],
+    look: [
+      'The output opens with no repair or recovery message.',
+      'Data > Queries & Connections lists Added next to StudentResults, and the Connections tab lists \"Query - Added\".',
+      'Right-click Added > Edit. The query is a #table with one column Pack and one row \"added by Quoin\".',
+      'Data > Refresh All finishes with no error and StudentResults still shows its table.',
+      'Save the output from Excel under another name and open the copy: it opens with no message and Added is still listed.'
+    ]
+  });
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -383,7 +399,7 @@ function checklist(sums) {
   return lines.join('\n');
 }
 
-export const WRITER_ADDED = ['query-replace-refresh', 'query-add-awkward-names', 'module-excel-made-replace', 'module-excel-made-add', 'module-excel-made-remove', 'signed-add-remove', 'module-locked-project', 'new-sheet-macro-workbook', 'new-sheet-signed-workbook', 'new-sheet-emoji-name'];
+export const WRITER_ADDED = ['query-replace-refresh', 'query-add-awkward-names', 'module-excel-made-replace', 'module-excel-made-add', 'module-excel-made-remove', 'signed-add-remove', 'module-locked-project', 'new-sheet-macro-workbook', 'new-sheet-signed-workbook', 'new-sheet-emoji-name', 'query-add-connection'];
 
 export async function makePack({ only = null } = {}) {
   cases.length = 0;

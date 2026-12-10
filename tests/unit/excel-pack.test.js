@@ -28,10 +28,10 @@ const built = async () => {
 
 test('the pack has a checklist first and an input and an output folder for every case', async () => {
   const { made, files } = await built();
-  assert.equal(made.cases, 23);
+  assert.equal(made.cases, 24);
   assert.equal(files.has('CHECKLIST.md'), true);
   const folders = new Set([...files.keys()].filter((n) => n.startsWith('cases/')).map((n) => n.split('/')[1]));
-  assert.equal(folders.size, 23);
+  assert.equal(folders.size, 24);
   for (const f of folders) {
     assert.ok([...files.keys()].some((n) => n.startsWith(`cases/${f}/input/`)), f);
     const manual = [...files.keys()].some((n) => n.startsWith(`cases/${f}/recipe/`)) && ![...files.keys()].some((n) => n.startsWith(`cases/${f}/output/`));
@@ -43,7 +43,7 @@ test('every output opens with Quoin and appears in the checklist with its SHA-25
   const { files } = await built();
   const list = new TextDecoder().decode(files.get('CHECKLIST.md'));
   const outputs = [...files.keys()].filter((n) => n.includes('/output/'));
-  assert.equal(outputs.length, 28);
+  assert.equal(outputs.length, 29);
   for (const name of outputs) {
     const wb = await openWorkbook(files.get(name), name.split('/').pop());
     assert.ok(wb.sheets.length > 0, name);
@@ -54,9 +54,9 @@ test('every output opens with Quoin and appears in the checklist with its SHA-25
 test('the checklist lists every case, marks nothing as verified, and tells the person how to report', async () => {
   const { files } = await built();
   const list = new TextDecoder().decode(files.get('CHECKLIST.md'));
-  assert.equal((list.match(/^## \d\d /gm) || []).length, 23);
-  assert.equal((list.match(/^- \[ \] pass$/gm) || []).length, 23);
-  assert.equal((list.match(/^- \[ \] fail\./gm) || []).length, 23);
+  assert.equal((list.match(/^## \d\d /gm) || []).length, 24);
+  assert.equal((list.match(/^- \[ \] pass$/gm) || []).length, 24);
+  assert.equal((list.match(/^- \[ \] fail\./gm) || []).length, 24);
   assert.equal(/\[x\]/i.test(list), false);
   assert.match(list, /Nothing here is marked verified until you say so\./);
   assert.match(list, /repair or recovery message on opening is a fail/);
@@ -142,4 +142,19 @@ test('the sheet-name case hands the person the 16 emoji to paste and says what t
   assert.match(section, /31/);
   assert.match(section, /Rename/);
   assert.match(section, /write down/i);
+});
+
+test('the connection case writes the added query with its connection next to the input\'s own, and both open', async () => {
+  const { files } = await built();
+  const name = [...files.keys()].find((n) => n.includes('-query-add-connection/output/output.xlsx'));
+  assert.ok(name);
+  const wb = await openWorkbook(files.get(name), 'output.xlsx');
+  assert.deepEqual(wb.queries.map((q) => q.name).sort(), ['Added', 'StudentResults']);
+  assert.deepEqual(wb.warnings, []);
+  const text = new TextDecoder().decode(await wb.pkg.bytes('xl/connections.xml'));
+  const names = [...text.matchAll(/<connection [^>]*\bname="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(names, ['Query - StudentResults', 'Query - Added']);
+  const input = await openWorkbook(files.get(name.replace('/output/output.xlsx', '/input/pq_simple.xlsx')), 'pq_simple.xlsx');
+  const before = new TextDecoder().decode(await input.pkg.bytes('xl/connections.xml'));
+  assert.deepEqual([...before.matchAll(/<connection [^>]*\bname="([^"]+)"/g)].map((m) => m[1]), ['Query - StudentResults']);
 });

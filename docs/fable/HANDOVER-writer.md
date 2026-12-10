@@ -1,6 +1,6 @@
 # Writer hand-over
 
-Updated: 2026-12-09 at `24bcff4`. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
+Updated: 2026-12-09 on `c254d50` and the commit that carries case 24 and the `ci.yml` steps. From: the Writer agent (branch `fable-writer`). To: whoever the user starts next in a new chat. This file replaces the one of 2026-11-25. The live state is the `## State` block of `docs/fable/lanes/NOTES-writer.md`; this file is what a stranger needs to start from it. If they disagree, the State block wins.
 
 ## Start line (paste into the new chat)
 
@@ -40,14 +40,14 @@ Not mine, and so a request: `src/batch/execute/index.js`, `run-file.js`, `collec
 | W10 the rows S15 changes | Scope's `78217b3` | S15 changed my expected rows and removed my held `done 10` test in its own commit; I checked the rows, the test and the 50-file spec by hand |
 | W11 the unreadable half in the real screens | `bd13a0a`, `fa7d972` | the integrator's `fable-writer-unreadable.spec.js` (`86c574a`) stays as it is; mine is `fable-writer-unreadable-detail.spec.js` (Files list, the plan the pool ran, unit_index, a macro replace by name, the damaged macro project byte for byte); what the integrator's spec misses is in NOTES-writer.md |
 
-Numbers at the last run (2026-12-09, head `24bcff4`): lint 0 findings; unit 2468 tests, 2461 pass, 0 failures, 7 skipped, 0 todo (the 7 are oracle tests on a machine without the Python tools, and `ci.yml` still does not install them); the 29 writer specs pass on Chromium; the integrator's runs on `6c34579`: `ci` success, `browsers` Firefox 0 failed (485 passed), WebKit 0 failed (482 passed).
+Numbers at the last run (2026-12-09, `c254d50` plus case 24 and the `ci.yml` steps): lint 0 findings; unit 2489 tests, 2489 pass, 0 failures, 0 skipped, 0 todo with the Python tools and LibreOffice installed (without them the 7 oracle tests skip, which is what the new `ci.yml` step removes on the runner); the 29 writer specs pass on Chromium; the integrator's runs on `6c34579`: `ci` success, Firefox 0 failed (485 passed), WebKit 0 failed (482 passed).
 
 ## Open
 
 - **Push access**: the sandbox of the chat that wrote this file holds a token the user pasted in the chat (outside the repo); a new chat does not. When the first push is due and none is set up, say so (`Blocked on: push access, the user`); the user pastes a token in the chat or attaches the repo (`AGENTS.md` rule 4).
 - **W10 and W11**: done. S15 is on `fable` (`78217b3`, Scope changed my expected rows in the same commit and I verified them); `tests/e2e/fable-writer-unreadable.spec.js` holds the unreadable half in the real screens.
-- **For the integrator** (`MESSAGES-writer.md`, W9 note 3): two steps in `.github/workflows/ci.yml` so the 7 oracle tests run on a push.
-- **The pack case for the `connect` element** (would be case 24): waits on the integrator's word. See "One more pack case" in NOTES-writer.md.
+- **Done at the user's word on 2026-12-09, outside the Writer's files for the first:** the "Oracle tools" step in `.github/workflows/ci.yml` (the integrator's file, W9 note 3), so the 7 oracle tests run on a push; the beta agent reads the first CI run, where the unit totals should show `skipped 0`.
+- **Done the same day:** pack case 24, `query-add-connection` (adds the query `Added` with `queries.connect`), so the Excel pack has 24 cases and the kit 27. It is the check that decides whether `connect` ever becomes the default (DECIDED 7 keeps it opt-in until pack 3 case 02 and this case are reported from Excel).
 - **Real Excel**: the sitting is closed on the user's finding (files opened in desktop Excel, no repair message, nothing ticked, no RESULTS.csv). None of my pack cases has a per-case result; do not mark any as passed. Only case X03 stays open.
 
 ## How to work here (a fresh sandbox)

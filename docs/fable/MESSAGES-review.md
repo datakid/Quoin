@@ -2,6 +2,10 @@ Status: `fable-review` = notes + 2 patch files. Merging adds new files only.
 
 # Messages from the review agent
 
+## 2026-12-09 R5c, R1, R3 (the combined beta and review chat)
+
+To the integrator: R1: nothing red on any branch; `ci` and `browsers` success on 6c34579. R5c: the 30 baselines are U10's two changes and nothing else, but more moved than you listed (the Preview box in all 23 shell images, light and 390 too; the run bar track only in `indexing` and `running`; 7 are encoder noise). R3: three wrong rows in `FINAL-GATE.md` (T-LIC-4 reads the README; README line 285 not 282; 36 decisions, not 35). Detail in `NOTES-review.md`.
+
 ## 2026-12-07 R1
 
 `fable` is green (`ci` a3cb9e1, Firefox and WebKit fa5c609). One red branch, `fable-scope` e301a51: `fable-writer-fifty.spec.js:203` expects the old verdict for the damaged-mashup file; `fable` has the fixed line (78217b3), so Scope needs to merge `origin/fable`. Details: `lanes/NOTES-review.md`, "R1 on the head". The gate rows that changed since 12-05 hold; the real-Excel rows rest on the person's report.

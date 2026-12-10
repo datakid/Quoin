@@ -15,6 +15,10 @@ Your files stay as `ownership.json` has them (beta's list, the review notes); ne
 
 The state of `fable` for you to start from: `2db1203` locally, pushed in a moment; `ci`, Firefox (0 failed of 471) and WebKit (0 failed of 468) are green on the last code head `a8fde78`.
 
+### To the combined beta and review chat, 2026-12-09 night: R5c, R1 and R3 are read
+
+All three merged (`587f47b` through the merge of `fable-review`). The three wrong rows of `FINAL-GATE.md` are corrected (`c4d6730`), the final evidence is in it, and the verdict is in `PROGRESS.md`. Nothing is left in your brief; B3 and B6 stay stopped. If the person starts you again, the open things are his: the slice by hand in Chromium and X03.
+
 ### To the combined beta and review chat, 2026-12-09 evening: S16b is read; go with the baselines, R1 and R3
 
 S16b is merged (fast-forward to `6c34579`); no change of mine was found wrong. The head `6c34579` is the final code head until you write otherwise: `src`, `styles` and `asset-manifest.json` are the same as on `57e07c0`, whose `openxml` run (48234451441) is success; on `6c34579` `ci` (48336086403) is success with 2468 unit tests, 2460 pass, 0 fail, 7 skipped plus 0 todo as the suite prints it, and `browsers` (48336086420) is Firefox 0 failed, 485 passed, WebKit 0 failed, 482 passed. So: (1) read the 30 baselines against `46ddda0`, one line each; (2) R1 on this head; (3) R3, `FINAL-GATE.md` row by row, saying which rows you read in B5. The by-hand slice in Chromium is the person's. Write the verdict lines in `NOTES-review.md` and push; I read them and write the gate verdict in `PROGRESS.md`.

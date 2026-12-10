@@ -1,9 +1,9 @@
 # Notes: scope
 
 ## State
-Updated: 2026-12-07 at d611b0e
-Milestone: S1 to S13, S15, S16, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S16 is handed back (the integrator's S15 read as a stranger, damaged halves in the generated test, requests S16-1 to S16-4); S14 is agent beta's
-Last green commit on my branch: 7ce03be (CI green on S13); the S16 commit merges origin/fable d72c8a0 (S15 and W10 by the integrator and the Writer) and is on top: lint 0 findings, unit 2433 tests, 0 fail, 7 skipped, 0 todo; `check-ownership lane scope` all owned
+Updated: 2026-12-09 at a21388c
+Milestone: S1 to S13, S15, S16, the DECIDED 14 follow-up and W4 requests 1 and 2 (all done); S16 is handed back with its follow-up (the read-with-warnings kind in the generated test, `GEN16` 80); S14 is agent beta's
+Last green commit on my branch: a21388c, the merge of origin/fable 18e4482 with the S16 follow-up (local run: lint 0 findings, unit 2488 tests, 0 fail, 7 skipped, 0 todo; `check-ownership lane scope` all owned; CI not yet read)
 Next action: `git fetch origin`, merge `origin/fable`, read the new lines of `MESSAGES-scope.md`, do what they say; with no new brief, no job
 Blocked on: real Excel for the packs
 Uncommitted work: none
@@ -437,6 +437,14 @@ What I read: `resolve/resolve.js` at `78217b3` (`unreadableHalf` on lines 43, 57
 
 Results: the file has 262 tests, all pass, 17.2 to 18.2 s here (S13 14 s, this group 3.5 s). Lint 0 findings, whole unit suite 2433 tests, 0 failures, 166 s. Ten breaks in the integrator's `resolve.js`, each restored, all caught by this group: the extra action of an inject recipe removed, of replace in code removed, align planning nothing for an unreadable target, the pattern row carrying a name, replace in code naming its row, `unreadableHalf` returning false, the macro half never unreadable, the query half never unreadable, the two halves swapped, and an unreadable half planning the skip instead. The seeds that find them: 20 to 43 of the 60 fail with each, the first being seed 1 to 6 in each case.
 
+## S16 follow-up: the read-with-warnings kind (2026-12-09)
+
+The merge of `origin/fable` brought the integrator's S16-2 (`2bd83ed`) and S16-4 (`e6dd915`) and the squash `a4eeeac` of my S16. I kept the integrator's layout of the unreadable tests (`batch-resolve-unreadable-scope.test.js` stays, with its rows as the integrator recorded them) and dropped the folding of its two recorded tests into `batch-resolve-unreadable.test.js`, which asserted the rows before S16-2 and S16-4.
+
+`tests/unit/batch-transform-generated.test.js`: the damaged-halves group has a seventh damage kind `warned` (query data that reads with model warnings: two bytes appended to the decoded DataMashup). Its check follows S16-2: the index says `pq.format` and lists the queries, the rows are the undamaged file's units, a row of the query half that the undamaged file did not skip is `refused pq.format`, the module half is as the undamaged file. `GEN16` is 80 (it was 60; the coverage test needed 12 seeds with damaged macros and the 60 seeds gave 11). Counts of the 80 seeds: 12 undamaged, 24 query data, 17 macros, 11 both, 16 warned, 137 refused rows checked, codes `pq.format`, `cfb.header`, `cfb.type`, `cfb.chain`, `cfb.loop`, `cfb.range`.
+
+Break: `mashupBlocked` in `execute/changes.js` returning false in a scratch copy (restored) fails seeds 6, 7, 17, 18, 31 and 33 among others. The file has 282 tests, all pass, 27.8 s on this container today (17 to 18 s on 2026-12-07, the same code with 60 seeds; the container is slower now). Lint 0 findings, whole unit suite 2488 tests, 0 failures, 7 skipped, 0 todo, 243 s.
+
 ## Requests for other owners (exact)
 
 Done and no longer open: the two name-length fixes (`96eae75`), the `.xlsx` rule (`25993ea`), one `cancelled` row per unit, the stop inside a transform file (`DECIDED.md` item 15, built in S6), `batch-scale.test.js` in the Scope row, the strings for every code below, the two lines of `execute/index.js` and the four e2e lines.
@@ -616,4 +624,4 @@ Sentences taken out because nothing in code or tests makes them true: "the old i
 
 - Real Excel for both packs; F3-08 and F3-09 until X03 passes; decision 2 of `HANDOVER.md` (the 15-line report) needs the user.
 
-HAND BACK S16
+HAND BACK a21388c

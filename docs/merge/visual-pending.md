@@ -1,0 +1,44 @@
+# Visual baselines pending after the main into fable merge
+
+Both lines changed these 40 baselines. The merge commit took fable's file for each, as plan Phase 1 step 3 says. Each needs a fresh capture of the merged app by the `[update-baselines]` CI job and the human's approval in `approved-changes.txt`. No agent edits these files.
+
+- `tests/__visual__/01-empty-1280x800-dark.png`
+- `tests/__visual__/01-empty-1280x800-light.png`
+- `tests/__visual__/01-empty-390x844-dark.png`
+- `tests/__visual__/01-empty-390x844-light.png`
+- `tests/__visual__/02-empty-drag-1280x800-dark.png`
+- `tests/__visual__/02-empty-drag-1280x800-light.png`
+- `tests/__visual__/02-empty-drag-390x844-dark.png`
+- `tests/__visual__/02-empty-drag-390x844-light.png`
+- `tests/__visual__/03-query-selected-1280x800-dark.png`
+- `tests/__visual__/03-query-selected-1280x800-light.png`
+- `tests/__visual__/03-query-selected-390x844-dark.png`
+- `tests/__visual__/03-query-selected-390x844-light.png`
+- `tests/__visual__/04-query-running-1280x800-dark.png`
+- `tests/__visual__/04-query-running-1280x800-light.png`
+- `tests/__visual__/04-query-running-390x844-dark.png`
+- `tests/__visual__/04-query-running-390x844-light.png`
+- `tests/__visual__/05-result-10000-rows-1280x800-dark.png`
+- `tests/__visual__/05-result-10000-rows-1280x800-light.png`
+- `tests/__visual__/05-result-10000-rows-390x844-dark.png`
+- `tests/__visual__/05-result-10000-rows-390x844-light.png`
+- `tests/__visual__/06-result-differs-1280x800-dark.png`
+- `tests/__visual__/06-result-differs-1280x800-light.png`
+- `tests/__visual__/06-result-differs-390x844-dark.png`
+- `tests/__visual__/06-result-differs-390x844-light.png`
+- `tests/__visual__/07-parse-error-1280x800-dark.png`
+- `tests/__visual__/07-parse-error-1280x800-light.png`
+- `tests/__visual__/07-parse-error-390x844-dark.png`
+- `tests/__visual__/07-parse-error-390x844-light.png`
+- `tests/__visual__/08-vba-module-1280x800-dark.png`
+- `tests/__visual__/08-vba-module-1280x800-light.png`
+- `tests/__visual__/08-vba-module-390x844-dark.png`
+- `tests/__visual__/08-vba-module-390x844-light.png`
+- `tests/__visual__/09-settings-dialog-1280x800-dark.png`
+- `tests/__visual__/09-settings-dialog-1280x800-light.png`
+- `tests/__visual__/09-settings-dialog-390x844-dark.png`
+- `tests/__visual__/09-settings-dialog-390x844-light.png`
+- `tests/__visual__/10-print-preview-1280x800-dark.png`
+- `tests/__visual__/10-print-preview-1280x800-light.png`
+- `tests/__visual__/10-print-preview-390x844-dark.png`
+- `tests/__visual__/10-print-preview-390x844-light.png`

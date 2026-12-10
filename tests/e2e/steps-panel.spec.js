@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, openApp, loadFile } from './helpers.js';
+import { ext, openApp, loadFile, changesButton } from './helpers.js';
 
 const editorText = (page) => page.locator('.editor-wrap textarea').inputValue();
 
@@ -20,7 +20,7 @@ test('T-WB-14: the panel lists the steps with kinds, follows the caret and jumps
   await expect(rows.nth(1)).toContainText('Changed Type');
   await expect(rows.nth(1)).toContainText('Types');
   await expect(rows.nth(2)).toContainText('Added Custom');
-  await expect(page.locator('.panel-head .count-pill')).toHaveText('3');
+  await expect(page.locator('.steps-host .panel-head .count-pill')).toHaveText('3');
   await rows.nth(2).click();
   const line = await page.evaluate(() => {
     const ta = document.querySelector('.editor-wrap textarea');
@@ -55,16 +55,16 @@ test('T-WB-14: rename from the keyboard rewrites the definition and its reader, 
 test('T-WB-14: delete, bypass and restore, duplicate change the query text and the dirty state', async ({ page }) => {
   await open(page);
   const before = await editorText(page);
-  await expect(page.locator('.topbar button', { hasText: 'Download' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(changesButton(page)).toHaveAttribute('aria-disabled', 'true');
   await page.locator('.step-row').nth(1).focus();
   await page.keyboard.press('b');
   await expect(page.locator('.step-row').nth(1)).toHaveClass(/is-bypassed/);
   expect(await editorText(page)).toContain('Table.AddColumn(Source,');
-  await expect(page.locator('.topbar button', { hasText: 'Download' })).toHaveAttribute('aria-disabled', 'false');
+  await expect(changesButton(page)).toHaveAttribute('aria-disabled', 'false');
   await page.locator('.step-row').nth(1).focus();
   await page.keyboard.press('b');
   expect(await editorText(page)).toBe(before);
-  await expect(page.locator('.topbar button', { hasText: 'Download' })).toHaveAttribute('aria-disabled', 'true');
+  await expect(changesButton(page)).toHaveAttribute('aria-disabled', 'true');
   await page.locator('.step-row').nth(2).focus();
   await page.keyboard.press('Control+d');
   await expect(page.locator('.step-row')).toHaveCount(4);
@@ -75,19 +75,33 @@ test('T-WB-14: delete, bypass and restore, duplicate change the query text and t
   expect(await editorText(page)).toBe(before);
 });
 
-test('T-WB-14: moving a linear step asks to rewire, and cancelling changes nothing', async ({ page }) => {
+test('T-WB-15: moving a linear step previews the rewiring, and cancelling changes nothing', async ({ page }) => {
   await open(page);
   const before = await editorText(page);
   await page.locator('.step-row').nth(2).focus();
   await page.keyboard.press('Alt+Shift+ArrowUp');
-  const dlg = page.locator('dialog[open]');
-  await expect(dlg).toBeVisible();
-  await expect(dlg).toContainText('Added Custom');
-  await dlg.getByRole('button', { name: 'Cancel' }).click();
+  const pop = page.locator('.step-preview');
+  await expect(pop).toBeVisible();
+  await expect(pop).toContainText('Added Custom');
+  await expect(pop.locator('p').first()).toHaveText('6 lines of code change in more than one step.');
+  const diff = pop.locator('.step-preview-diff');
+  await expect(diff.locator(':scope > div')).toHaveCount(6);
+  await expect(diff.locator('.diff-add')).toHaveCount(3);
+  await expect(diff.locator('.diff-del')).toHaveCount(3);
+  const blank = await diff.locator(':scope > div').evaluateAll((els) => els.filter((e) => !e.textContent.trim()).length);
+  expect(blank).toBe(0);
+  const actionsInside = await page.evaluate(() => {
+    const inside = (el) => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight; };
+    const buttons = [...document.querySelectorAll('.step-preview .dialog-actions .btn')];
+    return buttons.length === 2 && buttons.every(inside);
+  });
+  expect(actionsInside).toBe(true);
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   expect(await editorText(page)).toBe(before);
   await page.locator('.step-row').nth(2).focus();
   await page.keyboard.press('Alt+Shift+ArrowUp');
-  await page.locator('dialog[open]').getByRole('button', { name: 'Move and update references' }).click();
+  await expect(pop).toBeVisible();
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page.locator('.step-row').nth(1)).toContainText('Added Custom');
   const after = await editorText(page);
   expect(after.indexOf('#"Added Custom" =')).toBeLessThan(after.indexOf('#"Changed Type" ='));
@@ -99,7 +113,7 @@ test('T-WB-14: a refused edit says why and changes nothing', async ({ page }) =>
   const before = await editorText(page);
   await page.locator('.step-row').nth(0).focus();
   await page.keyboard.press('Alt+Shift+ArrowDown');
-  await expect(page.locator('.steps-live')).toContainText('source');
+  await expect(page.locator('.steps-host .steps-live')).toContainText('source');
   await page.keyboard.press('Delete');
   expect(await editorText(page)).toBe(before);
 });
@@ -117,16 +131,21 @@ test('T-WB-14: Evaluate steps shows a status and row count for every step and a 
   expect(await page.locator('.grid-hcell .hname').allTextContents()).toEqual(['Name', 'Age', 'DateTimeGenerated']);
 });
 
-test('T-WB-14: the panel hides for a macro and the toggle shortcut collapses and restores it', async ({ page }) => {
+test('T-WB-14: the panel swaps for the outline on a macro and the toggle shortcut collapses and restores it', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await openApp(page);
   await loadFile(page, ext('pq_vba_complex.xlsm'));
   await page.locator('[role=treeitem][data-type=query]').nth(1).click();
   await expect(page.locator('.inspector')).toBeVisible();
   await page.keyboard.press('Control+Alt+b');
-  await expect(page.locator('.inspector')).toBeHidden();
+  await expect(page.locator('.workspace')).toHaveAttribute('data-inspector', 'closed');
+  await expect(page.locator('.steps-host')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Expand the inspector' })).toBeVisible();
   await page.keyboard.press('Control+Alt+b');
-  await expect(page.locator('.inspector')).toBeVisible();
+  await expect(page.locator('.workspace')).toHaveAttribute('data-inspector', 'open');
+  await expect(page.locator('.steps-host')).toBeVisible();
   await page.locator('[role=treeitem][data-type=module]').first().click();
-  await expect(page.locator('.inspector')).toBeHidden();
+  await expect(page.locator('.inspector')).toBeVisible();
+  await expect(page.locator('.steps-host')).toBeHidden();
+  await expect(page.locator('.outline-host')).toBeVisible();
 });

@@ -30,5 +30,3 @@ export function kindOfCall(call) {
   if (SOURCE_PREFIX.test(call)) return 'source';
   return 'custom';
 }
-
-export const STEP_KINDS = ['source', 'navigate', 'filter', 'sort', 'add-column', 'remove-columns', 'rename', 'types', 'group', 'merge', 'append', 'pivot', 'expand', 'promote', 'custom'];

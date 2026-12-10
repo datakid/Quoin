@@ -25,6 +25,21 @@ export function h(tag, attrs, ...children) {
   return el;
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+export function svg(tag, attrs, ...children) {
+  const el = document.createElementNS(SVG_NS, tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+      else el.setAttribute(k, v === true ? '' : String(v));
+    }
+  }
+  append(el, children);
+  return el;
+}
+
 export function append(el, children) {
   for (const c of children.flat()) {
     if (c === null || c === undefined || c === false) continue;
@@ -51,11 +66,11 @@ export function onOutside(el, handler) {
   return () => document.removeEventListener('pointerdown', fn, true);
 }
 
-export function placeBelow(floating, anchor, align = 'left') {
+export function placeBelow(floating, anchor, align = 'left', host = document.body) {
   const r = anchor.getBoundingClientRect();
   floating.style.top = `${Math.round(r.bottom + 4)}px`;
   floating.style.left = '0px';
-  document.body.append(floating);
+  host.append(floating);
   const w = floating.offsetWidth;
   const hgt = floating.offsetHeight;
   const margin = 8;

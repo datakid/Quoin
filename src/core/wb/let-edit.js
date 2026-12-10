@@ -76,20 +76,28 @@ function assemble(text, model, blocks, glues) {
   return { text: text.slice(0, first) + region + text.slice(last), first, last, region };
 }
 
-function bodyEdit(text, model, name) {
-  const b = model.body;
-  return text.slice(0, b.span.start) + quoteIdent(name) + text.slice(b.span.end);
+function bodyReads(model, name) {
+  return model.body.refs.some((r) => r.name === name);
 }
 
-function result(orig, model, blocks, glues, bodyName) {
+function bodyEdit(text, model, rewrite) {
+  const refs = model.body.refs.filter((r) => r.name === rewrite.from).sort((a, b) => b.start - a.start);
+  let out = text;
+  const changes = [];
+  for (const r of refs) {
+    out = out.slice(0, r.start) + quoteIdent(rewrite.to) + out.slice(r.end);
+    changes.push({ start: r.start, end: r.end, insert: quoteIdent(rewrite.to) });
+  }
+  return { text: out, changes };
+}
+
+function result(orig, model, blocks, glues, rewrite) {
   let work = orig;
   const changes = [];
-  if (bodyName !== undefined && bodyName !== null && model.body.ref !== null) {
-    const next = bodyEdit(orig, model, bodyName);
-    if (next !== orig) {
-      changes.push({ start: model.body.span.start, end: model.body.span.end, insert: quoteIdent(bodyName) });
-      work = next;
-    }
+  if (rewrite && rewrite.from !== rewrite.to) {
+    const next = bodyEdit(orig, model, rewrite);
+    work = next.text;
+    changes.push(...next.changes);
   }
   const asm = assemble(work, model, blocks, glues);
   const origRegion = orig.slice(asm.first, model.steps[model.steps.length - 1].parts.trailEnd);
@@ -156,7 +164,7 @@ export function moveStep(text, from, to, { rewire = false } = {}) {
   const blocks = blocksOf(text, model);
   const glues = gluesOf(text, model);
   const out = can.order.map((idx) => ({ ...blocks[idx] }));
-  let bodyName = null;
+  let bodyRewrite = null;
   if (can.mode === 'rewire') {
     can.order.forEach((idx, p) => {
       const st = model.steps[idx];
@@ -168,9 +176,9 @@ export function moveStep(text, from, to, { rewire = false } = {}) {
     });
     const oldLast = model.steps[model.steps.length - 1].name;
     const newLast = model.steps[can.order[can.order.length - 1]].name;
-    if (model.body.ref === oldLast && newLast !== oldLast) bodyName = newLast;
+    if (bodyReads(model, oldLast) && newLast !== oldLast) bodyRewrite = { from: oldLast, to: newLast };
   }
-  return result(text, model, out, glues, bodyName);
+  return result(text, model, out, glues, bodyRewrite);
 }
 
 export function insertStepAfter(text, index, name, exprText, { rewire = false } = {}) {
@@ -185,19 +193,19 @@ export function insertStepAfter(text, index, name, exprText, { rewire = false } 
   const glues = gluesOf(text, model);
   const fresh = { core: `${quoteIdent(name)} = ${exprText}`, trail: '', step: null };
   const prev = model.steps[index];
-  let bodyName = null;
+  let bodyRewrite = null;
   if (rewire) {
     const next = model.steps[index + 1];
     if (next) {
       if (!next.refs.some((r) => r.name === prev.name)) return fail(text, `"${next.name}" does not read "${prev.name}", so there is nothing to rewire.`);
       if (!next.linear) return fail(text, `"${next.name}" reads more than the step before it, so it cannot be rewired.`);
       blocks[index + 1].core = replaceIn(blocks[index + 1].core, next, prev.name, name);
-    } else if (model.body.ref === prev.name) bodyName = name;
+    } else if (bodyReads(model, prev.name)) bodyRewrite = { from: prev.name, to: name };
   }
   const glue = n > 1 ? glues[Math.min(index, n - 2)] : defaultGlue(text, model);
   blocks.splice(index + 1, 0, fresh);
   glues.splice(index, 0, glue);
-  return result(text, model, blocks, glues, bodyName);
+  return result(text, model, blocks, glues, bodyRewrite);
 }
 
 export function renameStep(text, index, newName) {
@@ -211,7 +219,7 @@ export function renameStep(text, index, newName) {
   if (model.steps.some((s) => s.name === newName)) return fail(text, `A step named "${newName}" already exists.`);
   const edits = [{ start: st.nameSpan.start, end: st.nameSpan.end, insert: quoteIdent(newName) }];
   for (const other of model.steps) for (const r of other.refs) if (r.name === st.name) edits.push({ start: r.start, end: r.end, insert: quoteIdent(newName) });
-  if (model.body.ref === st.name) edits.push({ start: model.body.span.start, end: model.body.span.end, insert: quoteIdent(newName) });
+  for (const r of model.body.refs) if (r.name === st.name) edits.push({ start: r.start, end: r.end, insert: quoteIdent(newName) });
   edits.sort((a, b) => a.start - b.start);
   let out = text;
   for (const e of [...edits].reverse()) out = out.slice(0, e.start) + e.insert + out.slice(e.end);
@@ -226,12 +234,12 @@ function rewireOut(text, model, index) {
   const st = model.steps[index];
   const input = st.prev !== null ? model.steps[st.prev] : null;
   const users = consumersOf(model, st);
-  const bodyUses = model.body.ref === st.name;
+  const bodyUses = bodyReads(model, st.name);
   if (!input && (users.length || bodyUses)) return { reason: `"${st.name}" is the source and other steps read it.` };
   const bad = users.find((u) => !u.linear || u.prev !== index);
   if (bad) return { reason: `"${bad.name}" reads "${st.name}" and cannot be rewired.` };
   if (!st.linear && (users.length || bodyUses)) return { reason: `"${st.name}" reads more than the step before it, so its readers cannot be rewired.` };
-  return { input, users, bodyUses };
+  return { input, users, bodyUses, bodyRewrite: bodyUses ? { from: st.name, to: input.name } : null };
 }
 
 export function deleteStep(text, index) {
@@ -248,7 +256,7 @@ export function deleteStep(text, index) {
   if (plan.input) for (const u of plan.users) blocks[u.index].core = replaceIn(blocks[u.index].core, u, st.name, plan.input.name);
   blocks.splice(index, 1);
   glues.splice(index < glues.length ? index : index - 1, 1);
-  return result(text, model, blocks, glues, plan.bodyUses ? plan.input.name : null);
+  return result(text, model, blocks, glues, plan.bodyRewrite);
 }
 
 export function bypassStep(text, index) {
@@ -265,7 +273,7 @@ export function bypassStep(text, index) {
   const blocks = blocksOf(text, model);
   const glues = gluesOf(text, model);
   for (const u of plan.users) blocks[u.index].core = replaceIn(blocks[u.index].core, u, st.name, plan.input.name);
-  return result(text, model, blocks, glues, plan.bodyUses ? plan.input.name : null);
+  return result(text, model, blocks, glues, plan.bodyRewrite);
 }
 
 export function unbypassStep(text, index) {
@@ -284,7 +292,7 @@ export function unbypassStep(text, index) {
     blocks[next.index].core = replaceIn(blocks[next.index].core, next, input.name, st.name);
     return result(text, model, blocks, glues, null);
   }
-  if (model.body.ref === input.name) return result(text, model, blocks, glues, st.name);
+  if (bodyReads(model, input.name)) return result(text, model, blocks, glues, { from: input.name, to: st.name });
   return fail(text, `The result does not read "${input.name}", so "${st.name}" cannot be put back.`);
 }
 
@@ -315,12 +323,12 @@ export function duplicateStep(text, index) {
   }
   const copy = { core: `${quoteIdent(name)}${body}`, trail: '', step: null };
   const next = model.steps[index + 1];
-  let bodyName = null;
+  let bodyRewrite = null;
   if (next && next.linear && next.refs.some((r) => r.name === st.name)) blocks[index + 1].core = replaceIn(blocks[index + 1].core, next, st.name, name);
-  else if (!next && model.body.ref === st.name) bodyName = name;
+  else if (!next && bodyReads(model, st.name)) bodyRewrite = { from: st.name, to: name };
   const n = model.steps.length;
   const glue = n > 1 ? glues[Math.min(index, n - 2)] : defaultGlue(text, model);
   blocks.splice(index + 1, 0, copy);
   glues.splice(index, 0, glue);
-  return result(text, model, blocks, glues, bodyName);
+  return result(text, model, blocks, glues, bodyRewrite);
 }

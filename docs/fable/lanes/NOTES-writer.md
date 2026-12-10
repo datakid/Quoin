@@ -2,10 +2,10 @@
 
 ## State
 
-Updated: 2026-12-10 at b71d96e
+Updated: 2026-12-10 at 0142f49
 Milestone: W1 to W11 done and pushed; nothing in progress. At the user's word of 2026-12-09 the two items that were not mine to close are applied in `e17b3e8`: the "Oracle tools" step in `.github/workflows/ci.yml` (integrator's file) and pack case 24 `query-add-connection` (pack 24 cases and 29 outputs, kit 27 cases). On that tree: lint 0 findings; unit 2489 tests, 2489 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed; the case-24 test fails when the `connect` line is dropped in a scratch copy; ownership check names only `ci.yml`, as expected; the CI run 48479708522 on `21daa68` (the commit with this State) is green: "Oracle tools" 45 s, unit totals 2489 tests, 2489 pass, 0 skipped (the run before it, on `fa855af`, read 2488 tests, 8 skipped, not 7), browser 568 passed and 2 skipped
-Last green commit on my branch: 340c2d3
-Next action: none. Every agent was stopped by the person on 2026-12-10 and this chat did the missing list: `fable-writer` is merged into `fable` (340c2d3: ci, browsers and openxml green, DECIDED 32 and the gate evidence written). A new Writer chat: fetch, merge origin/fable, read the "To Writer" lines of MESSAGES-integrator.md, with no job run `node scripts/handover-check.mjs writer` and report READY; case 24 and X03 are read from the person's Excel sitting with scripts/read-excel-results.mjs
+Last green commit on my branch: d39c0cb
+Next action: none. Every agent was stopped by the person on 2026-12-10 and this chat did the missing list: `fable-writer` is merged into `fable` (340c2d3: ci, browsers and openxml green, DECIDED 32 and the gate evidence written; the trunk chat then merged its U10.1 as d39c0cb, also green in ci and browsers, evidence in FINAL-GATE.md). A new Writer chat: fetch, merge origin/fable, read the "To Writer" lines of MESSAGES-integrator.md, with no job run `node scripts/handover-check.mjs writer` and report READY; case 24 and X03 are read from the person's Excel sitting with scripts/read-excel-results.mjs
 Blocked on: none
 Uncommitted work: none
 

@@ -26,6 +26,8 @@ Exact commands while `git merge origin/main --no-ff` is open: `git checkout --ou
 
 ### M2: Phase 2, to run on the merged head
 
+Baseline before the merge, on `168b98e` (fable's tree plus my notes), 2026-12-10 at 21:30 UTC: lint 0 findings; unit 2489 tests, 2489 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed (3 min 10 s); the 11 `fable-writer-*` specs give 29 passed on Chromium (1.1 min), with a Playwright config kept outside the repo that points at the headless shell in `/opt/pw-browsers`. The merged head must read at least these numbers, plus main's tests.
+
 Oracle tests (35 with `oletools`, `olefile`, `openpyxl` and LibreOffice), the 29 writer specs on Chromium, the unit suite (fable 2489, main 1185, union at least 2746), and the writer part of the integration specs (spec 11, every step operation reaches the writer, read back with the app's reader and the oracle reader). Spec 11 and the file `tests/e2e/integration-v3.spec.js` are Guardian's and the file is not on `fable-review` yet; Writer can send the oracle-reader helper as text in `MESSAGES-writer.md` if Guardian asks.
 
 ## Milestones

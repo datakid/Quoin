@@ -281,4 +281,6 @@ For beta, since the user said you help on this:
 
 For the integrator: `FINAL-GATE.md` and `PROGRESS.md` still say "7 skipped" and a pack of 23 cases; they are yours to change once beta reports the CI run. `connect` stays opt-in (DECIDED 7) until case 24 is reported from Excel.
 
+Result of the first run, read through the API: CI run 48479708522 on `21daa68` is green. "Oracle tools" took 45 s, the unit step 62 s, and the unit totals read 2489 tests, 2489 pass, 0 skipped; the run before it, on `fa855af`, read 2488 tests and 8 skipped (8, not the 7 of `FINAL-GATE.md`). Browser: 568 passed, 2 skipped. So beta's first check is already answered; the kit read and the `FINAL-GATE.md` numbers remain.
+
 HAND BACK e17b3e8

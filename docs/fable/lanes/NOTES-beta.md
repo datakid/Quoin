@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-09 at 6c34579
-Milestone: A1, B2, B4, B5, S14, S17, B8 and S16b done; the baselines, R1 and R3 on `fable-review`; `ci` and `browsers` green on the S16b push (6c34579: Firefox and WebKit, `ci`); B3 and B6 stopped
+Updated: 2026-12-10 at 1daeb26
+Milestone: A1, B2, B4, B5, S14, S17, B8 and S16b done; the baselines, R1 and R3 on `fable-review`; `ci` and `browsers` green on the S16b push (6c34579: Firefox and WebKit, `ci`); B3 and B6 now running as the merge, Phase 0 pushed to `fable-review` (53b6554)
 Last green commit on my branch: 6c34579
-Next action: none queued; the integrator gives the next task. S14, S17, B8 and S16b stay mine
+Next action: Phase 3 verification after the integrator's Phase 1 and 2; guard and features report on the merged head
 Blocked on: none
 Uncommitted work: none
 

@@ -5,11 +5,11 @@ Written by the ui lane only. The integrator reads this and moves what matters in
 Brief: docs/fable/lanes/ui.md
 
 ## State
-Updated: 2026-12-10 at 04e0961
-Milestone: U10 and its baseline review are done. The review of the 30 regenerated images of `25964b6` is written in "U10 baseline review" (one line per image) and found one defect: the merged code drew a second edge on the run bar track that the baselines do not show. `U10.1` (`4cd0031`) removed it; six track renders match the baselines at 0 px, so no baseline needs regenerating.
-Last green commit on my branch: `d9be7a1` (browsers run 48164296809: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed). `U10.1` ran on Chromium only (the new check passes in light and dark, fails without the change; lint 0 findings, unit 2468 tests with 0 failed). No `ci` or browsers run has read the head after `U10.1` yet.
+Updated: 2026-12-10 at eb1cb69
+Milestone: U10 and its baseline review are done. The review of the 30 regenerated images of `25964b6` is written in "U10 baseline review" (one line per image) and found one defect: the merged code drew a second edge on the run bar track that the baselines do not show. `U10.1` (`4cd0031`) removed it; six track renders match the baselines at 0 px, so no baseline needs regenerating. `U10.1` changes `styles/set.css` and `fable-final-walk.spec.js`, so it comes after the final code head `6c34579` the integrator named.
+Last green commit on my branch: `d9be7a1` (browsers run 48164296809: Firefox 0 failed, 479 passed; WebKit 0 failed, 476 passed). `U10.1` ran on Chromium only (the new check passes in light and dark and fails without the change). On the merged head `eb1cb69`: lint 0 findings, unit 2488 tests, 2481 pass, 0 fail, 7 skipped. No `ci` or browsers run has read the head after `U10.1` yet.
 Blocked on: nothing.
-Next action: (1) read `ci` and a browsers run on the pushed head, expecting the run bar images to match; (2) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc` (none was waiting on 2026-12-10); (3) the docs lane queue in `NOTES-docs.md`.
+Next action: (1) read `ci` and a browsers run on the pushed head, expecting the run bar images to match; (2) check `docs/fable/MESSAGES-integrator.md` for trunk messages after `14f39dc` (none was waiting on 2026-12-10, the newer ones are to the beta and review chat); (3) the docs lane queue in `NOTES-docs.md`.
 Uncommitted work: none
 
 Local command for every Chromium result below: `npx playwright test -c <config> --project=chromium <specs>` with a Chromium 141 from the npm package `@sparticuz/chromium`, because the Playwright download is blocked in this environment. Firefox and WebKit ran only through `browsers.yml` by `workflow_dispatch` on `fable-trunk-handover`.
@@ -249,5 +249,6 @@ Findings of the reading:
 - integrator, result column title: in `fable-shell-recipe-preview` the column "Sheet or table" holds `StudentResults`, a query, because that recipe works on queries. The old title Unit was less wrong there. A column title per recipe kind, or a neutral word, is yours to choose.
 - integrator, home screen: the hint says "or a folder of workbooks" but the only button is Choose file. `main.js` has a folder input; a button for it on the home screen is yours to decide.
 - integrator, 390 wide with a file open: the topbar shows no file name, and without one the other shots show `pq_…`, `lon…` and `csv…`, which does not tell files apart. The name is under Items on the page; say if that is enough.
+- integrator, final code head: `U10.1` (`4cd0031`) changes `styles/set.css` (one line, the inset shadow on `.set-bar`) and the run bar edge check in `fable-final-walk.spec.js`, after the final code head `6c34579` you named. The visual baselines need no change: the render with `U10.1` matches the committed track at 0 px. Please let `ci` and `browsers` read the new head, and say if `FINAL-GATE.md` should name it as the final code head.
 
-HAND BACK 24bcff4
+HAND BACK eb1cb69

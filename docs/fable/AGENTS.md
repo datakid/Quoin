@@ -20,7 +20,7 @@ These are the user's own words turned into rules. They bind every agent and ever
 |---|---|---|---|---|---|
 | Integrator (Claude on `fable`) | `fable` | everything not listed for a lane | `docs/fable/ROADMAP.md`, `docs/fable/DECIDED.md`, `docs/fable/MANAGER.md` section 6, `docs/fable/OWNERSHIP.md`, the message board `docs/fable/MESSAGES-integrator.md` | `docs/fable/lanes/NOTES-integrator.md`, the status table below, `docs/fable/PROGRESS.md` | `docs/fable/HANDOVER.md` |
 | Trunk agent | harness lane; U1 to U10; D1 to D4 (D2 closed by the integrator: `docs/decisions.md` entry 36). Merged through `1894b74` | nothing | State refreshed on 12-09; READY is checked in its own clone |
-| Writer | W1 to W11 (W11: the detail spec beside the integrator's). Merged through `492ca78` | nothing | see its State block |
+| Writer | W1 to W11 (W11: the detail spec beside the integrator's), the `ci.yml` oracle step and pack case 24 (`DECIDED.md` 32). Merged through `a7f91e5` | nothing | see its State block |
 | Scope | S1 to S16 (S15 and the S16 follow-up are merged; S16-2 and S16-4 were done by the integrator). Merged through `d54b0d3` (squash) | nothing | READY, see its State block |
 | Review agent | R1 to R7, R5c, R1 and R3 on the final head (done by the combined beta and review chat: nothing red; three rows of the gate wrong and corrected). Merged through `587f47b` | nothing | READY, see its State block |
 | Agent beta (the integrator's right hand) | `fable`, its own files only | `beta` | `docs/fable/lanes/beta.md` (B1 to B6 and assignment A1) | `docs/fable/lanes/NOTES-beta.md`, `MESSAGES-beta.md`, deliverables in `docs/fable/beta/` | the `beta` branch's own `docs/next/HANDOVER.md` and `FINISH_PLAN.md` (its old rules, replaced in `beta.md`) |
@@ -94,7 +94,7 @@ Updated by the integrator at each merge. As of `fable` `6c34579` plus Scope's te
 |---|---|---|---|
 | Integrator | merges of every lane through 2026-12-09; the trunk's U10 stands (mine was cut down to three specs); S15, S16-2 and S16-4 and the README rows of B8 built by the integrator; `DECIDED.md` items 1 to 31; `docs/decisions.md` entry 36; the three corrected rows of `FINAL-GATE.md`; the gate verdict is in `PROGRESS.md` (2026-12-09) | I2 merge and I3 CI loop while any lane pushes; nothing else | READY |
 | Trunk agent | harness lane; U1 to U10; D1 to D4 (D2 closed by the integrator: `docs/decisions.md` entry 36). Merged through `1894b74` | nothing | State refreshed on 12-09; READY is checked in its own clone |
-| Writer | W1 to W11 (W11: the detail spec beside the integrator's). Merged through `492ca78` | nothing | see its State block |
+| Writer | W1 to W11 (W11: the detail spec beside the integrator's), the `ci.yml` oracle step and pack case 24 (`DECIDED.md` 32). Merged through `a7f91e5` | nothing | see its State block |
 | Scope | S1 to S16 (S15 and the S16 follow-up are merged; S16-2 and S16-4 were done by the integrator). Merged through `d54b0d3` (squash) | nothing | READY, see its State block |
 | Review agent | R1 to R7, R5c, R1 and R3 on the final head (done by the combined beta and review chat: nothing red; three rows of the gate wrong and corrected). Merged through `587f47b` | nothing | READY, see its State block |
 | Agent beta | B1, A1, B2, B4, B5, S14, S17 (185 changes tried, 15 pinned), B8 (seven README claims wrong, fixed), S16b (160 changes tried, 8 pinned); one chat with the review lane | nothing in its brief; B3 and B6 are stopped | READY, on `fable` |

@@ -8,7 +8,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 |---|---|---|
 | F5-01 Firefox and WebKit | done: Firefox 0 failed (468 passed) and WebKit 0 failed (465 passed) on `0ba31c1` | U1 |
 | F3 gate (F3-11) | done for new file, new sheet and combined; in place and Excel computes on open stay held (`DECIDED.md` item 6) | S1, the user's findings |
-| F5-04 real Excel closure | closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); case X03 stays open for in place | W1, the user |
+| F5-04 real Excel closure | closed on the person's finding of 2026-12-05 (no repair message on any file, outputs looked right, not every case tried by hand); case X03 stays open for in place; case 24 (the `connect` element, added 2026-12-10, `DECIDED.md` 32) has not been reported | W1, the user |
 | F5-05 README and decisions | partly done | S5, W5, D1, D2 |
 | F5-06 final gate | `FINAL-GATE.md` exists (D3), 37 of 38 rows done (the one left is the by-hand slice, the person's), the review agent's R3 found no `done` row wrong; open: the review agent's R1 on the head, the by-hand slice (the person), then my verdict in `PROGRESS.md` | D3, I4 |
 | The user's rules of 2026-12-01: no native browser controls, the MIT licence (`DECIDED.md` items 20 and 21) | done in the code: lint T-LINT-23 is 0 findings, `LICENSE` is there, the tooltip and drop-down are drawn by our CSS (I5), the ui lane's screens are done (U7); open: the five widget defects of S9 (agent beta's A1) | U7, I5, A1 |
@@ -41,7 +41,7 @@ Written 2026-11-27 by the integrator. One owner per milestone. A milestone is bl
 | writer | W6 | browser specs for query remove and rename, module replace, replace in code with a pathological regex, align (plan F2-04 to F2-09): done (merged `715ae3c`; the two held specs went live with the pool stop of `DECIDED.md` item 22; Firefox 15 passed, WebKit 14 passed and 1 skipped, `m.depth` in `59927da`) | done |
 | writer | W7 | the password-protected macro project and signature removal corner cases, each a test: done (`3201734`, `5a02f85`, merged `86a1742`; `DECIDED.md` 24) | done |
 | writer | W8 | the query and module path against the F2 gate and plan section 10, row by row, and a table of every reason code with its words, in `lanes/writer.md` | S10 for the line-ending `todo`: done (merged `39f55d6`) |
-| writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed: done (merged after `2ae5476`; the cancelled rows and the F2-02 unit built by the integrator) | done |
+| writer | W9 | report rows name their query or module (`DECIDED.md` 27); the damaged-after-index spec in the real pool; the `todo` of codes 2b removed: done (merged after `2ae5476`; the cancelled rows and the F2-02 unit built by the integrator; the `ci.yml` oracle step it asked for was added on 2026-12-10, `DECIDED.md` 32) | done |
 | writer | W10 | the `EXPECTED` rows of `batch-writer-done.test.js` that Scope's S15 changes: done with S15 (`78217b3`, `done 10` is active, no `todo`) | done |
 | writer | W11 | the unreadable half in the real screens: `fable-writer-unreadable.spec.js`, shown to fail without S15: done by the integrator on 2026-12-08 at the person's word (`86c574a`); the Writer reads it and runs it on three browsers | done |
 | trunk agent | harness lane | done: CI summary, flake audit, skip helper, test-side fixes (merged `00c322c`) | done |

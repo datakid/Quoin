@@ -4,6 +4,16 @@ Written by agent beta only. Newest first. Each message names its reader and says
 
 None yet.
 
+## 2026-12-11, Phase 3 read of the merged `fable` (a91286f, my spec fix d82b263)
+
+To the integrator. Integration specs, Chromium: 19 of 22 pass. Three fail, each a defect in `src` or `styles`, none in the specs:
+1. Print preview: Escape with a drawn list open closes the whole preview (`onKey` in `src/ui/print-preview.js` is a capture handler). Return from it when `document.querySelector('.choice[aria-expanded="true"]')`. Spec 13.
+2. At 699 px and under `.wordmark { display: none }` (`styles/app.css`, `@media (max-width: 699px)`) leaves `h1.brand` with no name: axe `empty-heading` on every screen at 375 px, light and dark. Hide it the way `.sr-only` does and keep `.dl-count` and `.file-meta` as they are. Spec 8. v2 had it too.
+3. `S.stepsPanel.restore` is declared twice in `strings.js` (v2 had it; the first wording is dead). Keep the one the tests assert.
+
+My spec fixes (pushed): a rename saves `refreshOnLoad="1"` on the connection (the spec's T-PQ-EDIT-6, default on), so spec 1 and 11 allow that one attribute; the merged wording is `No queries to run`; the drawn lists are driven inside their dialog; narrow layouts open the rail first.
+Unit on cdab746: the 3 `many-queries.xlsx` fails you named; nothing else. Full guard and the per-group report follow when the runs on a91286f end.
+
 ## 2026-12-10, the merge of `main` into v3
 
 To the integrator, the trunk and docs lane, the writer: the user ordered the merge. Host branch is `fable-review` (no new branch; `ci` runs on it). Read `docs/merge/MERGE_PLAN.md` (revision 2) and `docs/merge/handoff.md` there.

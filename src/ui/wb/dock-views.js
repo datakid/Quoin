@@ -2,6 +2,7 @@ import { h, clear } from '../dom.js';
 import { S } from '../strings.js';
 import { schemaDiff, rowDelta, diffCells } from '../../core/wb/compare-results.js';
 import { changesBody } from '../dialogs.js';
+import { choice } from '../choice.js';
 
 const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -64,8 +65,8 @@ export function renderCompare(host, options, state, fetchRows, onChange, makeGri
     return;
   }
   const pick = (label, key) => {
-    const sel = h('select', { class: 'dock-select', 'aria-label': label }, ...options.map((o) => h('option', { value: o.id }, o.label)));
-    sel.value = state[key] && options.some((o) => o.id === state[key]) ? state[key] : options[key === 'a' ? 0 : 1].id;
+    const start = state[key] && options.some((o) => o.id === state[key]) ? state[key] : options[key === 'a' ? 0 : 1].id;
+    const sel = choice({ label, ariaLabel: label, className: 'dock-select', options: options.map((o) => [o.id, o.label]), value: start });
     state[key] = sel.value;
     sel.addEventListener('change', () => {
       state[key] = sel.value;

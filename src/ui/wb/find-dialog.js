@@ -1,6 +1,7 @@
 import { h, clear } from '../dom.js';
 import { S } from '../strings.js';
 import { findInItemsAsync, previewReplacement, applyReplacements, buildRegex } from '../../core/wb/find.js';
+import { choice } from '../choice.js';
 
 function highlighted(text, col, len) {
   const at = col - 1;
@@ -21,7 +22,7 @@ export function buildFindPanel(source, handlers) {
   const [cWord, lWord] = box(S.find.wholeWord, 'word');
   const [cRe, lRe] = box(S.find.regex, 're');
   const [cCode, lCode] = box(S.find.codeOnly, 'code');
-  const scope = h('select', { id: `${idp}-scope` }, ...Object.entries(S.find.scopes).map(([v, l]) => h('option', { value: v }, l)));
+  const scope = choice({ id: `${idp}-scope`, label: S.find.scope, options: Object.entries(S.find.scopes), value: Object.keys(S.find.scopes)[0] });
   scope.addEventListener('change', () => run());
   const error = h('div', { class: 'find-error', role: 'alert' });
   const status = h('div', { class: 'find-status item-meta', role: 'status', 'aria-live': 'polite' });

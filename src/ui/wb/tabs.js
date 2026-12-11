@@ -18,7 +18,7 @@ export class TabStrip {
     const name = h('span', { class: 'tab-name' }, tab.item.name);
     const state = h('span', { class: 'sr-only' }, '');
     const edited = h('span', { class: 'tab-edited', 'aria-hidden': 'true', hidden: true });
-    const main = h('button', { class: 'tab-main', type: 'button', role: 'tab', 'aria-selected': 'false', tabindex: '-1', title: tab.item.name }, bead, name, edited, state);
+    const main = h('button', { class: 'tab-main', type: 'button', role: 'tab', 'aria-selected': 'false', tabindex: '-1', 'data-tip': tab.item.name }, bead, name, edited, state);
     const close = h('button', { class: 'tab-close', type: 'button', tabindex: '-1', 'aria-label': S.tabs.close(tab.item.name) }, '\u00d7');
     const wrap = h('div', { class: 'tab', role: 'presentation', draggable: true, 'data-key': tab.key }, main, close);
     wrap._parts = { bead, name, state, edited, main, close };

@@ -42,7 +42,9 @@ export function placeList(box, natural, view) {
   return { top, left, maxHeight: Math.min(MAX_HEIGHT, room), flip };
 }
 
-export function choice({ id, label, options, value, onChange }) {
+let made = 0;
+
+export function choice({ id = `choice-${++made}`, label, ariaLabel = null, className = '', options, value, onChange }) {
   const entries = options.map(([v, text]) => ({ value: String(v), text: String(text) }));
   let current = Math.max(0, entries.findIndex((e) => e.value === String(value)));
   let active = current;
@@ -50,9 +52,10 @@ export function choice({ id, label, options, value, onChange }) {
   let typed = '';
   let typedTimer = 0;
   let dialog = null;
+  let watch = null;
 
   const text = h('span', { class: 'choice-text' }, entries[current] ? entries[current].text : '');
-  const button = h('button', { id, type: 'button', class: 'choice', role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': false }, text, h('span', { class: 'choice-mark', 'aria-hidden': 'true' }));
+  const button = h('button', { id, type: 'button', class: className ? `choice ${className}` : 'choice', role: 'combobox', 'aria-label': ariaLabel, 'aria-haspopup': 'listbox', 'aria-expanded': false }, text, h('span', { class: 'choice-mark', 'aria-hidden': 'true' }));
   const optionId = (i) => `${id}-option-${i}`;
 
   const paint = () => {
@@ -100,6 +103,8 @@ export function choice({ id, label, options, value, onChange }) {
     window.removeEventListener('resize', close);
     if (dialog) dialog.removeEventListener('cancel', guardCancel);
     dialog = null;
+    if (watch) watch.disconnect();
+    watch = null;
   }
 
   function pick(i) {
@@ -108,6 +113,7 @@ export function choice({ id, label, options, value, onChange }) {
     close();
     paint();
     if (changed) {
+      button.dispatchEvent(new Event('input', { bubbles: true }));
       button.dispatchEvent(new Event('change', { bubbles: true }));
       if (onChange) onChange(entries[current].value);
     }
@@ -141,6 +147,12 @@ export function choice({ id, label, options, value, onChange }) {
     document.addEventListener('pointerdown', away, true);
     document.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', close);
+    if (typeof MutationObserver !== 'undefined') {
+      watch = new MutationObserver(() => {
+        if (!button.isConnected) close();
+      });
+      watch.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   const move = (to) => {
@@ -182,7 +194,13 @@ export function choice({ id, label, options, value, onChange }) {
       else open();
       return;
     }
-    if (k === 'ArrowUp' && ev.altKey && list) {
+    if (k === 'F4') {
+      ev.preventDefault();
+      if (list) pick(active);
+      else open();
+      return;
+    }
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && ev.altKey && list) {
       ev.preventDefault();
       pick(active);
       return;

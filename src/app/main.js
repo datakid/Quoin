@@ -10,7 +10,6 @@ import { openPalette } from '../ui/wb/palette.js';
 import { outlineModule } from '../core/vba/outline.js';
 import { stepsOf } from '../core/wb/steps.js';
 import { summariesFor } from './change-summary.js';
-import { installSelectMenus } from '../ui/select-menu.js';
 import { settingsDialog, shortcutsDialog, detailsDialog, changesDialog, confirmDialog, menu, popover } from '../ui/dialogs.js';
 import { Session } from './session.js';
 import { Workbench } from './workbench.js';
@@ -179,7 +178,8 @@ class Status {
 
 const GLYPHS = {
   search: [['circle', { cx: '7', cy: '7', r: '4.5' }], ['path', { d: 'M10.2 10.2 14 14' }]],
-  print: [['path', { d: 'M5 6V2.5h6V6' }], ['rect', { x: '2.5', y: '6', width: '11', height: '5.5', rx: '1' }], ['path', { d: 'M5 9.5h6v4H5z' }]]
+  print: [['path', { d: 'M5 6V2.5h6V6' }], ['rect', { x: '2.5', y: '6', width: '11', height: '5.5', rx: '1' }], ['path', { d: 'M5 9.5h6v4H5z' }]],
+  settings: [['circle', { cx: '8', cy: '8', r: '3.75' }], ['circle', { cx: '8', cy: '8', r: '1.5' }], ['path', { d: 'M8 1.5v2.75M8 11.75v2.75M1.5 8h2.75M11.75 8h2.75M3.4 3.4l1.95 1.95M10.65 10.65l1.95 1.95M3.4 12.6l1.95-1.95M10.65 5.35l1.95-1.95' }]]
 };
 
 function glyph(name) {
@@ -220,14 +220,15 @@ export class App {
     this.fileName = h('button', { class: 'file-name', type: 'button', hidden: true, onclick: () => this.showDetails() }, this.fileHead, this.fileTail);
     this.fileMeta = h('span', { class: 'file-meta item-meta', hidden: true });
     this.paletteBtn = h('button', { class: 'palette-trigger', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, glyph('search'), h('span', { class: 'palette-placeholder' }, S.palette.trigger), h('span', { class: 'kbd', 'aria-hidden': 'true' }, S.palette.kbd));
-    this.printBtn = h('button', { class: 'btn btn-quiet print-button', type: 'button', hidden: true, 'aria-label': S.print, title: S.print, onclick: () => this.openPrint() }, glyph('print'));
-    this.changesBtn = h('button', { class: 'btn btn-secondary changes-button', type: 'button', hidden: true, 'aria-disabled': true, title: S.downloadNone, onclick: () => this.ws && this.ws.openChangesTab() }, h('span', { class: 'changes-label' }, S.changesN(0)));
-    this.changesSplit = h('button', { class: 'btn btn-secondary split-chevron changes-split', type: 'button', hidden: true, 'aria-label': S.download, title: S.download, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openChangesMenu() }, '\u2304');
+    this.printBtn = h('button', { class: 'btn btn-quiet print-button', type: 'button', hidden: true, 'aria-label': S.print, 'data-tip': S.print, onclick: () => this.openPrint() }, glyph('print'));
+    this.changesBtn = h('button', { class: 'btn btn-secondary changes-button', type: 'button', hidden: true, 'aria-disabled': true, 'data-tip': S.downloadNone, onclick: () => this.ws && this.ws.openChangesTab() }, h('span', { class: 'changes-label' }, S.changesN(0)));
+    this.changesSplit = h('button', { class: 'btn btn-secondary split-chevron changes-split', type: 'button', hidden: true, 'aria-label': S.download, 'data-tip': S.download, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openChangesMenu() }, '\u2304');
     this.runSlot = h('span', { class: 'run-slot', hidden: true });
-    this.moreBtn = h('button', { class: 'btn btn-quiet more-button', type: 'button', hidden: true, 'aria-label': S.more, title: S.more, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openMore() }, '\u22ef');
+    this.settingsBtn = h('button', { class: 'btn btn-quiet settings-button', type: 'button', 'aria-label': S.settings, 'data-tip': S.settings, onclick: () => this.openSettings() }, glyph('settings'));
+    this.moreBtn = h('button', { class: 'btn btn-quiet more-button', type: 'button', hidden: true, 'aria-label': S.more, 'data-tip': S.more, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openMore() }, '\u22ef');
     this.topbar = h('header', { class: 'topbar' },
       h('h1', { class: 'brand' }, markImg('brand-mark', 28), h('span', { class: 'wordmark' }, S.appName)),
-      this.fileName, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.moreBtn);
+      this.fileName, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.settingsBtn, this.moreBtn);
     this.input = h('input', { type: 'file', class: 'sr-only', accept: '.xlsx,.xlsm,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tabindex: '-1', 'aria-label': S.chooseFile });
     this.input.addEventListener('change', () => {
       if (this.input.files && this.input.files[0]) this.openFile(this.input.files[0]);
@@ -715,8 +716,8 @@ export class App {
   syncDownload() {
     const n = this.session.editCount;
     this.changesBtn.setAttribute('aria-disabled', String(n === 0));
-    if (n === 0) this.changesBtn.setAttribute('title', S.downloadNone);
-    else this.changesBtn.removeAttribute('title');
+    if (n === 0) this.changesBtn.setAttribute('data-tip', S.downloadNone);
+    else this.changesBtn.removeAttribute('data-tip');
     this.changesBtn.querySelector('.changes-label').textContent = S.changesN(n);
   }
 
@@ -1122,7 +1123,6 @@ export function boot() {
   applyTheme(loadTheme());
   watchMarks();
   installTips();
-  installSelectMenus();
   const root = document.getElementById('app');
   const app = new App(root);
   window.__quoin = app;

@@ -2109,8 +2109,7 @@ dialog.find {
   align-items: center;
 }
 
-.find-fields input,
-.find-fields select {
+.find-fields input {
   min-height: var(--h-ctl);
   padding: 0 var(--s-3);
   border: 1px solid var(--line-strong);
@@ -3830,79 +3829,3 @@ dialog.colwork.sheet {
   background: var(--sunk);
 }
 
-select:not([multiple]) {
-  appearance: none;
-  padding-inline-end: calc(var(--s-3) + 16px);
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
-  background-position: calc(100% - var(--s-3) - 6px) 50%, calc(100% - var(--s-3)) 50%;
-  background-size: 6px 6px, 6px 6px;
-  background-repeat: no-repeat;
-  cursor: pointer;
-}
-
-select:not([multiple]):disabled {
-  cursor: not-allowed;
-}
-
-.select-list {
-  position: fixed;
-  z-index: calc(var(--z-dialog, 40) + 1);
-  box-sizing: border-box;
-  margin: 0;
-  padding: var(--s-1);
-  list-style: none;
-  max-height: min(20rem, calc(100vh - var(--s-5)));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: var(--r-3);
-  box-shadow: var(--shadow-overlay);
-}
-
-.select-option {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: var(--h-ctl);
-  padding: 0 var(--s-3) 0 var(--s-2);
-  border-radius: var(--r-2);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.select-option.is-active {
-  background: var(--slate-soft);
-}
-
-.select-option[aria-disabled="true"] {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-.select-check {
-  flex: none;
-  inline-size: 1em;
-  text-align: center;
-  color: var(--slate-ink);
-}
-
-.select-heading {
-  padding: var(--s-2) var(--s-3) var(--s-1);
-  font-size: var(--t-xs);
-  line-height: var(--t-xs-lh);
-  font-weight: 600;
-  color: var(--ink-3);
-}
-
-@media (forced-colors: active) {
-  select:not([multiple]) {
-    appearance: auto;
-    background-image: none;
-  }
-
-  .select-option.is-active {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
-}

@@ -193,14 +193,18 @@ test('T-WB-11: keyboard selection: Space toggles, Shift+Arrow extends, Ctrl+A se
   await expect(page.getByRole('toolbar', { name: 'Selection' })).toContainText('2 selected');
 });
 
-test('T-WB-11: copy names puts the selected names on the clipboard in list order', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('T-WB-11: copy names puts the selected names on the clipboard in list order', async ({ page, context, browserName }) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  else await page.addInitScript(() => {
+    window.__copied = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text) => { window.__copied.push(text); return Promise.resolve(); } } });
+  });
   await openMany(page);
   await item(page, 'Staging_02').click();
   await item(page, 'Staging_04').click({ modifiers: ['Control'] });
   await page.getByRole('toolbar', { name: 'Selection' }).getByRole('button', { name: 'More actions' }).click();
   await page.getByRole('menuitem', { name: 'Copy names' }).click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('Staging_02\nStaging_04');
+  await expect.poll(() => page.evaluate(() => (window.__copied ? window.__copied[window.__copied.length - 1] : navigator.clipboard.readText()))).toBe('Staging_02\nStaging_04');
 });
 
 test('T-WB-11: the row menu reverts the selected edited queries', async ({ page }) => {
@@ -222,8 +226,12 @@ test('T-WB-11: sort by name orders the list and the sort is off while searching'
   await expect(page.getByLabel('Sort by')).toBeDisabled();
 });
 
-test('T-WB-11: the palette offers the five selection actions on the current selection', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('T-WB-11: the palette offers the five selection actions on the current selection', async ({ page, context, browserName }) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  else await page.addInitScript(() => {
+    window.__copied = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text) => { window.__copied.push(text); return Promise.resolve(); } } });
+  });
   await openMany(page);
   await item(page, 'Staging_05').click();
   await item(page, 'Sales_Clean').click({ modifiers: ['Control'] });

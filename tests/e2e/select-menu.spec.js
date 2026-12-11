@@ -62,6 +62,8 @@ test('T-I-05: the keyboard opens the list with Enter, Space or Alt+Down, moves w
   await page.keyboard.press('Home');
   await expect(active(page)).toHaveText('File order');
   await page.keyboard.press('ArrowUp');
+  await expect(active(page)).toHaveText('File order');
+  await page.keyboard.press('End');
   await expect(active(page)).toHaveText('Rows');
   await page.keyboard.press('Enter');
   await expect(list(page)).toHaveCount(0);

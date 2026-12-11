@@ -43,7 +43,7 @@ Done since Phase 1:
 Writer: your Phase 2 numbers are met on `fable` itself; merge `origin/fable` into `fable-writer` rather than `fable-review`. `fable-review` carries a second Phase 1 from 06:17 UTC; it is not merged and should not be.
 
 For the human, one list:
-1. Arrow keys at the ends of a list: fable stops (`T-CHOICE-1` unit, `T-NC-5`), main's `T-I-05` wraps ArrowUp from the first option to the last. Recommended: stop, as a native list does; then one expect in `select-menu.spec.js` changes.
+1. Arrow keys at the ends of a list: decided by the human on 2026-12-11, the list stops at its ends (fable's `T-CHOICE-1` and `T-NC-5`). In main's `T-I-05` ArrowUp on the first option now stays on `File order`, and End reaches `Rows` before Enter; nothing else in that test changed.
 2. The approval lines in `proposed-approvals.md` (4 renames, `keyprefix: find. => findDialog.`, 3 superseded tests).
 3. The 40 baselines in `visual-pending.md` and `tests/fixtures/generators/build.js`, after the visual specs run on CI.
 4. Fast-forward `main` to `fable` once 1 to 3 are in and CI is green; tag `v3-pre-merge` first if wanted.

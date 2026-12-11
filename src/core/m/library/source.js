@@ -1,6 +1,6 @@
 import {
-  MTable, MList, MRecord, MFunction, CellError, MError, expressionError, formatError, sourceError, T, MType, listOf, mkBinary, mkDateTime, mkDuration, joinDateTime,
-  daysFromYmd, tableFromRows, cell, force, kindOf
+  MList, MRecord, MFunction, CellError, MError, expressionError, formatError, sourceError, T, MType, listOf, mkBinary, mkDateTime, mkDuration, joinDateTime,
+  daysFromYmd, tableFromRows, cell, kindOf
 } from '../values.js';
 import { RT, NeedBinding } from '../runtime.js';
 import { def, defValue, asList, asText, asTable, textList } from './core.js';

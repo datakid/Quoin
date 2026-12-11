@@ -1,4 +1,4 @@
-import { h, clear } from '../ui/dom.js';
+import { h, clear, svg } from '../ui/dom.js';
 import { S, errorMessage, fmt } from '../ui/strings.js';
 import { formatsFor } from '../ui/formats.js';
 import { markImg, syncMarks, watchMarks } from '../ui/mark.js';
@@ -9,9 +9,11 @@ import { buildRegistry } from './app-commands.js';
 import { openPalette } from '../ui/wb/palette.js';
 import { outlineModule } from '../core/vba/outline.js';
 import { stepsOf } from '../core/wb/steps.js';
+import { summariesFor } from './change-summary.js';
 import { settingsDialog, shortcutsDialog, detailsDialog, changesDialog, confirmDialog, menu, popover } from '../ui/dialogs.js';
 import { Session } from './session.js';
-import { Workspace } from './workspace.js';
+import { Workbench } from './workbench.js';
+import { PRESET_ORDER } from '../core/wb/layout-presets.js';
 import { queryFile, moduleFile, zipFiles, sanitizeFileName } from '../core/export/files.js';
 import { QuoinError } from '../core/errors.js';
 import { SetSession } from './set-session.js';
@@ -30,7 +32,7 @@ import { TOKENS } from '../batch/recipe/recipe.js';
 import { createVariantTextLoader } from './variant-text.js';
 import { groupVariants } from '../batch/verify/variants.js';
 
-const DEFAULTS = { theme: 'system', density: 'comfortable', culture: 'en-US', timeoutS: 30, rowCap: 1000000, csvGuard: true, useUpstream: false };
+const DEFAULTS = { theme: 'system', density: 'comfortable', culture: 'en-US', timeoutS: 30, rowCap: 1000000, csvGuard: true, useUpstream: false, countRows: true, autoRunSteps: false, followCaret: true };
 
 function browserStorage() {
   try {
@@ -157,11 +159,13 @@ class Status {
       this.timer = null;
     }
     clear(this.el);
+    const flow = h('span', { class: 'status-flow' });
     for (const it of items) {
-      if (it.spacer) this.el.append(h('span', { class: 'spacer' }));
-      else if (it.dot) this.el.append(h('span', { class: `chip ${it.dot}` }, h('span', { class: `status-dot ${it.dot}` }), it.text.replace(/^ · /, '')));
-      else this.el.append(h('span', null, it.text));
+      if (it.spacer) flow.append(h('span', { class: 'spacer' }));
+      else if (it.dot) flow.append(h('span', { class: `chip ${it.dot}` }, h('span', { class: `status-dot ${it.dot}` }), it.text.replace(/^ · /, '')));
+      else flow.append(h('span', null, it.text));
     }
+    this.el.append(flow);
     this.syncIdle(items, alert);
   }
 
@@ -169,6 +173,17 @@ class Status {
     const idle = !alert && items.every((it) => it.spacer || !it.text || !it.text.trim());
     if (this.el.parentElement) this.el.parentElement.classList.toggle('is-idle', idle);
   }
+}
+
+
+const GLYPHS = {
+  search: [['circle', { cx: '7', cy: '7', r: '4.5' }], ['path', { d: 'M10.2 10.2 14 14' }]],
+  print: [['path', { d: 'M5 6V2.5h6V6' }], ['rect', { x: '2.5', y: '6', width: '11', height: '5.5', rx: '1' }], ['path', { d: 'M5 9.5h6v4H5z' }]]
+};
+
+function glyph(name) {
+  const box = svg('svg', { viewBox: '0 0 16 16', width: '16', height: '16', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round', 'aria-hidden': 'true' }, ...GLYPHS[name].map(([tag, attrs]) => svg(tag, attrs)));
+  return h('span', { class: 'glyph' }, box);
 }
 
 export class App {
@@ -201,17 +216,17 @@ export class App {
     this.fileHead = h('span', { class: 'fn-head' });
     this.fileTail = h('span', { class: 'fn-tail' });
     this.backBtn = h('button', { class: 'btn btn-quiet back-button', type: 'button', onclick: () => this.backToSet() }, S.setBack);
-    this.fileBtn = h('button', { class: 'file-name', type: 'button', hidden: true, onclick: () => this.showDetails() }, this.fileHead, this.fileTail);
+    this.fileName = h('span', { class: 'file-name', hidden: true }, this.fileHead, this.fileTail);
     this.fileMeta = h('span', { class: 'file-meta item-meta', hidden: true });
-    this.paletteBtn = h('button', { class: 'btn btn-quiet palette-button', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, S.palette.trigger, h('span', { class: 'kbd', 'aria-hidden': 'true' }, S.palette.kbd));
-    this.printBtn = h('button', { class: 'btn print-button', type: 'button', hidden: true, onclick: () => this.openPrint() }, S.print);
-    this.exportBtn = h('button', { class: 'btn', type: 'button', hidden: true, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openExport() }, S.export);
-    this.settingsBtn = h('button', { class: 'btn btn-quiet', type: 'button', 'aria-label': S.settings, 'data-tip': S.settings, onclick: () => this.openSettings() }, '⚙');
-    this.downloadCount = h('span', { class: 'dl-count' });
-    this.downloadBtn = h('button', { class: 'btn', type: 'button', hidden: true, 'aria-haspopup': 'dialog', 'aria-expanded': false, 'aria-disabled': true, 'data-tip': S.downloadNone, onclick: () => this.openDownload() }, S.download, this.downloadCount);
+    this.paletteBtn = h('button', { class: 'palette-trigger', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, glyph('search'), h('span', { class: 'palette-placeholder' }, S.palette.trigger), h('span', { class: 'kbd', 'aria-hidden': 'true' }, S.palette.kbd));
+    this.printBtn = h('button', { class: 'btn btn-quiet print-button', type: 'button', hidden: true, 'aria-label': S.print, 'data-tip': S.print, onclick: () => this.openPrint() }, glyph('print'));
+    this.changesBtn = h('button', { class: 'btn btn-secondary changes-button', type: 'button', hidden: true, 'aria-disabled': true, 'data-tip': S.downloadNone, onclick: () => this.ws && this.ws.openChangesTab() }, h('span', { class: 'changes-label' }, S.changesN(0)));
+    this.changesSplit = h('button', { class: 'btn btn-secondary split-chevron changes-split', type: 'button', hidden: true, 'aria-label': S.download, 'data-tip': S.download, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openChangesMenu() }, '\u2304');
+    this.runSlot = h('span', { class: 'run-slot', hidden: true });
+    this.moreBtn = h('button', { class: 'btn btn-quiet more-button', type: 'button', hidden: true, 'aria-label': S.more, 'data-tip': S.more, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openMore() }, '\u22ef');
     this.topbar = h('header', { class: 'topbar' },
       h('h1', { class: 'brand' }, markImg('brand-mark', 28), h('span', { class: 'wordmark' }, S.appName)),
-      this.fileBtn, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.printBtn, this.exportBtn, this.settingsBtn, this.downloadBtn);
+      this.fileName, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.moreBtn);
     this.input = h('input', { type: 'file', class: 'sr-only', accept: '.xlsx,.xlsm,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tabindex: '-1', 'aria-label': S.chooseFile });
     this.input.addEventListener('change', () => {
       if (this.input.files && this.input.files[0]) this.openFile(this.input.files[0]);
@@ -228,7 +243,8 @@ export class App {
     this.mainEl.style.display = 'grid';
     this.statusEl = h('div', { class: 'status-main', id: 'status', role: 'status', 'aria-live': 'polite' });
     this.alertEl = h('div', { class: 'status-alert', id: 'alert', role: 'alert' });
-    this.barEl = h('div', { class: 'statusbar' }, this.statusEl, this.alertEl);
+    this.problemsBtn = h('button', { class: 'status-problems', type: 'button', hidden: true, onclick: () => this.ws && this.ws.openProblems() }, S.problems.count(0));
+    this.barEl = h('div', { class: 'statusbar' }, this.statusEl, this.alertEl, this.problemsBtn);
     this.status = new Status(this.statusEl, this.alertEl);
     this.root.append(this.input, this.folderInput, this.topbar, this.mainEl, this.barEl);
     this.root.classList.add('app');
@@ -239,11 +255,14 @@ export class App {
     clear(this.mainEl);
     this.ws = null;
     this.zone = null;
-    this.fileBtn.hidden = true;
+    this.fileName.hidden = true;
     this.paletteBtn.hidden = true;
     this.printBtn.hidden = true;
-    this.exportBtn.hidden = true;
-    this.downloadBtn.hidden = true;
+    this.changesBtn.hidden = true;
+    this.changesSplit.hidden = true;
+    this.runSlot.hidden = true;
+    this.problemsBtn.hidden = true;
+    this.moreBtn.hidden = false;
     this.fileMeta.hidden = false;
     this.shell = new SetShell(this.mainEl, this.set, {
       onSummary: (c) => {
@@ -283,12 +302,15 @@ export class App {
     this.unmountShell();
     clear(this.mainEl);
     this.ws = null;
-    this.fileBtn.hidden = true;
+    this.fileName.hidden = true;
     this.fileMeta.hidden = true;
+    this.problemsBtn.hidden = true;
     this.paletteBtn.hidden = true;
     this.printBtn.hidden = true;
-    this.exportBtn.hidden = true;
-    this.downloadBtn.hidden = true;
+    this.changesBtn.hidden = true;
+    this.changesSplit.hidden = true;
+    this.runSlot.hidden = true;
+    this.moreBtn.hidden = false;
     this.zone = h('div', { class: 'dropzone' }, h('p', { class: 'item-meta' }, S.emptyPrompt), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => this.input.click() }, S.chooseFile));
     this.mainEl.append(h('div', { class: 'empty' }, h('div', { class: 'empty-inner' },
       markImg('mark', 64),
@@ -304,21 +326,26 @@ export class App {
     const setOver = (on) => {
       if (this.zone) this.zone.classList.toggle('is-over', on);
     };
+    const hasFiles = (ev) => !ev.dataTransfer || Array.from(ev.dataTransfer.types || []).includes('Files');
     window.addEventListener('dragenter', (ev) => {
+      if (!hasFiles(ev)) return;
       ev.preventDefault();
       this.dragDepth++;
       setOver(true);
     });
     window.addEventListener('dragover', (ev) => {
+      if (!hasFiles(ev)) return;
       ev.preventDefault();
       if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
       setOver(true);
     });
-    window.addEventListener('dragleave', () => {
+    window.addEventListener('dragleave', (ev) => {
+      if (!hasFiles(ev)) return;
       this.dragDepth = Math.max(0, this.dragDepth - 1);
       if (this.dragDepth === 0) setOver(false);
     });
     window.addEventListener('drop', (ev) => {
+      if (!hasFiles(ev)) return;
       ev.preventDefault();
       this.dragDepth = 0;
       setOver(false);
@@ -422,7 +449,8 @@ export class App {
     this.session = new Session();
     this.status.set({ run: null, compare: null, note: '', edits: 0, counts: '', alertText: '' });
     this.backBtn.remove();
-    for (const el of [this.fileBtn, this.paletteBtn, this.printBtn, this.exportBtn, this.downloadBtn]) el.hidden = true;
+    for (const el of [this.fileName, this.paletteBtn, this.printBtn, this.changesBtn, this.changesSplit, this.runSlot, this.problemsBtn]) el.hidden = true;
+    this.moreBtn.hidden = false;
     this.syncLeaveGuard();
     this.shell.closeFile();
     this.fileMeta.hidden = false;
@@ -686,10 +714,10 @@ export class App {
 
   syncDownload() {
     const n = this.session.editCount;
-    this.downloadBtn.setAttribute('aria-disabled', String(n === 0));
-    if (n === 0) this.downloadBtn.setAttribute('data-tip', S.downloadNone);
-    else this.downloadBtn.removeAttribute('data-tip');
-    this.downloadCount.textContent = n === 0 ? '' : S.downloadCount(n);
+    this.changesBtn.setAttribute('aria-disabled', String(n === 0));
+    if (n === 0) this.changesBtn.setAttribute('data-tip', S.downloadNone);
+    else this.changesBtn.removeAttribute('data-tip');
+    this.changesBtn.querySelector('.changes-label').textContent = S.changesN(n);
   }
 
   syncLeaveGuard() {
@@ -705,7 +733,7 @@ export class App {
     if (ev.key !== 'Escape' && document.querySelector('dialog[open]')) return;
     const cmd = this.registry.dispatch(ev, this);
     if (!cmd) return;
-    const r = cmd.run(this);
+    const r = cmd.run(this, ev);
     if (cmd.id !== 'shortcuts' && r !== false) ev.preventDefault();
   }
 
@@ -782,15 +810,23 @@ export class App {
     }
     if (this.fromSet && this.fromSet !== setId) this.set.setEdited(this.fromSet, false);
     this.fromSet = inSet ? setId : null;
-    if (inSet) this.fileBtn.before(this.backBtn);
+    if (inSet) this.fileName.before(this.backBtn);
     else this.backBtn.remove();
-    this.ws = new Workspace(inSet ? this.shell.host : this.mainEl, this.session, this.settings, this.status);
+    this.ws = new Workbench(inSet ? this.shell.host : this.mainEl, this.session, this.settings, this.status, { runSlot: this.runSlot });
     this.ws.onEdit(() => {
       this.status.set({ edits: this.session.editCount });
       this.syncDownload();
       this.syncLeaveGuard();
       this.syncSetMarker();
     });
+    this.ws.onSave = (bytes, name, mime) => saveBytes(bytes, name, mime);
+    this.ws.readoutEl = this.barEl;
+    this.ws.onProblems = (counts) => {
+      const n = counts.error + counts.warning + counts.info;
+      this.problemsBtn.textContent = S.problems.count(n);
+      this.problemsBtn.classList.toggle('has-errors', counts.error > 0);
+      this.problemsBtn.hidden = false;
+    };
     this.syncDownload();
     this.syncLeaveGuard();
     this.syncSetMarker();
@@ -798,13 +834,15 @@ export class App {
     const split = dot > 0 ? dot : file.name.length;
     this.fileHead.textContent = file.name.slice(0, split);
     this.fileTail.textContent = file.name.slice(split);
-    this.fileBtn.hidden = false;
+    this.fileName.hidden = false;
     this.fileMeta.textContent = S.fileMeta(file.size);
     this.fileMeta.hidden = false;
     this.paletteBtn.hidden = false;
     this.printBtn.hidden = false;
-    this.exportBtn.hidden = false;
-    this.downloadBtn.hidden = false;
+    this.changesBtn.hidden = false;
+    this.changesSplit.hidden = false;
+    this.runSlot.hidden = false;
+    this.moreBtn.hidden = false;
     this.status.set({ counts: S.fileCounts(next.queries.length, next.modules.length) });
     this.ws.renderRail();
     this.ws.selectFirst();
@@ -831,6 +869,70 @@ export class App {
     ]);
   }
 
+  openMore() {
+    const ws = this.ws;
+    const count = this.session ? this.session.editCount : 0;
+    const wide = ws ? ws.presetsAvailable() : false;
+    const theme = this.settings.theme === 'dark' ? S.themeDark : this.settings.theme === 'light' ? S.themeLight : S.themeSystem;
+    const density = this.settings.density === 'compact' ? S.densityCompact : S.densityComfortable;
+    if (!ws) {
+      menu(this.moreBtn, [
+        { label: S.moreOpenFile, run: () => this.input.click() },
+        { label: S.moreTheme(theme), run: () => {
+          const next = this.settings.theme === 'system' ? 'light' : this.settings.theme === 'light' ? 'dark' : 'system';
+          Object.assign(this.settings, { theme: next });
+          applyTheme(next);
+        } },
+        { label: S.moreDensity(density), run: () => {
+          const next = this.settings.density === 'comfortable' ? 'compact' : 'comfortable';
+          Object.assign(this.settings, { density: next });
+          applyDensity(next);
+        } },
+        { label: S.settings, run: () => this.openSettings() },
+        { label: S.moreShortcuts, run: () => this.openShortcuts() },
+        { label: S.moreAbout, run: () => this.openAbout() }
+      ]);
+      return;
+    }
+    menu(this.moreBtn, [
+      { label: S.moreOpenFile, run: () => this.input.click() },
+      { label: S.moreDetails, run: () => this.showDetails() },
+      { label: S.moreFind, run: () => ws.openFind(false) },
+      { heading: true, label: S.moreLayout },
+      { label: S.moreTheme(theme), run: () => {
+        const next = this.settings.theme === 'system' ? 'light' : this.settings.theme === 'light' ? 'dark' : 'system';
+        Object.assign(this.settings, { theme: next });
+        applyTheme(next);
+      } },
+      { label: S.moreDensity(density), run: () => {
+        const next = this.settings.density === 'comfortable' ? 'compact' : 'comfortable';
+        Object.assign(this.settings, { density: next });
+        applyDensity(next);
+      } },
+      ...PRESET_ORDER.map((id) => ({ label: S.presets[id], run: () => ws.applyPreset(id), disabled: !wide })),
+      { heading: true, label: S.sourcesUi.title },
+      { label: S.menuSources, run: () => ws.openSources() },
+      { label: S.settings, run: () => this.openSettings() },
+      { label: S.moreShortcuts, run: () => this.openShortcuts() },
+      { label: S.moreAbout, run: () => this.openAbout() },
+      { heading: true, label: S.moreChanges },
+      { label: S.moreRevert, run: () => ws.revertAllConfirmed(), disabled: !count }
+    ]);
+  }
+
+  openChangesMenu() {
+    const count = this.session ? this.session.editCount : 0;
+    menu(this.changesSplit, [
+      { label: S.moreReview(count), run: () => this.openChanges(), disabled: count === 0 },
+      { label: S.saveCopy, run: () => this.openExport() },
+      { label: S.download, run: () => this.openDownload(), disabled: count === 0 }
+    ]);
+  }
+
+  openAbout() {
+    detailsDialog([[S.appName, S.aboutBody]]);
+  }
+
   openSettings() {
     settingsDialog(this.settings, (next) => {
       Object.assign(this.settings, next);
@@ -841,6 +943,7 @@ export class App {
       if (this.ws) {
         this.ws.settings = this.settings;
         this.ws.applyCulture();
+        this.ws.refreshSteps();
       }
     });
   }
@@ -856,12 +959,14 @@ export class App {
     const msg = h('p', { class: 'warn', role: 'alert', hidden: true });
     const blocked = s.vbaProblems();
     const firstBlocked = blocked.size ? [...blocked][0] : null;
+    const structure = (this.ws ? this.ws.structureRows(s.moduleEdits) : []).slice(0, 5);
     const go = h('button', { class: 'btn btn-primary', type: 'button', disabled: qn + mn === 0 || signed || blocked.size > 0 }, S.download);
     const content = h('div', { class: 'popover-body' },
       h('p', null, qn + mn === 0 ? S.downloadNone : S.changedSummary(qn, mn)),
       qn ? h('label', { class: 'check', for: 'dl-refresh' }, refresh, S.refreshOnOpen) : null,
       qn ? h('p', { class: 'note' }, S.cacheNote) : null,
       firstBlocked ? h('p', { class: 'warn', role: 'alert' }, S.vbaBlocked(firstBlocked[0], errorMessage(firstBlocked[1][0].code, firstBlocked[1][0]))) : null,
+      structure.length ? h('div', { class: 'note structure-note' }, h('p', null, S.structure.title(structure.length)), h('ul', { class: 'structure-list' }, ...structure.map((p) => h('li', null, `${p.item.name}: ${S.problem[p.code] ? S.problem[p.code](p.args) : p.code}`)))) : null,
       signed ? h('p', { class: 'warn' }, S.signedNote) : null,
       signed ? h('label', { class: 'check', for: 'dl-ack' }, ack, S.understand) : null,
       msg,
@@ -869,7 +974,7 @@ export class App {
         pop.close();
         this.openChanges();
       } }, S.reviewChanges), go));
-    const pop = popover(this.downloadBtn, content, null, S.download);
+    const pop = popover(this.changesSplit, content, null, S.download);
     ack.addEventListener('change', () => {
       go.disabled = !ack.checked || qn + mn === 0 || blocked.size > 0;
     });
@@ -918,7 +1023,22 @@ export class App {
   }
 
   openChanges() {
-    changesDialog(this.session.changes(), {
+    const changes = this.session.changes();
+    const names = new Set([...changes.queries.keys(), ...changes.modules.keys()]);
+    const moduleKind = (n) => {
+      const m = this.session.module(n);
+      return m && (m.kind === 'standard' || m.kind === 'class') ? m.kind : 'document';
+    };
+    const problems = (this.ws ? this.ws.problemRows : []).filter((p) => names.has(p.item.name) && (p.severity === 'error' || p.severity === 'warning'));
+    if (this.ws) {
+      const seen = new Set(problems.map((p) => `${p.code}:${p.item.name}:${p.line}`));
+      for (const p of this.ws.structureRows(this.session.moduleEdits)) {
+        if (names.has(p.item.name) && !seen.has(`${p.code}:${p.item.name}:${p.line}`)) problems.push(p);
+      }
+    }
+    changesDialog(changes, {
+      summaries: summariesFor(changes, moduleKind),
+      problems,
       onRevertAll: async () => {
         const n = this.session.editCount;
         const ok = await confirmDialog({ title: S.revertAllTitle, body: S.revertAllBody(n), confirmLabel: S.revertAll });
@@ -974,7 +1094,7 @@ export class App {
         this.settings.csvGuard = v;
       } }
     ];
-    menu(this.exportBtn, entries);
+    menu(this.changesSplit, entries);
   }
 
   saveCode(item) {

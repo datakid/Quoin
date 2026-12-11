@@ -231,13 +231,6 @@ export function nullable(t) {
   return c;
 }
 
-export function nonNullable(t) {
-  if (!t.nullable || t.name === 'any' || t.name === 'null') return t;
-  const c = new MType(t.tk, t);
-  c.nullable = false;
-  return c;
-}
-
 export function mkDate(days) {
   return { k: 'date', days };
 }

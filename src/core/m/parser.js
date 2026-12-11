@@ -762,13 +762,4 @@ class Parser {
   }
 }
 
-export function tryParse(text) {
-  try {
-    return { ast: parseExpressionText(text), error: null };
-  } catch (e) {
-    if (e instanceof MParseError) return { ast: null, error: e };
-    throw e;
-  }
-}
-
 export { FACETS, MType };

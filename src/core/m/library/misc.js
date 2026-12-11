@@ -1,6 +1,6 @@
-import { MRecord, MList, MTable, MFunction, MType, force, cell, expressionError, kindOf, T, FACETS, prim, listOf, typeOfValue, conforms, valuesEqual, compareValues, tableFromRows, nullable, typeName } from '../values.js';
+import { MRecord, MList, MTable, MFunction, MType, force, cell, expressionError, T, FACETS, prim, listOf, typeOfValue, conforms, valuesEqual, compareValues, tableFromRows, nullable, typeName } from '../values.js';
 import { RT } from '../runtime.js';
-import { LIB, def, defGetter, defType, defValue, facetType, asRecord, asList, asText, asFn, asTable, call, isNull, textList, unsupported } from './core.js';
+import { def, defGetter, defType, defValue, facetType, asRecord, asList, asText, asFn, asTable, call, isNull, textList, unsupported } from './core.js';
 import { currentCulture, cultureArg, convertToType, toText, toNumber, toLogical, parseDateText } from '../convert.js';
 import { parseNumberText } from '../culture.js';
 import { cannotConvert } from '../eval.js';

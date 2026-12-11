@@ -29,9 +29,22 @@ const names = (project) => project.modules.map((m) => m.name);
 const workbooks = files.filter((f) => /\.(xlsx|xlsm)$/i.test(f.name));
 const bins = files.filter((f) => /^xw_vbaProject\d+\.bin$/i.test(f.name));
 const opened = await Promise.all(workbooks.map(async (f) => ({ f, wb: await open(f) })));
-const queryFiles = opened.filter(({ wb }) => wb && wb.mashup && !wb.mashup.error && !wb.warnings.length).map(({ f }) => f);
+const queryFiles = opened.filter(({ wb }) => wb && wb.mashup && !wb.mashup.error && !wb.warnings.length && !checkSection(wb.mashup.section.text)).map(({ f }) => f);
+const unparsedFiles = opened.filter(({ wb }) => wb && wb.mashup && !wb.mashup.error && !wb.warnings.length && checkSection(wb.mashup.section.text)).map(({ f }) => f);
 const macroFiles = opened.filter(({ wb }) => wb && wb.vba && wb.vba.project && wb.vba.project.writable).map(({ f }) => f);
 const binFiles = bins.filter((f) => readVbaProject(read(f)).writable);
+
+for (const f of unparsedFiles) {
+  test(`corpus: ${f.name}: a workbook that already holds a query that does not parse is refused for any query change`, async () => {
+    const wb = await open(f);
+    const add = emptyChangeSet();
+    add.queries.add.set('Corpus Added', NEW_M);
+    await assert.rejects(() => applyChangeSet(wb, add, { now: NOW, checkSection }), (e) => e.code === 'm.parse' && e.part === wb.mashup.part);
+    const replace = emptyChangeSet();
+    replace.queries.replace.set(wb.queries[0].name, `${wb.queries[0].original}\n// corpus`);
+    await assert.rejects(() => applyChangeSet(wb, replace, { now: NOW, checkSection }), (e) => e.code === 'm.parse');
+  });
+}
 
 test('corpus: the fixtures are found', () => {
   assert.ok(queryFiles.length >= 8);

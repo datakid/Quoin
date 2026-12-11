@@ -152,10 +152,12 @@ export function stepsOf(exprText, baseOffset = 0, { members = null } = {}) {
     void rest;
   });
   const bodyRef = letNode.body.t === 'Identifier' && names.has(letNode.body.name) ? letNode.body.name : null;
+  const bodyRefs = freeRefs(letNode.body).filter((r) => names.has(r.name)).map((r) => ({ name: r.name, start: r.start, end: r.end }));
   for (const st of steps) {
     st.consumers = steps.filter((o) => o.refs.some((r) => r.name === st.name)).map((o) => o.name);
     st.bodyUses = bodyRef === st.name;
-    st.bypassed = st.index > 0 && st.linear && st.consumers.length === 0 && !st.bodyUses;
+    st.bodyReads = bodyRefs.some((r) => r.name === st.name);
+    st.bypassed = st.index > 0 && st.linear && st.consumers.length === 0 && !st.bodyReads;
   }
   steps.forEach((st, i) => {
     let j = i - 1;
@@ -167,7 +169,7 @@ export function stepsOf(exprText, baseOffset = 0, { members = null } = {}) {
     shape,
     params,
     steps,
-    body: { span: { start: letNode.body.start, end: letNode.body.end }, ref: bodyRef },
+    body: { span: { start: letNode.body.start, end: letNode.body.end }, ref: bodyRef, refs: bodyRefs },
     layout: { letStart: letNode.start, letEnd: letTok ? letTok.end : letNode.start + 3, inStart: inTok ? inTok.start : letNode.body.start, inEnd: inTok ? inTok.end : letNode.body.start },
     error: null
   };

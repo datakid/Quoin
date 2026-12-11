@@ -156,12 +156,6 @@ export async function readSource(wb, source) {
   return { columns: Array.from({ length: width }, (_, i) => `Column${i + 1}`), rows: grid };
 }
 
-export async function readCachedQueryTable(wb, query) {
-  if (query.load.kind !== 'table') return null;
-  const table = wb.tables.find((t) => t.displayName === query.load.tableName && t.sheet === query.load.sheet);
-  return table ? readTable(wb, table) : null;
-}
-
 export { readRelationships };
 
 export async function readUsedGrid(wb, sheetName) {

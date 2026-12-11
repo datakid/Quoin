@@ -35,11 +35,3 @@ export function serialToParts(serial, date1904) {
     second: d.getUTCSeconds() + d.getUTCMilliseconds() / 1000
   };
 }
-
-export function serialToEpochMs(serial, date1904) {
-  const days = Math.floor(serial);
-  let base;
-  if (date1904) base = Date.UTC(1904, 0, 1);
-  else base = days < 61 ? Date.UTC(1899, 11, 31) : Date.UTC(1899, 11, 30);
-  return base + Math.round(serial * 86400000);
-}

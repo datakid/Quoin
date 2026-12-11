@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-11 at c01df80
-Milestone: Guardian takeover (the original beta agent is out about four days): guard, the 22 integration specs and the 29 writer specs read on `fable` c01df80 (in progress: `ci` and `browsers` on c1f3e5a and c01df80 still running when written)
-Last green commit on my branch: c01df80
-Next action: read `ci` 48878019314 and 48878064240 and `browsers` 48878019231 when they finish, report engine-only failures and whether the four timing failures are gone; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`
+Updated: 2026-12-11 at c3fe7cf
+Milestone: Guardian takeover (the original beta agent is out about four days): guard, the 22 integration specs and the 29 writer specs read on `fable` c01df80; `ci` 48878064240 on c01df80 fails only in the `Browser tests` step with 67 failed (the integrator reads them as the 67 screenshot comparisons, f807fc1), lint and unit steps pass; the log is on a host this sandbox cannot reach, so I read counts from the annotations only (in progress: `browsers` 48878019231 on c1f3e5a)
+Last green commit on my branch: 6c34579
+Next action: read `browsers` 48878019231 (Firefox and WebKit) when it finishes and report engine-only failures with title and error; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`
 Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (`ownership.json` rows for the Guardian files, the merge of `fable-writer`)
 Uncommitted work: none
 

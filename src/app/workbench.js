@@ -782,6 +782,14 @@ export class Workbench {
     this.renamePop = null;
   }
 
+  flushSteps() {
+    clearTimeout(this.stepsTimer);
+    this.stepsTimer = null;
+    this.refreshSteps();
+    this.refreshOutline();
+    this.paintStatuses();
+  }
+
   refreshSteps(focusName = null) {
     if (!this.item || this.item.type !== 'query') {
       this.stepsPanel.render(null);
@@ -1326,6 +1334,7 @@ export class Workbench {
   async runSteps(upTo) {
     const item = this.item;
     if (!item || item.type !== 'query' || this.runner.running) return;
+    if (this.stepsTimer) this.flushSteps();
     const runText = this.editor.getText();
     const model = stepsOf(runText, 0);
     if (model.shape !== 'let') return;
@@ -2133,11 +2142,7 @@ export class Workbench {
     this.stepResults = new Map();
     clearTimeout(this.stepsTimer);
     if (this.item) this.lastRunErrors.delete(this.item.name);
-    this.stepsTimer = setTimeout(() => {
-      this.refreshSteps();
-      this.refreshOutline();
-      this.paintStatuses();
-    }, 150);
+    this.stepsTimer = setTimeout(() => this.flushSteps(), 150);
     this.scheduleProblems(300);
     clearTimeout(this.liveTimer);
     if (this.item.type === 'query') this.liveTimer = setTimeout(() => this.checkLive(text), 250);
@@ -2247,6 +2252,7 @@ export class Workbench {
   async run(step) {
     const item = this.item;
     if (!item || item.type !== 'query' || this.runner.running) return;
+    if (this.stepsTimer) this.flushSteps();
     const s = this.session;
     this.lastStep = step || null;
     const token = ++this.runToken;

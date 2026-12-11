@@ -222,7 +222,8 @@ test('T-WB-11: sort by name orders the list and the sort is off while searching'
   await expect(page.getByLabel('Sort by')).toBeDisabled();
 });
 
-test('T-WB-11: the palette offers the five selection actions on the current selection', async ({ page }) => {
+test('T-WB-11: the palette offers the five selection actions on the current selection', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await openMany(page);
   await item(page, 'Staging_05').click();
   await item(page, 'Sales_Clean').click({ modifiers: ['Control'] });

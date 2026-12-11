@@ -66,7 +66,7 @@ Where the merged head stands (`c1f3e5a` or later on `origin/fable`):
 - lint 0 findings; unit 2746 of 2746 once oletools, olefile, openpyxl and LibreOffice are installed (`pip install --break-system-packages oletools olefile openpyxl`, LibreOffice from the package manager);
 - all 22 integration specs and the Writer's 29 specs pass on Chromium;
 - the full Chromium run passes apart from the screenshot specs, which wait on the human's baselines;
-- CI on `fable` fails only the 67 screenshot comparisons plus the four timing failures fixed in `c1f3e5a`; read the next CI run to confirm those four are gone, and say so here.
+- CI on `fable` at `c01df80`: 757 passed, 2 skipped, 67 failed, and all 67 are screenshot comparisons that wait on the human's baselines. The four timing failures fixed in `c1f3e5a` are gone.
 
 Open for the Guardian:
 1. Make `scripts/guard-tests.mjs` accept the merge's deliberate moves, each as a reviewed line in `approved-changes.txt` and never as a silent exception: `src/ui/select-menu.js` and `src/app/workspace.js` removed on purpose (X2, X8); the `find.` to `findDialog.` string-key move; the renamed and superseded tests in `proposed-approvals.md`. The human pastes the lines he accepts; do not paste for him.

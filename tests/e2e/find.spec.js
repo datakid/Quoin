@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, openApp, loadFile } from './helpers.js';
+import { ext, openApp, loadFile, choose } from './helpers.js';
 
 async function open(page) {
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -85,7 +85,7 @@ test('T-WB-21: replacing works across queries and macros and the palette offers 
   await expect(dlg(page)).toBeVisible();
   await page.locator('.find-input').nth(0).fill('InputText');
   await expect(dlg(page).locator('.find-item', { hasText: 'Sheet1' })).toBeVisible();
-  await dlg(page).locator('select').selectOption('modules');
+  await choose(page, dlg(page).locator('.choice'), 'modules');
   await expect(dlg(page).locator('.find-item', { hasText: 'RawInput' })).toHaveCount(0);
   await expect(dlg(page).locator('.find-item', { hasText: 'Sheet1' })).toBeVisible();
 });
@@ -95,7 +95,7 @@ test('T-WB-21: the selection scope limits find to the navigator selection', asyn
   await page.locator('[role=treeitem][data-name="FinalTable"]').click();
   await page.locator('[role=treeitem][data-name="RawInput"]').click({ modifiers: ['Control'] });
   await page.keyboard.press('Control+Shift+f');
-  await dlg(page).locator('select').selectOption('selection');
+  await choose(page, dlg(page).locator('.choice'), 'selection');
   await page.locator('.find-input').first().fill('RawInput');
   await expect(dlg(page).locator('.find-item')).toHaveCount(2);
   await expect(dlg(page).locator('.find-item', { hasText: 'RawInput' })).toBeVisible();

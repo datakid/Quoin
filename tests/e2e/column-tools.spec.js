@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, openApp, loadFile, item, editor } from './helpers.js';
+import { ext, openApp, loadFile, item, editor, choose } from './helpers.js';
 
 const QUERY = [
   'let',
@@ -37,7 +37,7 @@ async function filterByCondition(page, column, op, value) {
   await menuItem(page, column, 'Filter…');
   const dlg = page.getByRole('dialog', { name: `Filter ${column}` });
   await dlg.getByRole('radio', { name: 'Condition' }).check();
-  await dlg.locator('select').selectOption({ label: op });
+  await choose(page, dlg.locator('.choice'), { label: op });
   if (value !== null) await dlg.getByLabel('Value', { exact: true }).fill(value);
   await dlg.getByRole('button', { name: 'Filter the view' }).click();
   await expect(dlg).toBeHidden();
@@ -102,7 +102,7 @@ test('T-WB-16: applying a values filter with nothing ticked says so and keeps th
   await menuItem(page, 'Age', 'Filter…');
   const ages = page.getByRole('dialog', { name: 'Filter Age' });
   await ages.getByRole('radio', { name: 'Condition' }).check();
-  await ages.locator('select').selectOption({ label: 'is greater than' });
+  await choose(page, ages.locator('.choice'), { label: 'is greater than' });
   await ages.getByLabel('Value', { exact: true }).fill('abc');
   await ages.getByRole('button', { name: 'Filter the view' }).click();
   await expect(ages).toBeVisible();
@@ -161,8 +161,8 @@ test('T-WB-16: Add as a step shows the exact M, inserts it after the shown step,
   expect(viewRows.length).toBe(3);
   await menuItem(page, 'City', 'Add as a step…');
   const dlg = page.getByRole('dialog', { name: 'Add a step for City' });
-  await dlg.locator('select').first().selectOption({ label: 'Filter rows' });
-  await dlg.locator('select').nth(1).selectOption({ label: 'equals' });
+  await choose(page, dlg.locator('.choice').first(), { label: 'Filter rows' });
+  await choose(page, dlg.locator('.choice').nth(1), { label: 'equals' });
   await dlg.getByLabel('Value', { exact: true }).fill('Oslo');
   await expect(dlg.getByLabel('M for the new step')).toHaveValue('Table.SelectRows(Typed, each [City] = "Oslo")');
   await expect(dlg.getByLabel('Step name')).toHaveValue('Filtered Rows');
@@ -182,7 +182,7 @@ test('T-WB-16: the generated M can be edited before it is inserted, and a step n
   await setup(page);
   await menuItem(page, 'Age', 'Add as a step…');
   const dlg = page.getByRole('dialog', { name: 'Add a step for Age' });
-  await dlg.locator('select').first().selectOption({ label: 'Sort descending' });
+  await choose(page, dlg.locator('.choice').first(), { label: 'Sort descending' });
   await expect(dlg.getByLabel('M for the new step')).toHaveValue('Table.Sort(Typed, {{"Age", Order.Descending}})');
   await dlg.getByLabel('M for the new step').fill('Table.Sort(Typed, {{"Age", Order.Descending}, {"Name", Order.Ascending}})');
   await expect(dlg.getByRole('button', { name: 'Use the generated code' })).toBeVisible();
@@ -201,11 +201,11 @@ test('T-WB-16: rename and change type generate the right M', async ({ page }) =>
   await setup(page);
   await menuItem(page, 'Name', 'Add as a step…');
   const dlg = page.getByRole('dialog', { name: 'Add a step for Name' });
-  await dlg.locator('select').first().selectOption({ label: 'Rename this column' });
+  await choose(page, dlg.locator('.choice').first(), { label: 'Rename this column' });
   await dlg.getByLabel('New name').fill('Student');
   await expect(dlg.getByLabel('M for the new step')).toHaveValue('Table.RenameColumns(Typed, {{"Name", "Student"}})');
-  await dlg.locator('select').first().selectOption({ label: 'Change type' });
-  await dlg.getByLabel('Type', { exact: true }).selectOption({ label: 'Text' });
+  await choose(page, dlg.locator('.choice').first(), { label: 'Change type' });
+  await choose(page, dlg.getByLabel('Type', { exact: true }), { label: 'Text' });
   await expect(dlg.getByLabel('M for the new step')).toHaveValue('Table.TransformColumnTypes(Typed, {{"Name", type text}})');
   await dlg.getByRole('button', { name: 'Cancel' }).click();
   await expect(dlg).toBeHidden();

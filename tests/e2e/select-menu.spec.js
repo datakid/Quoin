@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { ext, openApp, loadFile, openSettings, editor } from './helpers.js';
 
-const group = (page) => page.locator('select[aria-label="Group by"]');
-const sort = (page) => page.locator('select[aria-label="Sort by"]');
-const list = (page) => page.locator('.select-list');
-const options = (page) => page.locator('.select-list [role=option]');
-const active = (page) => page.locator('.select-list .is-active .select-text');
+const group = (page) => page.getByRole('combobox', { name: 'Group by' });
+const sort = (page) => page.getByRole('combobox', { name: 'Sort by' });
+const list = (page) => page.locator('.choice-list');
+const options = (page) => page.locator('.choice-list [role=option]');
+const active = (page) => page.locator('.choice-list .is-active');
 
 async function ready(page, width = 1400, height = 900) {
   await page.setViewportSize({ width, height });
@@ -31,13 +31,13 @@ test('T-I-05: a click opens our own list with the options of the select, marks t
   await expect(list(page)).toHaveAttribute('role', 'listbox');
   await expect(list(page)).toHaveAttribute('aria-label', 'Group by');
   await expect(options(page)).toHaveCount(5);
-  await expect(options(page).filter({ has: page.locator('.select-check', { hasText: '\u2713' }) })).toHaveText(/Folder/);
-  await expect(page.locator('.select-list [aria-selected=true]')).toHaveCount(1);
+  await expect(options(page).and(page.locator('[aria-selected=true]'))).toHaveText(/Folder/);
+  await expect(page.locator('.choice-list [aria-selected=true]')).toHaveCount(1);
   await expect(group(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(group(page)).toHaveAttribute('aria-haspopup', 'listbox');
   await options(page).filter({ hasText: 'Layer' }).click();
   await expect(list(page)).toHaveCount(0);
-  await expect(group(page)).toHaveValue('layer');
+  await expect(group(page)).toHaveJSProperty('value', 'layer');
   await expect(group(page)).toHaveAttribute('aria-expanded', 'false');
   expect(await group(page).getAttribute('data-events')).toBe('input;change;');
   await expect(group(page)).toBeFocused();
@@ -50,7 +50,7 @@ test('T-I-05: the keyboard opens the list with Enter, Space or Alt+Down, moves w
   await page.keyboard.press('Enter');
   await expect(list(page)).toBeVisible();
   const id = await sort(page).getAttribute('aria-activedescendant');
-  expect(id).toMatch(/^select-list-\d+-\d+$/);
+  expect(id).toMatch(/-option-\d+$/);
   await expect(page.locator(`#${id}`)).toHaveClass(/is-active/);
   await expect(active(page)).toHaveText('File order');
   await page.keyboard.press('ArrowDown');
@@ -65,12 +65,12 @@ test('T-I-05: the keyboard opens the list with Enter, Space or Alt+Down, moves w
   await expect(active(page)).toHaveText('Rows');
   await page.keyboard.press('Enter');
   await expect(list(page)).toHaveCount(0);
-  await expect(sort(page)).toHaveValue('rows');
+  await expect(sort(page)).toHaveJSProperty('value', 'rows');
   await page.keyboard.press(' ');
   await expect(list(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(list(page)).toHaveCount(0);
-  await expect(sort(page)).toHaveValue('rows');
+  await expect(sort(page)).toHaveJSProperty('value', 'rows');
   await page.keyboard.press('Alt+ArrowDown');
   await expect(list(page)).toBeVisible();
   await page.keyboard.press('Alt+ArrowUp');
@@ -91,7 +91,7 @@ test('T-I-05: typing jumps to the option that starts with the typed letters, and
   await expect(active(page)).toHaveText('Name');
   await page.keyboard.press('Tab');
   await expect(list(page)).toHaveCount(0);
-  await expect(sort(page)).toHaveValue('name');
+  await expect(sort(page)).toHaveJSProperty('value', 'name');
   await expect(sort(page)).not.toBeFocused();
 });
 
@@ -102,7 +102,7 @@ test('T-I-05: a click outside closes the list without a change and a click on th
   await expect(list(page)).toBeVisible();
   await editor(page).click();
   await expect(list(page)).toHaveCount(0);
-  await expect(group(page)).toHaveValue('folder');
+  await expect(group(page)).toHaveJSProperty('value', 'folder');
   await group(page).click();
   await expect(list(page)).toBeVisible();
   await group(page).click();
@@ -129,7 +129,7 @@ test('T-I-05: hovering an option highlights it, a disabled option cannot be chos
   await expect(options(page).nth(3)).toHaveAttribute('aria-disabled', 'true');
   await options(page).nth(3).click({ force: true });
   await expect(list(page)).toBeVisible();
-  await expect(group(page)).toHaveValue('folder');
+  await expect(group(page)).toHaveJSProperty('value', 'folder');
   await page.keyboard.press('Escape');
   await group(page).evaluate((el) => {
     el.disabled = true;
@@ -140,25 +140,25 @@ test('T-I-05: hovering an option highlights it, a disabled option cannot be chos
 
 test('T-I-05: programmatic selection still works on the native select and never opens the list', async ({ page }) => {
   await ready(page);
-  await group(page).selectOption('layer');
-  await expect(group(page)).toHaveValue('layer');
+  await group(page).evaluate((el) => { el.value = 'layer'; });
+  await expect(group(page)).toHaveJSProperty('value', 'layer');
   await expect(list(page)).toHaveCount(0);
-  await page.getByLabel('Sort by').selectOption('name');
-  await expect(sort(page)).toHaveValue('name');
+  await page.getByLabel('Sort by').evaluate((el) => { el.value = 'name'; });
+  await expect(sort(page)).toHaveJSProperty('value', 'name');
 });
 
 test('T-I-05: inside a dialog the list is part of the dialog, Escape closes only the list, a choice applies and the dialog stays open', async ({ page }) => {
   await ready(page);
   await openSettings(page);
   await page.locator('#set-theme').click();
-  await expect(page.locator('dialog .select-list')).toBeVisible();
-  await expect(page.locator('body > .select-list')).toHaveCount(0);
+  await expect(page.locator('dialog .choice-list')).toBeVisible();
+  await expect(page.locator('body > .choice-list')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(list(page)).toHaveCount(0);
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.locator('#set-theme').click();
   await options(page).filter({ hasText: 'Dark' }).click();
-  await expect(page.locator('#set-theme')).toHaveValue('dark');
+  await expect(page.locator('#set-theme')).toHaveJSProperty('value', 'dark');
   await expect(page.locator('dialog[open]')).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -188,5 +188,5 @@ test('T-I-05: opening a second select closes the first and leaves one list in th
   await expect(list(page)).toHaveAttribute('aria-label', 'Sort by');
   await expect(group(page)).toHaveAttribute('aria-expanded', 'false');
   await page.keyboard.press('Escape');
-  await expect(page.locator('body > .select-list, dialog .select-list')).toHaveCount(0);
+  await expect(page.locator('body > .choice-list, dialog .choice-list')).toHaveCount(0);
 });

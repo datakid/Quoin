@@ -8,7 +8,7 @@ import { readZip } from '../../src/core/zip-read.js';
 import { Package } from '../../src/core/opc.js';
 import { indexWorkbook } from '../../src/batch/index/file-index.js';
 import { REPORT_COLUMNS } from '../../src/batch/execute/collect.js';
-import { ext, fx, openApp, loadFile, dropTree, waitForSet, item, editor, runButton, downloadButton, status, saveDownload, skipOnEngines } from './helpers.js';
+import { ext, fx, openApp, loadFile, dropTree, waitForSet, item, editor, runButton, openDownload, status, saveDownload, skipOnEngines } from './helpers.js';
 import { NEW_M, inject, give, openSet, previewButton, getButton, matrix, zipOf, csvOf, b64 } from './fable-batch.js';
 import { root } from '../unit/helpers.js';
 
@@ -76,7 +76,7 @@ const differingParts = async (before, after) => {
 };
 
 const saveEdited = async (page, testInfo, file) => {
-  await downloadButton(page).click();
+  await openDownload(page);
   const target = join(testInfo.outputPath('dl'), file);
   await saveDownload(page, page.locator('.popover .btn-primary'), target);
   return readFileSync(target);
@@ -366,7 +366,7 @@ test('integration 10: the acceptance beats of the workbench hold when the workbo
   const rowProblem = page.locator('.problems-panel .problem-row', { hasText: 'Missing' });
   await expect(rowProblem).toContainText('RawInput');
   await expect(rowProblem).toContainText('is not a query, a step or a library function');
-  await downloadButton(page).click();
+  await openDownload(page);
   await expect(page.getByRole('button', { name: 'Review changes' })).toBeVisible();
   await page.keyboard.press('Escape');
   expect(external()).toEqual([]);

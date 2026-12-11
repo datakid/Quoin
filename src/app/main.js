@@ -12,7 +12,6 @@ import { stepsOf } from '../core/wb/steps.js';
 import { summariesFor } from './change-summary.js';
 import { settingsDialog, shortcutsDialog, detailsDialog, changesDialog, confirmDialog, menu, popover } from '../ui/dialogs.js';
 import { Session } from './session.js';
-import { Workbench } from './workbench.js';
 import { PRESET_ORDER } from '../core/wb/layout-presets.js';
 import { queryFile, moduleFile, zipFiles, sanitizeFileName } from '../core/export/files.js';
 import { QuoinError } from '../core/errors.js';
@@ -788,6 +787,7 @@ export class App {
       return;
     }
     if (this.session.editCount > 0 && !(await confirmDialog({ title: S.discardTitle, body: S.discardBody(this.session.editCount), confirmLabel: S.discard }))) return;
+    const workbench = import('./workbench.js');
     const next = new Session();
     this.status.set({ run: null, compare: null, note: '', edits: 0, counts: '', alertText: '' });
     try {
@@ -798,6 +798,7 @@ export class App {
       return;
     }
     next.sourceHandle = handlePromise ? await handlePromise : null;
+    const { Workbench } = await workbench;
     this.session = next;
     this.settings = { ...this.settings };
     if (this.ws) this.ws.runner.stop({ type: 'result', status: 'cancelled' });

@@ -1276,10 +1276,16 @@ dialog h2 {
 }
 
 @media (max-width: 699px) {
-  .wordmark,
-  .dl-count,
   .file-meta {
     display: none;
+  }
+  .wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .topbar {
     gap: var(--s-2);
@@ -1659,16 +1665,6 @@ dialog.palette {
 .palette-status {
   padding: var(--s-2) var(--s-5) var(--s-3);
   border-top: 1px solid var(--line);
-}
-
-.palette-button .kbd {
-  margin-left: var(--s-2);
-  padding: 0 var(--s-1);
-  border: 1px solid var(--line);
-  border-radius: var(--r-1);
-  color: var(--ink-3);
-  font-family: var(--font-code);
-  font-size: var(--t-2xs);
 }
 
 .inspector {

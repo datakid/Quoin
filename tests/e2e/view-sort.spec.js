@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, openApp, loadFile, item, editor } from './helpers.js';
+import { ext, openApp, loadFile, item, editor, chooseText } from './helpers.js';
 
 const QUERY = [
   'let',
@@ -69,7 +69,7 @@ test('T-WB-16c: Add as steps puts a sort step between the filter and the hidden 
   await menuItem(page, 'City', 'Filter\u2026');
   const dlg = page.getByRole('dialog', { name: 'Filter City' });
   await dlg.getByRole('radio', { name: 'Condition' }).check();
-  await dlg.locator('select').selectOption({ label: 'equals' });
+  await chooseText(page, dlg.locator('.choice'), 'equals');
   await dlg.getByLabel('Value', { exact: true }).fill('Oslo');
   await dlg.getByRole('button', { name: 'Filter the view' }).click();
   await menuItem(page, 'Age', 'Sort descending');

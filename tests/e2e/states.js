@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { ext, fx, loadFile, item, editor, runButton, openSettings, openExport } from './helpers.js';
+import { ext, fx, loadFile, item, editor, runButton, openSettings, openExport, choose, chooseText } from './helpers.js';
 
 export async function pick(page, name) {
   const toggle = page.locator('.rail-toggle');
@@ -120,7 +120,7 @@ export const STATES = [
       const toggle = page.locator('.rail-toggle');
       if (await toggle.isVisible()) await toggle.click();
       const group = page.getByRole('combobox', { name: 'Group by' });
-      if (await group.isVisible()) await group.selectOption('layer');
+      if (await group.isVisible()) await choose(page, group, 'layer');
       await page.getByRole('searchbox', { name: 'Search queries' }).fill('sales');
       await page.waitForTimeout(200);
     }
@@ -168,7 +168,7 @@ export const STATES = [
       await page.getByRole('menuitem', { name: 'Filter\u2026' }).click();
       const dlg = page.getByRole('dialog', { name: 'Filter City' });
       await dlg.getByRole('radio', { name: 'Condition' }).check();
-      await dlg.locator('select').selectOption({ label: 'equals' });
+      await chooseText(page, dlg.locator('.choice'), 'equals');
       await dlg.getByLabel('Value', { exact: true }).fill('Oslo');
       await dlg.getByRole('button', { name: 'Filter the view' }).click();
       await expect(page.locator('.chip.view')).toBeVisible();
@@ -256,7 +256,7 @@ export const STATES = [
       await loadFile(page, ext('pq_vba_complex.xlsm'));
       await openSettings(page);
       await page.locator('#set-density').click();
-      await expect(page.locator('dialog .select-list')).toBeVisible();
+      await expect(page.locator('dialog .choice-list')).toBeVisible();
     }
   }
 ];

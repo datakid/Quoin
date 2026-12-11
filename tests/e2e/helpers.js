@@ -196,3 +196,9 @@ export async function choose(page, trigger, value) {
   await button.click();
   await page.locator(`.choice-list [role="option"][data-value="${value}"]`).click();
 }
+
+export async function chooseText(page, trigger, text) {
+  const button = typeof trigger === 'string' ? page.locator(trigger) : trigger;
+  await button.click();
+  await page.locator('.choice-list').getByRole('option', { name: text, exact: true }).click();
+}

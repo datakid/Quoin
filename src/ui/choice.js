@@ -50,6 +50,9 @@ export function choice({ id, label, options, value, onChange }) {
   let typed = '';
   let typedTimer = 0;
   let dialog = null;
+  const gone = new MutationObserver(() => {
+    if (!button.isConnected) close();
+  });
 
   const text = h('span', { class: 'choice-text' }, entries[current] ? entries[current].text : '');
   const button = h('button', { id, type: 'button', class: 'choice', role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': false }, text, h('span', { class: 'choice-mark', 'aria-hidden': 'true' }));
@@ -98,6 +101,7 @@ export function choice({ id, label, options, value, onChange }) {
     document.removeEventListener('pointerdown', away, true);
     document.removeEventListener('scroll', onScroll, true);
     window.removeEventListener('resize', close);
+    gone.disconnect();
     if (dialog) dialog.removeEventListener('cancel', guardCancel);
     dialog = null;
   }
@@ -108,6 +112,7 @@ export function choice({ id, label, options, value, onChange }) {
     close();
     paint();
     if (changed) {
+      button.dispatchEvent(new Event('input', { bubbles: true }));
       button.dispatchEvent(new Event('change', { bubbles: true }));
       if (onChange) onChange(entries[current].value);
     }
@@ -141,6 +146,7 @@ export function choice({ id, label, options, value, onChange }) {
     document.addEventListener('pointerdown', away, true);
     document.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', close);
+    gone.observe(document.body, { childList: true, subtree: true });
   }
 
   const move = (to) => {
@@ -182,7 +188,13 @@ export function choice({ id, label, options, value, onChange }) {
       else open();
       return;
     }
-    if (k === 'ArrowUp' && ev.altKey && list) {
+    if (k === 'F4') {
+      ev.preventDefault();
+      if (list) pick(active);
+      else open();
+      return;
+    }
+    if ((k === 'ArrowUp' || k === 'ArrowDown') && ev.altKey && list) {
       ev.preventDefault();
       pick(active);
       return;

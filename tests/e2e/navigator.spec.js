@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openApp, fx } from './helpers.js';
+import { openApp, fx, choose } from './helpers.js';
 
 const rows = (page) => page.locator('.nav-list [role=treeitem][data-name]');
 const item = (page, name) => page.locator(`.nav-list [role=treeitem][data-name="${name}"]`);
@@ -63,7 +63,7 @@ test('T-WB-11: step: finds queries that have a step of that name', async ({ page
 
 test('T-WB-11: group by layer gives Sources, Staging and Outputs with counts, and a group collapses', async ({ page }) => {
   await openMany(page);
-  await page.getByLabel('Group by').selectOption('layer');
+  await choose(page, page.getByLabel('Group by'), 'layer');
   const heads = page.locator('.nav-list [role=treeitem][data-group]');
   await expect(heads.first()).toContainText('Sources');
   await expect(heads.first()).toHaveAttribute('aria-expanded', 'true');
@@ -214,7 +214,7 @@ test('T-WB-11: the row menu reverts the selected edited queries', async ({ page 
 
 test('T-WB-11: sort by name orders the list and the sort is off while searching', async ({ page }) => {
   await openMany(page);
-  await page.getByLabel('Sort by').selectOption('name');
+  await choose(page, page.getByLabel('Sort by'), 'name');
   const names = await rows(page).evaluateAll((els) => els.slice(0, 5).map((e) => e.dataset.name));
   const sorted = [...names].sort((a, b) => a.localeCompare(b));
   expect(names).toEqual(sorted);

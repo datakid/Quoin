@@ -239,6 +239,7 @@ function buildView({ app, data, settings, fmt, context, trigger, host }) {
   }
 
   function onKey(ev) {
+    if (ev.key === 'Escape' && document.querySelector('.choice[aria-expanded="true"]')) return;
     if (ev.key === 'Escape') {
       ev.stopPropagation();
       ev.preventDefault();

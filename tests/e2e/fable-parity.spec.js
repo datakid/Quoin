@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readZip } from '../../src/core/zip-read.js';
-import { ext, openApp, dropTree, waitForSet, item, editor, runButton, downloadButton, status, saveDownload, choose } from './helpers.js';
+import { ext, openApp, dropTree, waitForSet, item, editor, runButton, changesButton, openDownload, openExport, status, saveDownload, choose } from './helpers.js';
 
 const FILE = 'pq_vba_complex.xlsm';
 const OTHER = 'pq_simple.xlsx';
@@ -101,14 +101,14 @@ test('fable parity: the edited marker, revert one and revert all, with the same 
   const original = await editRaw(page);
   await expect(page.locator('[data-name=RawInput] .dot-edited')).toBeVisible();
   await expect(row(page, FILE).locator('.set-badge')).toHaveText('Edited');
-  await expect(downloadButton(page)).toHaveAccessibleName('Download — 1 change');
+  await expect(changesButton(page)).toHaveAccessibleName('Changes 1');
   await page.getByRole('button', { name: 'Revert' }).click();
   await expect(editor(page)).toHaveValue(original);
   await expect(page.locator('[data-name=RawInput] .dot-edited')).toHaveCount(0);
   await expect(row(page, FILE).locator('.set-badge')).toHaveText('Ready');
   await editRaw(page);
   await expect(row(page, FILE).locator('.set-badge')).toHaveText('Edited');
-  await downloadButton(page).click();
+  await openDownload(page);
   await page.getByRole('button', { name: 'Review changes' }).click();
   await page.locator('dialog[open]').getByRole('button', { name: 'Revert all' }).click();
   await page.locator('dialog[open]').getByRole('button', { name: 'Revert all' }).last().click();
@@ -118,14 +118,14 @@ test('fable parity: the edited marker, revert one and revert all, with the same 
 test('fable parity: Review changes lists the edit as a diff', async ({ page }) => {
   await enterFromSet(page);
   await editRaw(page);
-  await downloadButton(page).click();
+  await openDownload(page);
   await page.getByRole('button', { name: 'Review changes' }).click();
   const dlg = page.locator('dialog[open]');
   await expect(dlg.locator('.change-name')).toHaveText(['RawInput']);
   await dlg.locator('.change-item').first().locator('summary').click();
   await expect(dlg.locator('.diff-add .diff-text')).toHaveText('// note');
   await page.keyboard.press('Escape');
-  await expect(downloadButton(page)).toBeFocused();
+  await expect(page.locator('.topbar .changes-split')).toBeFocused();
 });
 
 test('fable parity: run a query, see the grid, the steps, and the comparison with Excel', async ({ page }) => {
@@ -147,7 +147,7 @@ test('fable parity: every export format works from a set', async ({ page }, test
   await runButton(page).click();
   await expect(page.locator('.grid-cell:not(.grid-index)').first()).toHaveText('HELLO WORLD!');
   const exportAs = async (label, file) => {
-    await page.getByRole('button', { name: 'Export' }).click();
+    await openExport(page);
     const target = join(testInfo.outputPath('exports'), file);
     const name = await saveDownload(page, page.getByRole('menuitem', { name: label }), target);
     return { name, body: readFileSync(target) };
@@ -195,7 +195,7 @@ test('fable parity: the theme choice applies and survives going back to the set'
 test('fable parity: download writes the edit and it reads back from the file', async ({ page }, testInfo) => {
   await enterFromSet(page);
   await editRaw(page);
-  await downloadButton(page).click();
+  await openDownload(page);
   const target = join(testInfo.outputPath('dl'), 'edited.xlsm');
   const name = await saveDownload(page, page.locator('.popover .btn-primary'), target);
   expect(name).toBe('pq_vba_complex (edited).xlsm');

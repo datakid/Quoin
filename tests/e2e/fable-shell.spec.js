@@ -137,7 +137,7 @@ test('fable shell: at 390 wide with a file open the file name stays inside its o
     return { left: r.left, right: r.right, width: r.width };
   });
   const name = await box('.file-name');
-  const search = await box('.palette-button');
+  const search = await box('.topbar .changes-split');
   expect(name.width).toBeGreaterThan(32);
   expect(name.right).toBeLessThanOrEqual(search.left);
   const spill = await page.locator('.file-name').evaluate((el) => [...el.children].filter((c) => c.getClientRects().length).map((c) => c.getBoundingClientRect().right - el.getBoundingClientRect().right));

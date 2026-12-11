@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, openApp, loadFile, downloadButton } from './helpers.js';
+import { ext, openApp, loadFile, changesButton } from './helpers.js';
 
 const settingsButton = (page) => page.getByRole('button', { name: 'Settings' });
 const tip = (page) => page.locator('.tooltip.tip');
@@ -50,14 +50,14 @@ test('T-NC-2 a tooltip also shows on keyboard focus, and Escape hides it without
 test('T-NC-3 the disabled-looking download button still explains itself, by hover and by keyboard', async ({ page }) => {
   await openApp(page);
   await loadFile(page, ext('pq_simple.xlsx'));
-  const dl = downloadButton(page);
+  const dl = changesButton(page);
   await expect(dl).toHaveAttribute('aria-disabled', 'true');
   await expect(dl).toHaveAttribute('data-tip', 'No changes yet.');
   await dl.hover();
   await expect(tip(page)).toHaveText('No changes yet.');
   await page.mouse.move(2, 2);
   await expect(tip(page)).toHaveCount(0);
-  await settingsButton(page).focus();
+  await page.locator('.topbar .palette-trigger').focus();
   await page.keyboard.press('Tab');
   await expect(dl).toBeFocused();
   await expect(tip(page)).toHaveText('No changes yet.');

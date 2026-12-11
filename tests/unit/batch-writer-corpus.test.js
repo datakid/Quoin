@@ -29,7 +29,7 @@ const names = (project) => project.modules.map((m) => m.name);
 const workbooks = files.filter((f) => /\.(xlsx|xlsm)$/i.test(f.name));
 const bins = files.filter((f) => /^xw_vbaProject\d+\.bin$/i.test(f.name));
 const opened = await Promise.all(workbooks.map(async (f) => ({ f, wb: await open(f) })));
-const queryFiles = opened.filter(({ wb }) => wb && wb.mashup && !wb.mashup.error && !wb.warnings.length).map(({ f }) => f);
+const queryFiles = opened.filter(({ wb }) => wb && wb.mashup && !wb.mashup.error && !wb.warnings.length && !checkSection(wb.mashup.section.text)).map(({ f }) => f);
 const macroFiles = opened.filter(({ wb }) => wb && wb.vba && wb.vba.project && wb.vba.project.writable).map(({ f }) => f);
 const binFiles = bins.filter((f) => readVbaProject(read(f)).writable);
 

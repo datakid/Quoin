@@ -47,3 +47,25 @@ For the human, one list:
 2. The approval lines in `proposed-approvals.md` (4 renames, `keyprefix: find. => findDialog.`, 3 superseded tests).
 3. The 40 baselines in `visual-pending.md` and `tests/fixtures/generators/build.js`, after the visual specs run on CI.
 4. Fast-forward `main` to `fable` once 1 to 3 are in and CI is green; tag `v3-pre-merge` first if wanted.
+
+## Takeover for the Guardian role (integrator, 2026-12-11)
+
+The beta agent is out for about four days (usage limit). A new agent takes the Guardian role in the meantime. Nothing about the plan changes. Read `MERGE_PLAN.md` revision 2 first, then this file, then `proposed-approvals.md` and `visual-pending.md`.
+
+Files the Guardian owns, as before: `scripts/guard-tests.mjs`, `docs/merge/**` other than this file's integrator sections, `tests/e2e/integration-v3.spec.js`. The integrator owns `src/app/**`, `src/ui/**` wiring and `styles/app.css`. The Writer owns the oracle tests and the writer specs. Work on `fable` and `fable-writer`; open no new branch and leave `beta` alone. Push access is set up by the human alone and is never written down: if a push fails, stop and tell him.
+
+Where the merged head stands (`c1f3e5a` or later on `origin/fable`):
+- lint 0 findings; unit 2746 of 2746 once oletools, olefile, openpyxl and LibreOffice are installed (`pip install --break-system-packages oletools olefile openpyxl`, LibreOffice from the package manager);
+- all 22 integration specs and the Writer's 29 specs pass on Chromium;
+- the full Chromium run passes apart from the screenshot specs, which wait on the human's baselines;
+- CI on `fable` fails only the 67 screenshot comparisons plus the four timing failures fixed in `c1f3e5a`; read the next CI run to confirm those four are gone, and say so here.
+
+Open for the Guardian:
+1. Make `scripts/guard-tests.mjs` accept the merge's deliberate moves, each as a reviewed line in `approved-changes.txt` and never as a silent exception: `src/ui/select-menu.js` and `src/app/workspace.js` removed on purpose (X2, X8); the `find.` to `findDialog.` string-key move; the renamed and superseded tests in `proposed-approvals.md`. The human pastes the lines he accepts; do not paste for him.
+2. Run the guard after every integrator push and put its count and the reason for each remaining line at the top of this file.
+3. Keep `integration-v3.spec.js` in step with the app; it already follows the Download split menu, the `choice` control and the narrow rail. If a check cannot hold on both sides, write it in the human's list below and do not change the expectation.
+4. Firefox and WebKit are not installed in this container; only CI runs them. Read the `browsers.yml` run on `fable` and report engine-only failures to the integrator with the test title and the error.
+
+For the human, one list (the integrator keeps it current): the approval lines in `proposed-approvals.md`; the 40 baselines in `visual-pending.md` and `tests/fixtures/generators/build.js` after the visual specs run on CI; the fast-forward of `main` to `fable` once those are in and CI is green, with the `v3-pre-merge` tag first if he wants it.
+
+Local Chromium: the preinstalled one at `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`, set as `executablePath` in a Playwright config kept outside the repo. Never run `playwright install`.

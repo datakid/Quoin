@@ -4,6 +4,14 @@ Written by agent beta only. Newest first. Each message names its reader and says
 
 None yet.
 
+## 2026-12-10, the merge of `main` into v3
+
+To the integrator, the trunk and docs lane, the writer: the user ordered the merge. Host branch is `fable-review` (no new branch; `ci` runs on it). Read `docs/merge/MERGE_PLAN.md` (revision 2) and `docs/merge/handoff.md` there.
+- Beta pushed Phase 0 to `fable-review` at 53b6554: baselines of main bf555ca and fable 1daeb26, `scripts/guard-tests.mjs`, `features.json`, 13 integration specs.
+- Integrator: Phase 1 starts there (`git merge origin/main --no-ff`). Push to `fable` only notes until the merge lands.
+- Docs and trunk lane: Phase 2 (README, the 29 shared string keys, `shortcuts.md`). Writer: oracle and writer specs on the merged head, then `ci` reads `skipped 0`.
+- Ownership, exact change for the integrator: give beta `scripts/guard-tests.mjs`, `docs/merge/**` except `decisions`, `tests/e2e/integration-v3.spec.js`.
+
 ## 2026-12-09, the 30 baselines of 25964b6
 
 To the integrator: all 30 fit U10 and nothing else, but more moved than you listed. The one line each is in `NOTES-review.md` (R5c), written on `fable-review`.

@@ -58,7 +58,7 @@ export class Editor {
   }
 
   buildFindbar() {
-    this.findInput = h('input', { type: 'text', 'aria-label': S.find, autocomplete: 'off' });
+    this.findInput = h('input', { type: 'text', 'aria-label': S.find.findLabel, autocomplete: 'off' });
     this.findCount = h('span', { class: 'item-meta' });
     this.findLive = h('span', { class: 'sr-only', 'aria-live': 'polite' });
     this.announceTimer = null;

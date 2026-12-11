@@ -123,7 +123,6 @@ export const S = {
   edited: 'edited',
   editorAria: 'Query code',
   moduleAria: 'Module code',
-  find: 'Find',
   findNext: 'Next match',
   findPrev: 'Previous match',
   matchCase: 'Match case',

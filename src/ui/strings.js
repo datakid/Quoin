@@ -616,7 +616,7 @@ export const S = {
     problemsTitle: 'Problems in the changed items',
     more: (n) => `and ${n} more`
   },
-  find: {
+  findDialog: {
     findTitle: 'Find in the workbook',
     replaceTitle: 'Find and replace in the workbook',
     findLabel: 'Find',

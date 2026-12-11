@@ -18,22 +18,22 @@ export function buildFindPanel(source, handlers) {
     cb.addEventListener('change', () => run());
     return [cb, h('label', { for: `${idp}-${id}`, class: 'check' }, label)];
   };
-  const [cCase, lCase] = box(S.find.matchCase, 'case');
-  const [cWord, lWord] = box(S.find.wholeWord, 'word');
-  const [cRe, lRe] = box(S.find.regex, 're');
-  const [cCode, lCode] = box(S.find.codeOnly, 'code');
-  const scope = choice({ id: `${idp}-scope`, label: S.find.scope, options: Object.entries(S.find.scopes), value: Object.keys(S.find.scopes)[0] });
+  const [cCase, lCase] = box(S.findDialog.matchCase, 'case');
+  const [cWord, lWord] = box(S.findDialog.wholeWord, 'word');
+  const [cRe, lRe] = box(S.findDialog.regex, 're');
+  const [cCode, lCode] = box(S.findDialog.codeOnly, 'code');
+  const scope = choice({ id: `${idp}-scope`, label: S.findDialog.scope, options: Object.entries(S.findDialog.scopes), value: Object.keys(S.findDialog.scopes)[0] });
   scope.addEventListener('change', () => run());
   const error = h('div', { class: 'find-error', role: 'alert' });
   const status = h('div', { class: 'find-status item-meta', role: 'status', 'aria-live': 'polite' });
   const list = h('div', { class: 'find-results' });
-  const applyBtn = h('button', { class: 'btn btn-primary', type: 'button', hidden: true, onclick: () => apply() }, S.find.replaceSelected(0));
-  const allBtn = h('button', { class: 'btn btn-quiet', type: 'button', hidden: true, onclick: () => selectAll(true) }, S.find.selectAll);
-  const noneBtn = h('button', { class: 'btn btn-quiet', type: 'button', hidden: true, onclick: () => selectAll(false) }, S.find.selectNone);
+  const applyBtn = h('button', { class: 'btn btn-primary', type: 'button', hidden: true, onclick: () => apply() }, S.findDialog.replaceSelected(0));
+  const allBtn = h('button', { class: 'btn btn-quiet', type: 'button', hidden: true, onclick: () => selectAll(true) }, S.findDialog.selectAll);
+  const noneBtn = h('button', { class: 'btn btn-quiet', type: 'button', hidden: true, onclick: () => selectAll(false) }, S.findDialog.selectNone);
   const close = h('button', { class: 'btn', type: 'button', onclick: () => handlers.onDismiss() }, S.close);
-  const replLabel = h('label', { for: `${idp}-repl`, hidden: true }, S.find.replaceLabel);
+  const replLabel = h('label', { for: `${idp}-repl`, hidden: true }, S.findDialog.replaceLabel);
   const root = h('div', { class: 'find-panel' },
-    h('div', { class: 'find-fields' }, h('label', { for: `${idp}-find` }, S.find.findLabel), find, replLabel, repl, h('label', { for: `${idp}-scope` }, S.find.scope), scope),
+    h('div', { class: 'find-fields' }, h('label', { for: `${idp}-find` }, S.findDialog.findLabel), find, replLabel, repl, h('label', { for: `${idp}-scope` }, S.findDialog.scope), scope),
     h('div', { class: 'find-options' }, cCase, lCase, cWord, lWord, cRe, lRe, cCode, lCode),
     error, status, list,
     h('div', { class: 'dialog-actions' }, allBtn, noneBtn, h('span', { class: 'spacer' }), applyBtn, close));
@@ -41,7 +41,7 @@ export function buildFindPanel(source, handlers) {
   const opts = () => ({ query: find.value, matchCase: cCase.checked, wholeWord: cWord.checked, regex: cRe.checked, codeOnly: cCode.checked, scope: scope.value });
   const key = (r, m) => `${r.item.type}:${r.item.name}:${m.start}`;
   const updateApply = () => {
-    applyBtn.textContent = S.find.replaceSelected(state.selected.size);
+    applyBtn.textContent = S.findDialog.replaceSelected(state.selected.size);
     applyBtn.disabled = state.selected.size === 0;
   };
   const selectAll = (on) => {
@@ -53,7 +53,7 @@ export function buildFindPanel(source, handlers) {
     clear(list);
     const template = repl.value;
     for (const r of state.results) {
-      const head = h('div', { class: 'find-group' }, h('span', { class: 'find-item' }, r.item.name), h('span', { class: 'count-pill' }, String(r.matches.length)), r.skipped ? h('span', { class: 'item-meta' }, S.find.skipped(r.skipped)) : null);
+      const head = h('div', { class: 'find-group' }, h('span', { class: 'find-item' }, r.item.name), h('span', { class: 'count-pill' }, String(r.matches.length)), r.skipped ? h('span', { class: 'item-meta' }, S.findDialog.skipped(r.skipped)) : null);
       const rows = r.matches.map((m) => {
         const k = key(r, m);
         const cb = state.replace && !r.skipped ? h('input', { type: 'checkbox', 'aria-label': `${r.item.name} ${m.line}:${m.col}`, checked: state.selected.has(k) }) : null;
@@ -88,7 +88,7 @@ export function buildFindPanel(source, handlers) {
       paint();
       return;
     }
-    status.textContent = S.find.searching;
+    status.textContent = S.findDialog.searching;
     const r = await findInItemsAsync(source.items(), o, { yieldFn: () => new Promise((res) => setTimeout(res, 0)), isCancelled: () => token !== state.token });
     if (token !== state.token || r.cancelled) return;
     if (r.error) {
@@ -100,7 +100,7 @@ export function buildFindPanel(source, handlers) {
     state.results = r.results;
     state.selected.clear();
     if (state.replace) for (const g of r.results) if (!g.skipped) for (const m of g.matches) state.selected.add(key(g, m));
-    status.textContent = r.total ? `${S.find.results(r.total, r.results.length)}${r.capped ? ` ${S.find.capped(r.total)}` : ''}` : S.find.none;
+    status.textContent = r.total ? `${S.findDialog.results(r.total, r.results.length)}${r.capped ? ` ${S.findDialog.capped(r.total)}` : ''}` : S.findDialog.none;
     paint();
   };
   const apply = () => {
@@ -119,7 +119,7 @@ export function buildFindPanel(source, handlers) {
       n += chosen.length;
       items++;
     }
-    handlers.onApply(changes, S.find.replaced(n, items));
+    handlers.onApply(changes, S.findDialog.replaced(n, items));
     setTimeout(() => run(), 0);
   };
   let timer = null;

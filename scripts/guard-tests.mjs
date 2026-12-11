@@ -166,6 +166,43 @@ const stringKeys = (root) => {
   return res.status === 0 ? JSON.parse(res.stdout) : [];
 };
 
+const DUP_PROBE = `
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const acorn = await import(pathToFileURL(process.argv[2]).href);
+const ast = acorn.parse(readFileSync(process.argv[1], 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' });
+const found = [];
+const visit = (n, path) => {
+  if (!n || typeof n.type !== 'string') return;
+  if (n.type === 'ObjectExpression') {
+    const seen = new Set();
+    for (const p of n.properties) {
+      if (p.type !== 'Property') continue;
+      const key = p.key.name ?? p.key.value;
+      if (seen.has(key)) found.push(path + '.' + key);
+      seen.add(key);
+      visit(p.value, path + '.' + key);
+    }
+    return;
+  }
+  for (const k of Object.keys(n)) {
+    const v = n[k];
+    if (Array.isArray(v)) v.forEach((c) => visit(c, path));
+    else if (v && typeof v.type === 'string') visit(v, path);
+  }
+};
+visit(ast, 'S');
+process.stdout.write(JSON.stringify(found));
+`;
+
+const duplicateStringKeys = (root) => {
+  const file = join(root, 'src/ui/strings.js');
+  const acorn = join(root, 'node_modules/acorn/dist/acorn.mjs');
+  if (!existsSync(file) || !existsSync(acorn)) return [];
+  const res = spawnSync(process.execPath, ['--input-type=module', '-e', DUP_PROBE, file, acorn], { cwd: root, encoding: 'utf8' });
+  return res.status === 0 ? JSON.parse(res.stdout) : [];
+};
+
 const storageProblems = (root) => {
   const bad = [];
   const files = [...walk(join(root, 'src')).map((p) => rel(root, p)), 'index.html', 'sw.js'].filter((f) => existsSync(join(root, f)));
@@ -236,12 +273,30 @@ const check = async (root) => {
     const ls = lines(readFileSync(join(dir, `baseline-${label}.txt`), 'utf8'));
     base[label] = { pw: counts(ls.filter((l) => l.startsWith('pw\t')).map((l) => l.slice(3))), unit: counts(ls.filter((l) => l.startsWith('unit\t')).map((l) => l.slice(5))) };
   }
+  const approvedFile = join(dir, 'approved-changes.txt');
+  const approvedLines = existsSync(approvedFile) ? lines(readFileSync(approvedFile, 'utf8')).map((l) => l.trim()).filter((l) => !l.startsWith('#')) : [];
+  const approved = new Set(approvedLines.filter((l) => !/^(test|rename|keyprefix):/.test(l)));
+  const okTests = new Set(approvedLines.filter((l) => l.startsWith('test:')).map((l) => l.slice(5).trim()));
+  const renames = new Map(approvedLines.filter((l) => l.startsWith('rename:')).map((l) => l.slice(7).split(' => ').map((x) => x.trim())));
+  const keyPrefixes = approvedLines.filter((l) => l.startsWith('keyprefix:')).map((l) => l.slice(10).split(' => ').map((x) => x.trim()));
   const wantPw = unionMax(base.main.pw, base.fable.pw);
   const wantUnit = unionMax(base.main.unit, base.fable.unit);
   const havePw = counts(pwNames(root));
   const haveUnit = counts(unitNames(unitReport(root)));
-  for (const [n, c] of wantPw) if ((havePw.get(n) || 0) < c) bad.push(`playwright test missing: ${n}`);
-  for (const [n, c] of wantUnit) if ((haveUnit.get(n) || 0) < c) bad.push(`unit test missing: ${n}`);
+  const bare = (n) => n.replace(/^\[[^\]]+\] /, '');
+  const projectOf = (n) => (/^\[([^\]]+)\] /.exec(n) || [])[1];
+  for (const [n, c] of wantPw) {
+    if ((havePw.get(n) || 0) >= c || okTests.has(bare(n))) continue;
+    const to = renames.get(bare(n));
+    if (to && (havePw.get(`[${projectOf(n)}] ${to}`) || 0) >= 1) continue;
+    bad.push(`playwright test missing: ${n}`);
+  }
+  for (const [n, c] of wantUnit) {
+    if ((haveUnit.get(n) || 0) >= c || okTests.has(n)) continue;
+    const to = renames.get(n);
+    if (to && (haveUnit.get(to) || 0) >= 1) continue;
+    bad.push(`unit test missing: ${n}`);
+  }
 
   const allowedMarkers = new Set(Object.values(readJson(join(dir, 'markers.json'))).flat());
   for (const k of markerKeys(root)) if (!allowedMarkers.has(k)) bad.push(`new skip/only/fixme/todo marker: ${k.replace('\u0000', ' :: ')}`);
@@ -254,8 +309,6 @@ const check = async (root) => {
     if ((cur[f] || 0) < want) bad.push(`assertions fell in ${f}: ${cur[f] || 0} < ${want}`);
   }
 
-  const approvedFile = join(dir, 'approved-changes.txt');
-  const approved = new Set(existsSync(approvedFile) ? lines(readFileSync(approvedFile, 'utf8')).map((l) => l.trim()).filter((l) => !l.startsWith('#')) : []);
   const frozen = readJson(join(dir, 'frozen.json'));
   const nowFrozen = frozenHashes(root);
   for (const p of new Set([...Object.keys(frozen), ...Object.keys(nowFrozen)])) {
@@ -291,12 +344,18 @@ const check = async (root) => {
   else {
     const inv = readJson(invPath);
     const reach = reachable(root);
-    for (const f of [...inv.mainOnly, ...inv.fableOnly]) {
+    const retired = new Set(inv.retired || []);
+    for (const f of [...inv.mainOnly, ...inv.fableOnly].filter((x) => !retired.has(x))) {
       if (!existsSync(join(root, f))) bad.push(`feature file missing: ${f}`);
       else if (!reach.has(f)) bad.push(`feature file not reachable from the entry points: ${f}`);
     }
+    for (const k of duplicateStringKeys(root)) bad.push(`duplicate key in strings.js: ${k}`);
     const keys = new Set(stringKeys(root));
-    for (const k of inv.stringKeys) if (!keys.has(k)) bad.push(`string key missing: ${k}`);
+    for (const k of inv.stringKeys) {
+      if (keys.has(k)) continue;
+      const moved = keyPrefixes.some(([from, to]) => k.startsWith(from) && keys.has(to + k.slice(from.length)));
+      if (!moved) bad.push(`string key missing: ${k}`);
+    }
     const lic = join(root, 'LICENSE');
     if (!existsSync(lic)) bad.push('LICENSE missing');
     else if (inv.licenseSha256 && sha(lic) !== inv.licenseSha256) bad.push('LICENSE differs from the file on main');

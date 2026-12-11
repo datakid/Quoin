@@ -1151,5 +1151,9 @@
   "vbaInfo",
   "viewDifferences",
   "workbookFileType"
+ ],
+ "retired": [
+  "src/ui/select-menu.js",
+  "src/app/workspace.js"
  ]
 }

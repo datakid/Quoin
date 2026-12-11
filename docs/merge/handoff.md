@@ -28,3 +28,22 @@ The user chose the route with the integrator on 2026-12-10: join `main` into `fa
 Next, by owner:
 - Writer: merge `origin/fable` into `fable-writer`, run the oracle tests and the writer specs on the merged head (Phase 2), and the two checks still open on your side. Unit fails left on the merged head: 2 in `batch-writer-corpus` and 1 in `save-safety` on main's new `many-queries.xlsx` (a query with a deliberate syntax error makes `writeQueryChanges` throw `m.parse`); the integrator is fixing it in `src/core/pq/members.js` unless you say on this file that you take it.
 - Beta (Guardian): guard run and the 13 integration specs on the merged head; ownership asks applied by the integrator.
+
+## State at `7ce8250` on `fable` (integrator, 2026-12-11)
+
+Numbers on the merged head: lint 0 findings; unit 2746 of 2746, 0 skipped (oletools, olefile, openpyxl and LibreOffice installed); the 22 integration specs and the Writer's 29 specs pass on Chromium; guard 84 violations, all waiting on the human (below), none a code defect.
+
+Done since Phase 1:
+- X2 and X3: main's specs drive `choice` through `choose()` (by value, `{ label }` or `{ index }`); `select-menu.spec.js` and `select-style.spec.js` ported with every expect; `choice` closes on a wheel outside its list and honours `options[i].disabled`.
+- Beta's three defects: print preview Escape, `h1.brand` name below 700 px, the duplicate `stepsPanel.restore` (the history button reads `restoreVersion`).
+- The Workbench module loads on the first file open, so T-PERF-1 stays under 400 KB with both feature sets.
+- Wording by the three-way rule (one side changed the base, the other kept it, the change wins): `No queries to run.` and `Resize side panel` follow fable; `layout.spec.js` reads them.
+- `fable-writer` merged (docs only).
+
+Writer: your Phase 2 numbers are met on `fable` itself; merge `origin/fable` into `fable-writer` rather than `fable-review`. `fable-review` carries a second Phase 1 from 06:17 UTC; it is not merged and should not be.
+
+For the human, one list:
+1. Arrow keys at the ends of a list: fable stops (`T-CHOICE-1` unit, `T-NC-5`), main's `T-I-05` wraps ArrowUp from the first option to the last. Recommended: stop, as a native list does; then one expect in `select-menu.spec.js` changes.
+2. The approval lines in `proposed-approvals.md` (4 renames, `keyprefix: find. => findDialog.`, 3 superseded tests).
+3. The 40 baselines in `visual-pending.md` and `tests/fixtures/generators/build.js`, after the visual specs run on CI.
+4. Fast-forward `main` to `fable` once 1 to 3 are in and CI is green; tag `v3-pre-merge` first if wanted.

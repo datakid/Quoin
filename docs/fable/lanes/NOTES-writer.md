@@ -2,7 +2,7 @@
 
 ## State
 
-Updated: 2026-12-11 at 0819b88
+Updated: 2026-12-11 at b53b370
 Milestone: Phase 2 of the merge of `main` read on the integrator's merged head `0819b88`: lint 0, unit 2746 of 2746 with 0 skipped, the 29 writer specs pass on Chromium; one writer test added (section "Merge of main")
 Last green commit on my branch: d39c0cb
 Next action: when `origin/fable` moves again, merge it, run lint, the unit suite and the 29 writer specs, and write the numbers in the section "Merge of main"

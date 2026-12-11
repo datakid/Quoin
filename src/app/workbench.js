@@ -219,7 +219,7 @@ export class Workbench {
     this.addGroup();
     this.editor = this.groups[0].editor;
     this.runBtn = h('button', { class: 'btn btn-primary run-main', type: 'button', onclick: () => this.run() }, S.run, h('span', { class: 'item-meta' }, '⌘↵'));
-    this.runSplitBtn = h('button', { class: 'btn btn-primary run-split', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': S.panes.moreRun, title: S.panes.moreRun, onclick: () => this.openRunMenu(this.runSplitBtn) }, '\u2304');
+    this.runSplitBtn = h('button', { class: 'btn btn-primary run-split', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': S.panes.moreRun, 'data-tip': S.panes.moreRun, onclick: () => this.openRunMenu(this.runSplitBtn) }, '\u2304');
     if (this.runSlot) {
       this.runSplit = h('span', { class: 'split-run' }, this.runBtn, this.runSplitBtn);
       this.runSlot.append(this.runSplit);
@@ -2439,7 +2439,7 @@ export class Workbench {
     }
     this.verdict.className = kind ? `chip ${kind}` : 'chip';
     this.verdict.textContent = text;
-    this.verdict.title = text;
+    this.verdict.dataset.tip = text;
     this.verdict.hidden = !text;
     this.exportBtn.hidden = !resultId;
     this.resultHead.hidden = false;

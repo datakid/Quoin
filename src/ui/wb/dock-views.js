@@ -1,4 +1,5 @@
 import { h, clear } from '../dom.js';
+import { choice } from '../choice.js';
 import { S } from '../strings.js';
 import { schemaDiff, rowDelta, diffCells } from '../../core/wb/compare-results.js';
 import { changesBody } from '../dialogs.js';
@@ -64,13 +65,13 @@ export function renderCompare(host, options, state, fetchRows, onChange, makeGri
     return;
   }
   const pick = (label, key) => {
-    const sel = h('select', { class: 'dock-select', 'aria-label': label }, ...options.map((o) => h('option', { value: o.id }, o.label)));
-    sel.value = state[key] && options.some((o) => o.id === state[key]) ? state[key] : options[key === 'a' ? 0 : 1].id;
-    state[key] = sel.value;
-    sel.addEventListener('change', () => {
-      state[key] = sel.value;
+    const initial = state[key] && options.some((o) => o.id === state[key]) ? state[key] : options[key === 'a' ? 0 : 1].id;
+    state[key] = initial;
+    const sel = choice({ id: `cmp-pick-${key}`, label, options: options.map((o) => [o.id, o.label]), value: initial, onChange: (v) => {
+      state[key] = v;
       onChange();
-    });
+    } });
+    sel.classList.add('dock-select');
     return h('label', { class: 'nav-field' }, h('span', { class: 'nav-field-label' }, label), sel);
   };
   const out = h('div', { class: 'compare-out', role: 'status', 'aria-live': 'polite' });

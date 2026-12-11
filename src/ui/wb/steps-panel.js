@@ -228,10 +228,10 @@ export class StepsPanel {
         h('span', { class: 'step-name' }, st.name),
         st.bypassed ? h('span', { class: 'step-tag' }, S.stepsPanel.bypassed) : null,
         h('span', { class: 'step-kind' }, S.stepKind[st.kind] || S.stepKind.custom),
-        delta ? h('span', { class: 'step-delta item-meta', title: all.length > 2 ? all.join(' \u00b7 ') : null }, delta) : null,
+        delta ? h('span', { class: 'step-delta item-meta', 'data-tip': all.length > 2 ? all.join(' \u00b7 ') : null }, delta) : null,
         warn);
       const more = editable ? h('button', { class: 'btn btn-quiet step-more', type: 'button', 'aria-label': `${S.stepsPanel.menu} ${st.name}`, 'aria-haspopup': 'menu', onclick: (ev) => this.openMenu(ev.currentTarget, st) }, '\u22ef') : null;
-      const grip = editable ? h('span', { class: 'step-grip', 'aria-hidden': 'true', title: S.stepsPanel.grip }, '\u22ee\u22ee') : null;
+      const grip = editable ? h('span', { class: 'step-grip', 'aria-hidden': 'true', 'data-tip': S.stepsPanel.grip }, '\u22ee\u22ee') : null;
       const li = h('li', { class: 'step-item', draggable: editable }, grip, row, more);
       if (editable) {
         li.addEventListener('dragstart', (ev) => {

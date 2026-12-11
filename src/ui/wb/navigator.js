@@ -1,10 +1,12 @@
 import { h, clear } from '../dom.js';
+import { choice } from '../choice.js';
 import { S } from '../strings.js';
 import { menu, popover } from '../dialogs.js';
 import { buildRows, chipCounts, windowOf, Selection, CHIPS, GROUPS, SORTS, parseSearch } from '../../core/wb/nav-model.js';
 
 const PRIMARY = ['edited', 'errors', 'stale', 'never'];
 const MORE = CHIPS.filter((c) => !PRIMARY.includes(c));
+let selectSeq = 0;
 const OVERSCAN = 8;
 const FALLBACK_ROW = 32;
 const SETTLED = new Set(['ok', 'error', 'stopped', 'cancelled']);
@@ -93,7 +95,7 @@ export class Navigator {
     this.moreBtn.addEventListener('click', () => this.openMore());
     this.chips.append(this.moreBtn);
 
-    this.collapseBtn = h('button', { class: 'nav-collapse', type: 'button', 'aria-label': S.panes.collapseNavigator, title: S.panes.collapseNavigator, onclick: () => this.actions.collapse && this.actions.collapse() }, '\u2039');
+    this.collapseBtn = h('button', { class: 'nav-collapse', type: 'button', 'aria-label': S.panes.collapseNavigator, 'data-tip': S.panes.collapseNavigator, onclick: () => this.actions.collapse && this.actions.collapse() }, '\u2039');
     this.bar = h('div', { class: 'nav-searchbar' }, this.searchInput, this.collapseBtn);
     this.controls = h('div', { class: 'nav-controls' },
       h('div', { class: 'nav-fields' }, this.groupSelect.wrap, this.sortSelect.wrap),
@@ -123,9 +125,8 @@ export class Navigator {
   }
 
   select(label, values, names, current, onChange) {
-    const el = h('select', { class: 'nav-select', 'aria-label': label }, ...values.map((v) => h('option', { value: v }, names[v])));
-    el.value = current;
-    el.addEventListener('change', () => onChange(el.value));
+    const el = choice({ id: `nav-select-${++selectSeq}`, label, options: values.map((v) => [v, names[v]]), value: current, onChange });
+    el.classList.add('nav-select');
     return { el, wrap: h('label', { class: 'nav-field' }, h('span', { class: 'nav-field-label' }, label), el) };
   }
 
@@ -460,12 +461,14 @@ export class Navigator {
     if (p.metaText !== meta) {
       p.metaText = meta;
       p.meta.textContent = meta;
-      if (title) p.meta.title = title;
-      else p.meta.removeAttribute('title');
+      if (title) p.meta.dataset.tip = title;
+      else p.meta.removeAttribute('data-tip');
     }
     if (item.type === 'query') {
       p.bead.dataset.status = item.status;
-      p.bead.title = S.batch.state[item.status] || item.loadTitle || '';
+      const beadTip = S.batch.state[item.status] || item.loadTitle || '';
+      p.bead.dataset.tip = beadTip;
+      p.bead.replaceChildren(h('span', { class: 'sr-only', text: beadTip }));
     }
     this.paintEdited(el, item.edited);
     this.paintBypassed(el, item.type === 'query' ? item.bypassed : 0);
@@ -490,7 +493,7 @@ export class Navigator {
     const text = S.nav.bypassedBadge(count);
     if (p.bypass.textContent !== text) {
       p.bypass.textContent = text;
-      p.bypass.title = S.nav.bypassedCount(count);
+      p.bypass.dataset.tip = S.nav.bypassedCount(count);
       p.bypassLabel.textContent = S.nav.bypassedCount(count);
     }
   }

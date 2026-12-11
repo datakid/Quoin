@@ -159,7 +159,10 @@
         "tests/e2e/fable-transform50.spec.js",
         "tests/e2e/fable-failures.spec.js",
         "asset-manifest.json",
-        "tests/unit/batch-pins-*.test.js"
+        "tests/unit/batch-pins-*.test.js",
+        "scripts/guard-tests.mjs",
+        "docs/merge/**",
+        "tests/e2e/integration-v3.spec.js"
       ],
       "agent": "beta agent, the integrator's right hand; commits to fable, only these files"
     }

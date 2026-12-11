@@ -69,7 +69,7 @@ test('T-PRIV-3: using the app without saving a recipe or a set leaves only the t
 test('T-PRIV-3: after saving a recipe and remembering a set, exactly three keys exist, holding names and recipe text and no paths or workbook contents', async ({ page, context }) => {
   await openApp(page);
   await loadFile(page, ext('pq_simple.xlsx'));
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(page);
   await choose(page, page.getByLabel('Theme'), 'dark');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.evaluate(async () => {

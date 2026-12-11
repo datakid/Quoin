@@ -216,7 +216,7 @@ export class App {
     this.fileHead = h('span', { class: 'fn-head' });
     this.fileTail = h('span', { class: 'fn-tail' });
     this.backBtn = h('button', { class: 'btn btn-quiet back-button', type: 'button', onclick: () => this.backToSet() }, S.setBack);
-    this.fileName = h('span', { class: 'file-name', hidden: true }, this.fileHead, this.fileTail);
+    this.fileName = h('button', { class: 'file-name', type: 'button', hidden: true, onclick: () => this.showDetails() }, this.fileHead, this.fileTail);
     this.fileMeta = h('span', { class: 'file-meta item-meta', hidden: true });
     this.paletteBtn = h('button', { class: 'palette-trigger', type: 'button', hidden: true, 'aria-keyshortcuts': 'Control+K Meta+K', onclick: () => this.openPalette() }, glyph('search'), h('span', { class: 'palette-placeholder' }, S.palette.trigger), h('span', { class: 'kbd', 'aria-hidden': 'true' }, S.palette.kbd));
     this.printBtn = h('button', { class: 'btn btn-quiet print-button', type: 'button', hidden: true, 'aria-label': S.print, 'data-tip': S.print, onclick: () => this.openPrint() }, glyph('print'));

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { ext, openApp, loadFile, downloadButton } from './helpers.js';
+import { ext, openApp, loadFile, changesButton, openSettings } from './helpers.js';
 
-const settingsButton = (page) => page.getByRole('button', { name: 'Settings' });
+const moreButton = (page) => page.getByRole('button', { name: 'More actions' });
 const tip = (page) => page.locator('.tooltip.tip');
 
 async function tabTo(page, locator) {
@@ -16,12 +16,12 @@ async function tabTo(page, locator) {
 
 test('T-NC-1 a tooltip is our own element: it shows after a pause on hover, is described by aria, can be reached by the pointer, and goes away on leaving', async ({ page }) => {
   await openApp(page);
-  const target = settingsButton(page);
-  await expect(target).toHaveAttribute('data-tip', 'Settings');
+  const target = moreButton(page);
+  await expect(target).toHaveAttribute('data-tip', 'More actions');
   await expect(target).not.toHaveAttribute('title', /.*/);
   await target.hover();
   await expect(tip(page)).toBeVisible();
-  await expect(tip(page)).toHaveText('Settings');
+  await expect(tip(page)).toHaveText('More actions');
   await expect(tip(page)).toHaveAttribute('role', 'tooltip');
   await expect(target).toHaveAttribute('aria-describedby', 'quoin-tip');
   const box = await tip(page).boundingBox();
@@ -35,10 +35,10 @@ test('T-NC-1 a tooltip is our own element: it shows after a pause on hover, is d
 
 test('T-NC-2 a tooltip also shows on keyboard focus, and Escape hides it without anything else happening', async ({ page }) => {
   await openApp(page);
-  const target = settingsButton(page);
+  const target = moreButton(page);
   await tabTo(page, target);
   await expect(tip(page)).toBeVisible();
-  await expect(tip(page)).toHaveText('Settings');
+  await expect(tip(page)).toHaveText('More actions');
   await page.keyboard.press('Escape');
   await expect(tip(page)).toHaveCount(0);
   await expect(target).toBeFocused();
@@ -50,14 +50,14 @@ test('T-NC-2 a tooltip also shows on keyboard focus, and Escape hides it without
 test('T-NC-3 the disabled-looking download button still explains itself, by hover and by keyboard', async ({ page }) => {
   await openApp(page);
   await loadFile(page, ext('pq_simple.xlsx'));
-  const dl = downloadButton(page);
+  const dl = changesButton(page);
   await expect(dl).toHaveAttribute('aria-disabled', 'true');
   await expect(dl).toHaveAttribute('data-tip', 'No changes yet.');
   await dl.hover();
   await expect(tip(page)).toHaveText('No changes yet.');
   await page.mouse.move(2, 2);
   await expect(tip(page)).toHaveCount(0);
-  await settingsButton(page).focus();
+  await page.locator('.palette-trigger').focus();
   await page.keyboard.press('Tab');
   await expect(dl).toBeFocused();
   await expect(tip(page)).toHaveText('No changes yet.');
@@ -67,7 +67,7 @@ test('T-NC-4 nothing in the page uses the title attribute, a select or a progres
   await openApp(page);
   await expect(page.locator('[title]')).toHaveCount(0);
   await expect(page.locator('select, progress, meter, datalist')).toHaveCount(0);
-  await settingsButton(page).click();
+  await openSettings(page);
   await expect(page.locator('dialog[open]')).toBeVisible();
   await expect(page.locator('[title]')).toHaveCount(0);
   await expect(page.locator('select, progress, meter, datalist')).toHaveCount(0);
@@ -75,7 +75,7 @@ test('T-NC-4 nothing in the page uses the title attribute, a select or a progres
 
 test('T-NC-5 the settings choices are comboboxes with a listbox of options, driven by pointer and keyboard like a native select', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const theme = page.locator('#set-theme');
   await expect(theme).toHaveAttribute('role', 'combobox');
   await expect(theme).toHaveAttribute('aria-expanded', 'false');
@@ -111,7 +111,7 @@ test('T-NC-5 the settings choices are comboboxes with a listbox of options, driv
 
 test('T-NC-6 Escape closes an open list first and the dialog only on the next press; clicking elsewhere closes it with no change', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const density = page.locator('#set-density');
   await density.focus();
   await page.keyboard.press('ArrowDown');
@@ -135,7 +135,7 @@ test('T-NC-6 Escape closes an open list first and the dialog only on the next pr
 
 test('T-NC-7 typing finds an option in a long list, a repeated letter cycles, and the list scrolls to keep the active option in view', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const culture = page.locator('#set-culture');
   await culture.focus();
   const labels = await culture.evaluate((el) => {
@@ -184,7 +184,7 @@ test('T-NC-7 typing finds an option in a long list, a repeated letter cycles, an
 test('T-NC-8 the list sits inside the window even next to its edge, and a click on an option chooses it', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 420 });
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const culture = page.locator('#set-culture');
   await culture.click();
   const geometry = await page.evaluate(() => {
@@ -206,7 +206,7 @@ test('T-NC-8 the list sits inside the window even next to its edge, and a click 
 test('T-NC-9 a checkbox is drawn by our CSS: no native appearance, its own size, its checked state painted, and it toggles by click, by Space and by its label', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const box = page.locator('#set-guard');
   const look = () => box.evaluate((el) => {
     const c = getComputedStyle(el);
@@ -233,7 +233,7 @@ test('T-NC-9 a checkbox is drawn by our CSS: no native appearance, its own size,
 
 test('T-NC-10 a number box shows no engine spin buttons and still steps by the arrow keys', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const timeout = page.locator('#set-timeout');
   expect(await timeout.evaluate((el) => getComputedStyle(el).appearance)).toBe('textfield');
   const before = Number(await timeout.inputValue());
@@ -286,7 +286,7 @@ test('T-NC-11 our stylesheet gives every scroller a thin bar in a token colour, 
 
 test('T-NC-12 Ctrl+Enter and Ctrl+click on a choice do not open its list, and Escape then closes the dialog at once', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const theme = page.locator('#set-theme');
   await theme.focus();
   await page.keyboard.press('Control+Enter');
@@ -301,7 +301,7 @@ test('T-NC-12 Ctrl+Enter and Ctrl+click on a choice do not open its list, and Es
 
 test('T-NC-13 Space opens a choice and the list stays open, a second Space picks, and the engine does not click the button again on key up', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const density = page.locator('#set-density');
   await density.focus();
   await page.keyboard.press('Space');
@@ -368,7 +368,7 @@ test('T-NC-15 a tooltip goes away when its trigger is removed from the page', as
 
 test('T-NC-16 Alt+ArrowUp with the list open selects the active option and closes it, once', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const theme = page.locator('#set-theme');
   await page.evaluate(() => {
     window.__changes = 0;
@@ -387,7 +387,7 @@ test('T-NC-16 Alt+ArrowUp with the list open selects the active option and close
 
 test('T-NC-17 a press outside an open list with an option highlighted closes it, keeps the old value and sends no change', async ({ page }) => {
   await openApp(page);
-  await settingsButton(page).click();
+  await openSettings(page);
   const theme = page.locator('#set-theme');
   await page.evaluate(() => {
     window.__changes = 0;

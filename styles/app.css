@@ -210,11 +210,20 @@ details[open] > summary::before {
   display: inline-flex;
   min-width: 0;
   max-width: 40vw;
+  overflow: hidden;
+  background: none;
+  border: 0;
   color: var(--ink);
-  padding: 0;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-2);
+  cursor: pointer;
   min-height: var(--h-ctl);
   align-items: center;
   white-space: nowrap;
+}
+
+.file-name:hover {
+  background: var(--hover);
 }
 
 .palette-trigger {
@@ -1646,16 +1655,6 @@ dialog.palette {
 .palette-status {
   padding: var(--s-2) var(--s-5) var(--s-3);
   border-top: 1px solid var(--line);
-}
-
-.palette-button .kbd {
-  margin-left: var(--s-2);
-  padding: 0 var(--s-1);
-  border: 1px solid var(--line);
-  border-radius: var(--r-1);
-  color: var(--ink-3);
-  font-family: var(--font-code);
-  font-size: var(--t-2xs);
 }
 
 .inspector {

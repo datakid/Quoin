@@ -2,11 +2,11 @@
 
 ## State
 
-Updated: 2026-12-10 at 1daeb26
-Milestone: M1 second look at the two conflict hunks of the merge of `main` (done, in the section "Merge of main" below); Phase 2 (oracles, 29 writer specs, unit on the merged head) waits for the integrator's merge commit
+Updated: 2026-12-11 at 0819b88
+Milestone: Phase 2 of the merge of `main` read on the integrator's merged head `0819b88`: lint 0, unit 2746 of 2746 with 0 skipped, the 29 writer specs pass on Chromium; one writer test added (section "Merge of main")
 Last green commit on my branch: d39c0cb
-Next action: when `origin/fable-review` carries the commit `Merge origin/main`, merge it into `fable-writer`, run lint, the unit suite with the oracle tools installed, the 29 writer specs on Chromium, and write the numbers in the section "Merge of main"
-Blocked on: the integrator's Phase 1 merge commit; at 21:10 UTC nothing was pushed to `origin/fable-review` after `b99c502` (Guardian's Phase 0)
+Next action: when `origin/fable` moves again, merge it, run lint, the unit suite and the 29 writer specs, and write the numbers in the section "Merge of main"
+Blocked on: nothing
 Uncommitted work: none
 
 ## Merge of main (2026-12-10, evening)
@@ -24,11 +24,17 @@ Measured in a throwaway worktree (not pushed): `git merge origin/main --no-ff` o
 
 Exact commands while `git merge origin/main --no-ff` is open: `git checkout --ours src/core/vba/writeback.js src/core/save.js`, then `git add` both. Checked in the throwaway worktree: both files then differ from `origin/fable` by 0 lines, 0 conflict markers, `node --check` passes on both.
 
-### M2: Phase 2, to run on the merged head
+### M2: Phase 2 on the merged head
 
-Baseline before the merge, on `168b98e` (fable's tree plus my notes), 2026-12-10 at 21:30 UTC: lint 0 findings; unit 2489 tests, 2489 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed (3 min 10 s); the 11 `fable-writer-*` specs give 29 passed on Chromium (1.1 min), with a Playwright config kept outside the repo that points at the headless shell in `/opt/pw-browsers`. The merged head must read at least these numbers, plus main's tests.
+On `origin/fable` at `0819b88` (the integrator's merge of `main`, with my notes merged in), 2026-12-11: lint 0 findings; unit 2746 tests, 2746 pass, 0 fail, 0 skipped, 0 todo with `oletools`, `olefile`, `openpyxl` and LibreOffice installed (3 min 29 s); the 11 `fable-writer-*` specs give 29 passed on Chromium (1.1 min). The baseline before the merge was 2489 unit tests and 29 specs, so main's tests are in and nothing of mine fell.
 
-Oracle tests (35 with `oletools`, `olefile`, `openpyxl` and LibreOffice), the 29 writer specs on Chromium, the unit suite (fable 2489, main 1185, union at least 2746), and the writer part of the integration specs (spec 11, every step operation reaches the writer, read back with the app's reader and the oracle reader). Spec 11 and the file `tests/e2e/integration-v3.spec.js` are Guardian's and the file is not on `fable-review` yet; Writer can send the oracle-reader helper as text in `MESSAGES-writer.md` if Guardian asks.
+My two hunks: `src/core/vba/writeback.js` and `src/core/save.js` equal fable's files on the merged head (the integrator took fable's side whole, as I wrote in M1); `git diff 1daeb26 0819b88 -- src/core/vba src/core/pq/members.js src/core/save.js` shows no change in them.
+
+What the integrator's fix for `many-queries.xlsx` left uncovered, and what I added: the corpus now leaves out any workbook whose section already fails the parse check (and `save-safety` skips it), so nothing asserted that the writer refuses such a workbook. `tests/unit/batch-writer-corpus.test.js` now has `corpus: many-queries.xlsx: a workbook that already holds a query that does not parse is refused for any query change`: an add and a replace both reject with code `m.parse` on the query data part. The file has 64 tests, all pass.
+
+Not done by me: Firefox and WebKit runs of the 29 specs on the merged head (CI's `browsers` run does that), and the integration specs, which are Guardian's.
+
+A second Phase 1 that this chat pushed to `fable-review` before the integrator's merge on `fable` was seen (`c4e34c8` to `891cdc1`) is superseded: `fable-review` now has the tree of `fable` (`089cc94`), history kept. Nothing from it is needed; it found no defect that `fable` lacks except that `tableOf` and `isQuoinError`, which main removed as dead, must stay exported while fable's tests import them, and `fable` has both.
 
 ## Milestones
 

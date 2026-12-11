@@ -1214,6 +1214,11 @@ dialog h2 {
   background: var(--slate-soft);
 }
 
+.choice-option[aria-disabled="true"] {
+  color: var(--ink-3);
+  cursor: default;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

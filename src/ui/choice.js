@@ -90,6 +90,10 @@ export function choice({ id = `choice-${++made}`, label, ariaLabel = null, class
     if (list && ev.target === list) return;
     close();
   };
+  const onWheel = (ev) => {
+    if (list && list.contains(ev.target)) return;
+    close();
+  };
 
   function close() {
     if (!list) return;
@@ -100,6 +104,7 @@ export function choice({ id = `choice-${++made}`, label, ariaLabel = null, class
     button.removeAttribute('aria-activedescendant');
     document.removeEventListener('pointerdown', away, true);
     document.removeEventListener('scroll', onScroll, true);
+    document.removeEventListener('wheel', onWheel, true);
     window.removeEventListener('resize', close);
     if (dialog) dialog.removeEventListener('cancel', guardCancel);
     dialog = null;
@@ -108,6 +113,7 @@ export function choice({ id = `choice-${++made}`, label, ariaLabel = null, class
   }
 
   function pick(i) {
+    if (entries[i] && entries[i].disabled) return;
     const changed = i !== current;
     current = i;
     close();
@@ -129,6 +135,7 @@ export function choice({ id = `choice-${++made}`, label, ariaLabel = null, class
         id: optionId(i),
         'data-value': e.value,
         'aria-selected': i === current,
+        'aria-disabled': e.disabled ? 'true' : null,
         text: e.text,
         onpointermove: () => {
           if (active === i) return;
@@ -146,6 +153,7 @@ export function choice({ id = `choice-${++made}`, label, ariaLabel = null, class
     paint();
     document.addEventListener('pointerdown', away, true);
     document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('wheel', onWheel, { capture: true, passive: true });
     window.addEventListener('resize', close);
     if (typeof MutationObserver !== 'undefined') {
       watch = new MutationObserver(() => {
@@ -224,6 +232,7 @@ export function choice({ id = `choice-${++made}`, label, ariaLabel = null, class
     }
   });
 
+  Object.defineProperty(button, 'options', { get: () => entries });
   Object.defineProperty(button, 'value', {
     get: () => (entries[current] ? entries[current].value : ''),
     set: (v) => {

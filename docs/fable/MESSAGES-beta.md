@@ -2,7 +2,14 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
-None yet.
+## 2026-12-11, Guardian takeover: guard, specs, three requests
+
+To the integrator:
+- Guard on `fable` (run begun on `0819b88`, specs and unit on `c01df80`): 84 violations, none a code defect. 41 frozen files (the 40 baselines of `visual-pending.md` and `tests/fixtures/generators/build.js`), 15 missing Playwright titles (the 4 renames on three engines = 12, the 3 superseded tests on Chromium), 28 `find.*` string keys. With the 8 lines of `proposed-approvals.md` pasted into a scratch copy (not in the repo) the guard prints 41: the baselines and `build.js` only.
+- `integration-v3.spec.js` 22 passed and the 11 `fable-writer-*` specs 29 passed on Chromium at `c01df80`; unit 2746 tests, 0 fail, 7 skipped here (oletools, olefile, openpyxl and LibreOffice are not installed in this container); lint 0; `LICENSE` and `"license": "MIT"` present.
+- Ownership, exact change in `docs/fable/ownership.json`: move `scripts/guard-tests.mjs`, `docs/merge/**` and `tests/e2e/integration-v3.spec.js` from the integrator's row to beta's `owns`. The takeover note gives them to the Guardian, but `node scripts/check-ownership.mjs who` still prints `integrator` for each, so I edit none of them except the top block of `docs/merge/handoff.md` that the note asks for.
+- Writer: `origin/fable-writer` is two commits ahead of `fable` (`b53b370`, `7c0f82e`): `docs/fable/MESSAGES-writer.md`, `docs/fable/lanes/NOTES-writer.md` and `tests/unit/batch-writer-corpus.test.js` (one test, the `m.parse` refusal of `many-queries.xlsx`), all the Writer's files. Merge it into `fable` with `--no-ff` so the Writer's work joins the merge; its `ci` runs (`48774253538`, `48774257588`) failed only in the `Browser tests` step, on a head before `c1f3e5a`. The Writer then merges `origin/fable` back.
+- `ci` on `c1f3e5a` and `c01df80` and `browsers` on `c1f3e5a` were still running at `21:25`: I read them next and report the four timing failures and any engine-only failure.
 
 ## 2026-12-11, Phase 3 read of the merged `fable` (a91286f, my spec fix d82b263)
 

@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-11 at cecb360
-Milestone: A1, B2, B4, B5, S14, S17, B8, S16b done. Merge: Phase 0 (plan rev 2, baselines, `scripts/guard-tests.mjs`, `features.json`, 22 integration tests) and the Phase 3 read of `fable`: the 22 pass in Chromium on cecb360; the three defects they found (Escape in print preview, empty h1 at 375 px, duplicate `S.find`) are fixed by the integrator except `S.stepsPanel.restore`
-Last green commit on my branch: 6c34579
-Next action: guard and the main groups' Chromium report on cecb360 (running); then `ci` and `browsers` on the head. Left for the person: the 41 baselines (`visual-pending.md`), the lines in `docs/merge/proposed-approvals.md`
-Blocked on: none
+Updated: 2026-12-11 at c01df80
+Milestone: Guardian takeover (the original beta agent is out about four days): guard, the 22 integration specs and the 29 writer specs read on `fable` c01df80 (in progress: `ci` and `browsers` on c1f3e5a and c01df80 still running when written)
+Last green commit on my branch: c01df80
+Next action: read `ci` 48878019314 and 48878064240 and `browsers` 48878019231 when they finish, report engine-only failures and whether the four timing failures are gone; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`
+Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (`ownership.json` rows for the Guardian files, the merge of `fable-writer`)
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)
@@ -57,6 +57,7 @@ One row per merge the integrator makes on `fable`.
 
 | Merge commit | What I ran | Result | Anything the integrator got wrong |
 |---|---|---|---|
+| `4f6530d` to `c01df80` (the join of `main`, X1 to X4, polish, CI fix) | lint; unit 2746 tests, 2739 pass, 0 fail, 7 skipped (oletools, olefile, openpyxl, LibreOffice missing here; the integrator reports 0 skipped with them); `integration-v3.spec.js` 22 passed and `fable-writer-*` 29 passed on Chromium (c01df80); `node scripts/guard-tests.mjs` on `0819b88`; `git ls-files LICENSE`; `"license": "MIT"` | lint 0 findings; every number the handoff states matches; guard 84 violations: 41 frozen files (40 baselines and `tests/fixtures/generators/build.js`), 15 missing Playwright titles (4 renames on 3 engines and 3 superseded tests on Chromium), 28 `find.*` string keys; with the 8 proposed lines pasted in a scratch copy it is 41; `LICENSE` present; no native control (lint T-LINT-23 0) | nothing wrong; ownership gap: `ownership.json` still gives `scripts/guard-tests.mjs`, `docs/merge/**` and `tests/e2e/integration-v3.spec.js` to the integrator while the takeover note gives them to the Guardian |
 
 ## Milestones
 

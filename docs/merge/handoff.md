@@ -1,5 +1,13 @@
 # Handoff, beta (Guardian) to integrator, docs, writer
 
+## Guard, Guardian (2026-12-11, `fable` `c01df80`)
+
+`node scripts/guard-tests.mjs`: 84 violations, none a code defect, all waiting on the human.
+- 41 frozen files: the 40 baselines of `visual-pending.md` and `tests/fixtures/generators/build.js` (they change only with a fresh capture and his approval).
+- 15 Playwright titles missing: `T-E-01`, `T-V-04` and both `T-WB-14` on Chromium, Firefox and WebKit (the 4 renames of `proposed-approvals.md`), and `T-B-16` twice and `T-PRIV-3` on Chromium (the 3 superseded tests).
+- 28 string keys `find.*` missing (the `keyprefix: find. => findDialog.` line).
+With the 8 lines of `proposed-approvals.md` pasted into a scratch copy the count is 41 (the first line above only). Nothing was pasted into `approved-changes.txt`.
+
 Host branch: `fable-review`. Plan: `docs/merge/MERGE_PLAN.md`. Start Phase 1 here: `git switch fable-review && git merge origin/main --no-ff`.
 
 Guard: `node scripts/guard-tests.mjs` (`GUARD_UNIT_REPORT=<spec output>` reuses a unit run). Per group: `node scripts/guard-tests.mjs features --pw <playwright json> --unit <spec output>`.

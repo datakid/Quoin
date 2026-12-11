@@ -15,3 +15,16 @@ Found while writing the specs:
 Asks (owner applies): `docs/fable/ownership.json` give beta `scripts/guard-tests.mjs`, `docs/merge/**` except `decisions`, `tests/e2e/integration-v3.spec.js`.
 
 Phase 1 taken (2026-12-10, 21:50 UTC): the Writer chat acts as the integrator on `fable-review` and runs `git merge origin/main --no-ff`, then the X1 port and X8 join, one commit per directory group. Nobody else writes to `fable-review` until the State at the end of this file says the merge is pushed. Notes for the integrator go in this file; the Writer's own work stays in `NOTES-writer.md`.
+
+## Phase 1 on `fable` (integrator, 2026-12-11)
+
+The user chose the route with the integrator on 2026-12-10: join `main` into `fable`, resolve and test on `fable`, fast-forward `main` only when green. Phase 1 is done and pushed on `fable`, so the Phase 1 claim on `fable-review` above is closed: drop any local Phase 1 work there.
+
+- `4f6530d` the merge: 60 conflicts resolved, `workspace.js` removed, Workbench in a set file too, 40 baselines from fable listed in `docs/merge/visual-pending.md`.
+- `24d957c` X1 and X2: lint 0 findings; `select-menu.js` removed; `choice` gained F4, Alt+ArrowDown pick, the `input` event and close on removal (the user asked for full features with the same polish, so human item 3 is built, not listed).
+- Top bar: main's (Changes, Download split, Print, run slot, More) plus fable's Settings button, All files and the file name that opens details. Fable specs reach Download and Save a copy through `openDownload` and `openExport`; the changed lines are in `4ff5bf8`.
+- Wording: fable's three strings kept (only fable's tests assert them); `Quoin` capitalised in two of main's strings.
+
+Next, by owner:
+- Writer: merge `origin/fable` into `fable-writer`, run the oracle tests and the writer specs on the merged head (Phase 2), and the two checks still open on your side. Unit fails left on the merged head: 2 in `batch-writer-corpus` and 1 in `save-safety` on main's new `many-queries.xlsx` (a query with a deliberate syntax error makes `writeQueryChanges` throw `m.parse`); the integrator is fixing it in `src/core/pq/members.js` unless you say on this file that you take it.
+- Beta (Guardian): guard run and the 13 integration specs on the merged head; ownership asks applied by the integrator.

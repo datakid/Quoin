@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readZip } from '../../src/core/zip-read.js';
-import { ext, openApp, dropTree, waitForSet, item, editor, runButton, changesButton, openDownload, openExport, openSettings, status, saveDownload, choose } from './helpers.js';
+import { ext, openApp, dropTree, waitForSet, item, editor, runButton, changesButton, openDownload, openExport, status, saveDownload, choose } from './helpers.js';
 
 const FILE = 'pq_vba_complex.xlsm';
 const OTHER = 'pq_simple.xlsx';
@@ -125,7 +125,7 @@ test('fable parity: Review changes lists the edit as a diff', async ({ page }) =
   await dlg.locator('.change-item').first().locator('summary').click();
   await expect(dlg.locator('.diff-add .diff-text')).toHaveText('// note');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Download', exact: true })).toBeFocused();
+  await expect(page.locator('.topbar .changes-split')).toBeFocused();
 });
 
 test('fable parity: run a query, see the grid, the steps, and the comparison with Excel', async ({ page }) => {
@@ -184,7 +184,7 @@ test('fable parity: the shortcuts sheet opens with the question mark and the pal
 
 test('fable parity: the theme choice applies and survives going back to the set', async ({ page }) => {
   await enterFromSet(page);
-  await openSettings(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
   await choose(page, page.locator('#set-theme'), 'dark');
   await page.locator('dialog[open]').getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

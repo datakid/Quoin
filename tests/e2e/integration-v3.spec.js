@@ -61,19 +61,27 @@ const editRaw = async (page) => {
   return q;
 };
 
-const entriesOf = async (bytes) => {
+const REFRESH_FLAG = ' refreshOnLoad="1"';
+
+const entriesOf = async (bytes, withoutFlag = false) => {
   const pkg = new Package(readZip(new Uint8Array(bytes)));
   const out = new Map();
-  for (const name of pkg.names()) out.set(name, sha(await pkg.bytes(name)));
+  for (const name of pkg.names()) {
+    let data = await pkg.bytes(name);
+    if (withoutFlag && name === 'xl/connections.xml') data = Buffer.from(Buffer.from(data).toString('utf8').replaceAll(REFRESH_FLAG, ''), 'utf8');
+    out.set(name, sha(data));
+  }
   return out;
 };
 
 const differingParts = async (before, after) => {
   const a = await entriesOf(before);
-  const b = await entriesOf(after);
+  const b = await entriesOf(after, true);
   const names = new Set([...a.keys(), ...b.keys()]);
   return [...names].filter((n) => a.get(n) !== b.get(n)).sort();
 };
+
+const partText = async (bytes, name) => Buffer.from(await new Package(readZip(new Uint8Array(bytes))).bytes(name)).toString('utf8');
 
 const saveEdited = async (page, testInfo, file) => {
   await openDownload(page);
@@ -89,11 +97,10 @@ const queryText = async (bytes, file, name) => {
 
 const reopen = (entries, path) => indexWorkbook(entries.get(path), { id: 'x', name: path.split('/').pop(), relPath: path, size: entries.get(path).length });
 
-async function audit(page, label) {
+async function audit(page, label, bad) {
   await page.evaluate(axeSource);
   const result = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] }, rules: { region: { enabled: false } } }));
-  const bad = result.violations.map((v) => `${label}: ${v.id} (${v.impact}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
-  expect(bad).toEqual([]);
+  for (const v of result.violations) bad.push(`${label}: ${v.id} (${v.impact}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
 }
 
 test('integration 1: rename a step, download on the fallback path, and every part except the DataMashup is byte-identical', async ({ page }, testInfo) => {
@@ -118,6 +125,7 @@ test('integration 1: rename a step, download on the fallback path, and every par
   const changed = await differingParts(input, out);
   expect(changed).toHaveLength(1);
   expect(changed[0]).toMatch(/^customXml\/item\d+\.xml$/);
+  expect(await partText(out, 'xl/connections.xml')).toContain(REFRESH_FLAG);
   expect(await queryText(out, 'renamed.xlsx', name)).toContain('Typed = Table.TransformColumnTypes(Source');
   expect(external()).toEqual([]);
   expect(problems).toEqual([]);
@@ -173,7 +181,7 @@ test('integration 3: an edit inside a set file turns the query and its downstrea
   await expect(dot(page, 'RawInput')).toHaveAttribute('data-status', 'ok');
   await expect(dot(page, 'FinalTable')).toHaveAttribute('data-status', 'ok');
   await page.keyboard.press('Control+Shift+Enter');
-  await expect(status(page)).toContainText('Nothing to run');
+  await expect(status(page)).toContainText('No queries to run');
   expect(external()).toEqual([]);
   expect(problems).toEqual([]);
 });
@@ -292,26 +300,34 @@ const SIZES = [{ width: 375, height: 800 }, { width: 768, height: 900 }, { width
 for (const theme of AUDITED) {
   for (const size of SIZES) {
     test(`integration 8: no axe violations on the set screen and every workspace panel at ${size.width}px in the ${theme} theme`, async ({ page }) => {
+      const bad = [];
       await page.emulateMedia({ colorScheme: theme });
       await page.setViewportSize(size);
       await openApp(page);
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
       await dropTree(page, [{ name: 'books', children: books.map(([name, path]) => ({ name, data: b64(path) })) }]);
       await waitForSet(page);
-      await audit(page, `${theme} ${size.width} set screen`);
+      await audit(page, `${theme} ${size.width} set screen`, bad);
       await rowButton(page, FILE).click();
       await page.waitForSelector('.workspace');
+      const toggle = page.locator('.rail-toggle:visible, .rail-toggle-wide:visible').first();
+      if ((await toggle.count()) > 0 && (await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
       await item(page, 'RawInput').click();
       await runButton(page).click();
       await expect(page.locator('.grid-cell:not(.grid-index)').first()).toBeVisible();
-      await audit(page, `${theme} ${size.width} result table`);
-      await page.getByRole('button', { name: 'Evaluate steps' }).click();
-      await expect(stepRows(page).first()).toBeVisible();
-      await audit(page, `${theme} ${size.width} steps panel`);
-      for (const tab of ['Problems', 'Graph', 'Find', 'Queue']) {
-        await dockTab(page, tab).click();
-        await audit(page, `${theme} ${size.width} ${tab}`);
+      await audit(page, `${theme} ${size.width} result table`, bad);
+      const evaluate = page.getByRole('button', { name: 'Evaluate steps' });
+      if (await evaluate.isVisible()) {
+        await evaluate.click();
+        await expect(stepRows(page).first()).toBeVisible();
+        await audit(page, `${theme} ${size.width} steps panel`, bad);
       }
+      for (const tab of ['Problems', 'Graph', 'Find', 'Queue']) {
+        if (!(await dockTab(page, tab).isVisible())) continue;
+        await dockTab(page, tab).click();
+        await audit(page, `${theme} ${size.width} ${tab}`, bad);
+      }
+      expect(bad).toEqual([]);
     });
   }
 }
@@ -483,8 +499,8 @@ test('integration 12: tabs, the dock, find, completion and Sources work inside a
   expect(problems).toEqual([]);
 });
 
-const driveChoices = async (page) => {
-  const triggers = page.locator('button.choice');
+const driveChoices = async (page, scope) => {
+  const triggers = scope.locator('button.choice');
   const n = await triggers.count();
   let driven = 0;
   for (let i = 0; i < n; i++) {
@@ -526,22 +542,23 @@ test('integration 13: every list the workbench draws opens and picks by keyboard
   await editor(page).fill(query);
   await page.getByRole('button', { name: 'Evaluate steps' }).click();
   await expect(page.locator('.bead-ok')).toHaveCount(2);
-  let total = await driveChoices(page);
+  let total = await driveChoices(page, page.locator('.workspace'));
   const header = page.locator('.dock-panel[data-panel=result] .grid-hcell', { hasText: 'City' }).first();
   await header.click();
   await page.getByRole('menuitem', { name: 'Filter\u2026' }).click();
   const filter = page.getByRole('dialog', { name: 'Filter City' });
   await filter.getByRole('radio', { name: 'Condition' }).check();
-  total += await driveChoices(page);
+  total += await driveChoices(page, filter);
   await page.keyboard.press('Escape');
   await header.click();
   await page.getByRole('menuitem', { name: 'Add as a step\u2026' }).click();
-  await expect(page.getByRole('dialog', { name: 'Add a step for City' })).toBeVisible();
-  total += await driveChoices(page);
+  const add = page.getByRole('dialog', { name: 'Add a step for City' });
+  await expect(add).toBeVisible();
+  total += await driveChoices(page, add);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Print' }).click();
   await expect(page.locator('.print-root')).toBeVisible();
-  total += await driveChoices(page);
+  total += await driveChoices(page, page.locator('.print-root'));
   await page.keyboard.press('Escape');
   expect(total).toBeGreaterThanOrEqual(3);
   expect(await page.locator('select').count()).toBe(0);

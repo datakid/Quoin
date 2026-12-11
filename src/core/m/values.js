@@ -500,8 +500,6 @@ export function typeName(t) {
   return t.tk;
 }
 
-export const tableOf = (columns, types, cols) => new MTable(columns, types, cols, cols.length ? cols[0].length : 0);
-
 export function tableFromRows(columns, rows, types) {
   const cols = columns.map(() => new Array(rows.length));
   rows.forEach((row, r) => columns.forEach((_, c) => {

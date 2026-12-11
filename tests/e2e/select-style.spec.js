@@ -2,20 +2,18 @@ import { test, expect } from '@playwright/test';
 import { ext, openApp, loadFile, item, editor } from './helpers.js';
 import { STATES, settle } from './states.js';
 
-const styled = (page) => page.evaluate(() => [...document.querySelectorAll('.choice')]
+const styled = (page) => page.evaluate(() => [...document.querySelectorAll('button.choice')]
   .filter((s) => s.getClientRects().length)
   .map((s) => {
     const cs = getComputedStyle(s);
-    const text = s.querySelector('.choice-text');
     const mark = s.querySelector('.choice-mark');
-    const box = s.getBoundingClientRect();
-    const t = text.getBoundingClientRect();
+    const text = s.querySelector('.choice-text');
     return {
       id: s.id || s.getAttribute('aria-label') || s.className,
       appearance: cs.appearance,
-      arrow: !!mark && mark.getClientRects().length > 0,
-      padEnd: box.right - t.right,
-      padStart: t.left - box.left
+      arrow: !!mark && mark.getClientRects().length > 0 && getComputedStyle(mark).borderRightStyle !== 'none',
+      padEnd: s.getBoundingClientRect().right - text.getBoundingClientRect().right,
+      padStart: parseFloat(cs.paddingLeft)
     };
   }));
 

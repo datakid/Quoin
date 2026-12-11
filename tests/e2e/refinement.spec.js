@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, openApp, loadFile, skipOnEngines, choose, openSettings } from './helpers.js';
+import { ext, openApp, loadFile, openSettings, skipOnEngines, choose } from './helpers.js';
 
 async function openQuery(page) {
   await openApp(page);

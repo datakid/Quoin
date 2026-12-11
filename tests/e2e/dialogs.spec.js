@@ -35,6 +35,31 @@ test('T-B-14: the file details dialog returns focus to the More button', async (
   await expect(opener).toBeFocused();
 });
 
+test('T-B-14: the settings dialog returns focus to its opener on Escape and on Close', async ({ page }) => {
+  await openApp(page);
+  await loadFile(page, ext('pq_simple.xlsx'));
+  const opener = page.getByRole('button', { name: 'Settings' });
+  await openWith(page, opener);
+  await expect(page.locator('dialog[open]')).toHaveAttribute('aria-labelledby', 'set-title');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await openWith(page, opener);
+  await page.locator('dialog[open]').getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('T-B-14: the file details dialog returns focus to the file name button', async ({ page }) => {
+  await openApp(page);
+  await loadFile(page, ext('pq_simple.xlsx'));
+  const opener = page.locator('.topbar .file-name');
+  await openWith(page, opener);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
 test('T-B-14: the shortcuts dialog opened with the question mark returns focus to where it was', async ({ page }) => {
   await openApp(page);
   await loadFile(page, ext('pq_simple.xlsx'));

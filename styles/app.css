@@ -1214,6 +1214,11 @@ dialog h2 {
   background: var(--slate-soft);
 }
 
+.choice-option[aria-disabled="true"] {
+  color: var(--ink-3);
+  cursor: default;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -1271,10 +1276,16 @@ dialog h2 {
 }
 
 @media (max-width: 699px) {
-  .wordmark,
-  .dl-count,
   .file-meta {
     display: none;
+  }
+  .wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .topbar {
     gap: var(--s-2);
@@ -1296,7 +1307,6 @@ dialog h2 {
   .run-slot {
     display: contents;
   }
-  .back-button,
   .split-run .run-main {
     padding: 0 var(--s-3);
   }
@@ -2100,8 +2110,7 @@ dialog.find {
   align-items: center;
 }
 
-.find-fields input,
-.find-fields select {
+.find-fields input {
   min-height: var(--h-ctl);
   padding: 0 var(--s-3);
   border: 1px solid var(--line-strong);
@@ -3820,3 +3829,4 @@ dialog.colwork.sheet {
   border-radius: var(--r-1);
   background: var(--sunk);
 }
+

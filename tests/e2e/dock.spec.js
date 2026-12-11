@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openApp, loadFile, ext, editor as editorOf } from './helpers.js';
+import { openApp, loadFile, ext, editor as editorOf, choose } from './helpers.js';
 
 const item = (page, name) => page.locator(`.nav-list [role=treeitem][data-name="${name}"]`);
 const tab = (page, name) => page.getByRole('tab', { name: new RegExp(`^${name}`) });
@@ -74,8 +74,7 @@ test('T-WB-16: compare lists the schema difference, the row count change and the
   await expect(out).toContainText('Added: Now');
   await expect(out).toContainText('Rows');
   await expect(out).toContainText('Cells that differ');
-  await page.getByLabel('Second result').click();
-  await page.locator('.choice-list [role="option"]').nth(0).click();
+  await choose(page, page.getByLabel('Second result'), { index: 0 });
   await expect(out).toContainText('Choose two different results.');
 });
 

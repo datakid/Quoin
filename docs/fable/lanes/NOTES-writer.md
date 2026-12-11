@@ -2,12 +2,33 @@
 
 ## State
 
-Updated: 2026-12-10 at 0142f49
-Milestone: W1 to W11 done and pushed; nothing in progress. At the user's word of 2026-12-09 the two items that were not mine to close are applied in `e17b3e8`: the "Oracle tools" step in `.github/workflows/ci.yml` (integrator's file) and pack case 24 `query-add-connection` (pack 24 cases and 29 outputs, kit 27 cases). On that tree: lint 0 findings; unit 2489 tests, 2489 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed; the case-24 test fails when the `connect` line is dropped in a scratch copy; ownership check names only `ci.yml`, as expected; the CI run 48479708522 on `21daa68` (the commit with this State) is green: "Oracle tools" 45 s, unit totals 2489 tests, 2489 pass, 0 skipped (the run before it, on `fa855af`, read 2488 tests, 8 skipped, not 7), browser 568 passed and 2 skipped
+Updated: 2026-12-10 at 1daeb26
+Milestone: M1 second look at the two conflict hunks of the merge of `main` (done, in the section "Merge of main" below); Phase 2 (oracles, 29 writer specs, unit on the merged head) waits for the integrator's merge commit
 Last green commit on my branch: d39c0cb
-Next action: none. Every agent was stopped by the person on 2026-12-10 and this chat did the missing list: `fable-writer` is merged into `fable` (340c2d3: ci, browsers and openxml green, DECIDED 32 and the gate evidence written; the trunk chat then merged its U10.1 as d39c0cb, also green in ci and browsers, evidence in FINAL-GATE.md). A new Writer chat: fetch, merge origin/fable, read the "To Writer" lines of MESSAGES-integrator.md, with no job run `node scripts/handover-check.mjs writer` and report READY; case 24 and X03 are read from the person's Excel sitting with scripts/read-excel-results.mjs
-Blocked on: none
+Next action: when `origin/fable-review` carries the commit `Merge origin/main`, merge it into `fable-writer`, run lint, the unit suite with the oracle tools installed, the 29 writer specs on Chromium, and write the numbers in the section "Merge of main"
+Blocked on: the integrator's Phase 1 merge commit; at 21:10 UTC nothing was pushed to `origin/fable-review` after `b99c502` (Guardian's Phase 0)
 Uncommitted work: none
+
+## Merge of main (2026-12-10, evening)
+
+The user asked for the final merge: every feature of every branch in one best version, no new branch, no code comments, agents manager, beta and Writer each on their own files. The plan is `docs/merge/MERGE_PLAN.md` (revision 2, Guardian); the host branch is `fable-review`, which carries Guardian's Phase 0 at `b99c502`. Phase 1 is the integrator's: nothing had been pushed for it at 21:10 UTC.
+
+### M1: the two hunks in my lane's neighbourhood
+
+Measured in a throwaway worktree (not pushed): `git merge origin/main --no-ff` on `b99c502` gives 60 conflicting files, 40 of them baselines and 20 text files. Two of the 20 touch the writer:
+
+| file | owner | hunks | resolution |
+|---|---|---|---|
+| `src/core/vba/writeback.js` | writer | 2 | take fable's side whole. Main removed the export `verifyVbaProject` and the `readVbaProject` import as dead code, and fable still uses it: `batch-writer-checks.test.js` calls it at lines 85 to 91 and 212 to 221, and fable's copy also accepts any line ending in the expected text (`.replace(/\r\n?/g, '\n')`), which main's does not |
+| `src/core/save.js` | scope | 2 | take fable's side whole. Main's only change is `toViewText` in the old `selfCheck`; fable replaced that check with `expectedQueries` and `writeQueryChanges`, and keeping main's import line would import `toViewText` twice (line 8 from main, line 14 from fable) |
+
+Exact commands while `git merge origin/main --no-ff` is open: `git checkout --ours src/core/vba/writeback.js src/core/save.js`, then `git add` both. Checked in the throwaway worktree: both files then differ from `origin/fable` by 0 lines, 0 conflict markers, `node --check` passes on both.
+
+### M2: Phase 2, to run on the merged head
+
+Baseline before the merge, on `168b98e` (fable's tree plus my notes), 2026-12-10 at 21:30 UTC: lint 0 findings; unit 2489 tests, 2489 pass, 0 fail, 0 skipped, 0 todo with the Python tools and LibreOffice installed (3 min 10 s); the 11 `fable-writer-*` specs give 29 passed on Chromium (1.1 min), with a Playwright config kept outside the repo that points at the headless shell in `/opt/pw-browsers`. The merged head must read at least these numbers, plus main's tests.
+
+Oracle tests (35 with `oletools`, `olefile`, `openpyxl` and LibreOffice), the 29 writer specs on Chromium, the unit suite (fable 2489, main 1185, union at least 2746), and the writer part of the integration specs (spec 11, every step operation reaches the writer, read back with the app's reader and the oracle reader). Spec 11 and the file `tests/e2e/integration-v3.spec.js` are Guardian's and the file is not on `fable-review` yet; Writer can send the oracle-reader helper as text in `MESSAGES-writer.md` if Guardian asks.
 
 ## Milestones
 

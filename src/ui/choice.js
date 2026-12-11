@@ -42,7 +42,9 @@ export function placeList(box, natural, view) {
   return { top, left, maxHeight: Math.min(MAX_HEIGHT, room), flip };
 }
 
-export function choice({ id, label, options, value, onChange }) {
+let made = 0;
+
+export function choice({ id = `choice-${++made}`, label, ariaLabel = null, className = '', options, value, onChange }) {
   const entries = options.map(([v, text]) => ({ value: String(v), text: String(text) }));
   let current = Math.max(0, entries.findIndex((e) => e.value === String(value)));
   let active = current;
@@ -50,12 +52,10 @@ export function choice({ id, label, options, value, onChange }) {
   let typed = '';
   let typedTimer = 0;
   let dialog = null;
-  const gone = new MutationObserver(() => {
-    if (!button.isConnected) close();
-  });
+  let watch = null;
 
   const text = h('span', { class: 'choice-text' }, entries[current] ? entries[current].text : '');
-  const button = h('button', { id, type: 'button', class: 'choice', role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': false }, text, h('span', { class: 'choice-mark', 'aria-hidden': 'true' }));
+  const button = h('button', { id, type: 'button', class: className ? `choice ${className}` : 'choice', role: 'combobox', 'aria-label': ariaLabel, 'aria-haspopup': 'listbox', 'aria-expanded': false }, text, h('span', { class: 'choice-mark', 'aria-hidden': 'true' }));
   const optionId = (i) => `${id}-option-${i}`;
 
   const paint = () => {
@@ -90,6 +90,10 @@ export function choice({ id, label, options, value, onChange }) {
     if (list && ev.target === list) return;
     close();
   };
+  const onWheel = (ev) => {
+    if (list && list.contains(ev.target)) return;
+    close();
+  };
 
   function close() {
     if (!list) return;
@@ -100,13 +104,16 @@ export function choice({ id, label, options, value, onChange }) {
     button.removeAttribute('aria-activedescendant');
     document.removeEventListener('pointerdown', away, true);
     document.removeEventListener('scroll', onScroll, true);
+    document.removeEventListener('wheel', onWheel, true);
     window.removeEventListener('resize', close);
-    gone.disconnect();
     if (dialog) dialog.removeEventListener('cancel', guardCancel);
     dialog = null;
+    if (watch) watch.disconnect();
+    watch = null;
   }
 
   function pick(i) {
+    if (entries[i] && entries[i].disabled) return;
     const changed = i !== current;
     current = i;
     close();
@@ -128,6 +135,7 @@ export function choice({ id, label, options, value, onChange }) {
         id: optionId(i),
         'data-value': e.value,
         'aria-selected': i === current,
+        'aria-disabled': e.disabled ? 'true' : null,
         text: e.text,
         onpointermove: () => {
           if (active === i) return;
@@ -145,8 +153,14 @@ export function choice({ id, label, options, value, onChange }) {
     paint();
     document.addEventListener('pointerdown', away, true);
     document.addEventListener('scroll', onScroll, true);
+    document.addEventListener('wheel', onWheel, { capture: true, passive: true });
     window.addEventListener('resize', close);
-    gone.observe(document.body, { childList: true, subtree: true });
+    if (typeof MutationObserver !== 'undefined') {
+      watch = new MutationObserver(() => {
+        if (!button.isConnected) close();
+      });
+      watch.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   const move = (to) => {
@@ -218,6 +232,7 @@ export function choice({ id, label, options, value, onChange }) {
     }
   });
 
+  Object.defineProperty(button, 'options', { get: () => entries });
   Object.defineProperty(button, 'value', {
     get: () => (entries[current] ? entries[current].value : ''),
     set: (v) => {

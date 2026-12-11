@@ -143,7 +143,7 @@ export class StepsPanel {
         h('button', { class: 'btn btn-quiet', type: 'button', 'aria-label': S.stepsPanel.restoreFor(label), onclick: () => {
           pop.close();
           this.actions.restore(v);
-        } }, S.stepsPanel.restore)));
+        } }, S.stepsPanel.restoreVersion)));
     });
     body.append(list);
     const pop = popover(anchor, body, null, S.stepsPanel.historyTitle);

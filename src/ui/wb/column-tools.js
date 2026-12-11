@@ -1,9 +1,9 @@
 import { h, clear } from '../dom.js';
-import { choice } from '../choice.js';
 import { S } from '../strings.js';
 import { openDialog } from '../dialogs.js';
 import { generateStep } from '../../core/wb/m-gen.js';
 import { distinctLabel } from '../../core/wb/profile.js';
+import { choice } from '../choice.js';
 
 let seq = 0;
 const uid = (p) => `${p}-${++seq}`;
@@ -78,9 +78,9 @@ export function filterDialog({ column, type, loadValues, onApply }) {
   let entries = [];
   const opId = uid('cf-op');
   const valId = uid('cf-val');
-  const op = choice({ id: opId, label: T.conditionLabel, options: opsFor(type).map((o) => [o, T.ops[o]]) });
+  const op = choice({ id: opId, label: T.conditionLabel, options: opsFor(type).map((o) => [o, T.ops[o]]), value: opsFor(type)[0] });
   const valueInput = kind === 'logical'
-    ? choice({ id: valId, label: T.valueLabel, options: [['true', S.booleanTrue], ['false', S.booleanFalse]] })
+    ? choice({ id: valId, label: T.valueLabel, options: [['true', S.booleanTrue], ['false', S.booleanFalse]], value: 'true' })
     : h('input', { type: 'text', id: valId, autocomplete: 'off' });
   const ignoreCase = h('input', { type: 'checkbox', id: uid('cf-ic') });
   const valueRow = field(T.valueLabel, valueInput, valId);
@@ -193,17 +193,17 @@ export function stepDialog({ column, type, prevName, existing, onInsert }) {
   const msg = message();
   const actionId = uid('as-act');
   const actions = ['sortAsc', 'sortDesc', 'filter', 'removeColumns', 'keepColumns', 'renameColumn', 'changeType', 'removeDuplicates'];
-  const action = choice({ id: actionId, label: T.stepAction, options: actions.map((a) => [a, T.stepActions[a]]) });
+  const action = choice({ id: actionId, label: T.stepAction, options: actions.map((a) => [a, T.stepActions[a]]), value: actions[0] });
   const opId = uid('as-op');
   const valId = uid('as-val');
   const nameId = uid('as-new');
   const typeId = uid('as-type');
-  const op = choice({ id: opId, label: T.conditionLabel, options: opsFor(type).map((o) => [o, T.ops[o]]) });
+  const op = choice({ id: opId, label: T.conditionLabel, options: opsFor(type).map((o) => [o, T.ops[o]]), value: opsFor(type)[0] });
   const valueInput = kind === 'logical'
-    ? choice({ id: valId, label: T.valueLabel, options: [['true', S.booleanTrue], ['false', S.booleanFalse]] })
+    ? choice({ id: valId, label: T.valueLabel, options: [['true', S.booleanTrue], ['false', S.booleanFalse]], value: 'true' })
     : h('input', { type: 'text', id: valId, autocomplete: 'off' });
   const newName = h('input', { type: 'text', id: nameId, value: column, autocomplete: 'off' });
-  const typeSel = choice({ id: typeId, label: T.stepType, options: STEP_TYPES.map((x) => [x, T.stepTypes[x]]) });
+  const typeSel = choice({ id: typeId, label: T.stepType, options: STEP_TYPES.map((x) => [x, T.stepTypes[x]]), value: STEP_TYPES[0] });
   const opRow = field(T.conditionLabel, op, opId);
   const valRow = field(T.valueLabel, valueInput, valId);
   const nameRow = field(T.stepNewName, newName, nameId);

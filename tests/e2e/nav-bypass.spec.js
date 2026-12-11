@@ -41,7 +41,7 @@ test('T-WB-11b: a navigator row counts the bypassed steps of its query, says so 
   const problems = await setup(page, TWO);
   await expect(row(page).locator('.badge-bypass')).toHaveText('2 off');
   await expect(row(page).locator('.sr-only').filter({ hasText: 'bypassed' })).toHaveText('2 steps bypassed');
-  await expect(row(page).locator('.badge-bypass')).toHaveAttribute('title', '2 steps bypassed');
+  await expect(row(page).locator('.badge-bypass')).toHaveAttribute('data-tip', '2 steps bypassed');
   await editor(page).fill(NONE);
   await expect(row(page).locator('.badge-bypass')).toHaveCount(0);
   await editor(page).fill(ONE);

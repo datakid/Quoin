@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { ext, fx, loadFile, item, editor, runButton, openSettings, openExport, choose, chooseText } from './helpers.js';
+import { ext, fx, loadFile, item, editor, runButton, openSettings, openExport, choose } from './helpers.js';
 
 export async function pick(page, name) {
   const toggle = page.locator('.rail-toggle');
@@ -168,7 +168,7 @@ export const STATES = [
       await page.getByRole('menuitem', { name: 'Filter\u2026' }).click();
       const dlg = page.getByRole('dialog', { name: 'Filter City' });
       await dlg.getByRole('radio', { name: 'Condition' }).check();
-      await chooseText(page, dlg.locator('.choice'), 'equals');
+      await choose(page, dlg.locator('.choice'), { label: 'equals' });
       await dlg.getByLabel('Value', { exact: true }).fill('Oslo');
       await dlg.getByRole('button', { name: 'Filter the view' }).click();
       await expect(page.locator('.chip.view')).toBeVisible();

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fx, ext, openApp, dropFile, openSettings } from './helpers.js';
+import { fx, ext, openApp, dropFile } from './helpers.js';
 import { SET_STATES, setUpSetState } from './states.js';
 
 const runText = (page) => page.locator('.set-run-text');
@@ -137,7 +137,7 @@ test('fable shell: at 390 wide with a file open the file name stays inside its o
     return { left: r.left, right: r.right, width: r.width };
   });
   const name = await box('.file-name');
-  const search = await box('.palette-trigger');
+  const search = await box('.topbar .changes-split');
   expect(name.width).toBeGreaterThan(32);
   expect(name.right).toBeLessThanOrEqual(search.left);
   const spill = await page.locator('.file-name').evaluate((el) => [...el.children].filter((c) => c.getClientRects().length).map((c) => c.getBoundingClientRect().right - el.getBoundingClientRect().right));
@@ -148,7 +148,7 @@ test('fable shell: at 390 wide with a file open the file name stays inside its o
 test('fable shell: the Settings note and the home hint match what is stored and what can be dropped', async ({ page }) => {
   await openApp(page);
   await expect(page.locator('.dropzone')).toContainText('Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder.');
-  await openSettings(page);
+  await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.locator('dialog[open]')).toContainText('Only your theme and the recipes you choose to save are remembered.');
 });
 

@@ -55,7 +55,7 @@ test('T-WB-10: the result dock collapses to a rail and is restored', async ({ pa
 
 test('T-WB-10: every pane resizes by keyboard and by pointer', async ({ page }) => {
   await openDesktop(page);
-  const rail = page.getByRole('separator', { name: 'Resize rail' });
+  const rail = page.getByRole('separator', { name: 'Resize side panel' });
   const w0 = await width(page, '.rail');
   await rail.focus();
   await page.keyboard.press('ArrowRight');
@@ -141,7 +141,7 @@ test('T-WB-10: the run menu lists the batch modes and runs the selected queries'
   await page.locator('.nav-list [role=treeitem][data-name="RawInput"]').click();
   await page.getByRole('button', { name: 'More ways to run' }).click();
   await page.getByRole('menuitem', { name: 'Run the selected queries' }).click();
-  await expect(page.locator('.statusbar')).not.toContainText('Nothing to run');
+  await expect(page.locator('.statusbar')).not.toContainText('No queries to run');
   await expect(page.locator('.nav-list [role=treeitem][data-name="RawInput"] .dot-loaded')).toHaveAttribute('data-status', 'ok');
 });
 

@@ -296,7 +296,7 @@ These seven were decided after entries 1 to 24 above were written. The full text
 
 - **The oracle tests run on every push, and the connection element has its own Excel case (DECIDED 32).** The checks that read what the writer produces with independent tools (olefile, olevba, openpyxl, LibreOffice) used to skip on the CI runner for want of those tools; the "Oracle tools" step installs them, so the unit totals read 0 skipped. The Excel pack has a 24th case, `query-add-connection`, that adds a query together with its connection element; `connect` stays opt-in with no recipe field until that case and pack 3 case 02 are reported from Excel.
 
-## 38. The workbench of the v2 line: how editing and running behave (was 24 on `main`)
+## 38. Workbench: how editing and running behave
 
 - One engine worker, sequential members inside a batch (`evaluateMany` shares upstream work inside the run). Parallel workers (D-2) are not attempted: dependent queries make a single worker faster, not slower.
 - The engine refuses to run any query while one query in the M section does not parse. The batch asks once and offers *Run anyway*; a query that cannot resolve at run time is skipped with a dialog, and the rest continue.
@@ -314,7 +314,7 @@ These seven were decided after entries 1 to 24 above were written. The full text
 - The `.diff` rule (width, collapsed borders, code font) belongs to the two diff tables and is scoped to `table.diff`. The compare chip and its dot carry a `diff` modifier class, and the unscoped rule made the dot 100 % wide, which stretched the chip across the status bar on desktop as well.
 - The visual tests print a fixed duration (`12 ms`) in the result line before the screenshot. The real duration changes the width of the line by a digit from run to run and moves the verdict chip beside it, which made `06-result-differs` fail in about half of the repeated runs.
 
-## 39. Not built in the workbench phase of the v2 line, so nobody tries it later (was 25 on `main`)
+## 39. Not built in the workbench phase, so nobody tries it later
 
 - **Executing VBA** (G-4, D-3). VBA is read, parsed, linked, edited and saved; never run. *Run these queries* resolves the macro's query references and runs those queries.
 - **Adding, renaming or deleting queries and query groups** (D-4): DataMashup metadata and workbook parts are out of bounds for this phase.

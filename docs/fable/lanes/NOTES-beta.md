@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-10 at 1daeb26
-Milestone: A1, B2, B4, B5, S14, S17, B8 and S16b done; the baselines, R1 and R3 on `fable-review`; `ci` and `browsers` green on the S16b push (6c34579: Firefox and WebKit, `ci`); B3 and B6 now running as the merge, Phase 0 pushed to `fable-review` (53b6554)
+Updated: 2026-12-11 at cecb360
+Milestone: A1, B2, B4, B5, S14, S17, B8, S16b done. Merge: Phase 0 (plan rev 2, baselines, `scripts/guard-tests.mjs`, `features.json`, 22 integration tests) and the Phase 3 read of `fable`: the 22 pass in Chromium on cecb360; the three defects they found (Escape in print preview, empty h1 at 375 px, duplicate `S.find`) are fixed by the integrator except `S.stepsPanel.restore`
 Last green commit on my branch: 6c34579
-Next action: Phase 3 verification after the integrator's Phase 1 and 2; guard and features report on the merged head
+Next action: guard and the main groups' Chromium report on cecb360 (running); then `ci` and `browsers` on the head. Left for the person: the 41 baselines (`visual-pending.md`), the lines in `docs/merge/proposed-approvals.md`
 Blocked on: none
 Uncommitted work: none
 

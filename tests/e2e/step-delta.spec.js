@@ -43,7 +43,7 @@ test('T-WB-14: a step that changes rows and columns shows both, and the title ca
   await expect(page.locator('.bead-ok')).toHaveCount(2);
   const chip = page.locator('.step-row .step-delta').nth(1);
   await expect(chip).toHaveText('\u22121 row \u00b7 +1 col');
-  await expect(chip).toHaveAttribute('title', '\u22121 row \u00b7 +1 col \u00b7 1 type');
+  await expect(chip).toHaveAttribute('data-tip', '\u22121 row \u00b7 +1 col \u00b7 1 type');
 });
 
 async function evaluated(page) {

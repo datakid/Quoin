@@ -1,12 +1,11 @@
 import { h, clear } from '../dom.js';
-import { choice } from '../choice.js';
 import { S } from '../strings.js';
 import { menu, popover } from '../dialogs.js';
 import { buildRows, chipCounts, windowOf, Selection, CHIPS, GROUPS, SORTS, parseSearch } from '../../core/wb/nav-model.js';
+import { choice } from '../choice.js';
 
 const PRIMARY = ['edited', 'errors', 'stale', 'never'];
 const MORE = CHIPS.filter((c) => !PRIMARY.includes(c));
-let selectSeq = 0;
 const OVERSCAN = 8;
 const FALLBACK_ROW = 32;
 const SETTLED = new Set(['ok', 'error', 'stopped', 'cancelled']);
@@ -125,8 +124,8 @@ export class Navigator {
   }
 
   select(label, values, names, current, onChange) {
-    const el = choice({ id: `nav-select-${++selectSeq}`, label, options: values.map((v) => [v, names[v]]), value: current, onChange });
-    el.classList.add('nav-select');
+    const el = choice({ label, ariaLabel: label, className: 'nav-select', options: values.map((v) => [v, names[v]]), value: current });
+    el.addEventListener('change', () => onChange(el.value));
     return { el, wrap: h('label', { class: 'nav-field' }, h('span', { class: 'nav-field-label' }, label), el) };
   }
 
@@ -466,9 +465,7 @@ export class Navigator {
     }
     if (item.type === 'query') {
       p.bead.dataset.status = item.status;
-      const beadTip = S.batch.state[item.status] || item.loadTitle || '';
-      p.bead.dataset.tip = beadTip;
-      p.bead.replaceChildren(h('span', { class: 'sr-only', text: beadTip }));
+      p.bead.dataset.tip = S.batch.state[item.status] || item.loadTitle || '';
     }
     this.paintEdited(el, item.edited);
     this.paintBypassed(el, item.type === 'query' ? item.bypassed : 0);

@@ -123,6 +123,7 @@ export const S = {
   edited: 'edited',
   editorAria: 'Query code',
   moduleAria: 'Module code',
+  find: 'Find',
   findNext: 'Next match',
   findPrev: 'Previous match',
   matchCase: 'Match case',
@@ -457,7 +458,7 @@ export const S = {
     history: 'History',
     historyTitle: 'Operation history of this query',
     historyOriginal: 'Before the first operation',
-    restore: 'Restore this version',
+    restoreVersion: 'Restore this version',
     restoreFor: (l) => `Restore this version: ${l}`,
     restored: (l) => `Restored the version after: ${l}`,
     restoredOriginal: 'Restored the version before the first operation',
@@ -615,7 +616,7 @@ export const S = {
     problemsTitle: 'Problems in the changed items',
     more: (n) => `and ${n} more`
   },
-  find: {
+  findDialog: {
     findTitle: 'Find in the workbook',
     replaceTitle: 'Find and replace in the workbook',
     findLabel: 'Find',

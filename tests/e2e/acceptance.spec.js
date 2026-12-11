@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ext, fx, openApp, loadFile, editor, runButton, chooseText } from './helpers.js';
+import { ext, fx, openApp, loadFile, editor, runButton, choose } from './helpers.js';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -64,15 +64,15 @@ test('T-WB-28: the acceptance story', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Filter\u2026' }).click();
   const dlg = page.getByRole('dialog', { name: 'Filter Region' });
   await dlg.getByRole('radio', { name: 'Condition' }).check();
-  await chooseText(page, dlg.locator('.choice'), 'equals');
+  await choose(page, dlg.locator('.choice'), { label: 'equals' });
   await dlg.getByLabel('Value', { exact: true }).fill('North');
   await dlg.getByRole('button', { name: 'Filter the view' }).click();
   await expect(page.locator('.chip.view')).toContainText('View only');
   await header(page, 'Region').click();
   await page.getByRole('menuitem', { name: 'Add as a step\u2026' }).click();
   const add = page.getByRole('dialog', { name: 'Add a step for Region' });
-  await chooseText(page, add.locator('.choice').first(), 'Filter rows');
-  await chooseText(page, add.locator('.choice').nth(1), 'equals');
+  await choose(page, add.locator('.choice').first(), { label: 'Filter rows' });
+  await choose(page, add.locator('.choice').nth(1), { label: 'equals' });
   await add.getByLabel('Value', { exact: true }).fill('North');
   await add.getByRole('button', { name: 'Insert step' }).click();
   await expect(page.locator('.step-row')).toHaveCount(8);

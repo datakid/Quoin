@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { ext, openApp, loadFile, item, editor, runButton, chooseText } from './helpers.js';
+import { ext, openApp, loadFile, item, editor, runButton, choose } from './helpers.js';
 
 const QUERY = [
   'let',
@@ -77,7 +77,7 @@ test('T-WB-16: Export from the Result tab saves the shown result, and with a vie
   await page.getByRole('menuitem', { name: 'Filter…' }).click();
   const dlg = page.getByRole('dialog', { name: 'Filter City' });
   await dlg.getByRole('radio', { name: 'Condition' }).check();
-  await chooseText(page, dlg.locator('.choice'), 'equals');
+  await choose(page, dlg.locator('.choice'), { label: 'equals' });
   await dlg.getByLabel('Value', { exact: true }).fill('Oslo');
   await dlg.getByRole('button', { name: 'Filter the view' }).click();
   await expect(page.locator('.chip.view')).toContainText('3 of 6 rows');

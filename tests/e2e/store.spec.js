@@ -66,7 +66,7 @@ test('T-WB-08: cancelling a batch drops the store, old results report as evicted
     const events = [];
     let t0 = 0;
     let gen = null;
-    const p = r.runMany({ sectionText: text, names: ['A', 'Slow'], culture: 'en-US', limits: { maxRows: 1e12 }, previewRows: 5 }, { onEvent: (m) => {
+    const p = r.runMany({ sectionText: text, names: ['A', 'Slow'], culture: 'en-US', limits: {}, previewRows: 5 }, { onEvent: (m) => {
       events.push(m);
       if (m.status === 'ok' && m.resultId && gen === null) {
         gen = r.generation;

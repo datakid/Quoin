@@ -194,11 +194,8 @@ export async function expectSameOutput(got, expected, browserName) {
 export async function choose(page, trigger, value) {
   const button = typeof trigger === 'string' ? page.locator(trigger) : trigger;
   await button.click();
-  await page.locator(`.choice-list [role="option"][data-value="${value}"]`).click();
-}
-
-export async function chooseText(page, trigger, text) {
-  const button = typeof trigger === 'string' ? page.locator(trigger) : trigger;
-  await button.click();
-  await page.locator('.choice-list').getByRole('option', { name: text, exact: true }).click();
+  const list = page.locator('.choice-list');
+  if (value && typeof value === 'object' && 'label' in value) await list.getByRole('option', { name: value.label, exact: true }).click();
+  else if (value && typeof value === 'object' && 'index' in value) await list.getByRole('option').nth(value.index).click();
+  else await list.locator(`[role="option"][data-value="${value}"]`).click();
 }

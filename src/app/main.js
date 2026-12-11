@@ -12,7 +12,6 @@ import { stepsOf } from '../core/wb/steps.js';
 import { summariesFor } from './change-summary.js';
 import { settingsDialog, shortcutsDialog, detailsDialog, changesDialog, confirmDialog, menu, popover } from '../ui/dialogs.js';
 import { Session } from './session.js';
-import { Workbench } from './workbench.js';
 import { PRESET_ORDER } from '../core/wb/layout-presets.js';
 import { queryFile, moduleFile, zipFiles, sanitizeFileName } from '../core/export/files.js';
 import { QuoinError } from '../core/errors.js';
@@ -178,7 +177,8 @@ class Status {
 
 const GLYPHS = {
   search: [['circle', { cx: '7', cy: '7', r: '4.5' }], ['path', { d: 'M10.2 10.2 14 14' }]],
-  print: [['path', { d: 'M5 6V2.5h6V6' }], ['rect', { x: '2.5', y: '6', width: '11', height: '5.5', rx: '1' }], ['path', { d: 'M5 9.5h6v4H5z' }]]
+  print: [['path', { d: 'M5 6V2.5h6V6' }], ['rect', { x: '2.5', y: '6', width: '11', height: '5.5', rx: '1' }], ['path', { d: 'M5 9.5h6v4H5z' }]],
+  settings: [['circle', { cx: '8', cy: '8', r: '3.75' }], ['circle', { cx: '8', cy: '8', r: '1.5' }], ['path', { d: 'M8 1.5v2.75M8 11.75v2.75M1.5 8h2.75M11.75 8h2.75M3.4 3.4l1.95 1.95M10.65 10.65l1.95 1.95M3.4 12.6l1.95-1.95M10.65 5.35l1.95-1.95' }]]
 };
 
 function glyph(name) {
@@ -223,10 +223,11 @@ export class App {
     this.changesBtn = h('button', { class: 'btn btn-secondary changes-button', type: 'button', hidden: true, 'aria-disabled': true, 'data-tip': S.downloadNone, onclick: () => this.ws && this.ws.openChangesTab() }, h('span', { class: 'changes-label' }, S.changesN(0)));
     this.changesSplit = h('button', { class: 'btn btn-secondary split-chevron changes-split', type: 'button', hidden: true, 'aria-label': S.download, 'data-tip': S.download, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openChangesMenu() }, '\u2304');
     this.runSlot = h('span', { class: 'run-slot', hidden: true });
+    this.settingsBtn = h('button', { class: 'btn btn-quiet settings-button', type: 'button', 'aria-label': S.settings, 'data-tip': S.settings, onclick: () => this.openSettings() }, glyph('settings'));
     this.moreBtn = h('button', { class: 'btn btn-quiet more-button', type: 'button', hidden: true, 'aria-label': S.more, 'data-tip': S.more, 'aria-haspopup': 'menu', 'aria-expanded': false, onclick: () => this.openMore() }, '\u22ef');
     this.topbar = h('header', { class: 'topbar' },
       h('h1', { class: 'brand' }, markImg('brand-mark', 28), h('span', { class: 'wordmark' }, S.appName)),
-      this.fileName, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.moreBtn);
+      this.fileName, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.settingsBtn, this.moreBtn);
     this.input = h('input', { type: 'file', class: 'sr-only', accept: '.xlsx,.xlsm,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tabindex: '-1', 'aria-label': S.chooseFile });
     this.input.addEventListener('change', () => {
       if (this.input.files && this.input.files[0]) this.openFile(this.input.files[0]);
@@ -256,12 +257,12 @@ export class App {
     this.ws = null;
     this.zone = null;
     this.fileName.hidden = true;
+    this.problemsBtn.hidden = true;
     this.paletteBtn.hidden = true;
     this.printBtn.hidden = true;
     this.changesBtn.hidden = true;
     this.changesSplit.hidden = true;
     this.runSlot.hidden = true;
-    this.problemsBtn.hidden = true;
     this.moreBtn.hidden = false;
     this.fileMeta.hidden = false;
     this.shell = new SetShell(this.mainEl, this.set, {
@@ -449,8 +450,7 @@ export class App {
     this.session = new Session();
     this.status.set({ run: null, compare: null, note: '', edits: 0, counts: '', alertText: '' });
     this.backBtn.remove();
-    for (const el of [this.fileName, this.paletteBtn, this.printBtn, this.changesBtn, this.changesSplit, this.runSlot, this.problemsBtn]) el.hidden = true;
-    this.moreBtn.hidden = false;
+    for (const el of [this.fileName, this.problemsBtn, this.paletteBtn, this.printBtn, this.changesBtn, this.changesSplit, this.runSlot]) el.hidden = true;
     this.syncLeaveGuard();
     this.shell.closeFile();
     this.fileMeta.hidden = false;
@@ -787,6 +787,7 @@ export class App {
       return;
     }
     if (this.session.editCount > 0 && !(await confirmDialog({ title: S.discardTitle, body: S.discardBody(this.session.editCount), confirmLabel: S.discard }))) return;
+    const workbench = import('./workbench.js');
     const next = new Session();
     this.status.set({ run: null, compare: null, note: '', edits: 0, counts: '', alertText: '' });
     try {
@@ -797,6 +798,7 @@ export class App {
       return;
     }
     next.sourceHandle = handlePromise ? await handlePromise : null;
+    const { Workbench } = await workbench;
     this.session = next;
     this.settings = { ...this.settings };
     if (this.ws) this.ws.runner.stop({ type: 'result', status: 'cancelled' });

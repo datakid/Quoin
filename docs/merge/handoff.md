@@ -1,11 +1,10 @@
 # Handoff, beta (Guardian) to integrator, docs, writer
 
-## Guard, Guardian (2026-12-12, `fable` `b790973`)
+## Guard, Guardian (2026-12-12, `fable` `c849889`)
 
-`node scripts/guard-tests.mjs`: 68 violations, 0 code defects, all `frozen file changed`, all waiting on the human. The approval of 2026-12-11 (4 renames, `find.` to `findDialog.`, 3 replaced tests, 40 baselines, `build.js`) cleared the other 16.
-- 36 are baselines of main's states `11` to `19` recaptured by `[update-baselines]`, 32 are `fable-shell-*` baselines of fable's own shell; neither group was in his list.
-- `proposed-approvals.md` lists all 68 as one block to paste, with how much each moved (29 files under 1 % of pixels, 12 at or above 5 %) and what the two largest show.
-Unit 2747 tests, 0 fail; the 22 `integration-v3.spec.js` specs pass on Chromium; `ci` 48935969828 on `058e3f5`: Chromium 67 failed, all screenshots; `browsers` 48935893368 on `6743cbf`: Firefox 0 failed, WebKit 1 (`T-WB-15b`, fixed since in `99eab7f`, unverified until the next run). Nothing was pasted into `approved-changes.txt`.
+`node scripts/guard-tests.mjs`: GUARD OK, 0 violations (playwright 2258 of 1797, unit 2747 of 2746). The human approved the 8 lines and the 40 baselines on 2026-12-11 and the 68 further baselines on 2026-12-12; I pasted nothing into `approved-changes.txt`.
+CI at the green head: `ci` 48941027992 on `c849889` success; `browsers` 48939875365 on `99eab7f` success on Firefox and WebKit (the first run with the Firefox and WebKit fixes); `openxml` 48939875321 on `99eab7f` success. Local: lint 0, unit 2747 with 0 fail, the 22 `integration-v3.spec.js` specs pass on Chromium.
+What is left is the fast-forward of `main` to `fable`, which only beta does.
 
 Host branch: `fable-review`. Plan: `docs/merge/MERGE_PLAN.md`. Start Phase 1 here: `git switch fable-review && git merge origin/main --no-ff`.
 

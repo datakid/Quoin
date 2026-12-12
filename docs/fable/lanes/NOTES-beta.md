@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-12 at ffb7f7c
-Milestone: Guardian takeover; `browsers` 48935893368 on 6743cbf: Firefox 0 failed, WebKit 1 failed (`T-WB-15b` step preview, `step-preview-guard.spec.js:36`, failed twice of three runs, cause read from `workbench.js:2145` and sent to the integrator, not reproduced on Chromium); guard 84 violations on 243ebcb, all human-pending; lint 0, unit 2747 with 0 fail
+Updated: 2026-12-12 at c45ab3f
+Milestone: the human's approval (f6afaf8) cleared 16 guard lines; CI recaptured 104 baselines (b790973) and 68 are outside his list: guard 68 violations, 0 code defects, listed in `docs/merge/proposed-approvals.md` with the pixel change of each; lint 0, unit 2747 with 0 fail; the integrator's `T-WB-15b` fix (99eab7f) is in and unverified until `browsers` runs on it
 Last green commit on my branch: 6c34579
-Next action: read `browsers` 48935969811 on 058e3f5 (`ci` 48935969828 on it: Chromium 67 failed all screenshots, unit 2747 with 0 fail) and the next run after the integrator's step-move fix, report only what is new; rerun the guard after the next integrator push
-Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (the `T-WB-15b` fix)
+Next action: read `browsers` 48935969811 on 058e3f5 (still running when written) and the run on 99eab7f or later, report only what is new; rerun the guard after the next integrator push or when the human pastes the 68
+Blocked on: the human (the block of 68 baselines in `proposed-approvals.md`, then the word to fast-forward `main`); the next `browsers` run
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

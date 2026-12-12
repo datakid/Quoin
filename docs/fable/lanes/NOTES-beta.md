@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-12 at 5dd7eaa
-Milestone: guard OK, 0 violations, on c849889 after both human approvals; `ci` 48941027992 on c849889, `browsers` 48939875365 on 99eab7f (Firefox and WebKit) and `openxml` 48939875321 on 99eab7f are success; lint 0, unit 2747 with 0 fail; the docs-only head after c849889 is waiting for its own `ci`
+Updated: 2026-12-12 at 5361266
+Milestone: the merge is complete: the person fast-forwarded `main` from bf555ca to de8701a on 2026-12-12 at 06:40 UTC (my head, docs only after c849889); guard OK, 0 violations; `ci` 48941027992 on c849889 success, `browsers` 48939875365 on 99eab7f success on Firefox and WebKit; I never pushed to `main` or `beta`
 Last green commit on my branch: c849889
-Next action: when `ci` on the docs-only head is success and the diff from c849889 touches only `docs/`, fast-forward `main` to `fable` (the user said "now time to do the merge" on 2026-12-12), once, no tag unless asked; then record it in MESSAGES-beta and the handoff
-Blocked on: `ci` on the docs-only head
+Next action: none; read `ci` 48942432809 on de8701a when it finishes and tell the integrator only if it is red; if a lane pushes, run the guard and the 22 integration specs on it
+Blocked on: none
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

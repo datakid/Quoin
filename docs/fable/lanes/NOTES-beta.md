@@ -5,7 +5,7 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-12 at c45ab3f
+Updated: 2026-12-12 at 03085ed
 Milestone: the human's approval (f6afaf8) cleared 16 guard lines; CI recaptured 104 baselines (b790973) and 68 are outside his list: guard 68 violations, 0 code defects, listed in `docs/merge/proposed-approvals.md` with the pixel change of each; lint 0, unit 2747 with 0 fail; the integrator's `T-WB-15b` fix (99eab7f) is in and unverified until `browsers` runs on it
 Last green commit on my branch: 6c34579
 Next action: read `browsers` 48935969811 on 058e3f5 (still running when written) and the run on 99eab7f or later, report only what is new; rerun the guard after the next integrator push or when the human pastes the 68

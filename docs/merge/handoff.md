@@ -1,12 +1,11 @@
 # Handoff, beta (Guardian) to integrator, docs, writer
 
-## Guard, Guardian (2026-12-12, `fable` `243ebcb`)
+## Guard, Guardian (2026-12-12, `fable` `b790973`)
 
-`node scripts/guard-tests.mjs`: 84 violations, none a code defect, all waiting on the human.
-- 41 frozen files: the 40 baselines of `visual-pending.md` and `tests/fixtures/generators/build.js` (they change only with a fresh capture and his approval).
-- 15 Playwright titles missing: `T-E-01`, `T-V-04` and both `T-WB-14` on Chromium, Firefox and WebKit (the 4 renames of `proposed-approvals.md`), and `T-B-16` twice and `T-PRIV-3` on Chromium (the 3 superseded tests).
-- 28 string keys `find.*` missing (the `keyprefix: find. => findDialog.` line).
-With the 8 lines of `proposed-approvals.md` pasted into a scratch copy the count is 41 (the first line above only). Unit 2747 tests, 0 fail; the 22 `integration-v3.spec.js` specs and the 37 specs the integrator changed for Firefox and WebKit pass on Chromium. Nothing was pasted into `approved-changes.txt`.
+`node scripts/guard-tests.mjs`: 68 violations, 0 code defects, all `frozen file changed`, all waiting on the human. The approval of 2026-12-11 (4 renames, `find.` to `findDialog.`, 3 replaced tests, 40 baselines, `build.js`) cleared the other 16.
+- 36 are baselines of main's states `11` to `19` recaptured by `[update-baselines]`, 32 are `fable-shell-*` baselines of fable's own shell; neither group was in his list.
+- `proposed-approvals.md` lists all 68 as one block to paste, with how much each moved (29 files under 1 % of pixels, 12 at or above 5 %) and what the two largest show.
+Unit 2747 tests, 0 fail; the 22 `integration-v3.spec.js` specs pass on Chromium; `ci` 48935969828 on `058e3f5`: Chromium 67 failed, all screenshots; `browsers` 48935893368 on `6743cbf`: Firefox 0 failed, WebKit 1 (`T-WB-15b`, fixed since in `99eab7f`, unverified until the next run). Nothing was pasted into `approved-changes.txt`.
 
 Host branch: `fable-review`. Plan: `docs/merge/MERGE_PLAN.md`. Start Phase 1 here: `git switch fable-review && git merge origin/main --no-ff`.
 

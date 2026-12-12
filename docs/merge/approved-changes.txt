@@ -1,0 +1,51 @@
+# Approved by the human on 2026-12-11 (pasted at his instruction)
+rename: e2e/steps-panel.spec.js › T-WB-14: moving a linear step asks to rewire, and cancelling changes nothing => e2e/steps-panel.spec.js › T-WB-15: moving a linear step previews the rewiring, and cancelling changes nothing
+rename: e2e/steps-panel.spec.js › T-WB-14: the panel hides for a macro and the toggle shortcut collapses and restores it => e2e/steps-panel.spec.js › T-WB-14: the panel swaps for the outline on a macro and the toggle shortcut collapses and restores it
+rename: e2e/dirty.spec.js › T-E-01: a disabled Download button opens nothing and Ctrl+S does not either => e2e/dirty.spec.js › T-E-01: on a clean workbook the Download menu disables Review and Download, and Ctrl+S opens nothing
+rename: e2e/refinement.spec.js › T-V-04: each layer carries at most one filled primary button => e2e/refinement.spec.js › T-V-04: each layer carries at most one filled primary button, with the Run split counted once
+keyprefix: find. => findDialog.
+test: e2e/drop.spec.js › T-B-16: two files dropped open nothing and say so
+test: e2e/drop.spec.js › T-B-16: a dropped folder is named as a folder
+test: e2e/privacy.spec.js › T-PRIV-3: no cookies, no web storage except the theme, no IndexedDB databases
+# Baselines of the merged app and the merged fixture generators
+tests/__visual__/01-empty-1280x800-dark.png
+tests/__visual__/01-empty-1280x800-light.png
+tests/__visual__/01-empty-390x844-dark.png
+tests/__visual__/01-empty-390x844-light.png
+tests/__visual__/02-empty-drag-1280x800-dark.png
+tests/__visual__/02-empty-drag-1280x800-light.png
+tests/__visual__/02-empty-drag-390x844-dark.png
+tests/__visual__/02-empty-drag-390x844-light.png
+tests/__visual__/03-query-selected-1280x800-dark.png
+tests/__visual__/03-query-selected-1280x800-light.png
+tests/__visual__/03-query-selected-390x844-dark.png
+tests/__visual__/03-query-selected-390x844-light.png
+tests/__visual__/04-query-running-1280x800-dark.png
+tests/__visual__/04-query-running-1280x800-light.png
+tests/__visual__/04-query-running-390x844-dark.png
+tests/__visual__/04-query-running-390x844-light.png
+tests/__visual__/05-result-10000-rows-1280x800-dark.png
+tests/__visual__/05-result-10000-rows-1280x800-light.png
+tests/__visual__/05-result-10000-rows-390x844-dark.png
+tests/__visual__/05-result-10000-rows-390x844-light.png
+tests/__visual__/06-result-differs-1280x800-dark.png
+tests/__visual__/06-result-differs-1280x800-light.png
+tests/__visual__/06-result-differs-390x844-dark.png
+tests/__visual__/06-result-differs-390x844-light.png
+tests/__visual__/07-parse-error-1280x800-dark.png
+tests/__visual__/07-parse-error-1280x800-light.png
+tests/__visual__/07-parse-error-390x844-dark.png
+tests/__visual__/07-parse-error-390x844-light.png
+tests/__visual__/08-vba-module-1280x800-dark.png
+tests/__visual__/08-vba-module-1280x800-light.png
+tests/__visual__/08-vba-module-390x844-dark.png
+tests/__visual__/08-vba-module-390x844-light.png
+tests/__visual__/09-settings-dialog-1280x800-dark.png
+tests/__visual__/09-settings-dialog-1280x800-light.png
+tests/__visual__/09-settings-dialog-390x844-dark.png
+tests/__visual__/09-settings-dialog-390x844-light.png
+tests/__visual__/10-print-preview-1280x800-dark.png
+tests/__visual__/10-print-preview-1280x800-light.png
+tests/__visual__/10-print-preview-390x844-dark.png
+tests/__visual__/10-print-preview-390x844-light.png
+tests/fixtures/generators/build.js

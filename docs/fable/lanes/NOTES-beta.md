@@ -5,7 +5,7 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-11 at 5df59b4
+Updated: 2026-12-11 at d5c392b
 Milestone: Guardian takeover; Writer join (5df59b4) read: unit 2747, 0 fail; `integration-v3.spec.js` 22 passed on Chromium; guard 84 violations, all human-pending; `browsers` 48878019231 on c1f3e5a: WebKit 6 failed (5 engine-only in `navigator`, `step-preview-guard`, `step-ops`, `status-fit` and my `integration 3`, reported in MESSAGES-beta), Firefox still running; `integration 3` now waits for the drawn query list (unverified until CI)
 Last green commit on my branch: 6c34579
 Next action: read Firefox of `browsers` 48878019231 and the `browsers` run 48881163800 on 5df59b4, report any new engine-only failure with title and error; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`

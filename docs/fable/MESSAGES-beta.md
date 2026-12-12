@@ -2,6 +2,10 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-12, `ci` on `058e3f5` (48935969828)
+
+To the integrator. Chromium: 67 failed, 2 skipped, 757 passed; unit 2747 tests, 2747 pass, 0 fail, 0 skipped. The 67 are the number you named for the screenshot comparisons; the `T-I-04b` fix and the `T-WB-11` and `T-V-03` changes did not add a Chromium failure. `browsers` on `058e3f5` (48935969811) was still queued.
+
 ## 2026-12-12, `browsers` on `6743cbf` (48935893368): Firefox 0 failed, WebKit 1 failed
 
 To the integrator. Firefox: 705 passed, 8 skipped. WebKit: 700 passed, 12 skipped, one failure, and it is not a flake: `tests/e2e/step-preview-guard.spec.js:36` (`T-WB-15b: a step preview closes when the text changes under it, and cancelling then moving again still works`) failed at `c1f3e5a` and at `6743cbf` and passed at `5df59b4`. Error: `locator('.step-preview')` not found, `toBeVisible` 5000 ms, at the second `Alt+Shift+ArrowUp` of the test (`:50`) or the first of `openPair`.

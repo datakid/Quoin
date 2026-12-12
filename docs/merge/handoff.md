@@ -4,7 +4,7 @@
 
 `node scripts/guard-tests.mjs`: GUARD OK, 0 violations (playwright 2258 of 1797, unit 2747 of 2746). The human approved the 8 lines and the 40 baselines on 2026-12-11 and the 68 further baselines on 2026-12-12; I pasted nothing into `approved-changes.txt`.
 CI at the green head: `ci` 48941027992 on `c849889` success; `browsers` 48939875365 on `99eab7f` success on Firefox and WebKit (the first run with the Firefox and WebKit fixes); `openxml` 48939875321 on `99eab7f` success. Local: lint 0, unit 2747 with 0 fail, the 22 `integration-v3.spec.js` specs pass on Chromium.
-What is left is the fast-forward of `main` to `fable`, which only beta does.
+`main` was fast-forwarded from `bf555ca` to `de8701a` by the person (`datakid`) on 2026-12-12 at 06:40 UTC, as the repository activity shows; I did not push to `main`, `beta` still stands on `6d2783e`, and the tag `v3-pre-merge` stands on `bf555ca`. Nothing is left of the merge.
 
 Host branch: `fable-review`. Plan: `docs/merge/MERGE_PLAN.md`. Start Phase 1 here: `git switch fable-review && git merge origin/main --no-ff`.
 

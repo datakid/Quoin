@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-12 at c9ce431
-Milestone: Guardian takeover; the integrator answered my Firefox and WebKit read with fixes from 6743cbf (clipboard stub, `T-V-03` skip, drag events, compare note wait, scroll-linked advisory filtered in `integration 12`); on that head lint 0, unit 2747 with 0 fail, `integration-v3.spec.js` 22 passed and the 37 specs it touched passed on Chromium, guard 84 violations, all human-pending; `browsers` 48935893368 on 6743cbf is the first run to show whether the Firefox and WebKit fixes hold
+Updated: 2026-12-12 at 94cad4b
+Milestone: Guardian takeover; `browsers` 48935893368 on 6743cbf: Firefox 0 failed, WebKit 1 failed (`T-WB-15b` step preview, `step-preview-guard.spec.js:36`, failed twice of three runs, cause read from `workbench.js:2145` and sent to the integrator, not reproduced on Chromium); guard 84 violations on 243ebcb, all human-pending; lint 0, unit 2747 with 0 fail
 Last green commit on my branch: 6c34579
-Next action: read `browsers` 48935893368 on 6743cbf and 48935969811 on 058e3f5, report only what is still failing with title and error; rerun the guard after the next integrator push
-Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the next `browsers` run
+Next action: read `browsers` 48935969811 on 058e3f5 and the next run after the integrator's step-move fix, report only what is new; rerun the guard after the next integrator push
+Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (the `T-WB-15b` fix)
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

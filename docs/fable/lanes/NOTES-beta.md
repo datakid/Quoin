@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-12 at 03085ed
-Milestone: the human's approval (f6afaf8) cleared 16 guard lines; CI recaptured 104 baselines (b790973) and 68 are outside his list: guard 68 violations, 0 code defects, listed in `docs/merge/proposed-approvals.md` with the pixel change of each; lint 0, unit 2747 with 0 fail; the integrator's `T-WB-15b` fix (99eab7f) is in and unverified until `browsers` runs on it
-Last green commit on my branch: 6c34579
-Next action: read `browsers` 48935969811 on 058e3f5 (still running when written) and the run on 99eab7f or later, report only what is new; rerun the guard after the next integrator push or when the human pastes the 68
-Blocked on: the human (the block of 68 baselines in `proposed-approvals.md`, then the word to fast-forward `main`); the next `browsers` run
+Updated: 2026-12-12 at 5dd7eaa
+Milestone: guard OK, 0 violations, on c849889 after both human approvals; `ci` 48941027992 on c849889, `browsers` 48939875365 on 99eab7f (Firefox and WebKit) and `openxml` 48939875321 on 99eab7f are success; lint 0, unit 2747 with 0 fail; the docs-only head after c849889 is waiting for its own `ci`
+Last green commit on my branch: c849889
+Next action: when `ci` on the docs-only head is success and the diff from c849889 touches only `docs/`, fast-forward `main` to `fable` (the user said "now time to do the merge" on 2026-12-12), once, no tag unless asked; then record it in MESSAGES-beta and the handoff
+Blocked on: `ci` on the docs-only head
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

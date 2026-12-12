@@ -91,8 +91,8 @@ test('T-WB-10: the layouts are palette commands too', async ({ page }) => {
   await expect(page.locator('.palette-row.is-active')).toContainText('Layout: debug');
   await page.keyboard.press('Enter');
   await expect(page.locator('dialog.palette')).toHaveCount(0);
+  await expect.poll(() => top(page)).toBe('50fr');
   expect(await dockState(page)).toBe('expanded');
-  expect(await top(page)).toBe('50fr');
 });
 
 test('T-WB-10: with edits, the Changes button opens the Changes tab and Revert all asks and then reverts', async ({ page }) => {

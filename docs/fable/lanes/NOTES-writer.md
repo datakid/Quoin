@@ -2,10 +2,10 @@
 
 ## State
 
-Updated: 2026-12-11 at b53b370
-Milestone: Phase 2 of the merge of `main` read on the integrator's merged head `0819b88`: lint 0, unit 2746 of 2746 with 0 skipped, the 29 writer specs pass on Chromium; one writer test added (section "Merge of main")
+Updated: 2026-12-11 at b790973
+Milestone: the merge of `main` into `fable` is approved by the human and `main` is fast-forwarded to `fable` at `de8701a` (2026-12-11), tag `v3-pre-merge` on the old `main` `bf555ca`; Writer Phase 2 numbers in the section "Merge of main" stand
 Last green commit on my branch: d39c0cb
-Next action: when `origin/fable` moves again, merge it, run lint, the unit suite and the 29 writer specs, and write the numbers in the section "Merge of main"
+Next action: when `origin/fable` or `origin/main` moves, merge it, run lint, the unit suite and the 29 writer specs, and write the numbers in the section "Merge of main"
 Blocked on: nothing
 Uncommitted work: none
 

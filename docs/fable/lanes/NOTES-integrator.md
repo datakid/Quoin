@@ -3,11 +3,13 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-10 at ae87790
-Milestone: I2 merge each push and I3 CI loop (in progress, no end date); I5, I6, I7 handover signal, R1 to R4: done; merged: trunk through `7ca5733` (U8, RV9, U9, the 57 regenerated baselines read; merge `aef2a51`), Scope through S15 (squash `130ea69`; I built the same change at the same time, dropped my `resolve.js`, kept my matrix test; DECIDED 30), Writer through `f899759` (W9, the handover files) and W10 done by me (`78217b3`), the review lane through `be8e870` (R7, R5b), agent beta through S14 (pushed to `fable`; B4 found nothing to build; S14 287 tried, 16 more caught by 17 new tests, 9 not observable); my own: R6 error sentences `e3928ca`, the eight sentence requests `15587e6`, U9 built next to the ui lane's (`fileVerdict` in `refusal.js`, the Refused badge and count, the narrow top bar, Settings note, home hint), the released-name order (S13-2), DECIDED 25 to 29; `strings.js` is the ui lane's again (the `S` loan ended), `ERRORS` and `row-words.js` are mine
-Last green commit on my branch: d39c0cb (the trunk's U10.1 merged on top of the Writer chat's oracle step, pack case 24 and the documents of DECIDED 32; U10.1 is one line of styles/set.css and fable-final-walk.spec.js): ci run 48484280531 success, unit 2489 tests 0 fail 0 todo 0 skipped, Chromium 568 passed with 0 visual failures; browsers run 48484280540 Firefox 0 failed 485 passed, WebKit 0 failed 482 passed; the commits after it are documents only
-Next action: none. The plan is through its gate and the verdict is in PROGRESS.md; every agent was stopped by the person on 2026-12-10 and the last chat did the two open items (DECIDED 32). What is left is the person's: the slice by hand in Chromium, X03 only if in place is to be released, case 24 only if connect is to leave opt-in. If a lane pushes, merge it after the ownership check, lint and unit tests and read ci and browsers
-Blocked on: none
+Updated: 2026-12-12 at 56e1a5a
+Milestone: the merge of `main` into `fable` is done and green; only the fast-forward of `main` is left, and that is the person's.
+Numbers at `56e1a5a`: guard `GUARD OK`, 0 violations (the person's approval lines and 108 baselines are in); lint 0 findings; unit 2747 of 2747; `ci` 48941214678 success (Chromium, with the approved baselines); `browsers` 48939875365 success on `99eab7f` (Firefox and WebKit, 0 failed); `openxml` success.
+Merged: `main` (`4f6530d` and the fixes after it), `fable-writer` through `5df59b4`; `fable-review` is not merged. Guardian files (`scripts/guard-tests.mjs`, `docs/merge/**`, `tests/e2e/integration-v3.spec.js`) are in beta's row of `ownership.json`.
+Engine-only fixes since the first Firefox and WebKit run: clipboard stub outside Chromium (T-WB-11), Firefox touch half of T-V-03 skipped, copy event read like `grid.spec.js`, Firefox scroll-linked advisory filtered in integration 12, drop-bad driven by drag events, T-I-04b waits for the compare note, a selected graph node is not redrawn on re-click, and the step list keeps focus on its row or menu button across a redraw (`T-WB-15c`).
+Next action: the person fast-forwards `main` to `fable` (`main` is an ancestor of `fable`; the tag `v3-pre-merge` already stands on `main`'s old head `bf555ca`). If an agent pushes before that, merge it after the ownership check, lint and the unit run.
+Blocked on: the person.
 Uncommitted work: none
 
 ## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)

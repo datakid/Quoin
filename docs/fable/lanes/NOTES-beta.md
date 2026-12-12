@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-12 at 94cad4b
+Updated: 2026-12-12 at ffb7f7c
 Milestone: Guardian takeover; `browsers` 48935893368 on 6743cbf: Firefox 0 failed, WebKit 1 failed (`T-WB-15b` step preview, `step-preview-guard.spec.js:36`, failed twice of three runs, cause read from `workbench.js:2145` and sent to the integrator, not reproduced on Chromium); guard 84 violations on 243ebcb, all human-pending; lint 0, unit 2747 with 0 fail
 Last green commit on my branch: 6c34579
-Next action: read `browsers` 48935969811 on 058e3f5 and the next run after the integrator's step-move fix, report only what is new; rerun the guard after the next integrator push
+Next action: read `browsers` 48935969811 on 058e3f5 (`ci` 48935969828 on it: Chromium 67 failed all screenshots, unit 2747 with 0 fail) and the next run after the integrator's step-move fix, report only what is new; rerun the guard after the next integrator push
 Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (the `T-WB-15b` fix)
 Uncommitted work: none
 

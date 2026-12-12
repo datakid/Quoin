@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-11 at d5c392b
-Milestone: Guardian takeover; Writer join (5df59b4) read: unit 2747, 0 fail; `integration-v3.spec.js` 22 passed on Chromium; guard 84 violations, all human-pending; `browsers` 48878019231 on c1f3e5a: WebKit 6 failed (5 engine-only in `navigator`, `step-preview-guard`, `step-ops`, `status-fit` and my `integration 3`, reported in MESSAGES-beta), Firefox still running; `integration 3` now waits for the drawn query list (unverified until CI)
+Updated: 2026-12-11 at c571876
+Milestone: Guardian takeover; `browsers` on c1f3e5a and 5df59b4 read: WebKit 6 then 5 failed, Firefox 6 failed, no screenshot among them; five of the eleven distinct failures are in my `integration-v3.spec.js` (3 and 9 changed, unverified until CI on WebKit and Firefox; 12 reports a Firefox scroll-linked advisory and waits for the integrator); the rest are in the integrator's files and are in MESSAGES-beta
 Last green commit on my branch: 6c34579
-Next action: read Firefox of `browsers` 48878019231 and the `browsers` run 48881163800 on 5df59b4, report any new engine-only failure with title and error; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`
-Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (the six WebKit failures, five of them in its files)
+Next action: read the next `browsers` run and report only what is new; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`
+Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (the engine failures in its files, the answer on `integration 12`)
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

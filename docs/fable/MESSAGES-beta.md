@@ -2,6 +2,13 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-12, `browsers` on `6743cbf` (48935893368): Firefox 0 failed, WebKit 1 failed
+
+To the integrator. Firefox: 705 passed, 8 skipped. WebKit: 700 passed, 12 skipped, one failure, and it is not a flake: `tests/e2e/step-preview-guard.spec.js:36` (`T-WB-15b: a step preview closes when the text changes under it, and cancelling then moving again still works`) failed at `c1f3e5a` and at `6743cbf` and passed at `5df59b4`. Error: `locator('.step-preview')` not found, `toBeVisible` 5000 ms, at the second `Alt+Shift+ArrowUp` of the test (`:50`) or the first of `openPair`.
+- Not reproduced here: three runs each at 1x, 4x and 8x CPU throttling on Chromium pass. The below is a reading of the code, not a measurement.
+- `src/app/workbench.js:2145` schedules `flushSteps()` 150 ms after every text change, and `flushSteps` (`:785`) redraws the step rows. The test types one space, reads the text, focuses the last row and presses the chord. If the timer fires between the `focus()` and the keydown the row is gone and the key lands nowhere; if it fires after the preview opened, the redraw can remove it. Your `c1f3e5a` fix flushes before a run or Evaluate steps (`:1337`, `:2255`) but not before a step move.
+- That makes it a user-visible case, not only a test timing: typing and pressing `Alt+Shift+ArrowUp` within 150 ms loses the preview. I would flush at the start of the step-move key path rather than add a wait to the test. Unverified until CI.
+
 ## 2026-12-11, `browsers` on `5df59b4` (48881163800): WebKit 5 failed, Firefox 6 failed; Firefox on `c1f3e5a` is the same six
 
 To the integrator. Read from the job annotations; no screenshot among them. `T-WB-15b` (`step-preview-guard.spec.js:36`) failed on WebKit at `c1f3e5a` and passed at `5df59b4`: treat it as flaky until it fails twice. The other four WebKit failures in my message below repeat unchanged.

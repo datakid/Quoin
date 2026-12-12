@@ -90,17 +90,15 @@ test('T-WB-15: dragging a step by its grip moves it, with the drop position chec
 
 test('T-WB-15: while dragging, a position that cannot be used is marked and refused with the reason', async ({ page }) => {
   await open(page);
-  const grip = rows(page).nth(1).locator('xpath=..');
+  const source = rows(page).nth(1).locator('xpath=..');
   const target = rows(page).first().locator('xpath=..');
   const tb = await target.boundingBox();
-  const gb = await grip.boundingBox();
-  await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(gb.x + 10, gb.y + 10, { steps: 3 });
-  await page.mouse.move(tb.x + tb.width / 2, tb.y + 4, { steps: 8 });
+  const transfer = await page.evaluateHandle(() => new DataTransfer());
+  await source.dispatchEvent('dragstart', { dataTransfer: transfer });
+  await target.dispatchEvent('dragover', { dataTransfer: transfer, clientX: tb.x + tb.width / 2, clientY: tb.y + 4 });
   await expect(page.locator('.step-item.drop-bad')).toHaveCount(1);
   await expect(page.locator('.step-drop-note')).toContainText('Nothing can go above');
-  await page.mouse.up();
+  await source.dispatchEvent('dragend', { dataTransfer: transfer });
   expect(await names(page)).toEqual(['Source', 'Changed Type', 'Added Custom']);
   await expect(page.locator('.step-item.drop-bad')).toHaveCount(0);
 });

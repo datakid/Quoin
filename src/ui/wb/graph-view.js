@@ -93,7 +93,7 @@ export function mountGraph(host, source, handlers, { start = null, runs = true }
       const cls = `graph-node${name === state.selected ? ' is-selected' : ''}${paths.up.has(name) ? ' is-up' : ''}${paths.down.has(name) ? ' is-down' : ''}`;
       const label = name.length > MAX_LABEL ? `${name.slice(0, MAX_LABEL - 1)}\u2026` : name;
       const st = BEAD[statuses.get(name)] || 'never';
-      svgEl.append(svg('g', { class: cls, transform: `translate(${p.x} ${p.y})`, 'data-name': name, onclick: () => select(name), ondblclick: () => {
+      svgEl.append(svg('g', { class: cls, transform: `translate(${p.x} ${p.y})`, 'data-name': name, onclick: () => { if (state.selected !== name) select(name); }, ondblclick: () => {
         select(name);
         act('open');
       } },

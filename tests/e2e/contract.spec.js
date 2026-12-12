@@ -45,7 +45,7 @@ test('T-V-07: the no-loss contract - every listed control exists on its surface'
   expect(problems).toEqual([]);
 });
 
-test('T-V-03: hover-revealed step actions are equally visible on focus-within and under touch', async ({ browser }) => {
+test('T-V-03: hover-revealed step actions are equally visible on focus-within and under touch', async ({ browser, browserName }) => {
   const page = await (await browser.newContext({ viewport: { width: 1400, height: 900 } })).newPage();
   await openApp(page);
   await loadFile(page, fx('csv-query.xlsx'));
@@ -62,6 +62,10 @@ test('T-V-03: hover-revealed step actions are equally visible on focus-within an
   await expect(more).toHaveCSS('opacity', '0');
   await page.close();
 
+  if (browserName === 'firefox') {
+    test.info().annotations.push({ type: 'touch half skipped', description: 'Playwright does not support the isMobile context option in Firefox' });
+    return;
+  }
   const touch = await (await browser.newContext({ ...devices['iPhone 13'] })).newPage();
   await openApp(touch);
   await loadFile(touch, fx('csv-query.xlsx'));

@@ -195,6 +195,11 @@ export class StepsPanel {
     this.model = model;
     this.caret = caretName;
     this.hidePeek();
+    const held = this.list.contains(document.activeElement) ? document.activeElement : null;
+    const heldItem = held && held.closest('.step-item');
+    const heldLabel = heldItem ? heldItem.querySelector('.step-name') : null;
+    const heldName = heldLabel ? heldLabel.textContent : null;
+    const heldMore = Boolean(held && held.classList.contains('step-more'));
     clear(this.list);
     const shape = model ? model.shape : 'invalid';
     this.runBtn.hidden = shape !== 'let';
@@ -244,6 +249,11 @@ export class StepsPanel {
       }
       this.list.append(li);
     });
+    if (heldName !== null) {
+      const back = this.rows().find((r) => r.querySelector('.step-name').textContent === heldName);
+      const target = back && (heldMore ? back.parentElement.querySelector('.step-more') : back);
+      if (target) target.focus({ preventScroll: true });
+    }
   }
 
   rows() {

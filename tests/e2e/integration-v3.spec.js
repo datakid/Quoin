@@ -168,6 +168,7 @@ test('integration 2: a set file opens in the full workspace and All files return
 test('integration 3: an edit inside a set file turns the query and its downstream stale and Run stale runs exactly those', async ({ page }) => {
   const external = watch(page);
   const problems = await enterSetFile(page);
+  await expect(page.locator('.nav-list [role=treeitem][data-type=query]').first()).toBeVisible();
   await page.keyboard.press('Control+Alt+Enter');
   await expect(dot(page, 'FinalTable')).toHaveAttribute('data-status', 'ok');
   await item(page, 'RawInput').click();

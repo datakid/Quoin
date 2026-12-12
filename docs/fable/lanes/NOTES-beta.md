@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-11 at c3fe7cf
-Milestone: Guardian takeover (the original beta agent is out about four days): guard, the 22 integration specs and the 29 writer specs read on `fable` c01df80; `ci` 48878064240 on c01df80 fails only in the `Browser tests` step with 67 failed (the integrator reads them as the 67 screenshot comparisons, f807fc1), lint and unit steps pass; the log is on a host this sandbox cannot reach, so I read counts from the annotations only (in progress: `browsers` 48878019231 on c1f3e5a)
+Updated: 2026-12-11 at 5df59b4
+Milestone: Guardian takeover; Writer join (5df59b4) read: unit 2747, 0 fail; `integration-v3.spec.js` 22 passed on Chromium; guard 84 violations, all human-pending; `browsers` 48878019231 on c1f3e5a: WebKit 6 failed (5 engine-only in `navigator`, `step-preview-guard`, `step-ops`, `status-fit` and my `integration 3`, reported in MESSAGES-beta), Firefox still running; `integration 3` now waits for the drawn query list (unverified until CI)
 Last green commit on my branch: 6c34579
-Next action: read `browsers` 48878019231 (Firefox and WebKit) when it finishes and report engine-only failures with title and error; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`
-Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (`ownership.json` rows for the Guardian files, the merge of `fable-writer`)
+Next action: read Firefox of `browsers` 48878019231 and the `browsers` run 48881163800 on 5df59b4, report any new engine-only failure with title and error; rerun the guard after the next integrator push and keep the count at the top of `docs/merge/handoff.md`
+Blocked on: the human (8 lines of `proposed-approvals.md`, the 41 baselines and `tests/fixtures/generators/build.js`); the integrator (the six WebKit failures, five of them in its files)
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

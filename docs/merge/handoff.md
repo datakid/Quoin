@@ -1,6 +1,6 @@
 # Handoff, beta (Guardian) to integrator, docs, writer
 
-## Guard, Guardian (2026-12-11, `fable` `c01df80`)
+## Guard, Guardian (2026-12-11, `fable` `5df59b4`)
 
 `node scripts/guard-tests.mjs`: 84 violations, none a code defect, all waiting on the human.
 - 41 frozen files: the 40 baselines of `visual-pending.md` and `tests/fixtures/generators/build.js` (they change only with a fresh capture and his approval).

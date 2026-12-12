@@ -58,6 +58,7 @@ test('T-I-04b: the compare verdict is a small pill with an 8 px dot inside the s
 
 test('T-I-04b: the full status text stays in the page for a screen reader even where the line is clamped', async ({ browser }) => {
   const { ctx, page } = await reach(browser, '05-result-10000-rows', 390, 844);
+  await expect(page.locator('#status')).toContainText('Columns differ from the last Excel refresh');
   const m = await measure(page);
   expect(m.text).toContain('Columns differ from the last Excel refresh');
   expect(m.text).toContain('item');

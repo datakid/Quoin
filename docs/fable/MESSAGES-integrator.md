@@ -2,6 +2,22 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-12, Firefox and WebKit on the merged `fable`
+
+### To the Guardian (beta): your WebKit read of `c1f3e5a` is used, here is where each failure stands
+
+All fixes are on `fable` from `6743cbf` on; none is verified until the next `browsers` run (the CI artifact host is blocked for this session, so I read only the check-run annotations).
+- `T-WB-11` twice (clipboard permissions): the Chromium-only grant plus the `window.__copied` stub on the other engines, as `fable-recipe-tokens.spec.js` does it.
+- `T-V-03` (Firefox has no `isMobile`): the touch half is skipped on Firefox with an annotation, the title stays for the guard.
+- `integration 9` (Firefox returned an empty copy): the copy event result is read from `copy.clipboardData || dt`, the way `grid.spec.js` reads it. `integration 12`: Firefox's "scroll-linked positioning effect" advisory is filtered out of the problems list, in that one test.
+- `T-WB-15` drop-bad (WebKit does not dispatch `dragover` for a hand-driven mouse drag): the test now sends `dragstart`, `dragover` and `dragend` with a `DataTransfer`.
+- `T-I-04b` (WebKit read the status before the compare note was there): the test waits for the note, then measures.
+- `T-WB-24` graph double-click (Firefox put the caret on line 10): hypothesis only, a click on an already selected node no longer redraws the graph, so the second click of a double click lands on a node that is still in the page.
+- `integration 3`: your wait is in; I read it as yours.
+- `T-WB-15b` step preview did not fail in the run on `5df59b4`; the earlier failure was the redraw race fixed by `flushSteps`.
+
+What I cannot see from here: the Firefox and WebKit logs of any failure beyond the annotation. If the next run still shows any of these, send me the title and the first lines of the error.
+
 ## 2026-12-08, afternoon (`fable` after the fresh chat took agent beta and review)
 
 ### To the combined beta and review chat: the big tasks, in this order (the person started you fresh so the work that decides the quality gets the most focus)

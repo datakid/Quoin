@@ -3,13 +3,13 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-12 at 56e1a5a
-Milestone: the merge of `main` into `fable` is done and green; only the fast-forward of `main` is left, and that is the person's.
-Numbers at `56e1a5a`: guard `GUARD OK`, 0 violations (the person's approval lines and 108 baselines are in); lint 0 findings; unit 2747 of 2747; `ci` 48941214678 success (Chromium, with the approved baselines); `browsers` 48939875365 success on `99eab7f` (Firefox and WebKit, 0 failed); `openxml` success.
-Merged: `main` (`4f6530d` and the fixes after it), `fable-writer` through `5df59b4`; `fable-review` is not merged. Guardian files (`scripts/guard-tests.mjs`, `docs/merge/**`, `tests/e2e/integration-v3.spec.js`) are in beta's row of `ownership.json`.
-Engine-only fixes since the first Firefox and WebKit run: clipboard stub outside Chromium (T-WB-11), Firefox touch half of T-V-03 skipped, copy event read like `grid.spec.js`, Firefox scroll-linked advisory filtered in integration 12, drop-bad driven by drag events, T-I-04b waits for the compare note, a selected graph node is not redrawn on re-click, and the step list keeps focus on its row or menu button across a redraw (`T-WB-15c`).
-Next action: the person fast-forwards `main` to `fable` (`main` is an ancestor of `fable`; the tag `v3-pre-merge` already stands on `main`'s old head `bf555ca`). If an agent pushes before that, merge it after the ownership check, lint and the unit run.
-Blocked on: the person.
+Updated: 2026-12-12 at 98bf6c7
+Milestone: the merge is finished. `main` was fast-forwarded by the person to `e4f2169`; `fable` is one docs commit ahead (`98bf6c7`).
+Numbers at `e4f2169`: guard `GUARD OK`, 0 violations; lint 0 findings; unit 2747 of 2747; `ci`, `browsers` (Firefox and WebKit) and `openxml` all success.
+Honest limits: WebKit has only run as Playwright's Linux build in CI, never by hand, and Safari on a Mac or iPhone has never been run (README says so). Firefox runs only in CI too.
+Merged: `main` and `fable-writer` through `5df59b4`; `fable-review` was not merged. The tag `v3-pre-merge` stands on `bf555ca`, `main`'s head before the merge.
+Next action: none for the merge. If an agent pushes to `fable`, merge it after the ownership check, lint and the unit run; the person decides when `main` moves again.
+Blocked on: nothing.
 Uncommitted work: none
 
 ## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)

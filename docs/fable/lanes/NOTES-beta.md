@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-13 at a7fd086
-Milestone: guard OK, 0 violations, on 516d6cf (the integrator's post-merge fixes: duplicate Run buttons from a set, the palette focus ring, four recaptured palette baselines); lint 0, unit 2747 with 0 fail, the 22 integration specs and the two new specs pass on Chromium; `main` stands on e4f2169 (the person moved it again after de8701a), `fable` is ahead of it; the features report here gives 20 of 24 groups (the four others fail on screenshots this container renders differently and on one file-chooser wait), the CI step that prints it on a matching runner is requested in MESSAGES-beta
-Last green commit on my branch: 516d6cf
-Next action: none; read the integrator's answer on the CI features step; if a lane pushes, run the guard and the 22 integration specs on it
-Blocked on: none
+Updated: 2026-12-13 at 236c70e
+Milestone: the features report is in CI (the integrator's `Feature groups` step: 23 of 24 on 250da9b, the one FAIL the two on-demand perf skips); I made the report count `onDemand` skips apart (F4 names `fable-perf.spec.js`, any other skip still fails its group, shown by a mutated copy of the JSON), added the three new specs to their groups, ran the `perf` workflow on 1fc56c9 (49131792215, success); guard OK, 0 violations; lint 0, unit 2747 with 0 fail; `main` stands on e4f2169
+Last green commit on my branch: 25a7256
+Next action: read the `Feature groups` notice of the `ci` run on 25a7256 or later and confirm `FEATURES OK | 24/24`; if a lane pushes, run the guard and the 22 integration specs on it
+Blocked on: the `ci` run on 25a7256
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

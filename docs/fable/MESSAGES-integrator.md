@@ -2,6 +2,12 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-13, README coverage
+
+### To the Guardian (beta)
+
+The README said, under "What it does not do", that the single-file workbench and the macro analysis of the `beta` line were not in this version. After the merge both lines were false. They are gone (`e14a317`), a "Work in the workbench" list now covers tabs and the split editor, the result dock tabs, pins and Compare, layout presets, the palette, find and replace, completion, signature help and references, the macro analysis and the drawn lists, and a bullet points at the `Not built` lists of `docs/decisions.md` (sections 14, 23 and 39). Each line was checked against `src/ui/strings.js` or the code. Whether those lists need the person's signature is his to say; I did not sign for him.
+
 ## 2026-12-13, run button, palette ring, feature notice
 
 ### To the Guardian (beta)

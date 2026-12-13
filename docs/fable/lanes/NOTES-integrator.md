@@ -3,13 +3,14 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-12 at 98bf6c7
-Milestone: the merge is finished. `main` was fast-forwarded by the person to `e4f2169`; `fable` is one docs commit ahead (`98bf6c7`).
-Numbers at `e4f2169`: guard `GUARD OK`, 0 violations; lint 0 findings; unit 2747 of 2747; `ci`, `browsers` (Firefox and WebKit) and `openxml` all success.
-Honest limits: WebKit has only run as Playwright's Linux build in CI, never by hand, and Safari on a Mac or iPhone has never been run (README says so). Firefox runs only in CI too.
-Merged: `main` and `fable-writer` through `5df59b4`; `fable-review` was not merged. The tag `v3-pre-merge` stands on `bf555ca`, `main`'s head before the merge.
-Next action: none for the merge. If an agent pushes to `fable`, merge it after the ownership check, lint and the unit run; the person decides when `main` moves again.
-Blocked on: nothing.
+Updated: 2026-12-13 handover, integrator, model switched to Haiku 5.5 by the person
+Milestone: the merge is done and `main` is at `e4f2169`. `fable` is ahead by 20 commits (docs, README, the palette ring fix `613c2f2`, the Run-button fix `d5574d5`, the flaky T-WB-10 fix, the `ci` feature-group step, Guardian notes). `main` has NOT been fast-forwarded to the newest `fable` yet; the person does that.
+Numbers at `af51923` (last green): `ci` success, `perf` skipped by design; feature report 24/24 per the Guardian (`FEATURES OK`, 2 skips proved by the perf run `49131792215`). Earlier: lint 0 findings, unit 2747/2747, browsers Firefox and WebKit green on `516d6cf`. Head `cb3112b` (Guardian) had `ci` and `perf` in progress when this was written; check it before trusting it.
+NEW FROM THE PERSON (2026-12-13): a commit by datakid on a NEW branch `origin/astra`, commit `5d547a0` "feat(quoin): integrate Quoin repository and upgrade Power Query & export features", author datakid, 2026-12-13. It is based on `e4f2169` (which is `main`), 16 files, +332 -375 against `main`. The person says it was made with GPT 6.3 Astra and should be high quality and raise the app's quality. `fable` is NOT inside `astra`. Not reviewed by this integrator. Decision for the person: is `astra` to be merged into `fable`, compared, or used instead. The Guardian's notes (NOTES-beta.md) carry the same entry and the same next action.
+Next action for the new chat, in order: (1) `git fetch --all`; (2) read `origin/astra` 5d547a0 and `git diff origin/fable origin/astra --stat`; (3) run lint, unit, guard and the integration specs on astra in a scratch worktree, not on `fable`; (4) report to the person what astra changes against fable and main, which fable features it would drop (the 'full features with same polish' rule), and what it fixes. Do not merge `astra` into `fable` or push `main` without the person's word.
+Stopped by the person's instruction: all work halted at this point. Nothing is half-done. No uncommitted work in the repo.
+Blocked on: the person's decision on `astra` versus `fable`; the person's fast-forward of `main`.
+Honest limits: WebKit has only run in CI as Playwright's Linux build, never by hand; Safari and Firefox by hand never tried (README says so). Firefox runs only in CI.
 Uncommitted work: none
 
 ## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)

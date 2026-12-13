@@ -5,11 +5,12 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-13 at 7f68aaa
-Milestone: the features report is in CI (the integrator's `Feature groups` step: 23 of 24 on 250da9b, the one FAIL the two on-demand perf skips); I made the report count `onDemand` skips apart (F4 names `fable-perf.spec.js`, any other skip still fails its group, shown by a mutated copy of the JSON), added the three new specs to their groups, ran the `perf` workflow on 1fc56c9 (49131792215, success); guard OK, 0 violations; lint 0, unit 2747 with 0 fail; `main` stands on e4f2169
-Last green commit on my branch: 25a7256
-Next action: none; `ci` 49131882072 on 25a7256 printed `FEATURES OK | 24/24 groups | 2 skipped on demand` (829 passed, 2 skipped, 0 failed, unit 2747 of 2747); if a lane pushes, run the guard and the 22 integration specs on it
-Blocked on: none
+Updated: 2026-12-13 at 50ed287
+Milestone: STOPPED by the person for a new chat. Merge done (`main` fast-forwarded by the person to de8701a, then moved to e4f2169 by the integrator). `fable` at 50ed287 holds my last work: guard OK 0 violations, features report `FEATURES OK | 24/24` on CI `49131882072` (25a7256), lint 0, unit 2747 with 0 fail.
+NEW FROM THE PERSON (2026-12-13): a commit by datakid on a NEW branch `astra`, commit 5d547a0 "feat(quoin): integrate Quoin repository and upgrade Power Query & export features", based on e4f2169, one commit ahead of main, 19 commits behind `fable`. It changes 31 files (+360/-526) and removes fable's new specs (`palette-focus`, `run-button-set`, among others). The person described it as made with "gpt 6.3 astra", meant to be high quality and to raise the quality of the app. NOT merged, NOT reviewed by beta. Next chat must decide with the person how astra relates to fable (merge, replace, or compare) before any push; do not merge it blindly because it would delete fable's work.
+Last green commit on my branch: 50ed287
+Next action (for the new chat): fetch all, read `origin/astra` 5d547a0 and compare it with `origin/fable` (`git diff origin/fable origin/astra --stat`), run lint, unit, guard and the 22 integration specs on astra before deciding; ask the person which branch is the one to merge to `main`; then rerun the guard on that head.
+Blocked on: the person's decision on `astra` versus `fable`.
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

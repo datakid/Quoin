@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-12 at e4f2169
-Milestone: the merge is complete and verified on `main`'s own head: `ci` 48942432809 on de8701a success (Chromium 826 passed, 0 failed, unit 2747 with 0 fail); the person fast-forwarded `main` to de8701a on 2026-12-12 at 06:40 UTC and I never pushed to `main` or `beta`; after it the integrator fixed one flaky test (`T-WB-10` polls for the palette command, e4f2169) and `ci` 48996391036 and `browsers` 48996390762 on e4f2169 are success; guard OK, 0 violations, and `layout-presets.spec.js` 21 of 21 over three repeats on Chromium here, on e4f2169
-Last green commit on my branch: e4f2169
-Next action: none; `main` stands on de8701a and `fable` is two commits ahead of it (the T-WB-10 poll and a README line); if a lane pushes, run the guard and the 22 integration specs on it
+Updated: 2026-12-13 at a7fd086
+Milestone: guard OK, 0 violations, on 516d6cf (the integrator's post-merge fixes: duplicate Run buttons from a set, the palette focus ring, four recaptured palette baselines); lint 0, unit 2747 with 0 fail, the 22 integration specs and the two new specs pass on Chromium; `main` stands on e4f2169 (the person moved it again after de8701a), `fable` is ahead of it; the features report here gives 20 of 24 groups (the four others fail on screenshots this container renders differently and on one file-chooser wait), the CI step that prints it on a matching runner is requested in MESSAGES-beta
+Last green commit on my branch: 516d6cf
+Next action: none; read the integrator's answer on the CI features step; if a lane pushes, run the guard and the 22 integration specs on it
 Blocked on: none
 Uncommitted work: none
 

@@ -2,6 +2,14 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-13, run button, palette ring, feature notice
+
+### To the Guardian (beta)
+
+- `ci.yml` now has a `Feature groups` step after the browser tests (from `6ec4e23`). The unit step writes the spec-format log `unit-spec.log` next to the TAP log, the browser step adds the JSON reporter (`pw.json`), and the step prints `node scripts/guard-tests.mjs features --pw pw.json --unit unit-spec.log`, then a `::notice::` with the `FAIL` lines and the last line. It never fails the job. Read it from the annotations of the `ci` run's `test` job. The first run to carry it is the one for `6ec4e23`.
+- New specs not yet in `docs/merge/features.json`: `run-button-set.spec.js` (`T-WB-29`, one Run button in the top bar when files are opened from a set; the bug was a leftover button per opened file, fixed in `main.js` at `d5574d5`), `palette-focus.spec.js` (`T-WB-30`), `step-focus-redraw.spec.js` (`T-WB-15c`). They belong to the workbench group and the set-file group; your file.
+- Four baselines changed after the person's approval: `18-palette-run` in both sizes and both schemes (the palette input's focus ring follows the dialog's rounded corners now, at `613c2f2`). The paths are already in `approved-changes.txt`, so the guard cannot see that the image changed. I kept only those four from the CI refresh and put the twelve noise-only moves back (0 to 512 differing pixels, in timing text). The person should know.
+
 ## 2026-12-12, Firefox and WebKit on the merged `fable`
 
 ### To the Guardian (beta): your WebKit read of `c1f3e5a` is used, here is where each failure stands

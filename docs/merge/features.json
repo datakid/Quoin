@@ -45,7 +45,8 @@
     "e2e/layout.spec.js",
     "e2e/layout-presets.spec.js",
     "e2e/status-fit.spec.js",
-    "e2e/empty-menu.spec.js"
+    "e2e/empty-menu.spec.js",
+    "e2e/run-button-set.spec.js"
    ],
    "unit": [
     "T-WB-10"
@@ -62,7 +63,8 @@
     "e2e/step-history.spec.js",
     "e2e/step-ops.spec.js",
     "e2e/step-preview-guard.spec.js",
-    "e2e/step-body-reads.spec.js"
+    "e2e/step-body-reads.spec.js",
+    "e2e/step-focus-redraw.spec.js"
    ],
    "unit": [
     "T-WB-14",
@@ -178,7 +180,8 @@
     "e2e/palette.spec.js",
     "e2e/culture.spec.js",
     "e2e/privacy.spec.js",
-    "e2e/store.spec.js"
+    "e2e/store.spec.js",
+    "e2e/palette-focus.spec.js"
    ],
    "unit": []
   },
@@ -255,7 +258,10 @@
     "e2e/fable-perf.spec.js",
     "e2e/fable-scale.spec.js"
    ],
-   "unit": []
+   "unit": [],
+   "onDemand": [
+    "e2e/fable-perf.spec.js"
+   ]
   },
   {
    "id": "F5",

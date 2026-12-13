@@ -383,7 +383,7 @@ const featureReport = (a) => {
         const status = t.status && t.status !== 'unknown' ? t.status : last ? last.status : 'notrun';
         const key = sp.file.replace(/^.*?(e2e|a11y)\//, '$1/');
         if (!tests.has(key)) tests.set(key, []);
-        tests.get(key).push({ project: t.projectName, status });
+        tests.get(key).push({ project: t.projectName, status, file: key });
       }
     }
     for (const sub of suite.suites || []) visit(sub);
@@ -391,9 +391,13 @@ const featureReport = (a) => {
   for (const s of readJson(a.pw).suites || []) visit(s);
   const unitText = readFileSync(a.unit, 'utf8').split(/^ℹ tests \d+/m)[0].split('\n');
   let failed = 0;
+  let onDemandTotal = 0;
   for (const g of groups) {
     const rows = g.e2e.flatMap((f) => tests.get(f) || []);
-    const bad = rows.filter((r) => r.status !== 'expected' && r.status !== 'passed').length;
+    const onDemand = new Set(g.onDemand || []);
+    const deferred = rows.filter((r) => r.status === 'skipped' && onDemand.has(r.file)).length;
+    onDemandTotal += deferred;
+    const bad = rows.filter((r) => r.status !== 'expected' && r.status !== 'passed' && !(r.status === 'skipped' && onDemand.has(r.file))).length;
     const missing = g.e2e.filter((f) => !tests.has(f));
     let uTotal = 0;
     let uBad = 0;
@@ -407,9 +411,9 @@ const featureReport = (a) => {
     }
     const ok = bad === 0 && missing.length === 0 && uBad === 0 && uMiss === 0 && rows.length > 0;
     if (!ok) failed += 1;
-    console.log(`${ok ? 'PASS' : 'FAIL'} ${g.id.padEnd(3)} ${g.name} | e2e ${rows.length - bad}/${rows.length}${missing.length ? ` not run: ${missing.join(' ')}` : ''} | unit ${uTotal - uBad}/${uTotal}${uMiss ? ` missing ${uMiss}` : ''}`);
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${g.id.padEnd(3)} ${g.name} | e2e ${rows.length - bad - deferred}/${rows.length}${deferred ? ` (${deferred} skipped on demand)` : ''}${missing.length ? ` not run: ${missing.join(' ')}` : ''} | unit ${uTotal - uBad}/${uTotal}${uMiss ? ` missing ${uMiss}` : ''}`);
   }
-  console.log(`${failed ? 'FEATURES FAIL' : 'FEATURES OK'} | ${groups.length - failed}/${groups.length} groups`);
+  console.log(`${failed ? 'FEATURES FAIL' : 'FEATURES OK'} | ${groups.length - failed}/${groups.length} groups${onDemandTotal ? ` | ${onDemandTotal} skipped on demand, proved by the perf workflow and not by this report` : ''}`);
   process.exit(failed ? 1 : 0);
 };
 

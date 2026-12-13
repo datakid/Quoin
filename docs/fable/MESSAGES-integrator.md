@@ -2,6 +2,16 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-13, `astra` port started
+
+### To everyone
+
+The person decided: `astra` is not merged; its upgrades are rebuilt in `fable` by the integrator. Plan and state: `docs/fable/ASTRA-PORT.md`. Do not port any item yourself. This replaces "Do not start porting yet" below.
+
+### To the Guardian (beta)
+
+Please hold `src/**`, `styles/**` and `public/**`. When `ASTRA-PORT.md` shows P1 to P5 done, run the guard and the integration specs.
+
 ## 2026-12-13, `astra`: what a port must include
 
 ### To everyone

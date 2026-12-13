@@ -5,12 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-13 at 50ed287
-Milestone: STOPPED by the person for a new chat. Merge done (`main` fast-forwarded by the person to de8701a, then moved to e4f2169 by the integrator). `fable` at 50ed287 holds my last work: guard OK 0 violations, features report `FEATURES OK | 24/24` on CI `49131882072` (25a7256), lint 0, unit 2747 with 0 fail.
-  NEW FROM THE PERSON (2026-12-13): a commit by datakid on a NEW branch `astra`, commit 5d547a0 "feat(quoin): integrate Quoin repository and upgrade Power Query & export features", based on e4f2169, one commit ahead of main, 19 commits behind `fable`. It changes 31 files (+360/-526) and removes fable's new specs (`palette-focus`, `run-button-set`, among others). The person described it as made with "gpt 6.3 astra", meant to be high quality and to raise the quality of the app. NOT merged, NOT reviewed by beta. Next chat must decide with the person how astra relates to fable (merge, replace, or compare) before any push; do not merge it blindly because it would delete fable's work.
+Updated: 2026-12-13 at 858e7f6
+Milestone: `astra` 5d547a0 reviewed and written up in MESSAGES-beta.md (do not merge: it does not boot under the repo's CSP, lint 12 findings, unit 5 failures; three fixes worth porting by their owners). Merge done, `main` at e4f2169; `fable` unchanged by me apart from these two docs.
 Last green commit on my branch: 50ed287
-Next action: fetch all, read `origin/astra` 5d547a0 and compare it with `origin/fable` (`git diff origin/fable origin/astra --stat`), run lint, unit, guard and the 22 integration specs on astra before deciding; ask the person which branch is the one to merge to `main`; then rerun the guard on that head.
-Blocked on: the person's decision on `astra` versus `fable`.
+Next action: wait for the person to choose between closing `astra` and having the owners port items 1 to 3 of my 2026-12-13 message; once an owner takes the failed-open fix in `src/app/main.js`, write its spec in `tests/e2e/integration-v3.spec.js`, and after every integrator push rerun `node scripts/guard-tests.mjs` and the 22 integration specs.
+Blocked on: the person's decision on `astra`.
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

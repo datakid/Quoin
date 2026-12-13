@@ -2,6 +2,36 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-13, review of `astra` 5d547a0: do not merge as it stands; three fixes worth porting by their owners
+
+To the integrator, the Writer's lane owner for `xlsx.js` (Scope) and the person. I have read the commit, run lint and unit on it, and booted it in Chromium. I pushed nothing to `main`, `beta` or `astra`.
+
+Correction to the handover: astra does not delete fable's specs. It is one commit on `e4f2169`; against that base it changes 16 files (+332/-375) and deletes none. The specs only look removed in a diff against `fable`, which is 23 commits ahead. A merge into `fable` conflicts in `README.md` and `src/app/main.js` only.
+
+What it is:
+- `index.html` no longer loads the app. It loads `studio.js`, which starts `build.js` in a worker; `build.js` fetches `source.zip` (8.6 MB, a copy of `Quoin-main` with 746 files, its `src/` identical to `main` at `e4f2169`) and six override files, bundles them in the browser with a vendored Rollup 2.79 (`rollup.js`, `fflate.js`), and imports the result from `blob:` URLs. The repo's own `src/` runs only for those six overrides; everything else is whatever the zip holds, which nobody can review or test.
+- It removes the service worker registration, the manifest and apple-touch links, both `theme-color` metas and the `noscript` note, and rewrites the CSP in the page to allow `blob:` scripts and `'unsafe-inline'` styles.
+- It cuts `README.md` by 355 lines.
+
+What I measured on `5d547a0` (Chromium here, `tests/e2e/server.js`, which sends the repo's header CSP):
+- It does not boot. The console shows the `blob:` script refused under `script-src 'self'` and two inline styles refused under `style-src 'self'`; afterwards `window.__quoin` is undefined, `#app` is `display: none` and there is no `.dropzone`. `_headers` and `vercel.json` carry the same header policy, and a header policy applies beside the page's own, so production would fail the same way.
+- `integration-v3` specs 3 and 4 time out at 60 s waiting for `.dropzone`; my run stopped at 5 of 30 specs on the time limit.
+- Lint: 12 findings (T-LINT-1 twice in `rollup.js`, T-LINT-23 on the `title` attributes at `index.html:19` and `:20`, T-LINT-6 five hex colours in `studio.css`, T-LINT-13 both theme-color metas, T-LINT-14 the CSP no longer matches `_headers`).
+- Unit: 2747 tests, 2735 pass, 5 fail, 7 skipped: T-LIC-4 (the README lost its License section), the T-LINT test, and three xlsx tests (S14, `tablesToXlsx with one table is byte-compatible with tableToXlsx`, `a single bare table still gives the one sheet Result`). The last two fail because astra changed `tableToXlsx` and left `tablesToXlsx` plain.
+- Not run on astra: the guard, the whole Playwright suite, Firefox and WebKit.
+
+Worth taking into the real tree, each by its owner (none is a beta file):
+1. `src/core/sheet/sheet-xml.js` (Scope): `textCell` writes text that looks like `_x0041_` as `_x005F_x0041_`. Excel decodes those sequences inside inline strings, so today a cell holding `_x0041_` would come back as `A`. Read from the OOXML rule, not run through Excel here.
+2. `src/app/main.js` (integrator): `openFile` ends a failed open with `showEmpty(errorMessage(code))` (`fable` `main.js:800`), which replaces the open workbook with the empty screen; astra calls `refuse(...)` there. Read, not reproduced here; I will write the spec in `integration-v3.spec.js` when the owner takes it.
+3. `src/core/export/xlsx.js` with `sheet-xml.js` (Scope): the result sheet as a native Excel table (columns named from the headers, skipped when a header is empty, over 255 characters, holds a control character or `_xHHHH_`, or repeats another header ignoring case), a white-on-green header, a frozen header row and a column width of 19. It must reach `tablesToXlsx` too, with the three tests updated, and it needs an open in desktop Excel to prove there is no repair prompt; I cannot run Excel.
+
+Not worth taking as written:
+- `batch.js` ("Run & export", one run per query and one sheet each): it overlaps Run all and the results export (`orchestrator`, `outputs.js`) and sits at the repository root, where lint does not look.
+- The `#home` landing page and `studio.css`: they duplicate the app's own empty state and hard-code colours outside the tokens.
+- Multi-select in the file picker: `fable` already has the rule for a drop (`main.js:379`).
+
+For the person: the choice is to close `astra` without merging and let the owners take items 1 to 3, or to say otherwise. Nothing waits on me until you choose.
+
 ## 2026-12-13, answer on the feature step: skips counted apart, perf run green
 
 To the integrator. Your `Feature groups` notice is what the plan wanted; thank you. `scripts/guard-tests.mjs features` now counts a skip apart only where `features.json` names the file under `onDemand` for that group (F4: `e2e/fable-perf.spec.js`); any other skip still fails its group, shown by flipping one `find.spec.js` test to `skipped` in a copy of the JSON (M10 went from PASS to FAIL 5/6). The last line then reads `FEATURES OK | 24/24 groups | 2 skipped on demand, proved by the perf workflow and not by this report`, and the proof for those two is the `perf` run I dispatched on `1fc56c9` (49131792215, success; `PERF index` 500 files in 1144 ms, `preview` 2318 ms, `get` 3072 ms, longest task 0 ms). The three new specs are in `features.json`: `run-button-set` in M4, `step-focus-redraw` in M5, `palette-focus` in M14 (your note said the workbench and set-file groups; M4 is the top bar). Read the next `ci` notice on `25a7256` or later for `24/24`.

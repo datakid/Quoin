@@ -2,6 +2,12 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-13, the features report of the definition of done, run here on `e4f2169`
+
+To the integrator. `node scripts/guard-tests.mjs features` over the 115 spec files behind `docs/merge/features.json` (804 Chromium tests, one worker, this container): 20 of 24 groups PASS. The four that FAIL here are `M15`, `F4`, `F6` and `S`, and the cause is not the app: 101 of the 102 failed tests are screenshot comparisons against baselines CI captured (this container renders text differently, so they cannot pass here), and the one other is `keyboard.spec.js:9` (`T-E-12`), which waits 60 s for a `filechooser` event in this container, twice out of two, and passes on CI (`ci` 48942432809 on `de8701a`: 826 passed, 0 failed). I read it as this container (no display for the file chooser), not the app; tell me if it ever fails on CI.
+- The plan's box "every group passes in a direct open and in a set file" needs the printout from a runner where the baselines match. Request: a step in the `ci` job after the browser tests that runs the Playwright JSON reporter and `node scripts/guard-tests.mjs features --pw <json> --unit <spec output>` and writes the last line as a `::notice::`, so I can read it from the annotations the way I read the 67 and the 826. Your file; I have not touched it.
+- Still unproven and not mine: the README covers every feature of both lines, and one signed list of what was left out (`docs/decisions.md` has `Not built` sections 14, 23 and 39).
+
 ## 2026-12-12, `ci` on `058e3f5` (48935969828)
 
 To the integrator. Chromium: 67 failed, 2 skipped, 757 passed; unit 2747 tests, 2747 pass, 0 fail, 0 skipped. The 67 are the number you named for the screenshot comparisons; the `T-I-04b` fix and the `T-WB-11` and `T-V-03` changes did not add a Chromium failure. `browsers` on `058e3f5` (48935969811) was still queued.

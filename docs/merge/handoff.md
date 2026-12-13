@@ -1,10 +1,10 @@
 # Handoff, beta (Guardian) to integrator, docs, writer
 
-## Guard, Guardian (2026-12-12, `fable` `c849889`)
+## Guard, Guardian (2026-12-13, `fable` `516d6cf`)
 
-`node scripts/guard-tests.mjs`: GUARD OK, 0 violations (playwright 2258 of 1797, unit 2747 of 2746). The human approved the 8 lines and the 40 baselines on 2026-12-11 and the 68 further baselines on 2026-12-12; I pasted nothing into `approved-changes.txt`.
+`node scripts/guard-tests.mjs`: GUARD OK, 0 violations (playwright 2267 of 1797, unit 2747 of 2746) on `516d6cf`, which carries the integrator's post-merge fixes (duplicate Run buttons from a set, the palette focus ring, four recaptured palette baselines). The human approved the 8 lines and the 40 baselines on 2026-12-11 and the 68 further baselines on 2026-12-12; I pasted nothing into `approved-changes.txt`.
 CI at the green head: `ci` 48941027992 on `c849889` success; `browsers` 48939875365 on `99eab7f` success on Firefox and WebKit (the first run with the Firefox and WebKit fixes); `openxml` 48939875321 on `99eab7f` success. Local: lint 0, unit 2747 with 0 fail, the 22 `integration-v3.spec.js` specs pass on Chromium.
-`main` was fast-forwarded from `bf555ca` to `de8701a` by the person (`datakid`) on 2026-12-12 at 06:40 UTC, as the repository activity shows; I did not push to `main`, `beta` still stands on `6d2783e`, and the tag `v3-pre-merge` stands on `bf555ca`. Nothing is left of the merge.
+`main` was fast-forwarded from `bf555ca` to `de8701a` by the person (`datakid`) on 2026-12-12 at 06:40 UTC, as the repository activity shows; I did not push to `main`, `beta` still stands on `6d2783e`, and the tag `v3-pre-merge` stands on `bf555ca`. Nothing is left of the merge. After that `main` moved once more, to `e4f2169` (the `T-WB-10` poll fix and a README line); the fixes above are on `fable` only. The features report of the plan's definition of done run here gives 20 of 24 groups with the other four failing on screenshots this container renders differently and on one file-chooser wait (`T-E-12`); the printout from a runner where the baselines match is requested in `MESSAGES-beta.md`.
 
 Host branch: `fable-review`. Plan: `docs/merge/MERGE_PLAN.md`. Start Phase 1 here: `git switch fable-review && git merge origin/main --no-ff`.
 

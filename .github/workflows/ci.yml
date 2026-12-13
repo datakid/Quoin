@@ -28,7 +28,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set +e
-          npm run test:unit 2>&1 | tee unit.log
+          node --test --test-reporter=tap --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=unit-spec.log tests/unit/*.test.js 2>&1 | tee unit.log
           code=${PIPESTATUS[0]}
           sh scripts/ci-annotate.sh "unit totals" unit.log -E '^# (tests|pass|fail|skipped)'
           sh scripts/ci-annotate.sh "unit failures" unit.log -E '^ *not ok|^ *error:|^ *expected:|^ *actual:|^ *location:'
@@ -40,7 +40,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set +e
-          npm run test:browser 2>&1 | tee browser.log
+          PLAYWRIGHT_JSON_OUTPUT_NAME=pw.json npm run test:browser -- --reporter=list,json 2>&1 | tee browser.log
           code=${PIPESTATUS[0]}
           sh scripts/ci-annotate.sh "browser totals" browser.log -E '^ +[0-9]+ (passed|failed|flaky|skipped|did not run)'
           grep -E '^ +✘' browser.log | grep -v 'visual.spec' > browser-nonvisual.log
@@ -50,6 +50,16 @@ jobs:
           awk '/^ +[0-9]+\) \[chromium\]/ {p = ($0 !~ /visual.spec/); n=0} p && n<16 {print; n++}' browser.log > browser-details.log
           sh scripts/ci-annotate.sh "browser failure details" browser-details.log -E '.'
           exit $code
+      - name: Feature groups
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          set +e
+          node scripts/guard-tests.mjs features --pw pw.json --unit unit-spec.log > features.log 2>&1
+          cat features.log
+          grep -E '^(FAIL|FEATURES)' features.log > features-short.log
+          sh scripts/ci-annotate.sh "feature groups" features-short.log -E '.'
+          exit 0
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

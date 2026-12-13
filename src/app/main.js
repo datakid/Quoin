@@ -428,8 +428,11 @@ export class App {
 
   openFromSet(id) {
     const rec = this.set.file(id);
-    if (!rec || rec.status !== 'ready' || (this.fromSet === id && this.ws)) return;
-    this.openFile(rec.file, null, id);
+    if (!rec || rec.status !== 'ready' || (this.fromSet === id && this.ws) || this.openingId === id) return;
+    this.openingId = id;
+    this.openFile(rec.file, null, id).finally(() => {
+      this.openingId = null;
+    });
   }
 
   syncSetMarker() {
@@ -814,6 +817,7 @@ export class App {
     this.fromSet = inSet ? setId : null;
     if (inSet) this.fileName.before(this.backBtn);
     else this.backBtn.remove();
+    clear(this.runSlot);
     this.ws = new Workbench(inSet ? this.shell.host : this.mainEl, this.session, this.settings, this.status, { runSlot: this.runSlot });
     this.ws.onEdit(() => {
       this.status.set({ edits: this.session.editCount });

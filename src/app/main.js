@@ -228,10 +228,11 @@ export class App {
     this.topbar = h('header', { class: 'topbar' },
       h('h1', { class: 'brand' }, markImg('brand-mark', 28), h('span', { class: 'wordmark' }, S.appName)),
       this.fileName, this.fileMeta, h('span', { class: 'spacer' }), this.paletteBtn, this.changesBtn, this.changesSplit, this.printBtn, this.runSlot, this.settingsBtn, this.moreBtn);
-    this.input = h('input', { type: 'file', class: 'sr-only', accept: '.xlsx,.xlsm,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tabindex: '-1', 'aria-label': S.chooseFile });
+    this.input = h('input', { type: 'file', class: 'sr-only', multiple: true, accept: '.xlsx,.xlsm,.xltx,.xltm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', tabindex: '-1', 'aria-label': S.chooseFile });
     this.input.addEventListener('change', () => {
-      if (this.input.files && this.input.files[0]) this.openFile(this.input.files[0]);
+      const files = [...(this.input.files || [])];
       this.input.value = '';
+      this.pickFiles(files);
     });
     this.folderInput = h('input', { type: 'file', class: 'sr-only', multiple: true, webkitdirectory: true, tabindex: -1, 'aria-hidden': 'true' });
     this.folderInput.addEventListener('change', () => {
@@ -363,6 +364,13 @@ export class App {
   refuse(text) {
     if (this.ws || this.shell) this.status.set({ alertText: text });
     else this.showEmpty(text);
+  }
+
+  pickFiles(files) {
+    if (!files.length) return null;
+    if (files.length === 1) return this.openFile(files[0]);
+    if (this.ws) return this.refuse(S.pickOne);
+    return this.addToSet(filesFromInput(files));
   }
 
   handleDrop(dt) {
@@ -792,14 +800,15 @@ export class App {
     if (this.session.editCount > 0 && !(await confirmDialog({ title: S.discardTitle, body: S.discardBody(this.session.editCount), confirmLabel: S.discard }))) return;
     const workbench = import('./workbench.js');
     const next = new Session();
-    this.status.set({ run: null, compare: null, note: '', edits: 0, counts: '', alertText: '' });
+    this.status.set({ alertText: '' });
     try {
       await next.open(file);
     } catch (e) {
       const code = e instanceof QuoinError ? e.code : 'read';
-      this.showEmpty(errorMessage(code));
+      this.refuse(errorMessage(code));
       return;
     }
+    this.status.set({ run: null, compare: null, note: '', edits: 0, counts: '' });
     next.sourceHandle = handlePromise ? await handlePromise : null;
     const { Workbench } = await workbench;
     this.session = next;

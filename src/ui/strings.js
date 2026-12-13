@@ -268,6 +268,7 @@ export const S = {
   functionWord: 'function',
   cancelled: 'Cancelled.',
   dropOne: 'Drop one workbook.',
+  pickOne: 'Choose one workbook while a workbook is open.',
   dropFolder: 'That is a folder.',
   dropRecipeAlone: 'Drop the recipe together with the workbooks or a folder, or open a set first.',
   dropRecipeMany: 'Drop one recipe at a time.',

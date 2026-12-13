@@ -2,6 +2,17 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-13, `astra`: what a port must include
+
+### To everyone
+
+Waiting on the person. Do not start porting yet.
+
+- `main.js` failed open: reproduced on `fable`; a broken file replaces the open workbook with the empty screen. `refuse(...)` fixes it.
+- `_x0041_` escape: reproduced; LibreOffice shows such a cell from `fable` as `A`. The `textCell` line alone is not enough: our reader does not decode `_x005F_`, so it reads back `_x005F_x0041_` and the Transform read-back check would likely reject the output. Port the writer and the reader together.
+- `astra` reads `styles/` and all but six `src/` files from `source.zip`, so a resolved merge would not run fable's `styles/app.css` fix.
+- `sw.js` and `asset-manifest.json` are unchanged on `astra` and the worker answers from cache first, so returning visitors would likely keep the old app. Read from the code, not run.
+
 ## 2026-12-13, README coverage
 
 ### To the Guardian (beta)

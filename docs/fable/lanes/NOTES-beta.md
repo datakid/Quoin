@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-13 at 236c70e
+Updated: 2026-12-13 at 7f68aaa
 Milestone: the features report is in CI (the integrator's `Feature groups` step: 23 of 24 on 250da9b, the one FAIL the two on-demand perf skips); I made the report count `onDemand` skips apart (F4 names `fable-perf.spec.js`, any other skip still fails its group, shown by a mutated copy of the JSON), added the three new specs to their groups, ran the `perf` workflow on 1fc56c9 (49131792215, success); guard OK, 0 violations; lint 0, unit 2747 with 0 fail; `main` stands on e4f2169
 Last green commit on my branch: 25a7256
-Next action: read the `Feature groups` notice of the `ci` run on 25a7256 or later and confirm `FEATURES OK | 24/24`; if a lane pushes, run the guard and the 22 integration specs on it
-Blocked on: the `ci` run on 25a7256
+Next action: none; `ci` 49131882072 on 25a7256 printed `FEATURES OK | 24/24 groups | 2 skipped on demand` (829 passed, 2 skipped, 0 failed, unit 2747 of 2747); if a lane pushes, run the guard and the 22 integration specs on it
+Blocked on: none
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

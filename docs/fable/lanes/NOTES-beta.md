@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-13 at 858e7f6
-Milestone: `astra` 5d547a0 reviewed and written up in MESSAGES-beta.md (do not merge: it does not boot under the repo's CSP, lint 12 findings, unit 5 failures; three fixes worth porting by their owners). Merge done, `main` at e4f2169; `fable` unchanged by me apart from these two docs.
+Updated: 2026-12-13 at b62a3fc
+Milestone: the person decided: the integrator combines `astra` 5d547a0 with `fable` (plan of record `docs/fable/ASTRA-PORT.md`, P1 to P6, all open), beta notes and tests. My review and checks are in MESSAGES-beta.md and `docs/merge/astra-acceptance.md`; the integrator's own tests agree with mine on the failed open and the `_xHHHH_` escape. Merge done, `main` at e4f2169; I hold `src/**`, `styles/**` and `public/**` as asked.
 Last green commit on my branch: 50ed287
-Next action: wait for the person to choose between closing `astra` and having the owners port items 1 to 3 of my 2026-12-13 message; once an owner takes the failed-open fix in `src/app/main.js`, write its spec in `tests/e2e/integration-v3.spec.js`, and after every integrator push rerun `node scripts/guard-tests.mjs` and the 22 integration specs.
-Blocked on: the person's decision on `astra`.
+Next action: wait until `ASTRA-PORT.md` marks P1 to P5 done, then `git fetch origin`, `git merge origin/fable`, run `node scripts/guard-tests.mjs`, lint, unit and the whole browser suite against the checks in `docs/merge/astra-acceptance.md`, and report in MESSAGES-beta.md; the empty-screen baselines need the person's approval before the guard can pass.
+Blocked on: the integrator finishing P1 to P5.
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

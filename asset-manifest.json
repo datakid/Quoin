@@ -1,5 +1,5 @@
 {
-  "version": "4f141aa86bc6fb03",
+  "version": "d9d1d96a5321473f",
   "files": [
     "./",
     "index.html",
@@ -21,6 +21,7 @@
     "public/icon-maskable.svg",
     "public/mark-dark.svg",
     "public/mark.svg",
+    "public/workbook.svg",
     "src/app/app-commands.js",
     "src/app/bootstrap.js",
     "src/app/change-summary.js",
@@ -109,6 +110,7 @@
     "src/core/pq/writeback.js",
     "src/core/print/code-lines.js",
     "src/core/print/layout.js",
+    "src/core/sample-workbook.js",
     "src/core/save.js",
     "src/core/sheet/add-sheets.js",
     "src/core/sheet/grid.js",

@@ -176,6 +176,8 @@ class Status {
 
 
 const GLYPHS = {
+  folder: [['path', { d: 'M2 12.5v-9h4l1.5 2H14v7z' }]],
+  sample: [['path', { d: 'M9 1.5H3.5v13h9V5L9 1.5zM9 1.5V5h3.5' }], ['path', { d: 'M5.5 8h5v4.5h-5zM5.5 10.25h5M8 8v4.5' }]],
   search: [['circle', { cx: '7', cy: '7', r: '4.5' }], ['path', { d: 'M10.2 10.2 14 14' }]],
   print: [['path', { d: 'M5 6V2.5h6V6' }], ['rect', { x: '2.5', y: '6', width: '11', height: '5.5', rx: '1' }], ['path', { d: 'M5 9.5h6v4H5z' }]],
   settings: [['circle', { cx: '8', cy: '8', r: '3.75' }], ['circle', { cx: '8', cy: '8', r: '1.5' }], ['path', { d: 'M8 1.5v2.75M8 11.75v2.75M1.5 8h2.75M11.75 8h2.75M3.4 3.4l1.95 1.95M10.65 10.65l1.95 1.95M3.4 12.6l1.95-1.95M10.65 5.35l1.95-1.95' }]]
@@ -313,13 +315,57 @@ export class App {
     this.changesSplit.hidden = true;
     this.runSlot.hidden = true;
     this.moreBtn.hidden = false;
-    this.zone = h('div', { class: 'dropzone' }, h('p', { class: 'item-meta' }, S.emptyPrompt), h('button', { class: 'btn btn-primary', type: 'button', onclick: () => this.input.click() }, S.chooseFile));
+    const pick = () => this.input.click();
+    this.zone = h('div', { class: 'dropzone', onclick: (ev) => { if (!ev.target.closest('button')) pick(); } },
+      h('img', { class: 'start-art', src: 'public/workbook.svg', alt: '', width: '256', height: '144' }),
+      h('p', { class: 'start-drop' }, S.start.drop),
+      h('p', { class: 'item-meta' }, S.emptyPrompt),
+      h('p', { class: 'item-meta start-formats' }, S.start.formats),
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: pick }, S.start.choose));
+    const action = (icon, title, note, run) => h('button', { class: 'start-action', type: 'button', onclick: run },
+      glyph(icon),
+      h('span', { class: 'start-action-text' }, h('span', { class: 'start-action-title' }, title), h('span', { class: 'item-meta' }, note)));
+    this.themeBtn = h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => this.cycleTheme() }, S.moreTheme(this.themeName()));
     this.mainEl.append(h('div', { class: 'empty' }, h('div', { class: 'empty-inner' },
       markImg('mark', 64),
       h('h2', null, S.tagline),
+      h('p', { class: 'start-lead' }, S.start.lead),
       message ? h('div', { class: 'message error', role: 'alert' }, message) : null,
       this.zone,
+      h('div', { class: 'start-actions' },
+        action('folder', S.start.folder, S.start.folderNote, () => this.chooseFolder()),
+        action('sample', S.start.sample, S.start.sampleNote, () => this.openSample())),
+      h('div', { class: 'start-tools' },
+        h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => this.openShortcuts() }, S.moreShortcuts),
+        this.themeBtn,
+        h('a', { class: 'btn btn-quiet', href: 'https://github.com/datakid/Quoin', target: '_blank', rel: 'noopener noreferrer' }, S.start.source)),
       h('p', { class: 'footnote' }, S.emptyFoot))));
+  }
+
+  async openSample() {
+    let sample;
+    try {
+      sample = await import('../core/sample-workbook.js');
+    } catch {
+      this.refuse(S.start.sampleFailed);
+      return;
+    }
+    await this.openFile(new File([sample.sampleBytes()], sample.SAMPLE_NAME));
+  }
+
+  themeName() {
+    return this.settings.theme === 'dark' ? S.themeDark : this.settings.theme === 'light' ? S.themeLight : S.themeSystem;
+  }
+
+  cycleTheme() {
+    const next = this.settings.theme === 'system' ? 'light' : this.settings.theme === 'light' ? 'dark' : 'system';
+    Object.assign(this.settings, { theme: next });
+    applyTheme(next);
+    this.syncThemeLabel();
+  }
+
+  syncThemeLabel() {
+    if (this.themeBtn) this.themeBtn.textContent = S.moreTheme(this.themeName());
   }
 
   bindGlobal() {
@@ -888,16 +934,12 @@ export class App {
     const ws = this.ws;
     const count = this.session ? this.session.editCount : 0;
     const wide = ws ? ws.presetsAvailable() : false;
-    const theme = this.settings.theme === 'dark' ? S.themeDark : this.settings.theme === 'light' ? S.themeLight : S.themeSystem;
+    const theme = this.themeName();
     const density = this.settings.density === 'compact' ? S.densityCompact : S.densityComfortable;
     if (!ws) {
       menu(this.moreBtn, [
         { label: S.moreOpenFile, run: () => this.input.click() },
-        { label: S.moreTheme(theme), run: () => {
-          const next = this.settings.theme === 'system' ? 'light' : this.settings.theme === 'light' ? 'dark' : 'system';
-          Object.assign(this.settings, { theme: next });
-          applyTheme(next);
-        } },
+        { label: S.moreTheme(theme), run: () => this.cycleTheme() },
         { label: S.moreDensity(density), run: () => {
           const next = this.settings.density === 'comfortable' ? 'compact' : 'comfortable';
           Object.assign(this.settings, { density: next });
@@ -914,11 +956,7 @@ export class App {
       { label: S.moreDetails, run: () => this.showDetails() },
       { label: S.moreFind, run: () => ws.openFind(false) },
       { heading: true, label: S.moreLayout },
-      { label: S.moreTheme(theme), run: () => {
-        const next = this.settings.theme === 'system' ? 'light' : this.settings.theme === 'light' ? 'dark' : 'system';
-        Object.assign(this.settings, { theme: next });
-        applyTheme(next);
-      } },
+      { label: S.moreTheme(theme), run: () => this.cycleTheme() },
       { label: S.moreDensity(density), run: () => {
         const next = this.settings.density === 'comfortable' ? 'compact' : 'comfortable';
         Object.assign(this.settings, { density: next });
@@ -952,6 +990,7 @@ export class App {
     settingsDialog(this.settings, (next) => {
       Object.assign(this.settings, next);
       applyTheme(next.theme);
+      queueMicrotask(() => this.syncThemeLabel());
       applyDensity(next.density);
       if (this.ws) this.ws.grid.remeasure();
       this.status.set({ culture: next.culture });

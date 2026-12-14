@@ -22,6 +22,18 @@ export const S = {
   tagline: 'The working parts of a workbook.',
   emptyPrompt: 'Drop an .xlsx or .xlsm file, or a folder of workbooks. A recipe can go in with the folder.',
   chooseFile: 'Choose file',
+  start: {
+    lead: 'Explore, edit and run Power Queries. Manage VBA modules.',
+    drop: 'Drop Excel files here',
+    formats: '.xlsx \u00b7 .xlsm \u00b7 .xltx \u00b7 .xltm',
+    choose: 'Choose files',
+    folder: 'Open a folder',
+    folderNote: 'Work across many workbooks',
+    sample: 'Try a sample workbook',
+    sampleNote: '3 Power Queries \u00b7 3 VBA modules',
+    sampleFailed: 'The sample workbook could not be loaded.',
+    source: 'GitHub'
+  },
   emptyFoot: 'Files stay in this tab. Nothing is uploaded or stored, except your theme and the recipes you choose to save.',
   queries: 'Queries',
   macros: 'Macros',

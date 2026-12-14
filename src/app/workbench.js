@@ -45,6 +45,8 @@ import { parseExpressionText, MParseError } from '../core/m/parser.js';
 import { readTable } from '../core/cells.js';
 import { formatsFor } from '../ui/formats.js';
 import { sanitizeFileName } from '../core/export/files.js';
+import { sheetNameBase } from '../core/sheet/names.js';
+import { resultsBookDialog } from '../ui/wb/results-book.js';
 import { Runner } from './runner.js';
 import { Orchestrator, previewFor } from './orchestrator.js';
 
@@ -75,6 +77,8 @@ function invokeArg(p, raw) {
   }
   return { m: textLiteral(raw) };
 }
+
+const bookChoices = new WeakMap();
 
 export class Workbench {
   constructor(host, session, settings, status, { runSlot = null } = {}) {
@@ -1592,7 +1596,8 @@ export class Workbench {
       { label: S.panes.runSelectedItems, disabled: !this.selectedQueryNames().length, run: () => this.runSelected(false) },
       { label: S.panes.runDownstreamItems, disabled: !isQuery, run: () => this.runBatch('run-downstream') },
       { label: S.panes.runStaleItems, run: () => this.runBatch('run-stale') },
-      { label: S.panes.runAllItems, run: () => this.runBatch('run-all') }
+      { label: S.panes.runAllItems, run: () => this.runBatch('run-all') },
+      { label: S.book.open, disabled: !this.session.queries.length, run: () => this.openResultsBook() }
     ];
     anchor.setAttribute('aria-expanded', 'true');
     menu(anchor, entries, () => anchor.setAttribute('aria-expanded', 'false'));
@@ -1740,6 +1745,60 @@ export class Workbench {
     if (r.status === 'nothing') this.status.set({ note: S.batch.nothing });
     else this.status.set({ note: S.batch.summary(this.orchestrator.counts()) });
     if (item) this.showStored(item);
+  }
+
+  openResultsBook() {
+    if (this.runner.running || this.orchestrator.running) {
+      this.status.set({ note: S.batch.busy });
+      return true;
+    }
+    const session = this.session;
+    if (!session.queries.length) return false;
+    const functions = new Set(this.orchestrator.refresh().members.filter((m) => m.isFunction).map((m) => m.name));
+    const kept = bookChoices.get(session) || new Map();
+    const selected = this.selectedQueryNames();
+    const items = session.queries.map((q) => {
+      const fn = functions.has(q.name);
+      const before = kept.get(q.name);
+      const checked = !fn && (selected.length > 1 ? selected.includes(q.name) : before ? before.checked : true);
+      return { name: q.name, fn, edited: session.isEdited({ type: 'query', name: q.name }), checked, sheet: before ? before.sheet : sheetNameBase(q.name) };
+    });
+    resultsBookDialog({
+      items,
+      run: (names, hooks) => this.runForBook(names, hooks),
+      stop: () => this.orchestrator.cancel(),
+      save: (sheets) => this.saveBook(sheets),
+      remember: (choices) => bookChoices.set(session, choices)
+    });
+    return true;
+  }
+
+  async runForBook(names, { onStart, onMember }) {
+    if (!(await this.preflightSources('run-selected', { selection: names }))) return { status: 'declined' };
+    const item = this.item && this.item.type === 'query' ? this.item.name : null;
+    const off = this.orchestrator.on((e) => {
+      if (e.type === 'status' && e.status === 'running') onStart(e.name);
+      else if (e.type === 'member') onMember(e.name, e.status, e.event || {});
+    });
+    this.setRunning(true);
+    try {
+      const r = await this.orchestrator.run('run-selected', { selection: names, hold: true });
+      if (item) this.showStored(item);
+      return r;
+    } finally {
+      off();
+      this.setRunning(false);
+      this.paintStatuses();
+      this.status.set({ note: S.batch.summary(this.orchestrator.counts()) });
+    }
+  }
+
+  async saveBook(sheets) {
+    const res = await this.runner.export('book', { sheets }, null);
+    if (res.error || !res.bytes || !this.onSave) return { written: [], failed: res.failed || [] };
+    const name = sanitizeFileName(`${this.session.wb.fileName.replace(/\.[^.]+$/, '')}-results`, '.xlsx');
+    this.onSave(res.bytes, name, res.mime);
+    return { name, written: res.written, failed: res.failed };
   }
 
   revertItems(items) {
@@ -2461,7 +2520,8 @@ export class Workbench {
       { label: S.exportCsvBom, run: () => this.exportShown('csvbom', '.csv') },
       { label: S.exportTsv, run: () => this.exportShown('tsv', '.tsv') },
       { label: S.exportJson, run: () => this.exportShown('json', '.json') },
-      { label: S.exportXlsx, run: () => this.exportShown('xlsx', '.xlsx') }
+      { label: S.exportXlsx, run: () => this.exportShown('xlsx', '.xlsx') },
+      { label: S.book.open, run: () => this.openResultsBook() }
     ];
     menu(this.exportBtn, entries);
   }

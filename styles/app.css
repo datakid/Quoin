@@ -3830,3 +3830,81 @@ dialog.colwork.sheet {
   background: var(--sunk);
 }
 
+
+.book-head,
+.book-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+  column-gap: var(--s-4);
+  align-items: center;
+}
+
+.book-head {
+  margin-top: var(--s-4);
+  padding-bottom: var(--s-2);
+}
+
+.book-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 44vh;
+  overflow: auto;
+}
+
+.book-row {
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.book-name {
+  align-items: center;
+  min-width: 0;
+}
+
+.book-name input {
+  margin-top: 0;
+}
+
+.book-name > span:first-of-type {
+  overflow-wrap: anywhere;
+}
+
+.book-row input[type="text"] {
+  min-height: var(--h-ctl);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: var(--raised);
+  color: var(--ink);
+  width: 100%;
+}
+
+.book-row input[type="text"]:disabled {
+  color: var(--ink-3);
+  border-color: var(--line);
+}
+
+.book-note {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.book-note:empty {
+  display: none;
+}
+
+.book-status {
+  margin: var(--s-3) 0 0;
+}
+
+@media (max-width: 639px) {
+  .book-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s-2);
+  }
+  .book-head > span,
+  .book-row.off input[type="text"] {
+    display: none;
+  }
+}

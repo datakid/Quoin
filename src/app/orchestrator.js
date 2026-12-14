@@ -112,10 +112,13 @@ export class Orchestrator {
         }
         if (m.type !== 'member-result') return;
         const status = TERMINAL.has(m.status) ? m.status : 'error';
-        this.book.finish(m.name, { status, fingerprint: fps.get(m.name), rows: m.rowCount === undefined ? null : m.rowCount, durationMs: m.durationMs, resultId: m.resultId || null, compare: m.compare || null, bindingKeys: this.book.record(m.name).bindingKeys });
-        if (status === 'ok' && m.resultId) this.previews.set(m.name, { result: m.result, resultId: m.resultId, durationMs: m.durationMs, flags: m.flags || [], compare: m.compare || null, generation: m.generation, fingerprint: fps.get(m.name) });
-        else this.previews.delete(m.name);
-        this.emit({ type: 'member', name: m.name, status, event: m });
+        for (const name of m.name ? [m.name] : names) {
+          this.book.finish(name, { status, fingerprint: fps.get(name), rows: m.rowCount === undefined ? null : m.rowCount, durationMs: m.durationMs, resultId: m.resultId || null, compare: m.compare || null, bindingKeys: this.book.record(name).bindingKeys });
+          if (status === 'ok' && m.resultId) this.previews.set(name, { result: m.result, resultId: m.resultId, durationMs: m.durationMs, flags: m.flags || [], compare: m.compare || null, generation: m.generation, fingerprint: fps.get(name) });
+          else this.previews.delete(name);
+          this.emit({ type: 'member', name, status, event: m });
+        }
+        if (!m.name) return;
         const next = names[names.indexOf(m.name) + 1];
         if (next && !stopped) {
           this.book.start(next);
@@ -128,7 +131,7 @@ export class Orchestrator {
       };
       this.book.start(names[0]);
       this.emit({ type: 'status', name: names[0], status: 'running' });
-      result = await this.runner.runMany({ ...this.params(ctx), names, compareToMap: ctx.compareToMap || null }, { ...hooks, onEvent: handle });
+      result = await this.runner.runMany({ ...this.params(ctx), names, compareToMap: ctx.compareToMap || null, hold: !!options.hold }, { ...hooks, onEvent: handle });
     }
     if (result.status !== 'ok') this.book.cancelPending();
     this.batch.running = false;

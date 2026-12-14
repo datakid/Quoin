@@ -704,6 +704,43 @@ export const S = {
     'vba.attribute': () => 'This line is an Attribute line, which belongs to the hidden part of the module.',
     'vba.tooLarge': () => 'The module is larger than the limit.'
   },
+  book: {
+    open: 'Run queries into one workbook\u2026',
+    title: 'Queries into one workbook',
+    body: 'Runs the queries you pick and saves each table on its own sheet of a new .xlsx file. For a copy of your own file with its queries and macros, use Download.',
+    selectAll: 'Select all',
+    sheetName: 'Sheet name',
+    sheetNameFor: (name) => `Sheet name for ${name}`,
+    edited: 'edited',
+    isFunction: 'Function, no table to save',
+    chosen: (n, total) => `${n} of ${total} selected`,
+    running: 'Running\u2026',
+    progress: (i, n, name) => `Running ${i} of ${n}: ${name}`,
+    rows: (n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'row' : 'rows'}`,
+    onSheet: (sheet, n) => `${n.toLocaleString('en-US')} ${n === 1 ? 'row' : 'rows'} on sheet ${sheet}`,
+    leftOut: (why) => `Left out: ${why}`,
+    notTable: 'Left out: not a table',
+    lost: 'the result is gone, run it again',
+    reasons: {
+      'refused.tooLarge': 'more rows or columns than a sheet holds',
+      'refused.cellTooLong': 'a cell holds more text than a sheet cell can',
+      'refused.cellInvalid': 'it holds text a sheet cannot store',
+      failed: 'it could not be written'
+    },
+    ready: (n, total) => `${n} of ${total} ready to save.`,
+    none: 'No query gave a table, so there is nothing to save.',
+    stopped: 'Stopped. Nothing was saved.',
+    syntax: (why) => `Nothing ran because a query has a syntax error: ${why}`,
+    unfinished: 'The run did not finish. Nothing was saved.',
+    building: 'Building the workbook\u2026',
+    saved: (n, name) => `Saved ${name} with ${n} ${n === 1 ? 'sheet' : 'sheets'}.`,
+    saveFailed: 'The workbook could not be built. Nothing was saved.',
+    run: 'Run selected',
+    runAgain: 'Run again',
+    save: 'Download .xlsx',
+    stop: 'Stop',
+    close: 'Close'
+  },
   batch: {
     summary: (c) => {
       const parts = [];
@@ -758,6 +795,7 @@ export const S = {
     stepPrev: 'Go to the previous step',
     runSelected: 'Run the selected queries',
     runSelectedDownstream: 'Run the selected queries with downstream',
+    runToWorkbook: 'Run queries into one workbook',
     revertSelection: 'Revert the selected items',
     graphSelection: 'Show the first selected query in the graph',
     copySelectionNames: 'Copy the selected names',
@@ -1112,6 +1150,7 @@ export function errorMessage(code, values = {}) {
 
 const DETAIL_CODES = ['unit.notTable', 'unit.binding', 'unit.nameCollision', 'unit.missing'];
 
+export const stopWords = (code) => STATUS_ERRORS[code] || S.batch.state.stopped;
 const REASON_LEAD = { 'refused.loaded': 'loaded to ', 'refused.renameLoaded': 'loaded to ' };
 const REASON_DROPPED = new Set(['refused.moduleKind']);
 

@@ -5,7 +5,7 @@ import { profileColumn } from '../core/wb/profile.js';
 import { MTable, T, typeName } from '../core/m/values.js';
 import { tableToDelimited } from '../core/export/csv.js';
 import { tableToJson, valueToJson } from '../core/export/json.js';
-import { tableToXlsx } from '../core/export/xlsx.js';
+import { tableToXlsx, bookToXlsx } from '../core/export/xlsx.js';
 import { indexWorkbook } from '../batch/index/file-index.js';
 import { inspectWorkbook } from '../batch/index/inspect.js';
 import { failedResult } from '../batch/execute/collect.js';
@@ -122,6 +122,7 @@ async function runMany(m) {
     const opts = baseOptions(m);
     const compare = m.compareToMap ? new Map(m.compareToMap) : null;
     if (compare) opts.compareTo = compare;
+    const group = m.hold ? store.newGroup() : null;
     const gen = evaluateMany(opts, m.names);
     let next = await gen.next();
     while (!next.done) {
@@ -135,7 +136,7 @@ async function runMany(m) {
       let resultId = null;
       let result = null;
       if (ev.status === 'ok') {
-        resultId = keep({ value, culture: m.culture, member: ev.name });
+        resultId = keep({ value, culture: m.culture, member: ev.name, group });
         result = preview(value, opts);
       }
       post({ type: 'member-result', id: m.id, resultId, result, ...rest });
@@ -218,6 +219,29 @@ function profileOf(m) {
   }
 }
 
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+async function exportBook(m) {
+  const entries = [];
+  const failed = [];
+  let culture = null;
+  for (const s of (m.options && m.options.sheets) || []) {
+    const entry = store.get(s.resultId);
+    if (!entry) failed.push({ key: s.key, code: 'evicted' });
+    else if (!(entry.value instanceof MTable)) failed.push({ key: s.key, code: 'not-table' });
+    else {
+      culture = culture || entry.culture;
+      entries.push({ key: s.key, name: s.name, table: entry.value });
+    }
+  }
+  try {
+    const out = await bookToXlsx(entries, culture || 'en-US');
+    post({ type: 'exported', id: m.id, bytes: out.bytes, mime: XLSX_MIME, written: out.written, failed: [...failed, ...out.failed] }, out.bytes ? [out.bytes.buffer] : []);
+  } catch (e) {
+    post({ type: 'exported', id: m.id, error: String(e && e.message) });
+  }
+}
+
 async function exportResult(m) {
   const last = lookup(m);
   if (!last) {
@@ -238,7 +262,7 @@ async function exportResult(m) {
       return;
     } else if (m.format === 'xlsx') {
       bytes = await tableToXlsx(v, last.culture);
-      mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      mime = XLSX_MIME;
     } else if (m.format === 'tsv') {
       bytes = tableToDelimited(v, { delimiter: '\t', guard: opts.guard !== false });
       mime = 'text/tab-separated-values';
@@ -324,7 +348,7 @@ self.onmessage = (ev) => {
     const entry = lookup(m);
     const rows = entry && entry.value instanceof MTable ? serializeTableRows(entry.value, m.start, m.count) : [];
     post({ type: 'rows', id: m.id, rows, evicted: !entry });
-  } else if (m.type === 'export') exportResult(m);
+  } else if (m.type === 'export') (m.format === 'book' ? exportBook : exportResult)(m);
   else if (m.type === 'open') openFile(m);
   else if (m.type === 'inspect') inspectFile(m);
   else if (m.type === 'apply') applyFile(m);

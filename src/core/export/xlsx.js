@@ -76,3 +76,21 @@ export async function tablesToXlsx(tables, culture = 'en-US', options = {}) {
   const book = new NameBook();
   return workbookFromSheets(entries.map((e) => sheetOf(entries.length === 1 && e.name === 'Result' ? 'Result' : book.sheet(e.name), e.table, culture)), options);
 }
+
+export async function bookToXlsx(entries, culture = 'en-US', options = {}) {
+  const book = new NameBook();
+  const sheets = [];
+  const written = [];
+  const failed = [];
+  for (const e of entries) {
+    try {
+      const sheet = sheetOf(e.name, e.table, culture);
+      sheet.name = book.sheet(e.name);
+      sheets.push(sheet);
+      written.push({ key: e.key, sheet: sheet.name, rows: e.table.rowCount });
+    } catch (error) {
+      failed.push({ key: e.key, code: (error && error.code) || 'failed' });
+    }
+  }
+  return { bytes: sheets.length ? await workbookFromSheets(sheets, options) : null, written, failed };
+}

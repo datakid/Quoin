@@ -69,13 +69,13 @@ async function writeSheetParts(items, culture, clock, runs, writeSheet) {
   const sheetParts = [];
   for (const { run, action, grid } of items) {
     const xml = writeSheet(run.table, culture, STANDARD_STYLES);
-    const alone = await workbookFromSheets([{ name: SHEET, xml }], { now: clock });
+    const alone = await workbookFromSheets([{ name: SHEET, xml, header: run.table.columns, rows: run.table.rowCount }], { now: clock });
     if (!(await readsBack(alone, grid))) {
       settled.set(run, { verdict: 'not-released', reason_code: 'verify.readBack', verified: false });
       continue;
     }
     settled.set(run, { verdict: 'changed', reason_code: '', verified: true, output: '', new_hash: '' });
-    sheetParts.push({ unit: run.unit, name: action.output.name || run.unit.name, xml, digest: await gridDigest(grid), rowIndex: runs.indexOf(run), columns: run.table.columns.length, rows: run.table.rowCount });
+    sheetParts.push({ unit: run.unit, name: action.output.name || run.unit.name, xml, digest: await gridDigest(grid), rowIndex: runs.indexOf(run), columns: run.table.columns.length, header: run.table.columns, rows: run.table.rowCount });
   }
   return { settled, outputs: [], bytes: null, sha256: null, sheetParts };
 }

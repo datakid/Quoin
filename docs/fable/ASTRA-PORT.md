@@ -6,9 +6,9 @@ Owner of every item: the integrator. The Guardian verifies (guard, integration s
 
 | # | Item | Files | State |
 |---|---|---|---|
-| P1 | A failed open keeps the open workbook or set; the file picker takes several files | `src/app/main.js`, `tests/e2e/open-files.spec.js` | open |
-| P2 | `_xHHHH_` text: escaped when written, decoded when read | `src/core/sheet/sheet-xml.js`, `src/core/xml.js`, `tests/unit/sheet-escape.test.js` | open |
-| P3 | New result workbooks: native table, frozen header, fitted column widths, green header | `src/core/export/xlsx.js`, `src/core/sheet/sheet-xml.js`, `tests/unit/export-table.test.js` | open |
+| P1 | A failed open keeps the open workbook or set; the file picker takes several files | `src/app/main.js`, `tests/e2e/open-files.spec.js` | done |
+| P2 | `_xHHHH_` text: escaped when written, decoded when read | `src/core/sheet/sheet-xml.js`, `src/core/xml.js`, `tests/unit/sheet-escape.test.js` | done |
+| P3 | New result workbooks: native table, frozen header, fitted column widths, green header | `src/core/export/xlsx.js`, `src/core/sheet/sheet-xml.js`, `tests/unit/export-table.test.js` | done |
 | P4 | Selected queries into one workbook, one sheet each | `src/app/**`, `src/ui/**`, `styles/app.css`, `tests/e2e/results-workbook.spec.js` | open |
 | P5 | Start screen: illustration, choose files, open folder, sample workbook, theme and shortcuts | `src/app/main.js`, `src/ui/**`, `styles/**`, `public/**`, `tests/e2e/start-screen.spec.js` | open |
 | P6 | Lint, unit, guard, browser suite, baselines, CI | | open |

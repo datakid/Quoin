@@ -102,6 +102,7 @@ export async function addSheetsToPackage(wb, pkg, adds) {
   const wbText = await pkg.text(wb.workbookPart);
   const wbDoc = parseXml(wbText.text, wb.workbookPart);
   const sheetsEl = wbDoc.root.child('sheets');
+  const frozen = !!wbDoc.root.child('bookViews');
   const existing = sheetsEl.childrenNamed('sheet');
   const usedIds = new Set(existing.map((s) => Number(s.attr('sheetId')) || 0));
   const relName = (existing.length && existing[0].attrs.find((a) => a.name.includes(':') && existing[0].resolvePrefix(a.name.slice(0, a.name.indexOf(':'))) === NS_REL && a.name.endsWith(':id'))) || null;
@@ -123,7 +124,7 @@ export async function addSheetsToPackage(wb, pkg, adds) {
     const rid = `rId${ridNumber}`;
     usedRids.add(rid);
     const part = `${dir}worksheets/sheet${number}.xml`;
-    pkg.set(part, utf8Encode(sheetXml(add.table, add.culture || 'en-US', styles)));
+    pkg.set(part, utf8Encode(sheetXml(add.table, add.culture || 'en-US', styles, { frozen })));
     addedParts.add(part);
     sheetTags.push(`<${prefixOf(sheetsEl)}sheet name="${escapeAttr(add.name)}" sheetId="${sheetId}" ${relAttr}="${rid}"/>`);
     relTags.push(`<Relationship Id="${rid}" Type="${TYPE_WORKSHEET}" Target="worksheets/sheet${number}.xml"/>`);

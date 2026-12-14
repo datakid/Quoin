@@ -47,7 +47,7 @@ export function labelCombined(results, name = COMBINED_NAME) {
 export async function combineOutputs(results, { now, name = COMBINED_NAME } = {}) {
   const parts = partsOf(results);
   if (!parts.length) return { bytes: null, sha256: null, name, sheetNames: [], results };
-  const bytes = await workbookFromSheets(parts.map((p) => ({ name: p.name, xml: p.part.xml })), { now });
+  const bytes = await workbookFromSheets(parts.map((p) => ({ name: p.name, xml: p.part.xml, header: p.part.header, rows: p.part.rows })), { now });
   if (!(await readsBackAs(bytes, name, parts))) {
     return { bytes: null, sha256: null, name, sheetNames: [], results: patch(results, parts, () => ({ verdict: 'not-released', reason_code: 'verify.readBack', verified: false, output: '', new_hash: '' })) };
   }

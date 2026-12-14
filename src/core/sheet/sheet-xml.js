@@ -21,13 +21,24 @@ function fitted(text) {
   return text;
 }
 
-export function sheetXml(table, cultureName, styles) {
+const WIDTH_SAMPLE = 1000;
+const WIDTH_MIN = 9;
+const WIDTH_MAX = 60;
+const KIND_WIDTHS = { date: 10, datetime: 19, datetimezone: 19, time: 8, duration: 10, logical: 5 };
+const FROZEN_HEADER = '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>';
+
+const longestLine = (text) => (text.includes('\n') ? text.split('\n').reduce((n, line) => Math.max(n, line.length), 0) : text.length);
+
+const columnsXml = (names, longest) => `<cols>${names.map((name, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(WIDTH_MAX, Math.max(WIDTH_MIN, longest[i] + 2, longestLine(name) + 4))}" customWidth="1"/>`).join('')}</cols>`;
+
+export function sheetXml(table, cultureName, styles, { frozen = true } = {}) {
   if (table.columns.length > MAX_COLS || table.rowCount > MAX_ROWS - 1) throw new QuoinError('refused.tooLarge', 'the table has more rows or columns than a sheet holds');
   const c = getCulture(cultureName);
   const styleByKind = { date: styles.date, datetime: styles.datetime, datetimezone: styles.datetime, time: styles.time, duration: styles.duration };
   const cols = table.columns.length;
   const rows = table.rowCount;
   const parts = [];
+  const longest = new Array(cols).fill(0);
   parts.push(`<row r="1">${table.columns.slice(0, cols).map((n, i) => textCell(`${indexToCol(i)}1`, fitted(n), styles.header)).join('')}</row>`);
   for (let r = 0; r < rows; r++) {
     const cells = [];
@@ -41,6 +52,7 @@ export function sheetXml(table, cultureName, styles) {
       const v = cv.v;
       const k = kindOf(v);
       if (k === 'null') continue;
+      if (r < WIDTH_SAMPLE) longest[ci] = Math.max(longest[ci], KIND_WIDTHS[k] || longestLine(k === 'number' ? String(v) : exportText(v, c)));
       if (k === 'number') {
         if (Number.isFinite(v)) cells.push(`<c r="${ref}"><v>${v}</v></c>`);
         else cells.push(`<c r="${ref}" t="e"><v>#NUM!</v></c>`);
@@ -52,5 +64,6 @@ export function sheetXml(table, cultureName, styles) {
     }
     parts.push(`<row r="${r + 2}">${cells.join('')}</row>`);
   }
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${parts.join('')}</sheetData></worksheet>`;
+  const head = cols ? `${frozen ? FROZEN_HEADER : ''}${columnsXml(table.columns.slice(0, cols), longest)}` : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${head}<sheetData>${parts.join('')}</sheetData></worksheet>`;
 }

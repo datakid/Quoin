@@ -25,7 +25,7 @@ const WIDTH_SAMPLE = 1000;
 const WIDTH_MIN = 9;
 const WIDTH_MAX = 60;
 const KIND_WIDTHS = { date: 10, datetime: 19, datetimezone: 19, time: 8, duration: 10, logical: 5 };
-const FROZEN_HEADER = '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>';
+const FROZEN_HEADER = '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>';
 
 const longestLine = (text) => (text.includes('\n') ? text.split('\n').reduce((n, line) => Math.max(n, line.length), 0) : text.length);
 

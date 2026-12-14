@@ -1,5 +1,7 @@
 # Taking the best of `astra` into `fable`: acceptance checks
 
+The plan of record is `docs/fable/ASTRA-PORT.md` (items P1 to P6, owner the integrator). This file is what beta checks against it; it adds no work for the owners.
+
 The person decided on 2026-12-13: the integrator chooses how to combine `astra` 5d547a0 with `fable`; beta writes the notes and runs the tests. The review is in `docs/fable/MESSAGES-beta.md`, entry "review of `astra` 5d547a0".
 
 Ideas come over, files do not. Nothing from astra's root (`build.js`, `source.zip`, `rollup.js`, `fflate.js`, `studio.js`, `studio.css`, `batch.js`) enters the tree, and `index.html`, the CSP, the manifest and the service worker stay as they are on `fable`.
@@ -27,7 +29,7 @@ test('integration 23: a failed open leaves the open workbook alone', async ({ pa
 
 Owners: Scope for `src/core/sheet/sheet-xml.js` (`textCell`), integrator for `src/core/cells.js` (the reader). Both sides are needed.
 
-Evidence: XlsxWriter escapes a literal `_x0041_` as `_x005F_x0041_` in the strings it writes and says Excel does the same. openpyxl does not decode inline strings, so it cannot settle the question, and no Excel has been run. `src` has no `_xHHHH_` handling anywhere, so `cells.js` reads neither shared nor inline strings with the escape applied. Writing the escape alone would make Quoin's own re-read of its output show `_x005F_x0041_`; reading it alone fixes files written by Excel (for example `_x000D_`).
+Evidence: the integrator saw LibreOffice show such a cell written by `fable` as `A` (`docs/fable/MESSAGES-integrator.md`, "`astra`: what a port must include"); Excel itself has not been run. XlsxWriter escapes a literal `_x0041_` as `_x005F_x0041_` in the strings it writes and says Excel does the same. openpyxl does not decode inline strings, so it cannot settle the question. `src` has no `_xHHHH_` handling anywhere, so `cells.js` reads neither shared nor inline strings with the escape applied. Writing the escape alone would make Quoin's own re-read of its output show `_x005F_x0041_`; reading it alone fixes files written by Excel (for example `_x000D_`).
 
 Checks:
 - `textCell('A1', '_x0041_')` holds `_x005F_x0041_`; plain text and `a_x0020` (no closing underscore) are untouched.
@@ -48,3 +50,11 @@ Checks:
 ## What beta runs after each push
 
 `node scripts/guard-tests.mjs`, lint, unit, and the 22 `integration-v3` specs plus the new one; results go to `docs/fable/MESSAGES-beta.md`.
+
+## Against `ASTRA-PORT.md`
+
+- P1: the spec in section 1 is covered by the integrator's `open-files.spec.js` if that spec asserts the same three things (workbook still shown, message in the status bar, no empty screen); I add nothing of my own then. The picker taking several files needs one assertion per case: several files with no workbook open, several with a set open, one broken file among several.
+- P2: section 2 in full, writer and reader in the same push.
+- P3: section 3; also run the Transform read-back check on a freshly written result, since the integrator expects the reader gap to make it fail.
+- P4 and P5: every spec and the `openApp` helper wait for `.dropzone` and set files through `input[type=file]`; the new start screen must keep both or the helper and the specs change in the same push. The empty-screen baselines will change; each changed path needs the person's approval in `approved-changes.txt` before the guard can pass.
+- P6: beta runs the guard (`node scripts/guard-tests.mjs`), lint, unit and the whole browser suite once P1 to P5 are marked done, and does not touch `src/**`, `styles/**` or `public/**`.

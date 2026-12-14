@@ -6,7 +6,7 @@ import { tableToXlsx } from '../../src/core/export/xlsx.js';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readUsedGrid } from '../../src/core/cells.js';
 
-const TRICKY = ['_x0041_', '_x0041_x0042_', '_x005F_', 'a_x000D_b', 'x_x00e9_y', '_x', '_x12_', 'plain_text', '__x0041__'];
+const TRICKY = ['_x0041_', '_x0041_x0042_', '_x005F_', 'a_x000D_b', 'x_x00e9_y', '_x', '_x12_', 'plain_text', '__x0041__', 'a_x0020_b', 'a_x0020'];
 
 test('text that looks like an escape is written so a reader gets it back unchanged', async () => {
   const table = { columns: ['_x0041_', 'n'], cols: [TRICKY, TRICKY.map((_, i) => i)], rowCount: TRICKY.length };

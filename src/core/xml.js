@@ -293,10 +293,15 @@ export function removeElementEdit(element) {
   return { start: element.start, end: element.end, replacement: '' };
 }
 
+const CELL_ESCAPE = /_x([0-9A-Fa-f]{4})_/g;
+
+export const decodeCellText = (s) => (s.includes('_x') ? s.replace(CELL_ESCAPE, (all, hex) => String.fromCharCode(parseInt(hex, 16))) : s);
+
 export function streamSheetCells(text, onCell, part = '') {
   let cell = null;
   let field = '';
   let inRuby = 0;
+  let run = '';
   scanXml(
     text,
     {
@@ -315,6 +320,7 @@ export function streamSheetCells(text, onCell, part = '') {
           cell.value = '';
         } else if (cell && cell.inline && local === 't' && !inRuby) {
           field = 'is';
+          run = '';
         } else if (cell && cell.inline && local === 'rPh') {
           inRuby++;
         }
@@ -322,11 +328,16 @@ export function streamSheetCells(text, onCell, part = '') {
       text(value) {
         if (!cell) return;
         if (field === 'v') cell.value = (cell.value || '') + value;
-        else if (field === 'is') cell.value += value;
+        else if (field === 'is') run += value;
       },
       close(name) {
         const local = localName(name);
+        if (local === 't' && field === 'is') {
+          cell.value += decodeCellText(run);
+          run = '';
+        }
         if (local === 'c') {
+          if (cell && cell.type === 'str' && cell.value !== null) cell.value = decodeCellText(cell.value);
           if (cell && cell.ref) onCell(cell);
           cell = null;
           field = '';
@@ -347,6 +358,7 @@ export function readSharedStrings(text, part = '') {
   let buf = '';
   let ruby = 0;
   let inT = false;
+  let run = '';
   scanXml(
     text,
     {
@@ -359,14 +371,19 @@ export function readSharedStrings(text, part = '') {
           ruby++;
         } else if (inSi && local === 't' && !ruby) {
           inT = true;
+          run = '';
         }
       },
       text(value) {
-        if (inSi && inT) buf += value;
+        if (inSi && inT) run += value;
       },
       close(name) {
         const local = localName(name);
-        if (local === 't') inT = false;
+        if (local === 't') {
+          if (inT) buf += decodeCellText(run);
+          run = '';
+          inT = false;
+        }
         else if (local === 'rPh' && ruby) ruby--;
         else if (local === 'si') {
           out.push(buf);

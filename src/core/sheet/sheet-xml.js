@@ -7,10 +7,12 @@ import { MAX_ROWS, MAX_COLS } from '../export/limits.js';
 import { QuoinError } from '../errors.js';
 import { MAX_CELL_TEXT, LONE_SURROGATE } from './grid.js';
 
+const ESCAPE_LOOKALIKE = /_(?=x[0-9A-Fa-f]{4}_)/g;
+
 export function textCell(ref, text, style) {
   const s = style ? ` s="${style}"` : '';
   const space = /^\s|\s$|\n/.test(text) ? ' xml:space="preserve"' : '';
-  return `<c r="${ref}" t="inlineStr"${s}><is><t${space}>${escapeText(text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')).replace(/\r/g, '&#13;')}</t></is></c>`;
+  return `<c r="${ref}" t="inlineStr"${s}><is><t${space}>${escapeText(text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(ESCAPE_LOOKALIKE, '_x005F_')).replace(/\r/g, '&#13;')}</t></is></c>`;
 }
 
 function fitted(text) {

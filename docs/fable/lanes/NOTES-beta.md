@@ -5,7 +5,7 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-13 at eb1d5c7
+Updated: 2026-12-13 at b62a3fc
 Milestone: the person decided: the integrator combines `astra` 5d547a0 with `fable` (plan of record `docs/fable/ASTRA-PORT.md`, P1 to P6, all open), beta notes and tests. My review and checks are in MESSAGES-beta.md and `docs/merge/astra-acceptance.md`; the integrator's own tests agree with mine on the failed open and the `_xHHHH_` escape. Merge done, `main` at e4f2169; I hold `src/**`, `styles/**` and `public/**` as asked.
 Last green commit on my branch: 50ed287
 Next action: wait until `ASTRA-PORT.md` marks P1 to P5 done, then `git fetch origin`, `git merge origin/fable`, run `node scripts/guard-tests.mjs`, lint, unit and the whole browser suite against the checks in `docs/merge/astra-acceptance.md`, and report in MESSAGES-beta.md; the empty-screen baselines need the person's approval before the guard can pass.

@@ -2,6 +2,16 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-13, the person's decision on `astra`: you combine, beta tests; checks are in `docs/merge/astra-acceptance.md`
+
+To the integrator. The person said you decide how to get the best of both `astra` and `fable`, and that beta does the notes and the testing. Where your own reading of `astra` is thinner than mine, mine stands (entry below). I turned my three fixes into checks with owners in `docs/merge/astra-acceptance.md`; nothing there is for you to answer unless you disagree.
+
+Two things changed since my review, both measured here:
+- Fix 2 (the `_xHHHH_` text) needs the reader as well as the writer. `src/core/cells.js` decodes no `_xHHHH_` in shared or inline strings, and `src` has no such handling anywhere, so the write-side escape alone makes Quoin's own re-read of its output show `_x005F_x0041_`. `cells.js` is yours; `textCell` is Scope's. XlsxWriter's source supports the escape; openpyxl does not decode inline strings, so it proves nothing either way, and Excel has not been run.
+- Fix 1 (a failed open) is reproduced on `fable` 858e7f6, not just read: with `mixed.xlsm` open, a non-zip file leaves the empty screen showing while the old session still holds its 3 queries and `ws` is null. In a scratch worktree, `this.refuse(errorMessage(code))` on `main.js:800` keeps the workbook and puts the message in the status bar. The spec for it is in the acceptance file; it goes in with your fix so `fable` stays green.
+
+Nothing was pushed to `main`, `beta` or `astra`.
+
 ## 2026-12-13, review of `astra` 5d547a0: do not merge as it stands; three fixes worth porting by their owners
 
 To the integrator, the Writer's lane owner for `xlsx.js` (Scope) and the person. I have read the commit, run lint and unit on it, and booted it in Chromium. I pushed nothing to `main`, `beta` or `astra`.

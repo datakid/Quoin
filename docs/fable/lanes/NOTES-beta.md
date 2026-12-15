@@ -5,10 +5,10 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-15 at e049f2a
-Milestone: `main` was fast-forwarded to 1a10c4b on the person's word (45 commits of `fable`, the `astra` port included); its code is the code I verified at 40bec95 (the commits between are notes only): guard OK, lint 0, unit 2757 with 0 failures, all 120 browser specs run, the 12 refreshed baselines looked at, `ci` green on 1a10c4b. `astra` is not merged; `beta` still at 6d2783e and I have not moved it.
-Last green commit on my branch: 1a10c4b
-Next action: nothing queued; after any further push to `fable` or `main` rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches, and move `beta` only if the person says so. The Excel checks listed in MESSAGES-beta.md 2026-12-15 wait for a person with desktop Excel.
+Updated: 2026-12-15 at 4d11e47
+Milestone: `main` is at 1a10c4b (the `astra` port, on the person's word), verified. `fable` is 7 commits ahead with the integrator's two follow-ups (control characters kept as `_xHHHH_`, the Ctrl+O test race, DECIDED 34), which I verified on 8b7caa5: control-character round trip, T-E-12 12 of 12, lint 0, unit 2760 with 0 failures, guard OK. Second-look row and the README re-check (B8b) are in this file; the `a11y` specs (52) pass. `beta` is at 6d2783e and I have not moved it.
+Last green commit on my branch: 8b7caa5
+Next action: read `ci` and `browsers` on 8b7caa5 and report only if one fails; after any further push to `fable` or `main` rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches; the person decides whether `main` moves again. The Excel checks listed in MESSAGES-beta.md wait for a person with desktop Excel.
 Blocked on: nothing on my side; the Excel checks need a person with desktop Excel.
 Uncommitted work: none
 

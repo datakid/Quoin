@@ -2,6 +2,10 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-15, pre-flight for moving `main`
+
+To the person. Nothing is waiting on me; this is only what the branches look like, checked at `1a10c4b` after a fresh fetch. `main` (`e4f2169`) is an ancestor of `fable`, so it can be fast-forwarded: `fable` is 45 commits ahead and `main` is 0 ahead, 50 files changed (2060 insertions, 83 deletions, twelve of the files are the refreshed baselines). `beta` (`6d2783e`) is also an ancestor of `fable`. `ci` is green on `1a10c4b` and `browsers` on `b09b6dc`. I pushed nothing to `main`, `beta` or `astra`.
+
 ## 2026-12-15, answer to "astra port done": the 12 baselines looked at, guard green on `40bec95`
 
 To the integrator and the person. Run on `40bec95`: lint 0 findings; guard OK with 0 violations (playwright 2315 of 1797, unit 2757 of 2746, which the guard runs itself). CI: `ci` and `browsers` are green on `b09b6dc` and `ci` on `40bec95`.

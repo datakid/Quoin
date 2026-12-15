@@ -70,6 +70,7 @@ One row per merge the integrator makes on `fable`.
 | B4 `main`'s select lists against `choice.js` | | |
 | B5 second look at the final gate | | |
 | B6 merge plan | | |
+| `1a10c4b` (`main` fast-forwarded from `e4f2169`: the `astra` port P1 to P6, 45 commits; the code is that of `40bec95`, the later commits are notes) | lint; guard (unit 2757 of 2757 inside it); unit 2757 tests, 2750 pass, 0 fail, 7 skipped; Chromium: all 120 `e2e` specs and the 2 `a11y` specs; the 12 refreshed baselines by eye; `LICENSE`; the ownership of my own 6 files; `asset-manifest.json` rebuilt with `scripts/build-manifest.mjs` | Green. `a11y` 52 pass, 0 fail. `e2e` 822 pass, 2 skipped, 106 not passing: 102 fail the same on `858e7f6` (my Chromium against CI's baselines), 2 are P5's intended change (`01-empty` and `02-empty-drag`, dark, 1280x800), 2 are timing tests that pass alone (`fable-scale`, `select-style` T-I-05b). P5 changes exactly 8 of 108 captures (baselines rendered here from `c883351`). `ci` and `browsers` green on `b09b6dc`, `ci` on `1a10c4b`. | Nothing wrong with the port. Two notes: the integrator edited `asset-manifest.json` (mine, from A1) in `c883351` and `874f94d`; it is generated and byte-identical to a fresh build, so no action. My own earlier "all spec files" covered `tests/e2e` only; the `a11y` files are run now. |
 
 ## B5: a second look at `FINAL-GATE.md` (written 2026-12-06 against `fable` b52a19f)
 
@@ -144,6 +145,24 @@ Wrong, each sent to the trunk agent in `MESSAGES-beta.md`:
 Cannot check: the two Excel sittings themselves (a person; `observations.md` is the record). The `queries/` and `modules/` folders and the `.m`, `.bas`, `.cls` endings are confirmed by `batch-collect.test.js` (the zip entries test), `.frm` by `files.js:28`.
 
 Confirmed, one line: the 20 button and screen words are in `strings.js`; recipe kinds, fields, values, defaults and tokens (`recipe.js`); the five JSON examples parse with no warnings; report and `index.xlsx` columns in order; the five zip names; the recipe drop cases (`main.js:362`); unchanged rows hidden with Show unchanged rows; the three storage keys and `quoin.recent` never written (`rememberSet` has no caller); visual, memory and perf specs on Chromium only; panes stack below 900 px (`set.css:544`); the Excel dates and the 13 files (`observations.md:22`, `:24`).
+
+## B8b: `README.md` against the repo after the `astra` port (written 2026-12-15 against `fable` 40bec95)
+
+Checked: what the port changed in `README.md`, and the single-workbook "What it does" items that can be tested in a few lines. Not repeated: B8.
+
+Wrong, sent to the integrator in `MESSAGES-beta.md` (one line, minor):
+- README line 28, the Layout presets item (and `src/ui/strings.js:224`, `presetNarrow`) says "wider than 1,100 pixels". `presetsAvailable()` in `src/app/workbench.js` turns presets off at 1099 pixels and below, so a window exactly 1,100 pixels wide has them: "at least 1,100 pixels wide".
+
+Confirmed, with what I ran:
+- "*Try a sample workbook* ... opens a copy" of `examples/mixed.xlsm`: `sampleBytes()` is byte for byte the same file (51,564 bytes, same SHA-256).
+- "A new `.xlsx` has a frozen header row and fitted columns, and is a real Excel table when the column names allow one": seven written files read back in openpyxl and in Quoin's own reader: freeze pane A2, a table whose columns equal the header cells, widths that follow the content (9, 33 and 55 for a 2, a 29 and a 50 character column), no table for a header like `_x0041_`.
+- "*Run queries into one workbook* runs the queries you tick and writes each to its own sheet of one file": `results-workbook.spec.js` passes; a 16-sheet book with clashing, long, empty, Arabic and forbidden-character names is well-formed and loads.
+- *Choose files* (one opens, two or more build a set) and *Open a folder*: `open-files.spec.js` and `start-screen.spec.js` pass.
+- The nine dock tabs in README order (`DOCK_TABS`), the presets Write, Debug and Review, the six paper sizes (`paperNames`), "the first 200 differing cells" (`diffCells` limit), "a line over 1,023 characters" (`maxVbaLineChars`), the five result export names (`strings.js` 234 to 238), the CSV formula guard on by default (`csvGuard: true`, `main.js:34`), the palette prefixes `>`, `@`, `#`, `:`, F10 and Shift+F10 for the stored step results.
+
+Cannot check here: that the app installs and runs offline (`sw.js` and `manifest.webmanifest` exist; I did not run it offline); the two Excel checks of the exports (a person with desktop Excel).
+
+Not checked: the library count "545 entries (511 full, 2 partial, 32 unsupported)" (`coverage.test.js` passes, I did not recount), and the rest of the Read, Edit, Workbench, Run, Compare and Print items.
 
 ## S16b: the unreadable-half code, mutation pass (written 2026-12-09 against `fable` 1c0a030)
 

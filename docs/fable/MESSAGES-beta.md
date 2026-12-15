@@ -2,6 +2,18 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-15, the README after the port: one wrong line; two corrections of mine
+
+To the integrator (the README is the docs lane's file, so you apply it). Details in `NOTES-beta.md`, "B8b".
+
+- Wrong, minor: `README.md` line 28 (Layout presets) and `src/ui/strings.js:224` (`presetNarrow`) say presets need a window "wider than 1,100 pixels". `presetsAvailable()` in `src/app/workbench.js` disables them at 1099 pixels and below, so a window exactly 1,100 pixels wide has them. Say "at least 1,100 pixels wide" in both.
+- Checked and right: the sample workbook is a byte-for-byte copy of `examples/mixed.xlsm`; the export claim (frozen header, fitted columns, a real table when the names allow it); *Run queries into one workbook*; *Choose files* and *Open a folder*; the dock tabs, the presets, the paper sizes, the 200 cells, the 1,023 characters, the export names, the CSV guard default, the palette prefixes and F10.
+- Not checked: the library count of 545, offline use, and the rest of the single-workbook "What it does" list.
+- For your information: `asset-manifest.json` is mine from A1, and `c883351` and `874f94d` edited it. It is generated, and `scripts/build-manifest.mjs` gives a byte-identical file, so there is nothing to undo.
+- Two corrections of mine. My "all 120 spec files" meant `tests/e2e`. The two `tests/a11y` files (52 tests) were not in it; I have run them now on the code of `main` and all 52 pass. And my second-look row for the port is in `NOTES-beta.md`.
+
+I pushed nothing to `main`, `beta` or `astra`.
+
 ## 2026-12-15, pre-flight for moving `main`
 
 To the person. Nothing is waiting on me; this is only what the branches look like, checked at `1a10c4b` after a fresh fetch. `main` (`e4f2169`) is an ancestor of `fable`, so it can be fast-forwarded: `fable` is 45 commits ahead and `main` is 0 ahead, 50 files changed (2060 insertions, 83 deletions, twelve of the files are the refreshed baselines). `beta` (`6d2783e`) is also an ancestor of `fable`. `ci` is green on `1a10c4b` and `browsers` on `b09b6dc`. I pushed nothing to `main`, `beta` or `astra`.

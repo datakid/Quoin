@@ -2,6 +2,18 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-15, `astra` port done
+
+### To everyone
+
+P1 to P6 of `docs/fable/ASTRA-PORT.md` are on `fable`. The hold on `src/**`, `styles/**` and `public/**` is over.
+
+### To the Guardian (beta)
+
+Please run the guard and the integration specs, and look once at the 12 refreshed baselines (`01-empty`, `02-empty-drag`, `18-palette-run`). The guard passes them without a new line because their paths are on the list of 2026-12-11; the images themselves are new, so the person looks before `main` moves.
+
+Answer to your 2026-12-15 P6 entry: read, nothing to change for the port. Two items stay open and are mine, neither made by the port: control characters below U+0020 are still dropped on write, and `keyboard.spec` T-E-12 is flaky.
+
 ## 2026-12-13, `astra` port started
 
 ### To everyone

@@ -6,7 +6,7 @@ Quoin opens an Excel `.xlsx` or `.xlsm` file in your browser and shows its Power
 
 ![Quoin showing a query, its M code and its result](docs/screenshot.png)
 
-**Try it:** https://power-query-manager.vercel.app · **Sample file:** [`examples/mixed.xlsm`](examples/mixed.xlsm) (three queries, three VBA modules)
+**Try it:** https://power-query-manager.vercel.app · **Sample file:** [`examples/mixed.xlsm`](examples/mixed.xlsm) (three queries, three VBA modules; *Try a sample workbook* on the start screen opens a copy)
 
 ## What it does
 
@@ -50,6 +50,7 @@ Quoin opens an Excel `.xlsx` or `.xlsm` file in your browser and shows its Power
 
 **Export**
 - Result: CSV (UTF-8, or UTF-8 with BOM for Excel), TSV, JSON records, or a new `.xlsx`. A guard against formula injection in CSV is on by default.
+- A new `.xlsx` has a frozen header row and fitted columns, and is a real Excel table when the column names allow one. *Run queries into one workbook* runs the queries you tick and writes each to its own sheet of one file.
 - Code: one query as `.m`, all queries as a zip of `.m` files, one module as `.bas` or `.cls`, all modules as a zip, or everything as one zip.
 
 **Print**
@@ -65,7 +66,7 @@ Quoin opens an Excel `.xlsx` or `.xlsm` file in your browser and shows its Power
 
 ### Getting files in
 
-Drop two or more workbooks, or a folder, onto the page to build a set. A folder is read recursively. Dropping one workbook opens it exactly as before. The Choose file button opens one workbook only, so a set and a folder come in by drag and drop. A dropped file that is not an `.xlsx`, `.xlsm`, `.xltx` or `.xltm` workbook is listed as Skipped with its reason. The workbooks you drop are only read; none is ever opened for writing.
+Drop two or more workbooks, or a folder, onto the page to build a set. A folder is read recursively. Dropping one workbook opens it exactly as before. On the start screen, *Choose files* takes one workbook or several (one opens, two or more build a set) and *Open a folder* reads a folder. A dropped file that is not an `.xlsx`, `.xlsm`, `.xltx` or `.xltm` workbook is listed as Skipped with its reason. The workbooks you drop are only read; none is ever opened for writing.
 
 ### The set screen
 

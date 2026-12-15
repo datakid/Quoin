@@ -8,9 +8,11 @@ const notBody = async (page, step) => {
 
 test('T-E-12: open, select, edit, run and save without touching the mouse, focus never on the body', async ({ page }) => {
   await openApp(page);
+  const chosen = new Promise((resolve) => page.once('filechooser', resolve));
   await page.locator('.dropzone button').focus();
   await expect(page.locator('.dropzone button')).toBeFocused();
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Control+o')]);
+  await page.keyboard.press('Control+o');
+  const chooser = await chosen;
   await chooser.setFiles(ext('pq_vba_complex.xlsm'));
   await expect(page.locator('.workspace')).toHaveCount(1);
   await notBody(page, 'open');

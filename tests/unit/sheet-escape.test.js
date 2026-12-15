@@ -20,7 +20,7 @@ test('only the underscore that starts an escape is escaped', () => {
   assert.match(textCell('A1', '_x0041_'), /<t>_x005F_x0041_<\/t>/);
   assert.match(textCell('A1', '_x0041_x0042_'), /<t>_x005F_x0041_x005F_x0042_<\/t>/);
   assert.match(textCell('A1', 'a_b_x1_'), /<t>a_b_x1_<\/t>/);
-  assert.match(textCell('A1', '_x00\u000141_'), /<t>_x005F_x0041_<\/t>/);
+  assert.match(textCell('A1', '_x00\u000141_'), /<t>_x00_x0001_41_<\/t>/);
 });
 
 test('shared strings and inline strings decode escapes run by run', () => {
@@ -31,4 +31,31 @@ test('shared strings and inline strings decode escapes run by run', () => {
   streamSheetCells(sheet, (c) => seen.push(c.value));
   assert.deepEqual(seen, ['A', 'B', '5']);
   assert.equal(decodeCellText('no escapes'), 'no escapes');
+});
+
+const CONTROLS = ['\u0001', '\u0000', '\u0008', '\u000B', '\u000C', '\u001F', 'a\u0001b', '\u0001_x0041_', '_x00\u000141_', '\u0001x0041_', 'tab\there', 'line\nbreak', 'cr\rhere'];
+
+test('control characters are written as escapes and read back unchanged', () => {
+  const cells = CONTROLS.map((text, i) => textCell(`A${i + 1}`, text)).join('');
+  assert.doesNotMatch(cells, /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/);
+  const seen = [];
+  streamSheetCells(`<worksheet><sheetData>${CONTROLS.map((_, i) => `<row r="${i + 1}">${cells.split('</c>')[i]}</c></row>`).join('')}</sheetData></worksheet>`, (c) => seen.push(c.value));
+  assert.deepEqual(seen, CONTROLS);
+});
+
+test('control characters are written in the form Excel itself uses', () => {
+  assert.match(textCell('A1', '\u0001'), /<t>_x0001_<\/t>/);
+  assert.match(textCell('A1', '\u001F'), /<t>_x001F_<\/t>/);
+  assert.match(textCell('A1', 'a\u0000b'), /<t>a_x0000_b<\/t>/);
+  assert.match(textCell('A1', 'a\tb'), /<t>a\tb<\/t>/);
+  assert.match(textCell('A1', 'a\rb'), /<t>a&#13;b<\/t>/);
+});
+
+test('a table with control characters in its cells and header still opens', async () => {
+  const table = { columns: ['a\u0001b', 'n'], cols: [['x\u0002y', 'plain', '\u0000'], [1, 2, 3]], rowCount: 3 };
+  const wb = await openWorkbook(await tableToXlsx(table), 'controls.xlsx');
+  const grid = await readUsedGrid(wb, wb.sheets[0].name);
+  assert.equal(grid.length, 4);
+  assert.equal(grid[2][0].v, 'plain');
+  assert.equal(grid[1][1].v, 1);
 });

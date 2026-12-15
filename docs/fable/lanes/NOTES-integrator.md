@@ -3,13 +3,12 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-13 at 50400b8
-Milestone: `origin/astra` 5d547a0 tested in a scratch worktree and reported to the person. Nothing of `astra` is merged, `main` is at e4f2169 and was not pushed. Lint 12 findings (`main` 0); unit 2747, 2742 pass, 5 fail; guard 59 violations, all "not reachable from the entry points" because of the in-browser bundle; `integration-v3.spec.js` on Chromium 22/22 fail under the repo's CSP (`main` 22/22 pass); with the CSP removed, the new start screen skipped, the new files added to the manifest and the Run button locator narrowed in a throwaway copy, 21/22 pass (offline start fails: no service worker).
-  Verdict given: do not merge as it stands; port the good parts into the real tree. The Guardian's review (MESSAGES-beta.md) agrees.
-Last green commit on my branch: af51923 (from the previous State; CI not read this time, the GitHub API refused this session)
-Next action: wait for the person's choice: (a) close `astra` and have the owners port the failed-open fix, the `_x0041_` escape and the native-table export, or (b) something else. See MESSAGES-integrator.md, 2026-12-13 `astra`, for what a port must include.
-Blocked on: the person's decision on `astra`; the person's fast-forward of `main`.
-  Honest limits: the rest of the Playwright suite, Firefox, WebKit and desktop Excel were not run on `astra`.
+Updated: 2026-12-15 at e049f2a0
+Milestone: `astra` port P1 to P6 (done): its upgrades are rebuilt in `fable`, `astra` itself is not merged. Failed open keeps the workbook, `_xHHHH_` text, table exports, queries into one workbook, new start screen with a sample workbook.
+  Honest limits: desktop Excel has not opened the new exports; WebKit was never tested by hand.
+Last green commit on my branch: b09b6dc (`ci`: unit 2757 of 2757, Chromium 845 passed, 2 skipped; `browsers`: Firefox 0 failed, 726 passed; WebKit 0 failed, 722 passed; `openxml` last ran on 874f94d, success)
+Next action: the person looks at the new start screen and fast-forwards `main` to the head of `fable`; then read the run on `main`.
+Blocked on: the person's fast-forward of `main`.
 Uncommitted work: none
 
 ## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)

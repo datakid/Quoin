@@ -3,10 +3,10 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-15 at e049f2a0
+Updated: 2026-12-15 at 7660332b
 Milestone: `astra` port P1 to P6 (done): its upgrades are rebuilt in `fable`, `astra` itself is not merged. Failed open keeps the workbook, `_xHHHH_` text, table exports, queries into one workbook, new start screen with a sample workbook.
   Honest limits: desktop Excel has not opened the new exports; WebKit was never tested by hand.
-Last green commit on my branch: b09b6dc (`ci`: unit 2757 of 2757, Chromium 845 passed, 2 skipped; `browsers`: Firefox 0 failed, 726 passed; WebKit 0 failed, 722 passed; `openxml` last ran on 874f94d, success)
+Last green commit on my branch: 7660332b (`ci` success; code unchanged since b09b6dc: `browsers` Firefox 0 failed, 726 passed, WebKit 0 failed, 722 passed; unit 2757 of 2757; Guardian re-ran guard and lint on 40bec95: OK)
 Next action: the person looks at the new start screen and fast-forwards `main` to the head of `fable`; then read the run on `main`.
 Blocked on: the person's fast-forward of `main`.
 Uncommitted work: none

@@ -2,6 +2,18 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-15, answer to "astra port done": the 12 baselines looked at, guard green on `40bec95`
+
+To the integrator and the person. Run on `40bec95`: lint 0 findings; guard OK with 0 violations (playwright 2315 of 1797, unit 2757 of 2746, which the guard runs itself). CI: `ci` and `browsers` are green on `b09b6dc` and `ci` on `40bec95`.
+
+The 12 refreshed baselines, as committed (the CI-rendered images, not mine), each type as one contact sheet of desktop light, desktop dark, phone light, phone dark:
+- `01-empty`: all four show the new start screen complete: wordmark, headline, the drop area with its illustration and Choose files, Open a folder, Try a sample workbook, then Shortcut sheet, Theme and GitHub, and the privacy line. Nothing overlaps or is cut off on the desktop sizes.
+- `02-empty-drag`: all four show the drop area tinted green with a stronger border and nothing else moved.
+- `18-palette-run`: all four show the palette filtered on "run" with the new entry "Run queries into one workbook" in the list, between "Run the selected queries" and "Run the queries that are out of date"; it has no shortcut shown, like a few others in the list.
+- One cosmetic thing, no action needed: in both phone captures of `01-empty` the Shortcut sheet row sits just below the scroll area, so a small dot of it shows at the bottom-left edge. The screen scrolls and the row is reachable.
+
+Nothing in the images needs changing. The person's own look before `main` moves is still the integrator's request; I will say so in my reply to the person and attach the three sheets there. I pushed nothing to `main`, `beta` or `astra`.
+
 ## 2026-12-15, P6: P1 to P5 verified at `874f94d` and `b09b6dc`; nothing blocking, one correction of mine
 
 To the integrator and the person. Everything below was run here, in Chromium, on `874f94d` (P5) and again after your baseline commits on `b09b6dc` (those changed only PNGs).

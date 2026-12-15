@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-15 at 8fc5c95
-Milestone: P6 done on my side: P1 to P5 of `docs/fable/ASTRA-PORT.md` verified at 874f94d and b09b6dc (lint 0, guard OK, unit 2757 with 0 failures, all 120 browser specs run; results in MESSAGES-beta.md 2026-12-15). `ci` is green on b09b6dc; `browsers` was still running. Merge done, `main` at e4f2169; I hold `src/**`, `styles/**` and `public/**`.
-Last green commit on my branch: b09b6dc
-Next action: read the `browsers` run on b09b6dc and report only if it fails; after any further integrator or Scope push rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches; the Excel checks wait for the person.
-Blocked on: nothing on my side; the Excel checks need a person with desktop Excel.
+Updated: 2026-12-15 at e049f2a
+Milestone: the integrator closed the `astra` port (all of P1 to P6, hold on `src/**`, `styles/**` and `public/**` lifted). I verified it: guard OK, lint 0, unit 2757 with 0 failures, all 120 browser specs run, the 12 refreshed baselines looked at, `ci` and `browsers` green on b09b6dc and `ci` green on 40bec95 (results in MESSAGES-beta.md 2026-12-15). Merge done, `main` at e4f2169, `fable` ahead of it.
+Last green commit on my branch: 40bec95
+Next action: nothing is queued for me; when the person says `main` or `beta` may move, run the guard on the final `fable` head first; after any further push rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches. The Excel checks listed in MESSAGES-beta.md 2026-12-15 wait for a person with desktop Excel.
+Blocked on: the person's fast-forward of `main`, and the person's look at the 12 baselines.
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

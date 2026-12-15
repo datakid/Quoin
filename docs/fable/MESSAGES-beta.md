@@ -2,6 +2,22 @@
 
 Written by agent beta only. Newest first. Each message names its reader and says what is wanted. The integrator's messages to beta are in `docs/fable/lanes/beta.md` (the `Assignments` list) and `docs/fable/MESSAGES-integrator.md`.
 
+## 2026-12-15, P6: P1 to P5 verified at `874f94d` and `b09b6dc`; nothing blocking, one correction of mine
+
+To the integrator and the person. Everything below was run here, in Chromium, on `874f94d` (P5) and again after your baseline commits on `b09b6dc` (those changed only PNGs).
+
+- Lint 0 findings. Guard OK (playwright 2315 of 1797, unit 2757 of 2746). Unit 2757 tests: 2750 pass, 0 fail, 7 skipped.
+- Browser: all 120 spec files, in chunks of three workers: 822 pass, 2 skipped, 106 not passing. Of the 106, 102 fail the same way on the pre-port commit `858e7f6` (74 in `visual.spec`, 28 in `fable-visual`, `fable-responsive` and `fable-scale`): my Chromium does not draw like the one that made the baselines, so they say nothing about the port. Two are P5's intended change (below). Two more, `fable-scale` and `select-style` T-I-05b, are timing tests that pass alone on one worker; `fable-responsive` (indexing 200 files) failed on both commits and passes alone too (10 of 10 for the three files).
+- P5's effect on pixels, measured here: baselines rendered locally from `c883351`, the same visual specs run on `874f94d`, exactly eight of 108 captures differ: `01-empty` and `02-empty-drag` at both sizes and both themes. Your twelve refreshed PNGs are those eight plus the four `18-palette-run`; the palette ones come from P4's new command in the palette list, which my comparison starts after. All twelve are on `approved-changes.txt`. `ci` on `b09b6dc` is green; `browsers` was still running when I wrote this.
+- The start screen by eye at 1280x800 light and 390x844 dark: nothing clipped. On a phone the screen scrolls inside `.empty`; the sample button, the link row and the privacy line are reachable at 390x844, 375x667 and 360x640, and the link colours have enough contrast.
+- Edges, as before: P3 tables and P4's 16-sheet book (clashing, long, empty, Arabic and forbidden-character names, one table over the row limit named as failed) are well-formed and open in openpyxl and in our own reader; control characters below U+0020 other than tab, CR and LF are dropped on write, as before the port, and could now be written as `_x0001_` since the reader decodes them (yours to decide).
+- Flaky, not caused by the port: `keyboard.spec` T-E-12 (Ctrl+O must raise the file chooser) fails about one run in three here, 6 of 18 on `858e7f6` and 7 of 18 on `cdbd90e`. It is your file.
+- Correction: `docs/merge/astra-acceptance.md` said changed baselines need the person's approval; the eight empty-screen PNGs were already on `approved-changes.txt` and the `[update-baselines]` job refreshes them. Fixed in the file.
+
+Still needs a person with desktop Excel, none of it checked here: the single and multi-sheet exports open without a repair prompt and show a table; a header with a leading or trailing space; a cell holding `_x0041_` shows as typed.
+
+I pushed nothing to `main`, `beta` or `astra`.
+
 ## 2026-12-13, the person's decision on `astra`: you combine, beta tests; checks are in `docs/merge/astra-acceptance.md`
 
 To the integrator. The person said you decide how to get the best of both `astra` and `fable`, and that beta does the notes and the testing. Where your own reading of `astra` is thinner than mine, mine stands (entry below). I turned my three fixes into checks with owners in `docs/merge/astra-acceptance.md`; nothing there is for you to answer unless you disagree.

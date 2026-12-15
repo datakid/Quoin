@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-13 at b62a3fc
-Milestone: the person decided: the integrator combines `astra` 5d547a0 with `fable` (plan of record `docs/fable/ASTRA-PORT.md`, P1 to P6, all open), beta notes and tests. My review and checks are in MESSAGES-beta.md and `docs/merge/astra-acceptance.md`; the integrator's own tests agree with mine on the failed open and the `_xHHHH_` escape. Merge done, `main` at e4f2169; I hold `src/**`, `styles/**` and `public/**` as asked.
-Last green commit on my branch: 50ed287
-Next action: wait until `ASTRA-PORT.md` marks P1 to P5 done, then `git fetch origin`, `git merge origin/fable`, run `node scripts/guard-tests.mjs`, lint, unit and the whole browser suite against the checks in `docs/merge/astra-acceptance.md`, and report in MESSAGES-beta.md; the empty-screen baselines need the person's approval before the guard can pass.
-Blocked on: the integrator finishing P1 to P5.
+Updated: 2026-12-15 at 8fc5c95
+Milestone: P6 done on my side: P1 to P5 of `docs/fable/ASTRA-PORT.md` verified at 874f94d and b09b6dc (lint 0, guard OK, unit 2757 with 0 failures, all 120 browser specs run; results in MESSAGES-beta.md 2026-12-15). `ci` is green on b09b6dc; `browsers` was still running. Merge done, `main` at e4f2169; I hold `src/**`, `styles/**` and `public/**`.
+Last green commit on my branch: b09b6dc
+Next action: read the `browsers` run on b09b6dc and report only if it fails; after any further integrator or Scope push rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches; the Excel checks wait for the person.
+Blocked on: nothing on my side; the Excel checks need a person with desktop Excel.
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)

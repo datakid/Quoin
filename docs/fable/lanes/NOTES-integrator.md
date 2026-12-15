@@ -3,12 +3,12 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-15 at 7660332b
-Milestone: `astra` port P1 to P6 (done): its upgrades are rebuilt in `fable`, `astra` itself is not merged. Failed open keeps the workbook, `_xHHHH_` text, table exports, queries into one workbook, new start screen with a sample workbook.
+Updated: 2026-12-15 at 4b66ddcd
+Milestone: `astra` port P1 to P6 (done) and `main` moved: on the person's word of 2026-12-15, `main` was fast-forwarded from e4f2169 to 1a10c4b (45 commits). `astra` itself is not merged.
   Honest limits: desktop Excel has not opened the new exports; WebKit was never tested by hand.
-Last green commit on my branch: 7660332b (`ci` success; code unchanged since b09b6dc: `browsers` Firefox 0 failed, 726 passed, WebKit 0 failed, 722 passed; unit 2757 of 2757; Guardian re-ran guard and lint on 40bec95: OK)
-Next action: the person looks at the new start screen and fast-forwards `main` to the head of `fable`; then read the run on `main`.
-Blocked on: the person's fast-forward of `main`.
+Last green commit on my branch: 1a10c4be (`ci` success; unit 2757 of 2757; `browsers` Firefox 0 failed, WebKit 0 failed on b09b6dc, same code)
+Next action: nothing open on the port. Keep the loop: fetch, read the Guardian's notes, and wait for the person's Excel check of the single and multi-sheet exports.
+Blocked on: none
 Uncommitted work: none
 
 ## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)

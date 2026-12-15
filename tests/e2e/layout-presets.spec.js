@@ -123,5 +123,5 @@ test('T-WB-10: on a narrow window the layouts are disabled and the palette comma
   await page.keyboard.press('Control+k');
   await page.keyboard.type('layout: write');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#status')).toContainText('Layout presets need a window wider than 1100 pixels.');
+  await expect(page.locator('#status')).toContainText('Layout presets need a window at least 1100 pixels wide.');
 });

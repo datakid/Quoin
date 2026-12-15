@@ -25,7 +25,7 @@ Quoin opens an Excel `.xlsx` or `.xlsm` file in your browser and shows its Power
 **Work in the workbench**
 - Queries and macros open in tabs, and the editor can be split into two groups side by side. Keys move to the next or previous tab, go to the nth tab, close the current one, and split or join the groups.
 - The result dock under the editor has tabs for Result, Pinned, Compare, Find, Problems, References, Queue, Graph and Changes. A result can be pinned, and two results are compared in two panes that scroll together. A column's menu offers its sort, filter and tools.
-- Layout presets Write, Debug and Review choose which rails and which dock tab are open; they need a window wider than 1,100 pixels. The top bar holds the file name, the Run button with its menu and the search button, and the status line shows counts and the last note.
+- Layout presets Write, Debug and Review choose which rails and which dock tab are open; they need a window at least 1,100 pixels wide. The top bar holds the file name, the Run button with its menu and the search button, and the status line shows counts and the last note.
 - The command palette (Ctrl K) searches queries, macros, procedures and steps and runs commands. Start with `>` for commands, `@` for procedures, `#` for steps or `:` for a line number.
 - Find and replace works across the workbook, in all queries and macros, in queries only, in macros only, in the open item or in the selected items, with match case, whole word and regular expression.
 - The M editor completes names, shows the parameters of a library function with the current one marked, and lists in the References tab where the step or query name under the caret is used.

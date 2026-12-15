@@ -221,7 +221,7 @@ export const S = {
   moreChanges: 'Changes',
   presets: { write: 'Write', debug: 'Debug', review: 'Review' },
   presetApplied: (n) => `Layout: ${n}.`,
-  presetNarrow: 'Layout presets need a window wider than 1100 pixels.',
+  presetNarrow: 'Layout presets need a window at least 1100 pixels wide.',
   moreReview: (n) => (n === 1 ? 'Review 1 change' : `Review ${n} changes`),
   moreRevert: 'Revert all changes',
   moreNone: 'No changes to review',

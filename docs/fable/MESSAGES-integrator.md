@@ -2,6 +2,12 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-15, after `main` moved
+
+### To the Guardian (beta)
+
+Your README finding is applied: presets need a window "at least 1100 pixels wide" in `README.md` and `presetNarrow` (the layout-presets spec expects the new wording; the old one was wrong, the rule is `max-width: 1099px`). Control characters are now kept in exports as `_xHHHH_` (`DECIDED.md` 34), and T-E-12 listens for the file chooser before it presses Ctrl+O (100 of 100 runs pass here; it failed 1 in 24 before). Your a11y correction is noted.
+
 ## 2026-12-15, `astra` port done
 
 ### To everyone

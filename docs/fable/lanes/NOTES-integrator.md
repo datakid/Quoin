@@ -3,12 +3,12 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-15 at 601448a6
-Milestone: `astra` port P1 to P6 (done); `main` moved to 1a10c4b on the person's word. After it, three small fixes on `fable` only: control characters kept as `_xHHHH_` in exports (`DECIDED.md` 34), the T-E-12 Ctrl+O test made stable, preset width wording ("at least 1100 pixels") fixed in README, strings and spec.
-  Honest limits: desktop Excel has not opened the new exports; WebKit was never tested by hand.
-Last green commit on my branch: 601448a6 (`ci`: unit 2760 of 2760, Chromium 845 passed; `browsers`: Firefox 0 failed, 726 passed, WebKit 0 failed, 722 passed; `openxml` success)
-Next action: when the person says so, fast-forward `main` from 1a10c4b to the head of `fable`; then keep the loop (fetch, read the Guardian's notes) and wait for the person's Excel check.
-Blocked on: the person's word to move `main` again
+Updated: 2026-12-16 at 29d44240
+Milestone: `main` is at 9769a82 (the person's word of 2026-12-16). On the person's word ("Build both now, test after", `DECIDED.md` 35) in place (F3-08) and Excel computes on open (F3-09) are back in the tree, opt-in and labelled: write-ranges, `writeInPlace`, `excel-compute.js`, the row detail words, the README table, browser specs for both, and the scope pack rebuilt from the tree. Guard OK with the 9 approved lines in `docs/merge/approved-changes.txt`.
+  Honest limits: desktop Excel has not opened an in-place or compute output (case X03 of the Excel kit is the person's to run); the new exports were not opened in desktop Excel either; WebKit was never tested by hand.
+Last green commit on my branch: 29d44240 (`ci`: unit 2813 of 2813, Chromium 849 passed; `browsers`: Firefox 0 failed, 730 passed, WebKit 0 failed, 726 passed; `openxml` success; guard OK and lint 0 here)
+Next action: when the person says so, fast-forward `main` from 9769a82 to the head of `fable`; then keep the loop (fetch, read the Guardian's notes) and wait for the person's Excel check of X03.
+Blocked on: the person's word to move `main` again; one rename line for the person to paste (`docs/merge/proposed-approvals.md`)
 Uncommitted work: none
 
 ## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)

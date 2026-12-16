@@ -160,9 +160,11 @@ Confirmed, with what I ran:
 - *Choose files* (one opens, two or more build a set) and *Open a folder*: `open-files.spec.js` and `start-screen.spec.js` pass.
 - The nine dock tabs in README order (`DOCK_TABS`), the presets Write, Debug and Review, the six paper sizes (`paperNames`), "the first 200 differing cells" (`diffCells` limit), "a line over 1,023 characters" (`maxVbaLineChars`), the five result export names (`strings.js` 234 to 238), the CSV formula guard on by default (`csvGuard: true`, `main.js:34`), the palette prefixes `>`, `@`, `#`, `:`, F10 and Shift+F10 for the stored step results.
 
-Cannot check here: that the app installs and runs offline (`sw.js` and `manifest.webmanifest` exist; I did not run it offline); the two Excel checks of the exports (a person with desktop Excel).
+Confirmed later (2026-12-16): the library count, `LIB.size` is 545 and `coverageDocument()`, which `T-M-COVER-1` holds equal to `docs/m-coverage.md`, says 511 full, 2 partial and 32 unsupported; offline start after the first load is exercised by `integration 7` and the `offline` spec in `privacy.spec.js`, both of which pass in Chromium (WebKit is skipped by the specs themselves).
 
-Not checked: the library count "545 entries (511 full, 2 partial, 32 unsupported)" (`coverage.test.js` passes, I did not recount), and the rest of the Read, Edit, Workbench, Run, Compare and Print items.
+Cannot check here: the two Excel checks of the exports (a person with desktop Excel).
+
+Not checked: the rest of the Read, Edit, Workbench, Run, Compare and Print items.
 
 ## S16b: the unreadable-half code, mutation pass (written 2026-12-09 against `fable` 1c0a030)
 

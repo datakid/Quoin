@@ -3,11 +3,18 @@ import { splitSheetOutput } from '../batch/execute/changes.js';
 const pathOf = (row) => `${row.folder}${row.file}`;
 const keyOf = (op, oldHash, newHash) => `${op}|${oldHash || ''}|${newHash || ''}`;
 
-function transformDetail(row, path, combined) {
+function transformDetail(row, path, kind) {
   const split = splitSheetOutput(row.output);
   const base = { file: path, target: { name: row.unit }, op: 'transform' };
   if (!split) return { ...base, writes: `${row.folder}${row.output}` };
-  return combined ? { ...base, writes: split.file, sheet: split.sheet, kind: 'combined' } : { ...base, writes: `${row.folder}${split.file}`, sheet: split.sheet };
+  if (kind === 'combined') return { ...base, writes: split.file, sheet: split.sheet, kind };
+  return { ...base, writes: `${row.folder}${split.file}`, sheet: split.sheet, ...(kind ? { kind } : {}) };
+}
+
+function transformKind(plan) {
+  if (!plan) return '';
+  if (plan.recipe.compute === 'excel') return 'compute';
+  return plan.recipe.output.mode === 'combined' || plan.recipe.output.mode === 'inPlace' ? plan.recipe.output.mode : '';
 }
 
 export function rowDiff(result, index) {
@@ -17,7 +24,7 @@ export function rowDiff(result, index) {
   const ix = result.indexes.find((i) => i.relPath === path);
   const held = ix && result.perFile.get(ix.id);
   if (!held) return null;
-  if (row.action === 'transform') return row.output ? transformDetail(row, path, !!result.plan && result.plan.recipe.output.mode === 'combined') : null;
+  if (row.action === 'transform') return row.output ? transformDetail(row, path, transformKind(result.plan)) : null;
   const rowKey = keyOf(row.action, row.old_hash, row.new_hash);
   let nth = 0;
   for (let i = 0; i < index; i++) {

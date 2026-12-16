@@ -56,7 +56,7 @@ Quoin writes Excel files itself, and its own reader and checks cannot say whethe
 node scripts/make-excel-pack.mjs [path/to/quoin-excel-pack.zip]
 ```
 
-The second zip is Scope's, and it is committed as `docs/fable/excel-pack/quoin-excel-pack-scope.zip` because it tests code (in place, Excel computes on open) that is not in the tree on purpose. It was built with `node scripts/make-excel-pack-scope.mjs --out <folder>` on `fable-scope` at `a73dd99`, in a scratch worktree, and building it there again gives the same bytes: 3 cases, 12 files, 63399 bytes, SHA-256 `27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d`. The script itself cannot build on `fable`, and a test pins the hash of the committed zip.
+The second zip is Scope's, and it is committed as `docs/fable/excel-pack/quoin-excel-pack-scope.zip` so that the person gets the same bytes the checklist names. In place and Excel computes on open are in the tree again (`DECIDED.md` 35), and the zip was rebuilt from the tree on 2026-12-16 with `node scripts/make-excel-pack-scope.mjs --out <folder>`: 3 cases, 12 files, 65161 bytes, SHA-256 `e991f1faa8f28c138e89b28fb1cc45457717db2a40d66510abee77a44377eaff`. Before that it was the build from `fable-scope` at `a73dd99` (63399 bytes). A test pins the hash of the committed zip, so a change to the writer that changes X01 to X03 needs the zip rebuilt and the pin moved.
 
 ## Build the kit and read the results
 

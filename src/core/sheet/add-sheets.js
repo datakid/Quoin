@@ -80,18 +80,22 @@ async function appendStyles(pkg, stylesPart) {
   };
 }
 
+export async function appendStylesTo(wb, pkg, rels) {
+  const stylesRel = rels.items.find((r) => r.type === TYPE_STYLES && !r.external);
+  if (!stylesRel) throw new QuoinError('check.part', 'no styles part', wb.workbookPart);
+  return { part: stylesRel.target, ...(await appendStyles(pkg, stylesRel.target)) };
+}
+
 export async function addSheetsToPackage(wb, pkg, adds) {
   validateNames(wb, adds);
   const touched = new Set();
   const addedParts = new Set();
   const rels = await readRelationships(pkg, wb.workbookPart);
-  const stylesRel = rels.items.find((r) => r.type === TYPE_STYLES && !r.external);
-  if (!stylesRel) throw new QuoinError('check.part', 'no styles part', wb.workbookPart);
-  const written = await appendStyles(pkg, stylesRel.target);
+  const written = await appendStylesTo(wb, pkg, rels);
   const styles = written.ids;
-  const texts = new Map([[stylesRel.target, written.text]]);
-  const insertions = new Map([[stylesRel.target, written.insertion]]);
-  touched.add(stylesRel.target);
+  const texts = new Map([[written.part, written.text]]);
+  const insertions = new Map([[written.part, written.insertion]]);
+  touched.add(written.part);
 
   const dir = wb.workbookPart.slice(0, wb.workbookPart.lastIndexOf('/') + 1);
   const usedNumbers = new Set();
@@ -169,14 +173,18 @@ async function styleLists(book) {
   return out;
 }
 
-export async function verifyAddedSheets(back, wb, adds) {
-  const want = [...wb.sheets.map((s) => s.name), ...adds.map((a) => a.name)];
-  if (JSON.stringify(back.sheets.map((s) => s.name)) !== JSON.stringify(want)) throw new QuoinError('check.part', 'sheet list differs after write', 'xl/workbook.xml');
+export async function verifyStyleLists(back, wb) {
   const before = await styleLists(wb);
   const after = await styleLists(back);
   for (const [name, inner] of before) {
     if (!(after.get(name) || '').startsWith(inner)) throw new QuoinError('check.part', `${name} in the styles is not what it was before the write`, 'xl/styles.xml');
   }
+}
+
+export async function verifyAddedSheets(back, wb, adds) {
+  const want = [...wb.sheets.map((s) => s.name), ...adds.map((a) => a.name)];
+  if (JSON.stringify(back.sheets.map((s) => s.name)) !== JSON.stringify(want)) throw new QuoinError('check.part', 'sheet list differs after write', 'xl/workbook.xml');
+  await verifyStyleLists(back, wb);
   const types = await readContentTypes(back.pkg);
   for (const add of adds) {
     const grid = await readUsedGrid(back, add.name);

@@ -151,11 +151,14 @@ test('a sheet name that differs from another only by Unicode normalisation is th
   assert.equal(addedParts.size, 2);
 });
 
-test('sheet writes into existing sheets are still not applied', async () => {
+test('a range write goes through the change writer and reads back', async () => {
   const cs = emptyChangeSet();
-  cs.sheets.write.push({ sheet: 'Input', range: 'A1', table: tableOf(SMALL) });
+  cs.sheets.write.push({ sheet: 'Input', anchor: { row: 0, col: 4 }, table: tableOf(SMALL), culture: 'en-US' });
   const wb = await open('pq_simple.xlsx');
-  await assert.rejects(() => applyChangeSet(wb, cs, { now: NOW }), /not applied/);
+  const out = await applyChangeSet(wb, cs, { now: NOW });
+  const back = await openWorkbook(out.bytes, 'out.xlsx');
+  const grid = await readUsedGrid(back, 'Input');
+  assert.deepEqual([grid[0][4].v, grid[0][5].v, grid[1][4].v], ['Name', 'Score', 'Ann']);
 });
 
 test('adding a sheet to a copy that already got one reuses the number formats instead of repeating them', async () => {

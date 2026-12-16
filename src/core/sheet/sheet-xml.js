@@ -33,39 +33,45 @@ const longestLine = (text) => (text.includes('\n') ? text.split('\n').reduce((n,
 
 const columnsXml = (names, longest) => `<cols>${names.map((name, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.min(WIDTH_MAX, Math.max(WIDTH_MIN, longest[i] + 2, longestLine(name) + 4))}" customWidth="1"/>`).join('')}</cols>`;
 
-export function sheetXml(table, cultureName, styles, { frozen = true } = {}) {
-  if (table.columns.length > MAX_COLS || table.rowCount > MAX_ROWS - 1) throw new QuoinError('refused.tooLarge', 'the table has more rows or columns than a sheet holds');
+export function tableCellRows(table, cultureName, styles, row0 = 0, col0 = 0, longest = null) {
   const c = getCulture(cultureName);
   const styleByKind = { date: styles.date, datetime: styles.datetime, datetimezone: styles.datetime, time: styles.time, duration: styles.duration };
-  const cols = table.columns.length;
-  const rows = table.rowCount;
-  const parts = [];
-  const longest = new Array(cols).fill(0);
-  parts.push(`<row r="1">${table.columns.slice(0, cols).map((n, i) => textCell(`${indexToCol(i)}1`, fitted(n), styles.header)).join('')}</row>`);
+  const cols = Math.min(table.columns.length, MAX_COLS - col0);
+  const rows = Math.min(table.rowCount, MAX_ROWS - 1 - row0);
+  const out = [{ row: row0 + 1, cells: table.columns.slice(0, cols).map((n, i) => ({ col: col0 + i, xml: textCell(`${indexToCol(col0 + i)}${row0 + 1}`, fitted(n), styles.header) })) }];
   for (let r = 0; r < rows; r++) {
+    const rowNumber = row0 + r + 2;
     const cells = [];
     for (let ci = 0; ci < cols; ci++) {
-      const ref = `${indexToCol(ci)}${r + 2}`;
+      const ref = `${indexToCol(col0 + ci)}${rowNumber}`;
       const cv = cellValue(table.cols[ci][r]);
       if (!cv.ok) {
-        cells.push(`<c r="${ref}" t="e"><v>#VALUE!</v></c>`);
+        cells.push({ col: col0 + ci, xml: `<c r="${ref}" t="e"><v>#VALUE!</v></c>` });
         continue;
       }
       const v = cv.v;
       const k = kindOf(v);
       if (k === 'null') continue;
-      if (r < WIDTH_SAMPLE) longest[ci] = Math.max(longest[ci], KIND_WIDTHS[k] || longestLine(k === 'number' ? String(v) : exportText(v, c)));
+      if (longest && r < WIDTH_SAMPLE) longest[ci] = Math.max(longest[ci], KIND_WIDTHS[k] || longestLine(k === 'number' ? String(v) : exportText(v, c)));
       if (k === 'number') {
-        if (Number.isFinite(v)) cells.push(`<c r="${ref}"><v>${v}</v></c>`);
-        else cells.push(`<c r="${ref}" t="e"><v>#NUM!</v></c>`);
-      } else if (k === 'logical') cells.push(`<c r="${ref}" t="b"><v>${v ? 1 : 0}</v></c>`);
+        if (Number.isFinite(v)) cells.push({ col: col0 + ci, xml: `<c r="${ref}"><v>${v}</v></c>` });
+        else cells.push({ col: col0 + ci, xml: `<c r="${ref}" t="e"><v>#NUM!</v></c>` });
+      } else if (k === 'logical') cells.push({ col: col0 + ci, xml: `<c r="${ref}" t="b"><v>${v ? 1 : 0}</v></c>` });
       else if (styleByKind[k]) {
         const serial = k === 'duration' ? Number(v.ticks) / 864000000000 : serialOf(v);
-        cells.push(`<c r="${ref}" s="${styleByKind[k]}"><v>${serial}</v></c>`);
-      } else cells.push(textCell(ref, fitted(exportText(v, c))));
+        cells.push({ col: col0 + ci, xml: `<c r="${ref}" s="${styleByKind[k]}"><v>${serial}</v></c>` });
+      } else cells.push({ col: col0 + ci, xml: textCell(ref, fitted(exportText(v, c))) });
     }
-    parts.push(`<row r="${r + 2}">${cells.join('')}</row>`);
+    out.push({ row: rowNumber, cells });
   }
+  return out;
+}
+
+export function sheetXml(table, cultureName, styles, { frozen = true } = {}) {
+  if (table.columns.length > MAX_COLS || table.rowCount > MAX_ROWS - 1) throw new QuoinError('refused.tooLarge', 'the table has more rows or columns than a sheet holds');
+  const cols = table.columns.length;
+  const longest = new Array(cols).fill(0);
+  const parts = tableCellRows(table, cultureName, styles, 0, 0, longest).map((r) => `<row r="${r.row}">${r.cells.map((cell) => cell.xml).join('')}</row>`);
   const head = cols ? `${frozen ? FROZEN_HEADER : ''}${columnsXml(table.columns.slice(0, cols), longest)}` : '';
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${head}<sheetData>${parts.join('')}</sheetData></worksheet>`;
 }

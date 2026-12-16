@@ -141,3 +141,10 @@ test('a transform row that failed or was skipped has no detail', async () => {
   for (let i = 0; i < p.rows.length; i++) assert.equal(rowDiff(p, i), null);
 });
 
+
+test('an in-place row and an Excel-computes row say what they write, by the recipe and not by how the bracket reads', () => {
+  const row = { verdict: 'changed', action: 'transform', folder: 'east/', file: 'pq_simple.xlsx', unit: 'StudentNames', output: 'pq_simple (edited).xlsx [query X]' };
+  const base = { indexes: [{ id: 'f1', relPath: 'east/pq_simple.xlsx' }], perFile: new Map([['f1', { changes: [] }]]), rows: [row] };
+  assert.deepEqual(rowDiff({ ...base, plan: { recipe: { output: { mode: 'inPlace' } } } }, 0), { file: 'east/pq_simple.xlsx', target: { name: 'StudentNames' }, op: 'transform', writes: 'east/pq_simple (edited).xlsx', sheet: 'query X', kind: 'inPlace' });
+  assert.deepEqual(rowDiff({ ...base, plan: { recipe: { compute: 'excel', output: { mode: 'inPlace' } } } }, 0), { file: 'east/pq_simple.xlsx', target: { name: 'StudentNames' }, op: 'transform', writes: 'east/pq_simple (edited).xlsx', sheet: 'query X', kind: 'compute' });
+});

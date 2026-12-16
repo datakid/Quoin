@@ -93,11 +93,10 @@ test('fable recipe drop: a recipe that cannot be read still opens the set, says 
 });
 
 test('fable recipe drop: a recipe that cannot be previewed yet is loaded and explained, not run', async ({ page }) => {
-  const inPlace = { recipe: 'transform', v: 1, scope: { type: 'tables', match: 'all' }, query: { source: 'inline', m: 'let Source = 1 in Source' }, output: { mode: 'inPlace', range: 'A1' } };
   await openApp(page);
-  await dropTree(page, [folder(simple), recipeNode(inPlace)]);
+  await dropTree(page, [folder(simple), recipeNode({ recipe: 'collect', v: 1 })]);
   await waitForSet(page);
-  await expect(panel(page)).toContainText('Transform · fix.quoin-recipe.json');
+  await expect(panel(page)).toContainText('Export · fix.quoin-recipe.json');
   await expect(panel(page)).toContainText('cannot be previewed here yet');
   await expect(matrix(page)).toBeHidden();
 });

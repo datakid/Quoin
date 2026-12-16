@@ -1,5 +1,5 @@
 {
-  "version": "835fdc327835ab04",
+  "version": "49bfd781f9d4a920",
   "files": [
     "./",
     "index.html",
@@ -48,6 +48,7 @@
     "src/batch/execute/changes.js",
     "src/batch/execute/collect.js",
     "src/batch/execute/combine.js",
+    "src/batch/execute/excel-compute.js",
     "src/batch/execute/index.js",
     "src/batch/execute/replace.js",
     "src/batch/execute/run-file.js",
@@ -116,6 +117,7 @@
     "src/core/sheet/grid.js",
     "src/core/sheet/names.js",
     "src/core/sheet/sheet-xml.js",
+    "src/core/sheet/write-ranges.js",
     "src/core/snapshot.js",
     "src/core/vba/cfb-read.js",
     "src/core/vba/cfb-write.js",

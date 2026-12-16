@@ -128,12 +128,12 @@ test('a pack script that fails stops the kit and the message names the script an
   await assert.rejects(() => buildKit({ packTwo: failing }), (e) => /^failing-pack\.mjs failed: Error: X01: not a verified change: refused$/.test(e.message));
 });
 
-const COMMITTED_SHA256 = '27a45271929445eb3ee6c9c29dd998585a03247b3c289d6d480648573aa7cd9d';
+const COMMITTED_SHA256 = 'e991f1faa8f28c138e89b28fb1cc45457717db2a40d66510abee77a44377eaff';
 
 test('the second pack committed under docs/fable/excel-pack is the one built at a73dd99', async () => {
   const bytes = new Uint8Array(readFileSync(SCOPE_PACK_ZIP));
   assert.equal(await sha256Bytes(bytes), COMMITTED_SHA256);
-  assert.equal(bytes.length, 63399);
+  assert.equal(bytes.length, 65161);
   const zip = new Package(readZip(bytes));
   assert.deepEqual(zip.names().filter((n) => /^X\d\d\/(input|output)\./.test(n)).sort(), ['X01/input.xlsx', 'X01/output.xlsx', 'X02/input.xlsm', 'X02/output.xlsm', 'X03/input.xlsx', 'X03/output.xlsx']);
   assert.ok(zip.names().includes('CHECKLIST-SCOPE.md'));

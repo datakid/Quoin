@@ -555,10 +555,9 @@ export class App {
     const support = previewSupport(held.recipe);
     const previewable = support.ok;
     const canGet = previewable && !!this.preview && this.preview.counts.changed > 0;
-    const why = { kind: S.recipeNotPreviewable, compute: S.recipeComputeNotYet, output: S.recipeOutputNotYet(support.mode) }[support.why];
     const tokens = recipeTokens(held.recipe);
     const tokenWarnings = tokens.unknown.map((t) => ({ code: 'recipe.token', path: t }));
-    return { loaded: { name: held.name, kind: held.recipe.recipe }, warnings: [...held.warnings, ...tokenWarnings], tokensUsed: tokens.used, error: '', notes: previewable ? [] : [why], canPreview: previewable, canGet, ...stored, ...extra };
+    return { loaded: { name: held.name, kind: held.recipe.recipe }, warnings: [...held.warnings, ...tokenWarnings], tokensUsed: tokens.used, error: '', notes: previewable ? [] : [S.recipeNotPreviewable], canPreview: previewable, canGet, ...stored, ...extra };
   }
 
   storedRecipes() {

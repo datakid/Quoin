@@ -118,3 +118,13 @@ tests/__visual__/fable-shell-recipe-tokens-390x844-light.png
 tests/__visual__/fable-shell-running-1280x800-dark.png
 tests/__visual__/fable-shell-running-1280x800-light.png
 tests/__visual__/fable-shell-running-390x844-light.png
+# Approved by the human on 2026-12-16 ("Build both now, test after"): the tests and wording that asserted in place and Excel computes on open were held
+test: e2e/fable-transform.spec.js › fable transform: a recipe that lets Excel compute it says it cannot be previewed yet and offers no Preview
+test: e2e/fable-transform.spec.js › fable transform: a recipe that writes the result in place says it cannot be previewed yet and offers no Preview
+test: S11: what a sheet cannot hold and what is not released yet are rows with their own sentence
+test: a recipe that asks Excel to compute is refused for every unit, not run and not a crash
+test: in place is held back until the real-Excel check: every unit is refused and nothing is written
+test: only inject, replace, align and a transform that writes a new file per unit, a new sheet in a copy or one combined workbook can be previewed, and the mode must be known
+test: sheet writes into existing sheets are still not applied
+keyprefix: recipeComputeNotYet => recipeNotPreviewable
+keyprefix: recipeOutputNotYet => recipeNotPreviewable

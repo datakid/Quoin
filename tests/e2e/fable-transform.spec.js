@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { openWorkbook } from '../../src/core/workbook.js';
 import { readUsedGrid } from '../../src/core/cells.js';
@@ -118,15 +119,82 @@ test('fable transform: Get into a folder writes each unit workbook beside its so
   expect(log).toEqual(['out/books/pq_simple__StudentNames.xlsx', 'out/books/pq_simple__StudentResults.xlsx', 'out/report.csv']);
 });
 
-for (const [name, recipe, words] of [
-  ['writes the result in place', transform({ mode: 'inPlace', range: 'A1' }), 'the result in place cannot be previewed here yet. Only a new file for each sheet or table, a new sheet in a copy, or one combined workbook can.'],
-  ['lets Excel compute it', transform({ mode: 'newFile' }, { compute: 'excel' }), 'A recipe that Excel computes on open cannot be previewed here yet.']
-]) {
-  test(`fable transform: a recipe that ${name} says it cannot be previewed yet and offers no Preview`, async ({ page }) => {
-    await openSet(page, books);
-    await give(page, recipe);
-    await expect(panel(page).locator('.recipe-notes')).toContainText(words);
-    await expect(previewButton(page)).toBeDisabled();
-    await expect(matrix(page)).toHaveCount(0);
-  });
-}
+const inPlace = transform({ mode: 'inPlace', range: 'E1' });
+const compute = transform({ mode: 'inPlace', name: 'StudentResults' }, { compute: 'excel', scope: { type: 'tables', match: 'pattern', pattern: 'StudentNames' } });
+const pqBook = [['pq_simple.xlsx', ext('pq_simple.xlsx')]];
+
+test('fable transform in place: Preview names the sheet and range each unit would write in the copy, and says what the row does', async ({ page }) => {
+  const problems = await previewed(page, pqBook, inPlace);
+  const rows = await page.evaluate(() => window.__quoin.preview.rows.map((r) => [r.unit, r.verdict, r.output]));
+  expect(rows).toEqual([
+    ['StudentNames', 'changed', 'pq_simple (edited).xlsx [Input!E1:F4]'],
+    ['StudentResults', 'changed', 'pq_simple (edited).xlsx [StudentResults!E1:G4]']
+  ]);
+  await expect(panel(page).locator('.recipe-notes')).toContainText('2 would change');
+  const region = page.locator('.set-detail').getByRole('region');
+  await matrix(page).locator('.grid-row').first().locator('.grid-cell:not(.grid-index)').first().click();
+  await expect(region).toContainText('Writes books/pq_simple (edited).xlsx, a copy of the workbook with the values of StudentNames written over Input!E1:F4.');
+  for (const [, outputs] of await outputsOf(page)) for (const o of outputs) expect(o.hasBytes).toBe(false);
+  expect(problems).toEqual([]);
+});
+
+test('fable transform in place: Get downloads the copy with the values written at the range, exactly what the preview hashed, and the source stays as it was', async ({ page }) => {
+  await previewed(page, pqBook, inPlace);
+  const outputs = await outputsOf(page);
+  const entries = await getZip(page);
+  const [path, [made]] = outputs[0];
+  const copyPath = `${path.slice(0, path.lastIndexOf('/') + 1)}${made.name}`;
+  expect(sha(entries.get(copyPath))).toBe(made.sha256);
+  const copy = await openWorkbook(entries.get(copyPath), 'copy.xlsx');
+  const source = await openWorkbook(new Uint8Array(readFileSync(ext('pq_simple.xlsx'))), 'pq_simple.xlsx');
+  expect(copy.sheets.map((x) => x.name)).toEqual(source.sheets.map((x) => x.name));
+  const at = async (wb, sheet) => (await readUsedGrid(wb, sheet)).map((row) => row.slice(4, 6).map((c) => c && c.v));
+  expect((await at(copy, 'Input')).slice(0, 4)).toEqual([['Name', 'Age'], ['Alice', 30], ['Bob', 25], ['Charlie', 35]]);
+  const report = csvOf(entries.get('report.csv'));
+  const col = (name) => report[0].indexOf(name);
+  expect(report.slice(1).map((r) => [r[col('unit')], r[col('verdict')], r[col('output')]]).sort()).toEqual([
+    ['StudentNames', 'changed', 'books/pq_simple (edited).xlsx [Input!E1:F4]'],
+    ['StudentResults', 'changed', 'books/pq_simple (edited).xlsx [StudentResults!E1:G4]']
+  ]);
+  expect([...entries.keys()].sort()).toEqual([copyPath, 'report.csv'].sort());
+});
+
+test('fable transform in place: a range that lands on a table is refused in words and nothing is written for it', async ({ page }) => {
+  await previewed(page, pqBook, transform({ mode: 'inPlace', range: 'A1' }));
+  const rows = await page.evaluate(() => window.__quoin.preview.rows.map((r) => [r.unit, r.verdict, r.reason_code]));
+  expect(rows).toEqual([['StudentNames', 'refused', 'refused.overlapsTable'], ['StudentResults', 'refused', 'refused.overlapsTable']]);
+  await expect(panel(page).locator('.recipe-notes')).toContainText('2 refused');
+  await expect(getButton(page)).toBeHidden();
+});
+
+test('fable transform Excel computes: Preview shows the query Excel will refresh, and the row says Quoin does not compute the values', async ({ page }) => {
+  const problems = await previewed(page, pqBook, compute);
+  const rows = await page.evaluate(() => window.__quoin.preview.rows.map((r) => [r.unit, r.compute, r.verdict, r.output]));
+  expect(rows).toEqual([['StudentNames', 'excel', 'changed', 'pq_simple (edited).xlsx [query StudentResults]']]);
+  const region = page.locator('.set-detail').getByRole('region');
+  await matrix(page).locator('.grid-row').first().locator('.grid-cell:not(.grid-index)').first().click();
+  await expect(region).toContainText('Writes books/pq_simple (edited).xlsx, a copy of the workbook where the query StudentResults now holds the new query text and Excel refreshes it when the file is opened. Quoin does not compute the values.');
+  expect(problems).toEqual([]);
+});
+
+test('fable transform Excel computes: the copy carries the new query text and refreshes on load, and the table keeps its place', async ({ page }) => {
+  await previewed(page, pqBook, compute);
+  const outputs = await outputsOf(page);
+  const entries = await getZip(page);
+  const [path, [made]] = outputs[0];
+  const copyPath = `${path.slice(0, path.lastIndexOf('/') + 1)}${made.name}`;
+  expect(sha(entries.get(copyPath))).toBe(made.sha256);
+  const copy = await openWorkbook(entries.get(copyPath), 'copy.xlsx');
+  const query = copy.queries.find((q) => q.name === 'StudentResults');
+  expect(query.original).toContain('Excel.CurrentWorkbook(){[Name="StudentNames"]}[Content]');
+  expect(query.connection.refreshOnLoad).toBe(true);
+  expect(query.load.kind).toBe('table');
+});
+
+test('fable transform: a recipe that writes nowhere known cannot be previewed and offers no Preview', async ({ page }) => {
+  await openSet(page, books);
+  await give(page, { recipe: 'collect', v: 1 });
+  await expect(panel(page).locator('.recipe-notes')).toContainText('This kind of recipe cannot be previewed here yet.');
+  await expect(previewButton(page)).toBeDisabled();
+  await expect(matrix(page)).toHaveCount(0);
+});

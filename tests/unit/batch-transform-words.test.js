@@ -163,10 +163,10 @@ test('S11: a sheet that shares its name with a table, and a unit that is gone fr
   assert.equal(/[{}]/.test(gone.reason), false);
 });
 
-test('S11: what a sheet cannot hold and what is not released yet are rows with their own sentence', async () => {
+test('S11: what a sheet cannot hold and what cannot be written in place are rows with their own sentence', async () => {
   const run = (m, output, extra) => firstRow('pq_simple.xlsx', PQ, recipeOf(m, output, extra));
-  inWords(await run(ONE, { mode: 'inPlace' }), 'refused.inPlaceHeld', 'refused');
-  inWords(await run(ONE, undefined, { compute: 'excel' }), 'refused.excelComputeHeld', 'refused');
+  inWords(await run(ONE, { mode: 'inPlace', range: 'A1' }), 'refused.overlapsTable', 'refused');
+  inWords(await run(ONE, { mode: 'inPlace', range: 'E1', name: 'NoSuchQuery' }, { compute: 'excel' }), 'refused.noQuery', 'refused');
   inWords(await run('#table({"A"}, {{Text.Repeat("x", 32768)}})'), 'refused.cellTooLong', 'refused');
   inWords(await run('Table.FromRows({List.Numbers(1, 16385)}, List.Transform(List.Numbers(1, 16385), each "c" & Text.From(_)))'), 'refused.tooLarge', 'refused');
   inWords(await run('#table({"A"}, {{"a#(d83d)b"}})'), 'refused.cellInvalid', 'refused');

@@ -144,7 +144,8 @@ What a `transform` recipe writes depends on `output.mode`:
 - `newFile`: one new file for each unit, named `{file.name}__{unit.name}.xlsx` by default, with one sheet, Result, holding the values.
 - `newSheet`: a copy of each workbook, named `{file} (edited)`, with every original sheet kept and one new sheet for each unit.
 - `combined`: one workbook for the whole set, `Combined.xlsx`, with a sheet for each unit.
-- `inPlace`, and `compute` set to `excel`: refused. They wait until the in-place case X03 of the Excel kit has been run by hand in desktop Excel. A recipe that asks for either gets a refused row for each file, with a message that says so.
+- `inPlace`: a copy of each workbook, named `{file} (edited)`, with the values of each unit written into the cells of its own sheet from the cell in `range` (`A1`, or a range such as `A1:C20` that the result must fit). Only those cells change; every other part of the file keeps its bytes. A range that overlaps a table, merged cells or cells with formulas is refused, and so are two results that would write to the same cells. Until the in-place case X03 of the Excel kit has been run by hand in desktop Excel, treat this mode as opt-in and check the copy yourself.
+- `compute` set to `excel`, with `inPlace`: nothing is computed in Quoin. The query text is put into an existing query that already loads to a table or the data model, named by `output.name`, and the connection is set to refresh when the file is opened. Excel computes the values. It does not add a load target, and a query that has none is refused. Every row says `excel` in the `compute` column. The same hold applies until X03 has been run.
 
 `index.xlsx` has the columns file, name, kind, load target and hash.
 
@@ -233,8 +234,19 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 | `refused.tooLarge` | This table has more rows or columns than a sheet holds. Nothing was written. |
 | `refused.cellTooLong` | A cell holds more text than a sheet cell can. Nothing was written. |
 | `refused.cellInvalid` | A cell or a column name holds text that a sheet cannot store. Nothing was written. |
-| `refused.inPlaceHeld` | Writing in place is not available yet. Nothing was written. |
-| `refused.excelComputeHeld` | Letting Excel compute on open is not available yet. Nothing was written. |
+| `refused.sheetUnit` | Excel can refresh a table or a query, not a whole sheet. Nothing was written. |
+| `refused.noName` | The recipe does not name the query for Excel to refresh. Nothing was written. |
+| `refused.noQuery` | This file has no query with that name, so Excel has nothing to refresh. Nothing was written. |
+| `refused.noLoadTarget` | This query is not loaded to a table or the data model, so there is nothing for Excel to refresh. Nothing was written. |
+| `refused.overlap` | Another result in this file would use the same place. Nothing was written for this one. |
+| `refused.rangeTooSmall` | The result is larger than the output range. Nothing was written. |
+| `refused.noSheet` | The sheet for this result is not in the file. Nothing was written. |
+| `refused.empty` | The result has no columns, so there is nothing to write. Nothing was written. |
+| `refused.outOfSheet` | The result would run past the edge of the sheet. Nothing was written. |
+| `refused.overlapsTable` | The output range overlaps a table in the sheet. Nothing was written. |
+| `refused.unsupportedSheet` | Quoin cannot write cells into this sheet safely. Nothing was written. |
+| `refused.overlapsMerge` | The output range overlaps merged cells. Nothing was written. |
+| `refused.overlapsFormula` | The output range overlaps cells that hold formulas. Nothing was written. |
 | `skip.missingColumn` | A column or field this query reads is not in this sheet or table, so it was skipped. The other sheets and tables are not affected. |
 | `unit.parse` | The query could not be parsed for this sheet or table. Nothing was written. |
 | `unit.error` | The query failed for this sheet or table. Nothing was written. |
@@ -246,7 +258,12 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 | `scope.needsInspect` | Quoin is still reading some files to find their data sheets. Wait, then preview again. |
 | `scope.pattern` | The pattern {detail} is not a valid regular expression. Correct it in the scope. Nothing was changed. |
 | `output.nameTaken` | This output has the same name as a table in the workbook, so later sheets and tables cannot read it. This one was written. |
-| `output.range` | The output range must be a cell address such as A1, or left empty. Nothing was changed. |
+| `output.range` | The output range must be a cell address such as A1, or a range such as A1:C20. Nothing was changed. |
+| `output.rangeRequired` | Writing in place needs an output range such as A1. Nothing was changed. |
+| `output.inPlaceScope` | Writing in place needs the scope to be sheets or tables, not the whole workbook. Nothing was changed. |
+| `output.overlap` | Two results in this file would write to the sheet {detail}. Nothing was changed. |
+| `output.nameRequired` | Letting Excel compute on open needs the name of the query to refresh as the output name. Nothing was changed. |
+| `output.excelMode` | Letting Excel compute on open works on the workbook itself, so the output must be in place. Nothing was changed. |
 | `align.sourceChanged` | The version that every file should match has changed. Preview again. |
 | `align.unreadable` | The version that every file should match could not be read. Nothing was changed. |
 | `align.noSource` | No file in this set holds the version that every file should match. Add the file that has it. |
@@ -290,8 +307,8 @@ Each file or action that is refused, skipped or failed carries a code and a mess
 - It does not read the data model (`xl/model`).
 - It opens `.xlsx`, `.xlsm`, `.xltx` and `.xltm`. It does not open `.xls`, `.xlsb`, OpenDocument, Strict Open XML and password-protected workbooks, and says so for each file with a message, in the Files list and in `report.csv`: a file skipped by its name (an extension Quoin does not open, an Excel lock file) is `skipped`, a file Quoin refuses to open (damaged, encrypted, too large, a workbook of another kind) is `refused`.
 - A VBA project that is locked for viewing, uses an unsupported code page, or does not parse cleanly is shown read-only. Editing a signed project removes its signature, after you confirm.
-- Real Excel has been tried, but not case by case. On 2026-11-24 a person opened the 13 files of the Excel pack in desktop Excel, and on 2026-12-05 the files of the Excel kit and of a second set on a Windows machine: no file showed a repair message, and the outputs looked right to them on 2026-12-05; on 2026-11-24 the person did not review the contents. They had little time and did not try everything by hand, no `RESULTS.csv` came back, and the checks in [`docs/observations.md`](docs/observations.md) are still not ticked one by one. Whether in-place output or Excel computing on open keeps macros, queries, pivot tables and charts working was not exercised by hand, which is why neither is built.
-- Writing in place and Excel compute are held. A recipe that asks for either is refused row by row until the in-place case X03 of the Excel kit has been run by hand in desktop Excel.
+- Real Excel has been tried, but not case by case. On 2026-11-24 a person opened the 13 files of the Excel pack in desktop Excel, and on 2026-12-05 the files of the Excel kit and of a second set on a Windows machine: no file showed a repair message, and the outputs looked right to them on 2026-12-05; on 2026-11-24 the person did not review the contents. They had little time and did not try everything by hand, no `RESULTS.csv` came back, and the checks in [`docs/observations.md`](docs/observations.md) are still not ticked one by one. Whether in-place output or Excel computing on open keeps macros, queries, pivot tables and charts working was not exercised by hand.
+- Writing in place and Excel compute are built, but nobody has yet opened their output by hand in desktop Excel: case X03 of the Excel kit is still to be run. Treat both as opt-in until it has. Excel compute only reuses a load target that is already in the file.
 - What was left out on purpose, so nobody tries it later, is listed in [`docs/decisions.md`](docs/decisions.md) under *Not built* (sections 14, 23 and 39): VBA execution, adding or renaming queries, a visual query designer, an M formatter, a cross-run cache, parallel workers for one query, breakpoints, saved layout, AI features, network sources and printing features a browser cannot offer.
 - The browser suite runs on Chromium, Firefox and WebKit in continuous integration (`.github/workflows/browsers.yml`). Firefox and WebKit run there and nowhere else. WebKit means Playwright's own WebKit build on Linux, driven headless: nobody has opened Quoin by hand in any WebKit browser, and it has not been run in Safari on a Mac, an iPhone or an iPad, or in any browser on a phone or tablet. Safari support is therefore unverified, whatever the green WebKit run says about the engine. A few tests are skipped on an engine that cannot run them: the PDF test off Chromium, the touch test on Firefox, offline start on WebKit, the real Ctrl+C test on WebKit, the forced colours test off Chromium, the clear-pseudo-element and scrollbar tests off Chromium, and the catastrophic-pattern stop on WebKit. The visual, memory and performance specs run on Chromium only. [`docs/fable/lanes/NOTES-harness.md`](docs/fable/lanes/NOTES-harness.md) lists each skip and why.
 

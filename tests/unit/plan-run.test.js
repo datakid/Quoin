@@ -218,12 +218,28 @@ test('a run needs a preview', () => {
 
 const transformOf = (output, extra = {}) => recipeOf({ recipe: 'transform', v: 1, scope: { type: 'tables', match: 'all' }, query: { source: 'inline', m: 'Excel.CurrentWorkbook(){[Name="{unit.name}"]}[Content]' }, output, ...extra });
 
-test('only inject, replace, align and a transform that writes a new file per unit, a new sheet in a copy or one combined workbook can be previewed, and the mode must be known', () => {
+test('other kinds of recipe and unknown modes cannot be started as a preview', () => {
   const session = new SetSession();
-  for (const [recipe, why] of [[transformOf({ mode: 'inPlace', range: 'A1' }), /transform/], [transformOf({ mode: 'newFile' }, { compute: 'excel' }), /transform/]]) {
-    assert.throws(() => startPlanRun({ mode: 'preview', session, pool: inProcessPool(), recipe, now: NOW, runId: 'r1' }), why);
-  }
   assert.throws(() => startPlanRun({ mode: 'dry', session, pool: inProcessPool(), recipe: injectReplace(), now: NOW, runId: 'r1' }), /mode/);
+});
+
+test('an in-place transform previews the sheet and range it would write, and the run writes what the preview described', async () => {
+  const session = await settledSet([[pq(), 'a/one.xlsx']]);
+  const pool = inProcessPool();
+  const recipe = transformOf({ mode: 'inPlace', range: 'E1' });
+  const out = await preview({ session, pool, recipe }).promise;
+  assert.equal(out.ok, true);
+  assert.deepEqual(out.rows.map((r) => [r.unit, r.verdict, r.output.split(' [')[1]]), [['StudentNames', 'changed', 'Input!E1:F4]'], ['StudentResults', 'changed', 'StudentResults!E1:G4]']]);
+  assert.match(out.hashes.get('f0001'), /^[0-9a-f]{64}$/);
+});
+
+test('a compute-on-open transform previews the query Excel will refresh', async () => {
+  const session = await settledSet([[pq(), 'a/one.xlsx']]);
+  const pool = inProcessPool();
+  const recipe = transformOf({ mode: 'inPlace', name: 'StudentResults' }, { compute: 'excel', scope: { type: 'tables', match: 'pattern', pattern: 'StudentNames' } });
+  const out = await preview({ session, pool, recipe }).promise;
+  assert.equal(out.ok, true);
+  assert.deepEqual(out.rows.map((r) => [r.unit, r.compute, r.verdict, r.output.split(' [')[1]]), [['StudentNames', 'excel', 'changed', 'query StudentResults]']]);
 });
 
 test('previewSupport says why a recipe cannot be previewed', () => {
@@ -231,8 +247,9 @@ test('previewSupport says why a recipe cannot be previewed', () => {
   assert.deepEqual(previewSupport(transformOf({ mode: 'newFile' })), { ok: true });
   assert.deepEqual(previewSupport(transformOf({ mode: 'newSheet' })), { ok: true });
   assert.deepEqual(previewSupport(transformOf({ mode: 'combined' })), { ok: true });
-  assert.deepEqual(previewSupport(transformOf({ mode: 'inPlace', range: 'A1' })), { ok: false, why: 'output', mode: 'inPlace' });
-  assert.deepEqual(previewSupport(transformOf({ mode: 'newFile' }, { compute: 'excel' })), { ok: false, why: 'compute' });
+  assert.deepEqual(previewSupport(transformOf({ mode: 'inPlace', range: 'A1' })), { ok: true });
+  assert.deepEqual(previewSupport(transformOf({ mode: 'inPlace', name: 'Q' }, { compute: 'excel' })), { ok: true });
+  assert.deepEqual(previewSupport({ recipe: 'transform', output: { mode: 'somethingElse' } }), { ok: false, why: 'output', mode: 'somethingElse' });
   assert.deepEqual(previewSupport(recipeOf({ recipe: 'collect', v: 1 })), { ok: false, why: 'kind' });
 });
 

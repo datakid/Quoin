@@ -1,5 +1,12 @@
 # Proposed lines for `approved-changes.txt` (the human pastes what he accepts)
 
+## Waiting for the human (2026-12-16)
+
+One rename. The test that pins the committed second Excel pack still carries the title "the second pack committed under docs/fable/excel-pack is the one built at a73dd99", but the pack was rebuilt from the tree on 2026-12-16 (`DECIDED.md` 35). The test body now pins the new hash. Until the line below is pasted into `approved-changes.txt`, the guard reports that title as missing if it is renamed, so the title is unchanged for now:
+```
+rename: the second pack committed under docs/fable/excel-pack is the one built at a73dd99 => the second pack committed under docs/fable/excel-pack is the one rebuilt from the tree on 2026-12-16
+```
+
 ## Nothing waiting (2026-12-12, `fable` `c849889`)
 
 Both lists are approved and pasted into `approved-changes.txt`: the 8 lines and the 40 baselines on 2026-12-11, then the 68 further baselines CI recaptured from the merged app on 2026-12-12. `node scripts/guard-tests.mjs` on `c849889`: GUARD OK, 0 violations. Of the 104 baselines CI recaptured, 29 of the 68 moved less than 1 % of their pixels and 12 moved 5 % or more, the most 17.2 % (`19-select-open-390x844-light.png`). A thing worth a look after the merge: in that screenshot the Density control shows no dark focus ring while its list is open.

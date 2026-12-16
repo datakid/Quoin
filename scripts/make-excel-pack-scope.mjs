@@ -83,7 +83,7 @@ export async function buildScopePack() {
     id: 'X03',
     held: true,
     expects: [
-      'Run this one only after X01 and X02 have passed: the plan holds in-place output until the other modes have been checked.',
+      'Run this one only after X01 and X02 have passed: in-place output is the newest mode, and Quoin offers it as opt-in until this case has passed.',
       OPENS_INPUT, OPENS_OUTPUT,
       'A3 still shows 3. Type 4 in A2 and A3 shows 5 (A1 is 1); press Ctrl+Z to put A2 back. The merged cell B2:C2 is still merged and still shows "merged here".',
       'From E1 on Sheet1 there is a small table: E1 and F1 hold Column1 and Column2, E2 and F2 hold 1 and left, E3 and F3 hold 2 and merged here, E4 holds 3 and F4 is empty. The 3 in E4 is a plain value, not a formula. Nothing else on the sheet moved.',

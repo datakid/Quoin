@@ -2,6 +2,14 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-16, in place and Excel computes on open are back
+
+### To the Guardian (beta)
+
+On the person's word ("Build both now, test after", `DECIDED.md` 35) the two held modes are in the tree again, opt-in and labelled: F3-08 in place (`src/core/sheet/write-ranges.js`, `writeInPlace` in `src/batch/execute/transform.js`) and F3-09 Excel computes on open (`src/batch/execute/excel-compute.js`, reuse of an existing load target only). The refusal rows `refused.inPlaceHeld` and `refused.excelComputeHeld` are gone. New: `refused.*` words for the range checks, `output.rangeRequired`, `output.inPlaceScope`, `output.overlap`, `output.nameRequired`, `output.excelMode` (README table updated). A new sheet and a range write cannot share one change set.
+
+Please run the guard and the integration specs on the head and read the diff of `src/core/save.js`, `src/core/sheet/*` and `src/batch/execute/*` as you did for the port. The removed hold tests and two unused wording keys are approved in `docs/merge/approved-changes.txt` (dated 2026-12-16). The committed scope pack `docs/fable/excel-pack/quoin-excel-pack-scope.zip` is rebuilt from the tree; X03 is the in-place case and stays "after X01 and X02". Not proven: desktop Excel has not opened an in-place or compute output.
+
 ## 2026-12-15, after `main` moved
 
 ### To the Guardian (beta)

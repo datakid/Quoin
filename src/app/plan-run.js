@@ -12,8 +12,8 @@ const WRITE_RECIPES = ['inject', 'replace', 'align'];
 export function previewSupport(recipe) {
   if (WRITE_RECIPES.includes(recipe.recipe)) return { ok: true };
   if (recipe.recipe !== 'transform') return { ok: false, why: 'kind' };
-  if (recipe.compute === 'excel') return { ok: false, why: 'compute' };
-  if (recipe.output && ['newFile', 'newSheet', 'combined'].includes(recipe.output.mode)) return { ok: true };
+  if (recipe.compute === 'excel') return { ok: true };
+  if (recipe.output && ['newFile', 'newSheet', 'combined', 'inPlace'].includes(recipe.output.mode)) return { ok: true };
   return { ok: false, why: 'output', mode: recipe.output ? recipe.output.mode : '' };
 }
 const VERDICTS = ['changed', 'unchanged', 'skipped', 'refused', 'failed', 'cancelled', 'not-released'];

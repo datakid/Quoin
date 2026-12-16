@@ -5,11 +5,11 @@ Written by agent beta only, on branch `fable`, in the files listed in `docs/fabl
 Brief: docs/fable/lanes/beta.md
 
 ## State
-Updated: 2026-12-15 at 601448a
-Milestone: `main` is at 9769a82 (the `astra` port, then the integrator's follow-ups, moved on the person's word), verified: `fable` differs from it only by my notes. The follow-ups were (control characters kept as `_xHHHH_`, the Ctrl+O test race, DECIDED 34, the presets wording), verified on 8b7caa5 and 601448a: control-character round trip, T-E-12 12 of 12, lint 0, unit 2760 with 0 failures, guard OK. Second-look row and the README re-check (B8b) are in this file; the `a11y` specs (52) pass. `beta` is at 6d2783e and I have not moved it.
-Last green commit on my branch: 8b7caa5
-Next action: `ci`, `browsers` and `openxml` are green on 8b7caa5 and `ci` on 2f53494, nothing to report; the integrator applied my README finding in 601448a (presets wording in README, `strings.js` and the spec; I checked it: lint 0, `layout-presets` 7 of 7, the manifest equals a fresh build); after any further push to `fable` or `main` rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches; the person decides whether `main` moves again. The Excel checks listed in MESSAGES-beta.md wait for a person with desktop Excel.
-Blocked on: nothing on my side; the Excel checks need a person with desktop Excel.
+Updated: 2026-12-16 at 29d4424
+Milestone: `main` is at 9769a82 (the `astra` port and the follow-ups), verified. `fable` is ahead by the integrator's in place and Excel computes on open (29d4424, on the person's word "Build both now, test after") and my notes. I read its diff and tested it: guard OK, lint 0, unit 2813 with 0 failures, 59 of 59 browser specs in the changed areas, output files inspected (MESSAGES-beta.md 2026-12-16). One defect found, sent to the integrator and Scope with a tested fix: a write inside an array formula's range is not refused. `beta` is at 6d2783e and I have not moved it.
+Last green commit on my branch: 29d4424 (guard, lint and unit green; the defect above is open)
+Next action: when `write-ranges.js` changes for the array case, rerun `node tests/lint/run.js`, the guard, `sheet-write.test.js` and `sheet-write-selfcheck.test.js`, and the `fable-transform` spec; before `main` moves to this head run the whole Chromium suite and the `a11y` specs on it (not done on 29d4424); the Excel checks (the exports, and in place and compute outputs) wait for a person with desktop Excel.
+Blocked on: nothing on my side; the integrator's decision on the array defect, and the person's word before `main` moves again.
 Uncommitted work: none
 
 ## Handover for a fresh chat (written 2026-12-08)
@@ -71,6 +71,7 @@ One row per merge the integrator makes on `fable`.
 | B5 second look at the final gate | | |
 | B6 merge plan | | |
 | `1a10c4b` (`main` fast-forwarded from `e4f2169`: the `astra` port P1 to P6, 45 commits; the code is that of `40bec95`, the later commits are notes) | lint; guard (unit 2757 of 2757 inside it); unit 2757 tests, 2750 pass, 0 fail, 7 skipped; Chromium: all 120 `e2e` specs and the 2 `a11y` specs; the 12 refreshed baselines by eye; `LICENSE`; the ownership of my own 6 files; `asset-manifest.json` rebuilt with `scripts/build-manifest.mjs` | Green. `a11y` 52 pass, 0 fail. `e2e` 822 pass, 2 skipped, 106 not passing: 102 fail the same on `858e7f6` (my Chromium against CI's baselines), 2 are P5's intended change (`01-empty` and `02-empty-drag`, dark, 1280x800), 2 are timing tests that pass alone (`fable-scale`, `select-style` T-I-05b). P5 changes exactly 8 of 108 captures (baselines rendered here from `c883351`). `ci` and `browsers` green on `b09b6dc`, `ci` on `1a10c4b`. | Nothing wrong with the port. Two notes: the integrator edited `asset-manifest.json` (mine, from A1) in `c883351` and `874f94d`; it is generated and byte-identical to a fresh build, so no action. My own earlier "all spec files" covered `tests/e2e` only; the `a11y` files are run now. |
+| `29d4424` (in place and Excel computes on open, `fable` only, not on `main`) | lint; guard; full unit; the diff of `save.js`, `src/core/sheet/*`, `src/batch/execute/*`; 59 browser specs in the changed areas; real output files from the change writer, read back and inspected | Green: guard OK, lint 0, unit 2813 with 0 failures, 59 of 59 specs. In place wrote a block that reads back exactly with only `styles.xml` and the sheet part changed; Excel computes changed only `customXml/item1.xml` and `xl/connections.xml`, set `refreshOnLoad` on one connection, macros byte-identical. | One defect: a write inside an array formula's range but not on its first cell is not refused (`write-ranges.js`, Scope's file). Fix and test in `MESSAGES-beta.md` 2026-12-16; not applied by me. Not run in desktop Excel. |
 
 ## B5: a second look at `FINAL-GATE.md` (written 2026-12-06 against `fable` b52a19f)
 

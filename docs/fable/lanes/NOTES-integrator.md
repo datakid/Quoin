@@ -3,7 +3,7 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-16 at 29d44240
+Updated: 2026-12-16 at 1b5ca15c
 Milestone: `main` is at 9769a82 (the person's word of 2026-12-16). On the person's word ("Build both now, test after", `DECIDED.md` 35) in place (F3-08) and Excel computes on open (F3-09) are back in the tree, opt-in and labelled: write-ranges, `writeInPlace`, `excel-compute.js`, the row detail words, the README table, browser specs for both, and the scope pack rebuilt from the tree. Guard OK with the 9 approved lines in `docs/merge/approved-changes.txt`.
   Honest limits: desktop Excel has not opened an in-place or compute output (case X03 of the Excel kit is the person's to run); the new exports were not opened in desktop Excel either; WebKit was never tested by hand.
 Last green commit on my branch: 29d44240 (`ci`: unit 2813 of 2813, Chromium 849 passed; `browsers`: Firefox 0 failed, 730 passed, WebKit 0 failed, 726 passed; `openxml` success; guard OK and lint 0 here)

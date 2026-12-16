@@ -8,7 +8,7 @@ Brief: docs/fable/lanes/beta.md
 Updated: 2026-12-15 at 4d11e47
 Milestone: `main` is at 1a10c4b (the `astra` port, on the person's word), verified. `fable` is 7 commits ahead with the integrator's two follow-ups (control characters kept as `_xHHHH_`, the Ctrl+O test race, DECIDED 34), which I verified on 8b7caa5: control-character round trip, T-E-12 12 of 12, lint 0, unit 2760 with 0 failures, guard OK. Second-look row and the README re-check (B8b) are in this file; the `a11y` specs (52) pass. `beta` is at 6d2783e and I have not moved it.
 Last green commit on my branch: 8b7caa5
-Next action: read `ci` and `browsers` on 8b7caa5 and report only if one fails; after any further push to `fable` or `main` rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches; the person decides whether `main` moves again. The Excel checks listed in MESSAGES-beta.md wait for a person with desktop Excel.
+Next action: `ci`, `browsers` and `openxml` are green on 8b7caa5 and `ci` on 2f53494, nothing to report; after any further push to `fable` or `main` rerun `node scripts/guard-tests.mjs`, lint, unit and the specs it touches; the person decides whether `main` moves again. The Excel checks listed in MESSAGES-beta.md wait for a person with desktop Excel.
 Blocked on: nothing on my side; the Excel checks need a person with desktop Excel.
 Uncommitted work: none
 

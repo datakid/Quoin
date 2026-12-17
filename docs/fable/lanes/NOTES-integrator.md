@@ -3,12 +3,12 @@
 Branch `fable`. Written only by the integrator. The plan is in `docs/fable/AGENTS.md` (who is who, how to pick up), `ROADMAP.md` and `DECIDED.md`; the board for the other agents is `docs/fable/MESSAGES-integrator.md`.
 
 ## State
-Updated: 2026-12-16 at 1b5ca15c
+Updated: 2026-12-17 at 11c6c53a
 Milestone: `main` is at 9769a82 (the person's word of 2026-12-16). On the person's word ("Build both now, test after", `DECIDED.md` 35) in place (F3-08) and Excel computes on open (F3-09) are back in the tree, opt-in and labelled: write-ranges, `writeInPlace`, `excel-compute.js`, the row detail words, the README table, browser specs for both, and the scope pack rebuilt from the tree. Guard OK with the 9 approved lines in `docs/merge/approved-changes.txt`.
   Honest limits: desktop Excel has not opened an in-place or compute output (case X03 of the Excel kit is the person's to run); the new exports were not opened in desktop Excel either; WebKit was never tested by hand.
-Last green commit on my branch: 29d44240 (`ci`: unit 2813 of 2813, Chromium 849 passed; `browsers`: Firefox 0 failed, 730 passed, WebKit 0 failed, 726 passed; `openxml` success; guard OK and lint 0 here)
+Last green commit on my branch: 11c6c53a (`ci`: unit 2814 of 2814, Chromium 849 passed; `browsers`: Firefox 0 failed, 730 passed, WebKit 0 failed, 726 passed; `openxml` success; lint 0 here). It closes the array formula defect the Guardian found: an in-place range that meets any formula's `ref` is refused.
 Next action: when the person says so, fast-forward `main` from 9769a82 to the head of `fable`; then keep the loop (fetch, read the Guardian's notes) and wait for the person's Excel check of X03.
-Blocked on: the person's word to move `main` again; one rename line for the person to paste (`docs/merge/proposed-approvals.md`)
+Blocked on: the person's word to move `main` again (now from 9769a82 to 11c6c53a or later); one rename line for the person to paste (`docs/merge/proposed-approvals.md`); the person said on 2026-12-17 that X03 was opened in desktop Excel and reported, but no report is in the repo, memory or this chat, so X03 stays not run until he says what it showed
 Uncommitted work: none
 
 ## Handover checks at the branch tips (2026-12-04, `node scripts/handover-check.mjs <agent>` in a clean clone of each tip)

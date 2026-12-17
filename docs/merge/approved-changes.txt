@@ -128,3 +128,5 @@ test: only inject, replace, align and a transform that writes a new file per uni
 test: sheet writes into existing sheets are still not applied
 keyprefix: recipeComputeNotYet => recipeNotPreviewable
 keyprefix: recipeOutputNotYet => recipeNotPreviewable
+# Approved by the human on 2026-12-17 ("paste the rename"): the pack-hash test title now says the pack was rebuilt from the tree
+rename: the second pack committed under docs/fable/excel-pack is the one built at a73dd99 => the second pack committed under docs/fable/excel-pack is the one rebuilt from the tree on 2026-12-16

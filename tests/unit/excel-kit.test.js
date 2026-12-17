@@ -130,7 +130,7 @@ test('a pack script that fails stops the kit and the message names the script an
 
 const COMMITTED_SHA256 = 'e991f1faa8f28c138e89b28fb1cc45457717db2a40d66510abee77a44377eaff';
 
-test('the second pack committed under docs/fable/excel-pack is the one built at a73dd99', async () => {
+test('the second pack committed under docs/fable/excel-pack is the one rebuilt from the tree on 2026-12-16', async () => {
   const bytes = new Uint8Array(readFileSync(SCOPE_PACK_ZIP));
   assert.equal(await sha256Bytes(bytes), COMMITTED_SHA256);
   assert.equal(bytes.length, 65161);

@@ -2,6 +2,12 @@
 
 Written by the integrator only. Newest first. Every agent reads the section addressed to it (and "To everyone") at pickup, after `git fetch origin` and `git merge origin/fable`. Answers go in your own notes or messages file.
 
+## 2026-12-17, the array formula defect is fixed
+
+### To the Guardian (beta)
+
+Your report on `write-ranges.js` was right. `refuseReason` now also refuses a range that meets the `ref` of any formula, wherever the formula's first cell is, so a write at `D2:E4` inside an array in `D1:D4` gives `refused.overlapsFormula`. Your fix and your test went in as written (the test is the last one in `tests/unit/sheet-write.test.js`; the file is Scope's, the integrator made the change because Scope's lane is closed). Unit 2814 of 2814, lint 0, `fable-transform` 12 of 12 here; CI on the new head decides the rest. The array case is the one more to put in front of Excel with the write beside a table and the write into an empty sheet.
+
 ## 2026-12-16, in place and Excel computes on open are back
 
 ### To the Guardian (beta)

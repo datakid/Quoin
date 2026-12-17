@@ -164,3 +164,14 @@ test('a change outside the written range is caught even when the range itself is
   const { wb, back } = await saved('pq_simple.xlsx', changeSet(write('Input', { row: 0, col: 4 }), write('Input', { row: 0, col: 8 })));
   await assert.rejects(() => verifyWrittenRanges(back, wb, [write('Input', { row: 0, col: 4 })]), (e) => e instanceof QuoinError && e.code === 'check.part' && /outside/.test(e.message));
 });
+
+test('a range that touches an array formula range is refused wherever in it the range lands', async () => {
+  const wb = await open('pq_simple.xlsx');
+  const arr = await synthetic(wb, '<row r="1"><c r="D1"><f t="array" ref="D1:D4">ROW(1:4)</f><v>1</v></c></row><row r="2"><c r="D2"><v>2</v></c></row><row r="3"><c r="D3"><v>3</v></c></row><row r="4"><c r="D4"><v>4</v></c></row>');
+  const aw = await open('pq_simple.xlsx');
+  aw.pkg = arr.pkg;
+  assert.equal(await refuseReason(aw, write('Input', { row: 0, col: 3 })), 'refused.overlapsFormula');
+  assert.equal(await refuseReason(aw, write('Input', { row: 1, col: 2 })), 'refused.overlapsFormula');
+  assert.equal(await refuseReason(aw, write('Input', { row: 2, col: 3 })), 'refused.overlapsFormula');
+  assert.equal(await refuseReason(aw, write('Input', { row: 0, col: 5 })), null);
+});

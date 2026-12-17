@@ -51,10 +51,14 @@ export async function refuseReason(wb, write) {
   if (!sheetData.selfClosing) {
     for (const row of sheetData.childrenNamed('row')) {
       const rn = Number(row.attr('r')) - 1;
-      if (rn < rect.r1 || rn > rect.r2) continue;
       for (const cell of row.childrenNamed('c')) {
+        const f = cell.child('f');
+        if (!f) continue;
+        const span = f.attr('ref') ? refRect(f.attr('ref')) : null;
+        if (span && intersects(rect, span)) return 'refused.overlapsFormula';
+        if (rn < rect.r1 || rn > rect.r2) continue;
         const ref = parseCellRef(cell.attr('r'));
-        if (ref.col >= rect.c1 && ref.col <= rect.c2 && cell.child('f')) return 'refused.overlapsFormula';
+        if (ref.col >= rect.c1 && ref.col <= rect.c2) return 'refused.overlapsFormula';
       }
     }
   }

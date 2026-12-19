@@ -338,3 +338,6 @@
     --dur-panel: 0ms;
   }
 }
+
+:root{--run-bg:#077951;--run-edge:#086e49;--run-fg:#ffffff;--run-hover:#055e40}
+:root[data-theme=light]{--ground:#eff4f1;--surface:#f8faf9;--raised:#fff;--hover:#e6f3ec;--ink:#17251f;--line:#d6e2db;--celadon-soft:#dbf4e8;--celadon-ink:#076749;--celadon-mark:#079969}

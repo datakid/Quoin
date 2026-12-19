@@ -1,11 +1,12 @@
 {
-  "version": "49bfd781f9d4a920",
+  "version": "5634340c26f5d06c",
   "files": [
     "./",
     "index.html",
     "manifest.webmanifest",
     "public/apple-touch-icon.png",
     "public/favicon.svg",
+    "public/fonts/INTER-LICENSE.txt",
     "public/fonts/LICENSE-atkinson-hyperlegible-next.txt",
     "public/fonts/LICENSE-commit-mono.txt",
     "public/fonts/atkinson-400-italic.woff2",
@@ -14,6 +15,7 @@
     "public/fonts/atkinson-ext-400.woff2",
     "public/fonts/commit-mono-400.woff2",
     "public/fonts/commit-mono-500.woff2",
+    "public/fonts/inter.woff2",
     "public/icon-192.png",
     "public/icon-512.png",
     "public/icon-maskable-192.png",

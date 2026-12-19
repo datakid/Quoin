@@ -340,7 +340,7 @@ def('Table.Distinct', ['table', '?equationCriteria'], (t, crit) => {
   const seen = new Set();
   const keep = [];
   for (let r = 0; r < t.rowCount; r++) {
-    const k = idx.map((i) => valueKey(t.cols[i][r])).join('\u0001');
+    const k = rowKey(t, idx, r);
     if (!seen.has(k)) {
       seen.add(k);
       keep.push(r);
@@ -448,7 +448,7 @@ def('Table.Group', ['table', 'key', 'aggregatedColumns', '?groupKind', '?compare
   const local = kind === 0;
   for (let r = 0; r < t.rowCount; r++) {
     tick();
-    const k = ki.map((i) => valueKey(t.cols[i][r])).join('\u0001');
+    const k = rowKey(t, ki, r);
     if (local) {
       const last = groups[groups.length - 1];
       if (last && last.k === k) {
@@ -478,134 +478,102 @@ function keyIndex(t, keys) {
 }
 
 function rowKey(t, idx, r) {
-  return idx.map((i) => valueKey(t.cols[i][r])).join('\u0001');
+  if (idx.length === 1) return valueKey(t.cols[idx[0]][r]);
+  return JSON.stringify(idx.map((i) => valueKey(t.cols[i][r])));
 }
 
-function joinPairs(t1, k1, t2, k2, kind) {
-  const i1 = keyIndex(t1, k1);
-  const i2 = keyIndex(t2, k2);
+function joinIndex(t1, k1, t2, k2, jk) {
+  const right = jk === 2 || jk === 5;
+  const [probe, build] = right ? [t2, t1] : [t1, t2];
+  const keys = keyIndex(probe, right ? k2 : k1);
+  const other = keyIndex(build, right ? k1 : k2);
+  if (keys.length !== other.length) throw expressionError('Join keys must have the same number of columns.');
   const map = new Map();
-  for (let r = 0; r < t2.rowCount; r++) {
-    const k = rowKey(t2, i2, r);
-    if (!map.has(k)) map.set(k, []);
-    map.get(k).push(r);
-  }
-  const pairs = [];
-  const matchedRight = new Set();
-  const matchedLeft = new Set();
-  for (let r = 0; r < t1.rowCount; r++) {
+  const anti = jk === 4 || jk === 5;
+  for (let i = 0; i < build.rowCount; i++) {
     tick();
-    const hits = map.get(rowKey(t1, i1, r)) || [];
-    hits.forEach((h) => {
-      pairs.push([r, h]);
-      matchedRight.add(h);
-      matchedLeft.add(r);
-    });
+    const key = rowKey(build, other, i);
+    const bucket = map.get(key);
+    if (!bucket) map.set(key, [i]);
+    else if (!anti) bucket.push(i);
   }
-  return { pairs, matchedLeft, matchedRight, map, i1, i2 };
+  const matched = new Set();
+  const hits = (i) => {
+    tick();
+    const bucket = map.get(rowKey(probe, keys, i));
+    if (bucket && jk === 3) matched.add(bucket);
+    return bucket;
+  };
+  function unmatched(emit) {
+    if (jk !== 3) return;
+    for (let i = 0; i < build.rowCount; i++) {
+      tick();
+      if (!matched.has(map.get(rowKey(build, other, i)))) emit(i);
+    }
+  }
+  return { right, probe, hits, unmatched, anti };
 }
 
 def('Table.NestedJoin', ['table1', 'key1', 'table2', 'key2', 'newColumnName', '?joinKind', '?keyComparer'], (t1, k1, t2, k2, name, kind) => {
   asTable(t1);
   asTable(t2);
-  const jk = kind === undefined || kind === null ? 1 : kind;
-  const { map, i1, i2 } = joinPairs(t1, k1, t2, k2, jk);
-  const rows = [];
-  if (jk === 2 || jk === 5) {
-    const idx1 = new Map();
-    for (let r = 0; r < t1.rowCount; r++) {
-      const k = rowKey(t1, i1, r);
-      if (!idx1.has(k)) idx1.set(k, []);
-      idx1.get(k).push(r);
-    }
-    const leftOnlyRows = [];
-    for (let r = 0; r < t2.rowCount; r++) {
-      const hits = idx1.get(rowKey(t2, i2, r)) || [];
-      if (jk === 5 && hits.length) continue;
-      leftOnlyRows.push([hits, r]);
-    }
-    const cols = t1.cols.map(() => []);
-    const nested = [];
-    for (const [hits, r] of leftOnlyRows) {
-      if (hits.length === 0) {
-        cols.forEach((c) => c.push(null));
-        nested.push(takeRows(t2, [r]));
-      } else {
-        for (const h of hits) {
-          cols.forEach((c, ci) => c.push(t1.cols[ci][h]));
-          nested.push(takeRows(t2, [r]));
-        }
-      }
-    }
-    void rows;
-    return mk([...t1.columns, name], [...t1.types, T.table], [...cols, nested], nested.length);
-  }
-  const keep = [];
+  const jk = kind ?? 1;
+  const { right, probe, hits, unmatched, anti } = joinIndex(t1, k1, t2, k2, jk);
+  const cols = t1.cols.map(() => []);
   const nested = [];
-  for (let r = 0; r < t1.rowCount; r++) {
-    const hits = map.get(rowKey(t1, i1, r)) || [];
-    if (jk === 0 && !hits.length) continue;
-    if (jk === 4 && hits.length) continue;
-    keep.push(r);
-    nested.push(jk === 4 ? takeRows(t2, []) : takeRows(t2, hits));
+  const emit = (i, table) => {
+    tick();
+    checkRows(nested.length + 1);
+    cols.forEach((c, ci) => c.push(i === null ? null : t1.cols[ci][i]));
+    nested.push(table);
+  };
+  const empty = takeRows(t2, []);
+  const cache = new Map();
+  for (let i = 0; i < probe.rowCount; i++) {
+    const bucket = hits(i);
+    if ((anti && bucket) || (!bucket && jk === 0)) continue;
+    if (right) {
+      const table = takeRows(t2, [i]);
+      if (bucket) for (const j of bucket) emit(j, table);
+      else emit(null, table);
+    } else if (!bucket) emit(i, empty);
+    else {
+      if (!cache.has(bucket)) cache.set(bucket, takeRows(t2, bucket));
+      emit(i, cache.get(bucket));
+    }
   }
-  if (jk === 3) {
-    const matched = new Set();
-    for (let r = 0; r < t1.rowCount; r++) (map.get(rowKey(t1, i1, r)) || []).forEach((h) => matched.add(h));
-    const out = mk([...t1.columns, name], [...t1.types, T.table], [...t1.cols.map((c) => keep.map((r) => c[r])), nested], keep.length);
-    const extra = [];
-    for (let r = 0; r < t2.rowCount; r++) if (!matched.has(r)) extra.push(r);
-    extra.forEach((r) => {
-      out.cols.forEach((c, ci) => c.push(ci === out.cols.length - 1 ? takeRows(t2, [r]) : null));
-      out.rowCount++;
-    });
-    return out;
-  }
-  return mk([...t1.columns, name], [...t1.types, T.table], [...t1.cols.map((c) => keep.map((r) => c[r])), nested], keep.length);
+  unmatched((i) => emit(null, takeRows(t2, [i])));
+  return mk([...t1.columns, name], [...t1.types, T.table], [...cols, nested], nested.length);
 });
 
 def('Table.Join', ['table1', 'key1', 'table2', 'key2', '?joinKind', '?joinAlgorithm', '?keyComparer'], (t1, k1, t2, k2, kind) => {
   asTable(t1);
   asTable(t2);
-  const jk = kind === undefined || kind === null ? 0 : kind;
+  const jk = kind ?? 0;
   const dup = t2.columns.find((c) => t1.columns.includes(c));
   if (dup) throw expressionError(`The column '${dup}' of the table was already found. Rename it or use Table.NestedJoin.`, dup);
-  const { pairs, matchedLeft, matchedRight, i1, i2 } = joinPairs(t1, k1, t2, k2, jk);
+  const { right, probe, hits, unmatched, anti } = joinIndex(t1, k1, t2, k2, jk);
   const names = [...t1.columns, ...t2.columns];
   const types = [...t1.types, ...t2.types];
-  const rows = [];
-  const nulls1 = t1.columns.map(() => null);
-  const nulls2 = t2.columns.map(() => null);
-  const leftRow = (r) => rowArray(t1, r);
-  const rightRow = (r) => rowArray(t2, r);
-  if (jk === 0) pairs.forEach(([a, b]) => rows.push([...leftRow(a), ...rightRow(b)]));
-  else if (jk === 1) {
-    for (let r = 0; r < t1.rowCount; r++) {
-      const ps = pairs.filter((p) => p[0] === r);
-      if (ps.length) ps.forEach(([a, b]) => rows.push([...leftRow(a), ...rightRow(b)]));
-      else rows.push([...leftRow(r), ...nulls2]);
-    }
-  } else if (jk === 2) {
-    for (let r = 0; r < t2.rowCount; r++) {
-      const ps = pairs.filter((p) => p[1] === r);
-      if (ps.length) ps.forEach(([a, b]) => rows.push([...leftRow(a), ...rightRow(b)]));
-      else rows.push([...nulls1, ...rightRow(r)]);
-    }
-  } else if (jk === 3) {
-    for (let r = 0; r < t1.rowCount; r++) {
-      const ps = pairs.filter((p) => p[0] === r);
-      if (ps.length) ps.forEach(([a, b]) => rows.push([...leftRow(a), ...rightRow(b)]));
-      else rows.push([...leftRow(r), ...nulls2]);
-    }
-    for (let r = 0; r < t2.rowCount; r++) if (!matchedRight.has(r)) rows.push([...nulls1, ...rightRow(r)]);
-  } else if (jk === 4) {
-    for (let r = 0; r < t1.rowCount; r++) if (!matchedLeft.has(r)) rows.push([...leftRow(r), ...nulls2]);
-  } else if (jk === 5) {
-    for (let r = 0; r < t2.rowCount; r++) if (!matchedRight.has(r)) rows.push([...nulls1, ...rightRow(r)]);
+  const cols = names.map(() => []);
+  let count = 0;
+  function emit(a, b) {
+    tick();
+    checkRows(++count);
+    let c = 0;
+    for (const col of t1.cols) cols[c++].push(a === null ? null : col[a]);
+    for (const col of t2.cols) cols[c++].push(b === null ? null : col[b]);
   }
-  void i1;
-  void i2;
-  return rowsToTable(names, types, rows);
+  for (let i = 0; i < probe.rowCount; i++) {
+    const bucket = hits(i);
+    if (!bucket) {
+      if (jk !== 0) right ? emit(null, i) : emit(i, null);
+    } else if (!anti) {
+      for (const j of bucket) right ? emit(j, i) : emit(i, j);
+    }
+  }
+  unmatched((i) => emit(null, i));
+  return mk(names, types, cols, count);
 });
 
 def('Table.ExpandTableColumn', ['table', 'column', 'columnNames', '?newColumnNames'], (t, c, fields, newNames) => {
@@ -613,28 +581,29 @@ def('Table.ExpandTableColumn', ['table', 'column', 'columnNames', '?newColumnNam
   const ci = colIndex(t, c);
   const names = textList(fields);
   const outNames = newNames === undefined || newNames === null ? names : textList(newNames);
-  const rows = [];
+  if (names.length !== outNames.length) throw expressionError('Expanded column names must match the selected columns.');
+  const columns = [...t.columns];
+  const types = [...t.types];
+  columns.splice(ci, 1, ...outNames);
+  types.splice(ci, 1, ...names.map(() => T.any));
+  const cols = columns.map(() => []);
+  let count = 0;
   for (let r = 0; r < t.rowCount; r++) {
     const nested = cell(t.cols[ci][r]);
-    const base = t.cols.map((col, i) => col[r]).filter((_, i) => i !== ci);
-    if (!(nested instanceof MTable)) {
-      rows.push([...base, ...names.map(() => null)]);
-      continue;
+    const size = nested instanceof MTable ? nested.rowCount : 0;
+    checkRows(count + (size || 1));
+    const indexes = size ? colIndexes(nested, names) : null;
+    for (let n = 0; n < (size || 1); n++) {
+      tick();
+      let dest = 0;
+      for (let i = 0; i < t.cols.length; i++) {
+        if (i !== ci) cols[dest++].push(t.cols[i][r]);
+        else for (let j = 0; j < names.length; j++) cols[dest++].push(size ? nested.cols[indexes[j]][n] : null);
+      }
+      count++;
     }
-    if (nested.rowCount === 0) {
-      rows.push([...base, ...names.map(() => null)]);
-      continue;
-    }
-    for (let n = 0; n < nested.rowCount; n++) rows.push([...base, ...names.map((f) => nested.cols[colIndex(nested, f)][n])]);
   }
-  const baseNames = t.columns.filter((_, i) => i !== ci);
-  const baseTypes = t.types.filter((_, i) => i !== ci);
-  const pos = ci;
-  const allNames = [...baseNames, ...outNames];
-  const allTypes = [...baseTypes, ...outNames.map(() => T.any)];
-  const out = rowsToTable(allNames, allTypes, rows);
-  const order = [...baseNames.slice(0, pos).map((_, i) => i), ...outNames.map((_, i) => baseNames.length + i), ...baseNames.slice(pos).map((_, i) => pos + i)];
-  return mk(order.map((i) => out.columns[i]), order.map((i) => out.types[i]), order.map((i) => out.cols[i]), out.rowCount);
+  return mk(columns, types, cols, count);
 });
 def('Table.ExpandRecordColumn', ['table', 'column', 'fieldNames', '?newColumnNames'], (t, c, fields, newNames) => {
   asTable(t);

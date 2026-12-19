@@ -32,10 +32,16 @@ export function isSupportedCodePage(cp) {
   return codePageInfo(cp) !== null;
 }
 
+const cp1252High = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ';
+
+function normalize(cp, text) {
+  return cp === 1252 ? text.replace(/[\u0080-\u009F]/g, (c) => cp1252High[c.charCodeAt(0) - 128]) : text;
+}
+
 export function decodeBytes(cp, bytes) {
   const info = codePageInfo(cp);
   if (!info) return new TextDecoder('latin1').decode(bytes);
-  return new TextDecoder(info.label).decode(bytes);
+  return normalize(cp, new TextDecoder(info.label).decode(bytes));
 }
 
 const reverseCache = new Map();
@@ -45,7 +51,7 @@ function reverseMap(cp, label) {
   const map = new Map();
   const dec = new TextDecoder(label);
   for (let b = 0; b < 256; b++) {
-    const ch = dec.decode(new Uint8Array([b]));
+    const ch = normalize(cp, dec.decode(new Uint8Array([b])));
     if (ch.length >= 1 && ch !== '\uFFFD' && !map.has(ch)) map.set(ch, b);
   }
   reverseCache.set(cp, map);

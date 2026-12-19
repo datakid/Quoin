@@ -4,6 +4,23 @@ import { S } from './strings.js';
 
 const OVERSCAN = 30;
 
+function lineIndex(offsets, at) {
+  let lo = 0;
+  let hi = offsets.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (offsets[mid].end < at) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo < offsets.length && offsets[lo].start <= at ? lo : -1;
+}
+
+function columns(prefix) {
+  let col = 0;
+  for (let i = 0; i < prefix.length; i++) col += prefix[i] === '\t' ? 4 - col % 4 : 1;
+  return col;
+}
+
 function compose(text, pieces, decos) {
   const marks = new Set([0, text.length]);
   for (const p of [...pieces, ...decos]) {
@@ -121,7 +138,13 @@ export class Editor {
       if (this.fallback) this.pushHistory();
       this.afterEdit();
     });
-    ta.addEventListener('scroll', () => this.paint());
+    ta.addEventListener('scroll', () => {
+      this.hideTooltip();
+      this.paint();
+    });
+    ta.addEventListener('selectionchange', () => this.markCaret());
+    ta.addEventListener('focus', () => this.markCaret());
+    ta.addEventListener('blur', () => this.hideTooltip());
     ta.addEventListener('keydown', (ev) => this.onKey(ev));
     ta.addEventListener('keyup', () => this.updateBracket());
     ta.addEventListener('click', () => this.updateBracket());
@@ -269,10 +292,10 @@ export class Editor {
   caretRect() {
     const ta = this.textarea;
     const at = ta.selectionStart;
-    const li = Math.max(0, this.offsets.findIndex((o) => at >= o.start && at <= o.end));
+    const li = Math.max(0, lineIndex(this.offsets, at));
     const line = this.offsets[li] || { start: 0, end: 0 };
     const prefix = ta.value.slice(line.start, at);
-    const cols = prefix.length + 3 * (prefix.match(/\t/g) || []).length;
+    const cols = columns(prefix);
     const rect = ta.getBoundingClientRect();
     return {
       left: rect.left + this.padLeft + cols * this.charWidth - ta.scrollLeft,
@@ -288,7 +311,6 @@ export class Editor {
     this.textarea.scrollTop = 0;
     this.textarea.scrollLeft = 0;
     this.afterEdit(false);
-    if (this.findState.open) this.recomputeFind(false);
   }
 
   getText() {
@@ -328,6 +350,7 @@ export class Editor {
   }
 
   setError(err) {
+    this.hideTooltip();
     this.error = err;
     this.errorDesc.textContent = err ? S.lineCol(err.message, err.line, err.col) : '';
     if (err) this.textarea.setAttribute('aria-describedby', this.errorDesc.id);
@@ -339,10 +362,22 @@ export class Editor {
     const text = this.textarea.value;
     this.offsets = splitLinesWithOffsets(text);
     this.lines = highlightLines(text, this.language);
-    if (this.findState.open) this.recomputeFind(false);
+    this.hideTooltip();
+    if (this.findState.open) this.recomputeFind(false, false);
     this.updateBracket(false);
     this.paint();
     if (notify && this.onChange) this.onChange(text);
+  }
+
+  markCaret() {
+    const ta = this.textarea;
+    const at = ta.selectionDirection === 'backward' ? ta.selectionStart : ta.selectionEnd;
+    const i = lineIndex(this.offsets, at);
+    const row = i < 0 ? null : this.gutterInner.children[i - this.firstLine];
+    if (this.caretRow === row) return;
+    this.caretRow?.classList.remove('is-caret');
+    row?.classList.add('is-caret');
+    this.caretRow = row;
   }
 
   updateBracket(repaint = true) {
@@ -351,6 +386,7 @@ export class Editor {
     const same = (this.bracket || []).join() === (next || []).join();
     this.bracket = next;
     if (repaint && !same) this.paint();
+    else if (repaint) this.markCaret();
   }
 
   decorationsFor(li) {
@@ -368,7 +404,17 @@ export class Editor {
       push(eStart, eEnd, 'tok-err');
     }
     if (this.bracket) for (const b of this.bracket) push(b, b + 1, 'tok-match');
-    this.findState.matches.forEach((m, i) => push(m, m + this.findState.query.length, i === this.findState.current ? 'tok-find-current' : 'tok-find'));
+    const { matches, query, current } = this.findState;
+    let lo = 0;
+    let hi = matches.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (matches[mid] + query.length <= start) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let i = lo; i < matches.length && matches[i] < end; i++) {
+      push(matches[i], matches[i] + query.length, i === current ? 'tok-find-current' : 'tok-find');
+    }
     return decos;
   }
 
@@ -405,6 +451,8 @@ export class Editor {
       n.style.height = `${this.lineHeight}px`;
       this.gutterInner.append(n);
     }
+    this.firstLine = first;
+    this.markCaret();
     this.gutterInner.style.transform = `translateY(${first * this.lineHeight - top}px)`;
     const width = Math.max(2, String(total).length + 2);
     this.gutter.style.minWidth = `${width}ch`;
@@ -414,9 +462,16 @@ export class Editor {
     const rect = this.textarea.getBoundingClientRect();
     const y = ev.clientY - rect.top + this.textarea.scrollTop - this.padTop;
     const x = ev.clientX - rect.left + this.textarea.scrollLeft - this.padLeft;
-    const li = Math.max(0, Math.min(this.offsets.length - 1, Math.floor(y / this.lineHeight)));
-    const col = Math.max(0, Math.round(x / this.charWidth - 0.5));
-    return this.offsets[li].start + Math.min(col, this.offsets[li].end - this.offsets[li].start);
+    const line = this.offsets[Math.floor(y / this.lineHeight)];
+    if (!line || x < 0) return -1;
+    const target = Math.floor(x / this.charWidth);
+    const text = this.textarea.value;
+    let col = 0;
+    for (let i = line.start; i < line.end; i++) {
+      col += text[i] === '\t' ? 4 - col % 4 : 1;
+      if (col > target) return i;
+    }
+    return target === col ? line.end : -1;
   }
 
   onHover(ev) {
@@ -432,12 +487,17 @@ export class Editor {
 
   showTooltip(ev, text) {
     if (!this.tooltip) {
-      this.tooltip = h('div', { class: 'tooltip', role: 'tooltip' });
+      this.tooltip = h('div', { class: 'tooltip editor-diagnostic', role: 'tooltip' });
       document.body.append(this.tooltip);
     }
-    this.tooltip.textContent = text;
-    this.tooltip.style.left = `${Math.min(ev.clientX + 12, window.innerWidth - 380)}px`;
-    this.tooltip.style.top = `${ev.clientY + 16}px`;
+    const tip = this.tooltip;
+    if (tip.textContent === text) return;
+    tip.textContent = text;
+    const left = Math.min(ev.clientX + 12, window.innerWidth - tip.offsetWidth - 8);
+    const below = ev.clientY + 16;
+    const top = below + tip.offsetHeight + 8 <= window.innerHeight ? below : ev.clientY - tip.offsetHeight - 12;
+    tip.style.left = `${Math.max(8, left)}px`;
+    tip.style.top = `${Math.max(8, top)}px`;
   }
 
   hideTooltip() {
@@ -478,7 +538,7 @@ export class Editor {
     this.textarea.focus();
   }
 
-  recomputeFind(jump) {
+  recomputeFind(jump, repaint = true) {
     const { query, matchCase } = this.findState;
     const matches = [];
     if (query) {
@@ -495,7 +555,7 @@ export class Editor {
     this.findCount.textContent = query ? (matches.length ? S.matchCount(this.findState.current + 1, matches.length) : S.noMatches) : '';
     this.announceFind(this.findCount.textContent);
     if (jump && matches.length) this.revealMatch();
-    this.paint();
+    if (repaint) this.paint();
   }
 
   stepFind(dir) {
@@ -512,10 +572,11 @@ export class Editor {
     const at = this.findState.matches[this.findState.current];
     if (at === undefined) return;
     const ta = this.textarea;
-    const li = this.offsets.findIndex((o) => at >= o.start && at <= o.end);
+    const li = lineIndex(this.offsets, at);
+    if (li < 0) return;
     const y = li * this.lineHeight;
     if (y < ta.scrollTop || y > ta.scrollTop + ta.clientHeight - this.lineHeight * 2) ta.scrollTop = Math.max(0, y - ta.clientHeight / 2);
-    const col = at - this.offsets[li].start;
+    const col = columns(ta.value.slice(this.offsets[li].start, at));
     const x = col * this.charWidth;
     if (x < ta.scrollLeft || x > ta.scrollLeft + ta.clientWidth - 40) ta.scrollLeft = Math.max(0, x - ta.clientWidth / 2);
   }

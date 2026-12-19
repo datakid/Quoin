@@ -69,13 +69,42 @@
 }
 
 .code-area textarea::selection {
-  background: var(--slate-soft);
+  background: color-mix(in srgb, var(--slate) 24%, transparent);
   color: transparent;
 }
 
 .code-area textarea:focus-visible {
-  outline: 2px solid var(--slate);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: inset 2px 0 var(--celadon-ink);
+}
+
+.editor-wrap:focus-within .gutter .is-caret {
+  color: var(--celadon-ink);
+  font-weight: 600;
+  border-radius: var(--r-md);
+  background: var(--celadon-soft);
+}
+
+.editor-wrap:focus-within .gutter .is-caret:is(.gutter-err, .gutter-mark) {
+  color: var(--madder-ink);
+}
+
+@media (forced-colors: active) {
+  .code-area textarea:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .code-area pre {
+    visibility: hidden;
+  }
+  .code-area textarea {
+    color: CanvasText;
+    caret-color: CanvasText;
+  }
+  .code-area textarea::selection {
+    color: HighlightText;
+    background: Highlight;
+  }
 }
 
 .tok-kw {
@@ -115,7 +144,8 @@
 
 .tok-match {
   background: var(--ochre-soft);
-  outline: 1px solid var(--ochre);
+  border-radius: var(--r-1);
+  box-shadow: inset 0 -2px var(--ochre);
 }
 
 .tok-find {
@@ -217,11 +247,14 @@
 .signature {
   position: fixed;
   z-index: var(--z-overlay, 30);
+  width: max-content;
   max-width: min(420px, calc(100vw - 2 * var(--s-4)));
-  padding: var(--s-2) var(--s-3);
-  background: var(--readout);
-  color: var(--on-readout);
-  border-radius: var(--r-1);
+  overflow-wrap: anywhere;
+  padding: var(--s-1) var(--s-3);
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-overlay);
   font-family: var(--font-code);
   font-size: var(--t-code);
@@ -234,13 +267,14 @@
 
 .sig-param.is-current {
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--celadon-ink);
+  background: var(--celadon-soft);
+  border-radius: var(--r-1);
 }
 
 .sig-note {
   margin-top: var(--s-1);
-  color: var(--on-readout-2);
+  color: var(--ink-2);
 }
 
 .gutter .gutter-mark {
@@ -249,10 +283,20 @@
 }
 
 .gutter .gutter-step {
-  background: var(--slate-soft);
+  color: var(--slate-ink);
+  box-shadow: inset 1px 0 var(--slate);
   cursor: pointer;
 }
 
 .gutter .gutter-step-start {
-  box-shadow: inset 3px 0 0 var(--slate);
+  box-shadow: inset 2px 0 var(--slate);
+  font-weight: 600;
+}
+
+.tooltip.editor-diagnostic {
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  overflow-wrap: anywhere;
+  border-radius: var(--r-md);
+  line-height: var(--t-sm-lh);
 }

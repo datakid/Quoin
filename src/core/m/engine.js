@@ -97,8 +97,7 @@ function prepare(opts) {
   return { parsed, memberMap, ctx, root };
 }
 
-function evaluate(opts) {
-  const prep = prepare(opts);
+function evaluate(opts, prep) {
   if (prep.failure) return prep.failure;
   const { parsed, memberMap, ctx, root } = prep;
   const member = parsed.members.find((m) => m.name === opts.queryName);
@@ -138,7 +137,7 @@ export function evaluateSteps(opts) {
     const member = parsed.members.find((m) => m.name === opts.queryName);
     if (!member) return { status: 'error', error: { reason: 'Quoin.Query', message: `The query '${opts.queryName}' was not found.`, detail: null } };
     if (member.ast.t !== 'Let') {
-      const r = runOnce(opts);
+      const r = runPrepared(opts, started, prep);
       return { ...r, steps: [], final: r };
     }
     const names = member.ast.bindings.map((b) => b.name);
@@ -155,9 +154,8 @@ export function evaluateSteps(opts) {
         if (e instanceof NeedBinding) throw e;
         if (e instanceof QuoinStop) return { name: label, status: 'stopped', code: e.code, detail: e.detail, durationMs: Date.now() - t0 };
         if (e instanceof MError) {
-          const cause = [...failures].find(([, err]) => err === e);
-          if (cause) return { name: label, status: 'skipped', cause: cause[0], durationMs: Date.now() - t0 };
-          failures.set(label, e);
+          if (failures.has(e)) return { name: label, status: 'skipped', cause: failures.get(e), durationMs: Date.now() - t0 };
+          failures.set(e, label);
           return { name: label, status: 'error', error: describeError(e), durationMs: Date.now() - t0 };
         }
         if (e instanceof RangeError && /call stack/i.test(e.message)) return { name: label, status: 'stopped', code: 'm.depth', detail: null, durationMs: Date.now() - t0 };
@@ -232,9 +230,12 @@ export async function* evaluateMany(opts, names) {
 }
 
 export function runOnce(opts) {
-  const started = Date.now();
+  return runPrepared(opts, Date.now());
+}
+
+function runPrepared(opts, started, prep) {
   try {
-    const r = evaluate(opts);
+    const r = evaluate(opts, prep ?? prepare(opts));
     if (r.status !== 'ok') return r;
     const flags = [...RT.flags];
     let compare = null;

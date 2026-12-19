@@ -2586,6 +2586,7 @@ dialog.graph {
   background: var(--hover);
 }
 
+.nav-chip[aria-expanded="true"],
 .nav-chip[aria-pressed="true"] {
   border-color: var(--slate);
   background: var(--slate-soft);
@@ -2618,7 +2619,8 @@ dialog.graph {
   cursor: pointer;
 }
 
-.nav-more-row:hover {
+.nav-more-row:hover,
+.nav-more-row:focus-within {
   background: var(--hover);
 }
 
@@ -2724,6 +2726,7 @@ dialog.graph {
 .nav-selcount {
   flex: 1 0 auto;
   font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
   line-height: var(--t-sm-lh);
   font-weight: 600;
   color: var(--ink-2);

@@ -3,6 +3,14 @@ import { sharedPool } from './pool.js';
 
 const GRACE_MS = 2000;
 
+async function requestBinding(onNeedBinding, m) {
+  try {
+    return await onNeedBinding(m.kind, m.key);
+  } catch {
+    return null;
+  }
+}
+
 export class Runner {
   constructor(pool = sharedPool()) {
     this.pool = pool;
@@ -58,7 +66,7 @@ export class Runner {
       this.handlers.set(id, async (m) => {
         if (m.type === 'need-binding') {
           disarm();
-          const binding = await onNeedBinding(m.kind, m.key);
+          const binding = await requestBinding(onNeedBinding, m);
           if (this.runId === id && this.worker) {
             this.worker.postMessage({ type: 'binding', id, key: m.key, binding });
             arm();
@@ -96,7 +104,7 @@ export class Runner {
       this.handlers.set(id, async (m) => {
         if (m.type === 'need-binding') {
           clearTimeout(timer);
-          const binding = await onNeedBinding(m.kind, m.key);
+          const binding = await requestBinding(onNeedBinding, m);
           if (this.runId === id && this.worker) {
             this.worker.postMessage({ type: 'binding', id, key: m.key, binding });
             arm();

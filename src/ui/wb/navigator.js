@@ -226,7 +226,9 @@ export class Navigator {
     this.focusIdx = rows.map((r, i) => (r.kind === 'item' || r.kind === 'group' ? i : -1)).filter((i) => i >= 0);
     this.groupIdxs = rows.map((r, i) => (r.kind === 'group' ? i : -1)).filter((i) => i >= 0);
     this.sel.prune(this.itemKeys);
-    if (!this.stopKey || !this.rowIndex.has(this.stopKey)) this.stopKey = this.openKey && this.rowIndex.has(this.openKey) ? this.openKey : this.itemKeys[0] || null;
+    if (!this.stopKey || !this.rowIndex.has(this.stopKey)) {
+      this.stopKey = this.openKey && this.rowIndex.has(this.openKey) ? this.openKey : this.itemKeys[0] || rows[this.groupIdxs[0]]?.key || null;
+    }
   }
 
   refresh() {
@@ -692,6 +694,7 @@ export class Navigator {
   }
 
   searchKey(ev) {
+    if (ev.isComposing) return;
     if (ev.key === 'Escape' && this.searchInput.value) {
       ev.stopPropagation();
       this.searchInput.value = '';
@@ -724,7 +727,9 @@ export class Navigator {
     if (ev.target === this.list) {
       if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) {
         ev.preventDefault();
-        this.focusStop();
+        if (ev.key === 'Home') this.moveFocus(0, false);
+        else if (ev.key === 'End') this.moveFocus(this.focusIdx.length - 1, false);
+        else this.focusStop();
       }
       return;
     }

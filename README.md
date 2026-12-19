@@ -1,4 +1,4 @@
-# Quoin
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/mark-dark.svg"><img src="docs/mark.svg" width="32" height="32" align="absmiddle" alt=""></picture> Quoin
 
 The working parts of a workbook.
 
